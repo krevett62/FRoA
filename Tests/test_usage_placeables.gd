@@ -4,20 +4,29 @@ extends Node
 ##
 ## Ce qui est vérifié ici :
 ##  • ACTIVER un placeable applique ses effets comme ceux d'un pouvoir — soins, dégâts, état,
-##    et la sauvegarde que la source autorise (`FichePlaceable.effets_utilisation`) ;
+##    sauvegarde et niveau portés par CHAQUE `EffetCapacite` (`FichePlaceable.effets_utilisation`) ;
+##  • EN d100, sa `capacite_d100` est résolue COMME UN POUVOIR (même mécanique que le piège) ;
 ##  • ENFONCER une porte est l'autre chemin d'une serrure, quand personne ne sait crocheter ;
 ##  • la PALETTE d'un étage l'emporte sur celle de son site — le spécifique prime, comme partout ;
 ##  • la RÉPÉTITION d'un usage : à volonté, une seule fois, ou pas avant X minutes.
 
+var _systeme_du_projet: int = 0
+
+
 func _init() -> void:
 	print("--- Usage d'un placeable, solidité et palette ---")
+	_systeme_du_projet = GameState.systeme_de_regles
 	test_le_placeable_sans_usage_ne_fait_rien()
 	test_un_autel_soigne_et_benit()
 	test_une_statue_maudite_laisse_une_sauvegarde()
+	test_la_capacite_d100_d_un_usage_porte_tout()
+	test_en_d100_une_capacite_d_usage_pose_un_etat()
+	test_en_d100_sans_capacite_ou_en_d20_les_effets_commandent()
 	test_enfoncer_une_porte()
 	test_une_porte_ecrite_a_l_ancienne_s_enfonce()
 	test_la_palette_de_l_etage_prime()
 	test_un_usage_borne_dans_le_temps()
+	GameState.systeme_de_regles = _systeme_du_projet as GameConstants.SystemeRegles
 
 
 func _verifier(condition: bool, message: String) -> void:
@@ -38,12 +47,20 @@ func _egal(attendu: Variant, obtenu: Variant, message: String) -> void:
 ## 1. ACTIVER UN PLACEABLE
 ## ==============================================================================
 
-## Un placeable qui n'annonce ni effets ni état n'a RIEN à faire : c'est ce que lit l'écran pour ne
+## Un placeable qui n'annonce ni effets ni capacité n'a RIEN à faire : c'est ce que lit l'écran pour ne
 ## pas proposer le geste — et l'activer ne doit rien raconter du tout.
 func test_le_placeable_sans_usage_ne_fait_rien() -> void:
 	var muette := FichePlaceable.new()
 	muette.nom = "Statue muette"
-	_verifier(not muette.a_un_usage(), "Un placeable sans effet ni état n'a pas d'usage")
+	# ⚠️ Les six anciens champs de source ont disparu : chaque EffetCapacite porte SA sauvegarde, SES états
+	# et SON niveau. La fiche ne garde que la cible, les effets, la capacité d100 et les deux bornes.
+	for champ_retire in [
+		"statut_utilisation", "autorise_sauvegarde_utilisation", "dd_sauvegarde_utilisation",
+		"save_type_d20_utilisation", "save_ability_d100_utilisation", "niveau_effet_utilisation",
+	]:
+		_verifier(muette.get(champ_retire) == null, "La fiche de placeable n'a plus de champ « %s »" % champ_retire)
+	_verifier(muette.capacite_d100 == null, "Un placeable neuf ne porte aucune capacité d100")
+	_verifier(not muette.a_un_usage(), "Un placeable sans effet ni capacité n'a pas d'usage")
 	_egal(Usage.utiliser(muette, _deux_aventuriers(), GameState.get_regles()).size(), 0,
 		"…et l'activer ne raconte rien")
 	_egal(Usage.utiliser(null, _deux_aventuriers(), null).size(), 0, "Rien ni personne ne casse non plus")
@@ -52,19 +69,29 @@ func test_le_placeable_sans_usage_ne_fait_rien() -> void:
 	_egal(Usage.nom_de_la_source(muette), "Statue muette", "Le journal sait nommer la source")
 
 
-## ⭐ Le cas qui a tout déclenché : un AUTEL. Ses effets sont ceux d'un pouvoir, et son état aussi.
+## ⭐ Le cas qui a tout déclenché : un AUTEL. Ses effets sont ceux d'un pouvoir, et l'État, la sauvegarde
+## et le NIVEAU vivent sur l'effet qui les porte — pas sur la fiche du placeable.
 func test_un_autel_soigne_et_benit() -> void:
+	var systeme_avant := GameState.systeme_de_regles
+	_passer_en_d20()
 	var soin := EffetCapacite.new()
 	soin.type = GameConstants.Effect.HEAL
 	soin.formule = "1d6"
+	# ⚠️ L'identifiant du CATALOGUE des états, pas celui du service de temple : « blessing » (BEN).
+	# `benediction` est le service qu'on achète à un temple, c'est un autre vocabulaire.
+	var benir := EffetCapacite.new()
+	benir.type = GameConstants.Effect.STATUT
+	benir.cible_stat = GameConstants.EffectTarget.HP
+	benir.statuts_infliges = PackedStringArray(["blessing"])
+	benir.niveau_effet = 2
+	# Un seuil impossible à atteindre empêche toute sauvegarde de refuser l'état, en d20 comme en d100.
+	benir.dd_fixe = 1000
 
 	var autel := FichePlaceable.new()
 	autel.nom = "Autel d'albâtre"
 	autel.code = "AUTEL"
 	autel.effets_utilisation.append(soin)
-	# ⚠️ L'identifiant du CATALOGUE des états, pas celui du service de temple : « blessing » (BEN).
-	# `benediction` est le service qu'on achète à un temple, c'est un autre vocabulaire.
-	autel.statut_utilisation = "blessing"
+	autel.effets_utilisation.append(benir)
 	_verifier(autel.a_un_usage(), "Un autel qui soigne et bénit a un usage")
 	_egal(autel.cible_utilisation, GameConstants.Target.ALL, "…et prend toute la troupe par défaut")
 
@@ -77,14 +104,20 @@ func test_un_autel_soigne_et_benit() -> void:
 	_verifier(equipe[1].pv_actuels > 20, "…et à tout le monde, pas au premier venu")
 	for membre in equipe:
 		_verifier(membre.a_le_statut("blessing"), "%s est béni" % membre.nom)
+		_verifier(not membre.etats_actifs.is_empty()
+			and int(membre.etats_actifs[0].get("niveau", -1)) == benir.niveau_effet,
+			"…au niveau que porte l'EFFET (%d)" % benir.niveau_effet)
 	_verifier(recit.size() >= 4, "…et le journal le raconte (%d phrases)" % recit.size())
 	for phrase in recit:
 		_verifier(not phrase.contains("inconnu"), "Le catalogue connaît l'état béni : « %s »" % phrase)
+	GameState.systeme_de_regles = systeme_avant
 
 
-## ⚠️ L'AUTRE FACE : ce qui NUIT. La sauvegarde appartient au système, et `si_reussite` décide de
-## tout — ici, un seuil de 0 veut dire « impossible à rater », donc aucun dégât.
+## ⚠️ L'AUTRE FACE : ce qui NUIT. La sauvegarde appartient à l'EFFET, et `si_reussite` décide de
+## tout — ici, un seuil de 1 veut dire « impossible à rater » en d20 (le dé fait au moins 1), donc aucun dégât.
 func test_une_statue_maudite_laisse_une_sauvegarde() -> void:
+	var systeme_avant := GameState.systeme_de_regles
+	_passer_en_d20()
 	var malediction := EffetCapacite.new()
 	malediction.type = GameConstants.Effect.DAMAGE
 	malediction.formule = "10"
@@ -92,24 +125,188 @@ func test_une_statue_maudite_laisse_une_sauvegarde() -> void:
 	# ⚠️ Sans `sauvegarde` déclarée sur l'effet, AUCUN jet n'est joué : c'est la règle du d20.
 	malediction.sauvegarde = GameConstants.TypeSauvegarde.VOLONTE
 	malediction.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+	malediction.dd_fixe = 1
 
 	var statue := FichePlaceable.new()
 	statue.nom = "Statue de cendre"
 	statue.effets_utilisation.append(malediction)
-	statue.autorise_sauvegarde_utilisation = true
-	statue.dd_sauvegarde_utilisation = 0
 
 	var equipe := _deux_aventuriers()
 	Usage.utiliser(statue, equipe, GameState.get_regles())
-	_egal(equipe[0].pv_actuels, 30, "Sauvegarde réussie (seuil 0) : la malédiction est annulée")
+	_egal(equipe[0].pv_actuels, 30, "Sauvegarde réussie (seuil 1) : la malédiction est annulée")
 	_egal(equipe[1].pv_actuels, 30, "…pour tout le monde")
 
-	# Et si la statue n'autorisait AUCUNE sauvegarde, les 10 points passeraient.
-	statue.autorise_sauvegarde_utilisation = false
+	# Un effet qui ne déclare AUCUNE sauvegarde ne joue aucun jet : les 10 points passent.
+	malediction.sauvegarde = GameConstants.TypeSauvegarde.AUCUNE
 	var sans_defense := _deux_aventuriers()
 	Usage.utiliser(statue, sans_defense, GameState.get_regles())
-	_egal(sans_defense[0].pv_actuels, 20, "Sans sauvegarde autorisée, les 10 dégâts passent")
+	_egal(sans_defense[0].pv_actuels, 20, "Sans sauvegarde sur l'effet, les 10 dégâts passent")
 	_egal(sans_defense[1].pv_actuels, 20, "…pour tout le monde")
+	GameState.systeme_de_regles = systeme_avant
+
+
+## ==============================================================================
+## 1 bis. LA CAPACITÉ d100 DE L'USAGE (même mécanique que le piège)
+## ==============================================================================
+
+## Un pouvoir du CLASSEUR monté pour l'essai : toute sa valeur vient de SES COLONNES (la source de l'usage
+## est neutre, rien ne s'ajoute d'une créature). `touche` faux = facteur de touche nul, donc RATE à coup sûr ;
+## `autorise_critique` faux et `variance` nulle = la valeur est EXACTEMENT `degats_fixes`.
+func _une_capacite_d100(degats_fixes: int, touche: bool = true, porte_une_valeur: bool = true) -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	cap.nom = "Lame de l'autel"
+	cap.cible = GameConstants.Target.ENEMY
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.systeme = GameConstants.SystemeRegles.D100
+	var params := ParametresD100.new()
+	params.stat_attaque = "aucun"
+	params.modificateur_touche = "0"
+	params.stat_defense = "defense"
+	params.seuil_touche = "0"
+	params.seuil_critique = "999"
+	params.facteur_touche = 1.0 if touche else 0.0
+	params.touche_toujours = touche
+	params.autorise_critique = false
+	params.stat_degats = "aucun"
+	params.modificateur_degats = str(degats_fixes)
+	params.stat_defense_degats = "aucun"
+	params.facteur_degats = 1.0
+	params.variance_degats = 0.0
+	params.element = GameConstants.TypeDegats.TRANCHANT
+	params.element_touche = GameConstants.TypeDegats.AUCUN
+	params.type_effet = GameConstants.Effect.DAMAGE
+	params.cible_effet = GameConstants.EffectTarget.HP
+	params.porte_une_valeur = porte_une_valeur
+	cap.parametres_d100 = params
+	return cap
+
+
+func _passer_en_d100() -> ReglesCombat:
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+	return GameState.get_regles()
+
+
+func _passer_en_d20() -> ReglesCombat:
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	return GameState.get_regles()
+
+
+func test_la_capacite_d100_d_un_usage_porte_tout() -> void:
+	var neuve := FichePlaceable.new()
+	neuve.nom = "Autel du classeur"
+	_verifier(neuve.capacite_d100 == null, "Un placeable neuf ne porte aucune capacité d100")
+	_verifier(not neuve.a_un_usage(), "…et il n'a pas d'usage sans effet ni capacité")
+	var cap := _une_capacite_d100(7)
+	neuve.capacite_d100 = cap
+	_verifier(neuve.a_un_usage(), "Une capacité d100 suffit à donner un usage au placeable")
+	_egal(CaseDonjon.get_capacite_d100_utilisation(neuve), cap,
+		"CaseDonjon lit la capacité d100 de l'usage")
+
+	var systeme_avant := GameState.systeme_de_regles
+	var regles := _passer_en_d100()
+	_verifier(regles is ReglesD100, "La partie est bien réglée en d100")
+	if not (regles is ReglesD100):
+		GameState.systeme_de_regles = systeme_avant
+		return
+	# Un effet d20 énorme : s'il partait en plus, il se verrait tout de suite.
+	var effet_d20 := EffetCapacite.new()
+	effet_d20.type = GameConstants.Effect.DAMAGE
+	effet_d20.formule = "700"
+	neuve.effets_utilisation.append(effet_d20)
+	var equipe := _deux_aventuriers(200)
+	var avant := equipe[0].pv_actuels
+	var recit := Usage.utiliser(neuve, equipe, regles)
+	for membre in equipe:
+		_egal(avant - membre.pv_actuels, 7,
+			"%s encaisse la VALEUR de la capacité d100 (7), pas l'effet d20" % membre.nom)
+	_verifier(not recit.is_empty(), "Le récit raconte ce que la capacité fait")
+
+	# Un pouvoir qui RATE ne fait rien, et le journal le dit en nommant la source.
+	var rate := FichePlaceable.new()
+	rate.nom = "Statue qui rate"
+	rate.capacite_d100 = _une_capacite_d100(7, false)
+	var equipage := _deux_aventuriers(200)
+	var recit_rate := Usage.utiliser(rate, equipage, regles)
+	for membre in equipage:
+		_egal(membre.pv_actuels, 200,
+			"%s reste intact : la capacité d100 de l'usage a RATÉ" % membre.nom)
+	_verifier(recit_rate.size() >= equipage.size(),
+		"Le journal dit le raté pour chaque cible (%d phrases)" % recit_rate.size())
+	_verifier("\n".join(PackedStringArray(recit_rate)).contains(rate.nom),
+		"…en nommant la source de l'usage")
+	GameState.systeme_de_regles = systeme_avant
+
+
+func test_en_d100_une_capacite_d_usage_pose_un_etat() -> void:
+	var systeme_avant := GameState.systeme_de_regles
+	var regles := _passer_en_d100()
+	if not (regles is ReglesD100):
+		_verifier(false, "La partie est bien réglée en d100")
+		GameState.systeme_de_regles = systeme_avant
+		return
+	var ids := Statuts.get_ids_des_fichiers()
+	if ids.is_empty():
+		_verifier(false, "Aucun état du catalogue pour éprouver une capacité d'usage qui en pose")
+		GameState.systeme_de_regles = systeme_avant
+		return
+	var statut := str(ids[0])
+	var cap := _une_capacite_d100(0, true, false)
+	cap.nom = "Souffle de l'autel"
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.STATUT
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "0"
+	effet.statuts_infliges = PackedStringArray([statut])
+	# Un seuil impossible à atteindre garantit que l'état se pose, quel que soit le dé.
+	effet.dd_fixe = 1000
+	cap.effets = [effet] as Array[EffetCapacite]
+
+	var placeable := FichePlaceable.new()
+	placeable.nom = "Souffle de l'autel"
+	placeable.capacite_d100 = cap
+	var equipe := _deux_aventuriers(200)
+	Usage.utiliser(placeable, equipe, regles)
+	for membre in equipe:
+		_verifier(membre.a_le_statut(statut),
+			"%s reçoit l'état que la capacité d100 de l'usage pose" % membre.nom)
+	GameState.systeme_de_regles = systeme_avant
+
+
+func test_en_d100_sans_capacite_ou_en_d20_les_effets_commandent() -> void:
+	var systeme_avant := GameState.systeme_de_regles
+	var regles_d100 := _passer_en_d100()
+	if not (regles_d100 is ReglesD100):
+		_verifier(false, "La partie est bien réglée en d100")
+		GameState.systeme_de_regles = systeme_avant
+		return
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.formule = "5"
+	var placeable := FichePlaceable.new()
+	placeable.nom = "Dalle d'essai"
+	placeable.effets_utilisation.append(effet)
+	# En d100 SANS capacité, l'usage retombe sur ses effets.
+	var equipe_d100 := _deux_aventuriers(200)
+	Usage.utiliser(placeable, equipe_d100, regles_d100)
+	for membre in equipe_d100:
+		_egal(200 - membre.pv_actuels, 5,
+			"En d100 sans capacité, %s encaisse l'effet de la fiche (5)" % membre.nom)
+
+	# En d20, la capacité d100 est IGNORÉE : l'usage garde ses effets d20.
+	var regles_d20 := _passer_en_d20()
+	var effet_d20 := EffetCapacite.new()
+	effet_d20.type = GameConstants.Effect.DAMAGE
+	effet_d20.formule = "4"
+	var mixte := FichePlaceable.new()
+	mixte.nom = "Autel mixte"
+	mixte.capacite_d100 = _une_capacite_d100(7)
+	mixte.effets_utilisation.append(effet_d20)
+	var equipe_d20 := _deux_aventuriers(200)
+	Usage.utiliser(mixte, equipe_d20, regles_d20)
+	for membre in equipe_d20:
+		_egal(200 - membre.pv_actuels, 4,
+			"En d20, %s encaisse l'EFFET de la fiche (4) : la capacité d100 est ignorée" % membre.nom)
+	GameState.systeme_de_regles = systeme_avant
 
 
 ## ==============================================================================
@@ -117,6 +314,8 @@ func test_une_statue_maudite_laisse_une_sauvegarde() -> void:
 ## ==============================================================================
 
 func test_enfoncer_une_porte() -> void:
+	var systeme_avant := GameState.systeme_de_regles
+	_passer_en_d20()
 	var porte := FichePlaceable.new()
 	porte.nom = "Porte de chêne"
 	porte.code = "PV"
@@ -150,6 +349,7 @@ func test_enfoncer_une_porte() -> void:
 	coffre.cle_requise = "cle_rouillee"
 	_verifier(coffre.a_une_cle_requise(), "Une clé nommée = il faut une clé")
 	_egal(CaseDonjon.get_cle_requise(coffre), "cle_rouillee", "…et les règles savent laquelle")
+	GameState.systeme_de_regles = systeme_avant
 
 
 ## ==============================================================================
@@ -163,6 +363,8 @@ func test_enfoncer_une_porte() -> void:
 ## du catalogue : la solidité par défaut est la difficulté de la serrure écrite sur la MÊME case, et une
 ## solidité déclarée l'emporte.
 func test_une_porte_ecrite_a_l_ancienne_s_enfonce() -> void:
+	var systeme_avant := GameState.systeme_de_regles
+	_passer_en_d20()
 	var difficulte := 12
 	var porte := {"type": "PORTE_VERROUILLEE", "difficulte": difficulte}
 	_egal(CaseDonjon.get_solidite_d20(porte), difficulte,
@@ -201,6 +403,7 @@ func test_une_porte_ecrite_a_l_ancienne_s_enfonce() -> void:
 					])
 	if lues == 0:
 		print("  · aucune serrure écrite à l'ancienne dans les étages du projet — rien à mesurer")
+	GameState.systeme_de_regles = systeme_avant
 
 
 func test_la_palette_de_l_etage_prime() -> void:
@@ -287,13 +490,13 @@ func test_un_usage_borne_dans_le_temps() -> void:
 
 ## Deux aventuriers SOLIDES (Force 20 : +5 au test d'athlétisme), pour que « forcément réussi » et
 ## « forcément raté » ne dépendent pas du dé.
-func _deux_aventuriers() -> Array[FicheEntite]:
+func _deux_aventuriers(pv: int = 30) -> Array[FicheEntite]:
 	var equipe: Array[FicheEntite] = []
 	for nom in ["Ragnar", "Mélisande"]:
 		var membre := FicheEntite.new()
 		membre.nom = nom
-		membre.pv_max = 30
-		membre.pv_actuels = 30
+		membre.pv_max = pv
+		membre.pv_actuels = pv
 		membre.force = 20
 		membre.dexterite = 12
 		membre.constitution = 12

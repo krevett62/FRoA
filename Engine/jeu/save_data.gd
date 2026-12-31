@@ -88,8 +88,10 @@ const VERSION_ACTUELLE: int = 3
 ## Quand on a tenté d'identifier chaque objet : `clé de l'objet → minutes de jeu de la dernière tentative`
 ## (voir `Identification._cle_d_un_objet`). Sans ce champ, le délai s'oubliait au chargement.
 @export var tentatives_identification: Dictionary = {}
-## Ce qu'une FOUILLE a révélé, par clé de case : un piège, un passage secret.
+## Ce qu'une FOUILLE a révélé, par clé de case : un passage secret, un placeable caché.
 @export var cases_revelees: Array[String] = []
+## Les PIÈGES repérés par une inspection active (même format, état distinct des autres choses cachées).
+@export var pieges_reveles: Array[String] = []
 ## Pièges DÉSAMORCÉS (même format) : le mécanisme est mort, la case est sûre pour de bon.
 @export var pieges_desamorces: Array[String] = []
 ## Serrures OUVERTES (même format) : une porte crochetée le reste, un coffre forcé aussi.

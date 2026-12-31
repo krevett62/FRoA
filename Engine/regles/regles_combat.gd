@@ -776,6 +776,14 @@ func resoudre_defenses(
 	return mitiger(degats, type_degat, cible, categorie_de_la_source, matiere_de_la_source)
 
 
+## La POSTURE DÉFENSIVE (`defense`) sur des dégâts DÉJÀ MITIGÉS : en d100, c'est la réduction de
+## `ReglesD100.DEFENSE_FACTOR` (celle que lit aussi `ReglesD100.resoudre_capacite`) ; en d20, la posture
+## ne réduit rien — elle donne ses +2 aux défenses par l'effet de l'état lui-même. Cette porte sert aux
+## dégâts qui ne passent pas par `resoudre_capacite` : effets directs (pièges, autels) et ancienne forme.
+func degats_apres_posture_defensive(degats: int, _cible: FicheEntite) -> int:
+	return degats
+
+
 ## Raccourci pour les appelants qui ne se soucient que des dégâts. ATTENTION : les PV rendus
 ## à une cible qui se nourrit de l'élément sont perdus — un écran de combat doit passer par
 ## resoudre_defenses() pour les appliquer.

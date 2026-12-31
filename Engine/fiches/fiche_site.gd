@@ -170,9 +170,10 @@ func _validate_property(propriete: Dictionary) -> void:
 ## a tenté — une liste de cibles ne peut pas être vide.
 @export var echec_affecte_equipe: bool = false
 ## LE GESTE DU LIEU : une `FichePlaceable` (voir res://Resources/Placeables) — le vocabulaire des
-## placeables, RÉUTILISÉ plutôt que réinventé. Ce sont ses `effets_utilisation` (des `EffetCapacite`), son
-## `statut_utilisation`, sa `cible_utilisation`, son `message` et ses deux bornes de répétition.
-## C'est son `nom` qui apparaît dans le journal (« La source vous rend … ») : le nommer.
+## placeables, RÉUTILISÉ plutôt que réinventé. Ce sont ses `effets_utilisation` (des `EffetCapacite`, qui
+## portent chacun sauvegarde, états et niveau), sa `capacite_d100`, sa `cible_utilisation`, son `message`
+## et ses deux bornes de répétition. C'est son `nom` qui apparaît dans le journal (« La source vous
+## rend … ») : le nommer.
 @export var geste: FichePlaceable
 ## LA RENCONTRE : le combat que ce lieu déclenche (une `FicheRencontre`). Comme sur la route, il est
 ## PROPOSÉ et jamais imposé. Vide = aucun combat.

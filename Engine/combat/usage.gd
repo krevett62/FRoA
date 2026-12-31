@@ -2,9 +2,13 @@ class_name Usage
 
 ## L'usage d'un placeable : ce qu'il FAIT quand on l'active (prier un autel, pousser un levier, lire une
 ## stèle). Le vocabulaire est celui des POUVOIRS — des `EffetCapacite` (voir
-## `FichePlaceable.effets_utilisation`) — et l'application est la même que celle d'un piège :
-## `ApplicationEffets`. Un seul endroit décide donc comment une sauvegarde, une résistance ou un état se
-## comportent.
+## `FichePlaceable.effets_utilisation`), chaque effet portant SA sauvegarde, SES états et SON niveau — et
+## l'application est la même que celle d'un piège : `ApplicationEffets`. Un seul endroit décide donc comment
+## une sauvegarde, une résistance ou un état se comportent.
+##
+## EN d100, une fiche qui porte une `FichePlaceable.capacite_d100` ne passe pas par là : elle résout cette
+## CAPACITÉ DU CLASSEUR comme un pouvoir (voir `lancer_la_capacite_d100`), qui porte à elle seule l'attaque
+## et l'effet. Le d20 l'ignore.
 ##
 ## Deux gestes, deux modules : FOUILLER, c'est `Fouille` (repérer, révéler, ouvrir, prendre le butin) ;
 ## ACTIVER, c'est ici. Un coffre se fouille, un autel s'active ; un placeable peut faire les deux, et
@@ -13,32 +17,78 @@ class_name Usage
 ## CONTRAT : comme `Piege` et `Fouille`, ce module ne retient rien. Un autel qui ne bénit qu'une fois par
 ## repos est une affaire d'ÉCRAN (`GameState`) : la fiche est la définition, l'état vit dans la partie.
 
-## Activer un placeable : ses effets d'utilisation, puis son état. Renvoie les phrases à raconter —
-## vide s'il n'y a rien à faire (un placeable sans usage, une troupe vide).
+## Activer un placeable : sa capacité d100 en d100, sinon ses effets d'utilisation. Renvoie les phrases à
+## raconter — vide s'il n'y a rien à faire (un placeable sans usage, une troupe vide).
 static func utiliser(placeable, membres: Array[FicheEntite], regles: ReglesCombat) -> Array[String]:
 	var logs: Array[String] = []
 	if placeable == null or membres.is_empty():
 		return logs
 	var effets := CaseDonjon.get_effets_utilisation(placeable)
-	var statut := CaseDonjon.get_statut_utilisation(placeable)
+	var capacite_d100 := CaseDonjon.get_capacite_d100_utilisation(placeable)
 	# Rien à faire : on ne raconte rien. C'est ce que lit l'écran pour ne pas proposer le geste.
-	if effets.is_empty() and statut.strip_edges().is_empty():
+	if effets.is_empty() and capacite_d100 == null:
 		return logs
-
+	var systeme: ReglesCombat = regles if regles != null else GameState.get_regles()
+	if systeme == null:
+		return logs
+	if systeme is ReglesD100 and capacite_d100 != null:
+		return lancer_la_capacite_d100(placeable, membres, systeme as ReglesD100, capacite_d100)
+	# La sauvegarde est TOUJOURS ouverte du côté de l'usage : c'est CHAQUE EFFET qui dit s'il en a une
+	# (`EffetCapacite.sauvegarde` en d20, `stat_dd` en d100) et ce qu'un jet réussi change
+	# (`si_reussite`). Un effet qui n'en déclare pas n'en fait jouer aucune. La difficulté vient de l'effet
+	# (`dd_fixe`), sinon le DD par défaut d'un effet sans lanceur. Ni état ni niveau de la source : ils
+	# vivent dans les EFFETS (`statuts_infliges`, `niveau_effet`).
 	for phrase in ApplicationEffets.appliquer(
 			effets,
 			ApplicationEffets.get_cibles(CaseDonjon.get_cible_utilisation(placeable), membres),
-			regles,
-			CaseDonjon.autorise_sauvegarde_utilisation(placeable),
-			CaseDonjon.get_dd_sauvegarde_utilisation(placeable),
-			statut,
+			systeme,
+			true,
+			EffetCapacite.dd_par_defaut_sans_lanceur(),
+			"",
 			nom_de_la_source(placeable),
-			CaseDonjon.get_type_sauvegarde_d20_utilisation(placeable),
-			CaseDonjon.get_ability_d100_utilisation(placeable),
-			# Niveau d'effet de l'usage, le même que celui d'un piège (voir
-			# FichePlaceable.niveau_effet_utilisation).
-			CaseDonjon.get_niveau_effet_utilisation(placeable)):
+			GameConstants.TypeSauvegarde.AUCUNE,
+			GameConstants.Abilities.NONE,
+			0):
 		logs.append(phrase)
+	return logs
+
+
+## Lance la CAPACITÉ d100 d'un usage (`FichePlaceable.capacite_d100`) sur qui l'usage prend, COMME UN
+## POUVOIR : même porte qu'un sort lancé (`ActionsDeCombat.lancer_une_capacite`) — jet de touche, seuils,
+## valeur, élément, résistance, état, second jet. Le mécanisme n'est pas une créature : la source est neutre
+## (`ActionsDeCombat.source_neutre`), tout ce que le pouvoir vaut vient de SES COLONNES. Il ne paie ni coût
+## ni emplacement (`payer_le_cout` faux) et ne joue pas le son du lancement (`jouer_le_son` faux).
+static func lancer_la_capacite_d100(
+	placeable, membres: Array[FicheEntite], regles: ReglesD100, capacite: FicheCapacite
+) -> Array[String]:
+	var logs: Array[String] = []
+	var cibles := ApplicationEffets.get_cibles(
+		CaseDonjon.get_cible_utilisation(placeable), membres
+	)
+	if regles == null or capacite == null or cibles.is_empty():
+		return logs
+	var nom_source := nom_de_la_source(placeable)
+	var rapport := ActionsDeCombat.lancer_une_capacite(
+		regles, ActionsDeCombat.source_neutre(nom_source), capacite, cibles, 0, null, [],
+		{"payer_le_cout": false}, false
+	)
+	if not bool(rapport.get("valide", false)):
+		return logs
+	# Une cible que le pouvoir a RATÉE ne reçoit rien : le journal le dit, comme le raté d'un piège en d20
+	# (voir `ApplicationEffets` et `PIEGE_ATTAQUE_TEXT_RATE`). Le reste des phrases vient du pouvoir lui-même.
+	for detail in (rapport.get("par_cible", []) as Array):
+		var ligne: Dictionary = detail
+		var cible := ligne.get("cible") as FicheEntite
+		var coup := ligne.get("resultat") as ResultatAttaque
+		if coup != null and not bool(ligne.get("touche", true)):
+			logs.append(Traduction.texte_formate("PIEGE_ATTAQUE_TEXT_RATE", [
+				nom_source,
+				cible.nom if cible != null else "",
+				JournalDeCombat.chiffres_du_coup(coup),
+				JournalDeCombat.phrase_de_l_issue(coup),
+			]))
+		for phrase in (ligne.get("phrases", []) as Array):
+			logs.append(str(phrase))
 	return logs
 
 
@@ -48,7 +98,7 @@ static func nom_de_la_source(placeable) -> String:
 	var fiche := CaseDonjon.get_placeable(placeable)
 	if fiche != null and not fiche.nom.strip_edges().is_empty():
 		return fiche.nom
-	var message := CaseDonjon.get_message(placeable)
+	var message := CaseDonjon.get_message_de_la_case(placeable)
 	return message if not message.is_empty() else Traduction.texte("USAGE_NOM_DE_LA_SOURCE_TEXT")
 
 

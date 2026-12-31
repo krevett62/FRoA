@@ -157,7 +157,8 @@ func _champs_d_etat() -> Array:
 		[DefinitionRace.new(), "statuts_immunises"],
 		# ⚠️ La fiche du PIÈGE n'a plus de champ d'état : ses états vivent sur ses EFFETS (`EffetCapacite.statuts_infliges`).
 		# ⚠️ La fiche d'ÉVÉNEMENT DE VOYAGE non plus (harmonisée avec les pièges) : ses états vivent sur ses EFFETS.
-		[FichePlaceable.new(), "statut_utilisation"],
+		# ⚠️ La fiche de PLACEABLE non plus : l'ancien `statut_utilisation` a disparu, l'état d'un usage vit
+		# sur l'effet qui le pose (`EffetCapacite.statuts_infliges`).
 	]
 
 

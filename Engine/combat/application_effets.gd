@@ -40,14 +40,13 @@ static func get_cibles(cible: GameConstants.Target, membres: Array[FicheEntite])
 ## Applique une liste d'effets à des cibles DÉJÀ désignées, puis l'état éventuel de la source.
 ## Renvoie les phrases du journal, dans l'ordre où les choses se sont produites.
 ##
-## `autorise_sauvegarde` et `dd_sauvegarde` viennent de la SOURCE (le placeable, la statue) ; une source
-## qui n'autorise pas de jet n'en fait jouer aucun — un PIÈGE passe `true`, et la difficulté de sauvegarde
-## est celle de CHAQUE EFFET (`dd_fixe` s'il est écrit, sinon le DD par défaut sans lanceur : voir
-## `EffetCapacite.get_dd`), jamais la sienne de DÉTECTION (`FichePiege.seuil_detection` sert à REPÉRER le
-## piège, pas à résister à ses effets). `statut` est l'état que la source inflige (un piège n'en porte plus
-## au niveau du piège : ses effets le portent), `nom_source` le nom lu dans le journal. `type_d20` /
-## `ability_d100` n'imposent un type de sauvegarde que s'ils sont renseignés : `AUCUNE` / `NONE` veut dire
-## « je ne dis rien » et l'effet décide.
+## `autorise_sauvegarde` et `dd_sauvegarde` sont donnés par l'APPELANT : un PIÈGE et l'USAGE d'un placeable
+## passent `true`, et la difficulté de sauvegarde est celle de CHAQUE EFFET (`dd_fixe` s'il est écrit, sinon
+## le DD par défaut sans lanceur : voir `EffetCapacite.get_dd`), jamais un seuil de DÉTECTION
+## (`FichePiege.seuil_detection` sert à REPÉRER le piège, pas à résister à ses effets). `statut` est l'état
+## que la source inflige (un piège et un placeable n'en portent plus au niveau de la source : ses effets le
+## portent), `nom_source` le nom lu dans le journal. `type_d20` / `ability_d100` n'imposent un type de
+## sauvegarde que s'ils sont renseignés : `AUCUNE` / `NONE` veut dire « je ne dis rien » et l'effet décide.
 ## Un `lanceur` change la valeur des effets : la formule monte avec SON niveau et l'emplacement dépensé,
 ## et la caractéristique qu'elle nomme (« 1d6 + Force ») est la sienne (voir
 ## `FicheEntite.valeur_d_un_effet`).
@@ -479,8 +478,14 @@ static func degats_finaux_sur_les_pv(
 	var defenses := ReglesCombat.mitiger(
 		brut, effet.type_degats, membre, effet.categorie_de_la_source(capacite), matiere_source)
 	defenses.degats = Discretion.degats_d_un_effet(lanceur, capacite, defenses.degats)
+	var degats_finaux := maxi(0, int(defenses.degats))
+	# LA POSTURE DÉFENSIVE en d100 réduit les DÉGÂTS DE PV, même quand l'effet ne passe pas par une
+	# capacité du classeur (piège, autel, événement) : le système le dit (`ReglesCombat` : rien en d20,
+	# × `DEFENSE_FACTOR` en d100), et seulement pour les dégâts qui visent les POINTS DE VIE.
+	if regles != null and effet != null and effet.cible_stat == GameConstants.EffectTarget.HP:
+		degats_finaux = maxi(0, regles.degats_apres_posture_defensive(degats_finaux, membre))
 	return {
-		"degats": maxi(0, int(defenses.degats)),
+		"degats": degats_finaux,
 		"soins": maxi(0, int(defenses.soins)),
 	}
 

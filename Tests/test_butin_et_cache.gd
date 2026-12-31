@@ -120,11 +120,25 @@ func test_la_cache_d_un_placeable() -> void:
 	coffre.goldvalue_cache = "40"
 	coffre.table_de_tresor_cache.append({ "item": lingot, "toujours": true, "poids": 10 })
 	_verifier(coffre.a_un_butin_cache(), "Avec un seuil ET un bloc, il cache quelque chose")
+	_egal(coffre.seuil_passif_cache, 10, "Le seuil passif du butin caché est 10 par défaut")
 	_egal(coffre.get_or_effectif_cache(), "40", "L'or caché se lit")
 	var cache := coffre.tirer_butin_cache()
 	_egal(cache.gold, 40, "…il tombe quand on le tire")
 	_egal(cache.items.size(), 1, "…avec l'objet annoncé")
 	_egal(cache.items[0], lingot, "…le bon")
+
+	# L'INDICE PASSIF DU BUTIN CACHÉ a SON seuil et SON texte (jamais ceux de la chose cachée).
+	coffre.seuil_passif = 99
+	coffre.indice = "Indice de la chose cachée"
+	coffre.seuil_passif_cache = 1
+	coffre.texte_indice = "Le fond du coffre sonne creux."
+	_verifier(Fouille.indice_du_butin_cache(coffre, _deux_enqueteurs(), GameState.get_regles())
+		.contains("Le fond du coffre sonne creux."),
+		"Avec son seuil passif bas, le butin caché donne SON texte d'indice")
+	coffre.seuil_passif_cache = 100
+	_egal(Fouille.indice_du_butin_cache(coffre, _deux_enqueteurs(), GameState.get_regles()), "",
+		"Avec un seuil passif haut, le butin caché ne dit rien")
+	coffre.seuil_passif_cache = 10
 
 	# LA RECHERCHE : la compétence est l'INVESTIGATION, le seuil est `dd_fouille`.
 	var equipe := _deux_enqueteurs()
@@ -137,11 +151,26 @@ func test_la_cache_d_un_placeable() -> void:
 	_verifier(not bool(trop_dur["trouve"]), "Contre 100, on ne trouve pas la cache")
 
 	coffre.dd_fouille = 1
+	coffre.texte_decouvert = "Un double fond dissimulé s'ouvre sous la paille."
 	var trouve := Fouille.chercher_butin_cache(case_du_coffre, equipe, GameState.get_regles())
 	_verifier(bool(trouve["trouve"]), "Contre 1, on la trouve toujours")
 	_verifier((trouve["phrases"] as Array).size() == 1, "…et on le raconte")
+	_egal(str((trouve["phrases"] as Array)[0]), coffre.texte_decouvert,
+		"…avec le `texte_decouvert` du butin caché")
 	_verifier((trouve["qui"] as FicheEntite) != null, "…en nommant celui qui a cherché")
 	_egal(Fouille.COMPETENCE_BUTIN_CACHE, "investigation", "C'est l'investigation qui cherche")
+
+	# LE CAS RÉUNI : un placeable caché sans `dd_fouille` qui livre son butin sur le jet de la chose cachée.
+	var unite := FichePlaceable.new()
+	unite.nom = "Dalle au trésor"
+	unite.is_hidden = true
+	unite.seuil_detection = 15
+	unite.decouvre_le_butin_cache_aussi = true
+	unite.goldvalue_cache = "12"
+	_verifier(unite.a_un_butin_cache(),
+		"`is_hidden` + `decouvre_le_butin_cache_aussi` + un contenu : la cache existe même sans `dd_fouille`")
+	unite.goldvalue_cache = ""
+	_verifier(not unite.a_un_butin_cache(), "…mais un contenu vide ne fait toujours rien")
 
 	# Sans cache du tout, la recherche ne dit rien et ne joue rien.
 	var nue := { "type": "PLACEABLE", "placeable": FichePlaceable.new() }

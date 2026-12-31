@@ -451,6 +451,7 @@ DONJON_COFFRE_TEXT_COFFRE_OUVERT,Coffre ouvert : %s
 DONJON_CROCHETER_TEXT,Crocheter
 DONJON_DEPLACER_TEXT_AUBES,L'aube se lève sous terre : les capacités du jour reviennent.
 DONJON_DEPLACER_TEXT_MUR_BLOQUE,Un mur bloque le passage.
+DONJON_DEPLACER_TEXT_OBSTACLE_CACHE,Quelque chose de solide vous barre le passage.
 DONJON_DEPLACER_TEXT_PASSAGE_SECRET,Vous vous glissez dans un passage secret...
 DONJON_DEPLACER_TEXT_PORTE_FRANCHIR,Franchissez la porte avec %s.
 DONJON_DEPLACER_TEXT_PORTE_SOLIDEMENT,Cette porte est solidement verrouillée.
@@ -459,7 +460,6 @@ DONJON_ENFONCER_TEXT,Enfoncer
 DONJON_EVENEMENT_CASE_TEXT_5,Cet escalier vers les profondeurs est condamné.
 DONJON_EVENEMENT_CASE_TEXT_6,Cet escalier remonte vers l'entrée.
 DONJON_EVENEMENT_CASE_TEXT_COFFRE_FERME,Un coffre fermé. Activez-le (%s) pour l'ouvrir.
-DONJON_EVENEMENT_CASE_TEXT_ENJAMBEZ_PRUDEMMENT,Vous enjambez prudemment la dalle piégée.
 DONJON_EVENEMENT_CASE_TEXT_ENTREE_DONJON,Entrée du donjon — vous pouvez sortir sur la carte et prendre la route.
 DONJON_EVENEMENT_CASE_TEXT_FLASH_LUMINEUX,Un flash lumineux vous transporte ailleurs !
 DONJON_EVENEMENT_CASE_TEXT_FRANCHISSEZ_LOURDE,Vous franchissez une lourde porte en bois.
@@ -553,6 +553,7 @@ PIEGE_ATTAQUE_TEXT_RATE,%s rate %s (%s : %s)
 PIEGE_DESAMORCER_TEXT_ACHARNE_MECANISME,%s s'acharne sur le mécanisme sans le comprendre.
 PIEGE_DESAMORCER_TEXT_DESAMORCE_MECANISME,%s désamorce le mécanisme : la dalle ne bougera plus.
 PIEGE_EFFETS_TEXT,Le piège
+PIEGE_REPERE_DEFENSE_TEXT,Repéré, le piège se déclenche : l'équipe se met en défense.
 POPUP_DU_COUP_MOT_CRITIQUE_TEXT,Critique
 POPUP_DU_COUP_MOT_TOUCHER_TEXT,Toucher
 SERRURE_CROCHETER_TEXT_FAIT_CEDER,%s fait céder la serrure.
@@ -578,3 +579,12 @@ VOYAGE_EVENEMENT_TEXT_SINON,  %s perd : %s.
 VOYAGE_EVENEMENT_TEXT_SUBIT_DEGATS,%s subit %d dégâts (%s)
 VOYAGE_GAIN_TEXT_CATALOGUE_CONNAIT,"  ⚠️ Le catalogue ne connaît pas l'objet « %s » — donnez l'identifiant de son fichier, ou son nom affiché, ou son chemin."
 VOYAGE_TIRER_EVENEMENT_DE_ROUTE_CALME_TEXT_REUSSIT_TEST,  %s réussit son test de %s (DD %d) : %s.
+DONJON_COPIER_JOURNAL_TEXT,Copier
+DONJON_COPIER_JOURNAL_TEXT_COPIE,Copié
+DONJON_COPIER_JOURNAL_TIP,Copier tout le journal dans le presse-papiers.
+DONJON_CHOIX_ACTEUR_CROCHETER_TITLE,Qui crochète la serrure ?
+DONJON_CHOIX_ACTEUR_ENFONCER_TITLE,Qui enfonce ?
+DONJON_CHOIX_ACTEUR_TEXT,Choisissez qui tente le geste :
+PIEGE_REPERE_TEXT,%s repère %s.
+PIEGE_REPERE_NOM_INCONNU_TEXT,un piège
+FOUILLE_INDICE_BUTIN_CACHE_TEXT,quelque chose sonne creux sous la surface...

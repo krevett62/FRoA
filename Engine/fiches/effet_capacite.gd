@@ -212,9 +212,9 @@ extends Resource
 ##   • la multiplication de SA formule (voir `formule_effective`) ;
 ##   • le NIVEAU de l'état qu'il pose lui-même (voir `statut_inflige`).
 ## À 0 (le défaut), l'effet SUIT CE QUE LA SOURCE QUI L'APPLIQUE ANNONCE : le niveau d'état de la capacité ou
-## de l'objet (`get_niveau_de_l_etat`), le `niveau_effet_utilisation` d'un placeable, le `niveau_effet` d'un
-## événement de voyage. Un piège n'a plus de niveau à lui — chaque effet porte le sien. Si personne n'annonce
-## rien, il part à la BASE (niveau 1) : 0 et 1 valent la base une fois.
+## de l'objet (`get_niveau_de_l_etat`), le `niveau_effet` d'un événement de voyage. Un piège et un placeable
+## n'ont plus de niveau à eux — chaque effet porte le sien. Si personne n'annonce rien, il part à la BASE
+## (niveau 1) : 0 et 1 valent la base une fois.
 @export var niveau_effet: int = 0
 
 ## La CUMULABILITÉ DE CET EFFET (voir GameConstants.Cumul) : quand deux sources touchent la MÊME valeur de

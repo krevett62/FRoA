@@ -88,53 +88,12 @@ static func get_cible_utilisation(case_donjon) -> GameConstants.Target:
 	return GameConstants.Target.ALL
 
 
-## L'état que l'usage inflige (vide = aucun).
-static func get_statut_utilisation(case_donjon) -> String:
+## La CAPACITÉ d100 de l'usage d'un placeable (un pouvoir du classeur qui porte son attaque et son effet),
+## ou null : le d20 l'ignore, et en d100 un placeable qui n'en déclare pas retombe sur ses
+## `effets_utilisation`. Voir `FichePlaceable.capacite_d100`.
+static func get_capacite_d100_utilisation(case_donjon) -> FicheCapacite:
 	var placeable := get_placeable(case_donjon)
-	if placeable != null:
-		return placeable.statut_utilisation
-	return ""
-
-
-## L'usage laisse-t-il une chance de l'éviter ?
-static func autorise_sauvegarde_utilisation(case_donjon) -> bool:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null:
-		return placeable.autorise_sauvegarde_utilisation
-	return false
-
-
-## La difficulté du jet de sauvegarde de l'usage.
-static func get_dd_sauvegarde_utilisation(case_donjon) -> int:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null:
-		return maxi(0, placeable.dd_sauvegarde_utilisation)
-	return 0
-
-
-## Le type de sauvegarde du d20 pour l'usage (AUCUNE = l'effet décide).
-static func get_type_sauvegarde_d20_utilisation(case_donjon) -> GameConstants.TypeSauvegarde:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null:
-		return placeable.save_type_d20_utilisation
-	return GameConstants.TypeSauvegarde.AUCUNE
-
-
-## La caractéristique de sauvegarde du d100 pour l'usage (NONE = l'effet décide).
-static func get_ability_d100_utilisation(case_donjon) -> GameConstants.Abilities:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null:
-		return placeable.save_ability_d100_utilisation
-	return GameConstants.Abilities.NONE
-
-
-## Le niveau d'effet de l'usage (une bénédiction plus forte, un venin plus concentré) : le même état du
-## catalogue, posé avec un niveau (voir FichePlaceable.niveau_effet_utilisation). 0 = aucun niveau.
-static func get_niveau_effet_utilisation(case_donjon) -> int:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null:
-		return maxi(0, placeable.niveau_effet_utilisation)
-	return 0
+	return placeable.capacite_d100 if placeable != null else null
 
 
 ## ==============================================================================
@@ -188,7 +147,9 @@ static func get_difficulte_d100(case_donjon) -> int:
 	return int(_champ(case_donjon, "difficulte_d100", ReglesCombat.DIFFICULTE_D100_DEFAUT))
 
 
-## Ce qu'on lit en arrivant dessus : le texte du placeable, sinon du piège, sinon de la case.
+## Ce qu'on lit quand le PIÈGE DE LA CASE se DÉCLENCHE : le texte du placeable, sinon celui du piège,
+## sinon celui de la case. Pour un message qui décrit la case elle-même (blocage, porte, nom d'usage) :
+## `get_message_de_la_case` — le texte du piège ne doit parler QUE quand le piège se déclenche.
 static func get_message(case_donjon) -> String:
 	var placeable := get_placeable(case_donjon)
 	if placeable != null and not placeable.text_message.strip_edges().is_empty():
@@ -196,6 +157,17 @@ static func get_message(case_donjon) -> String:
 	var fiche := get_piege(case_donjon)
 	if fiche != null and not fiche.text_message.strip_edges().is_empty():
 		return fiche.text_message
+	return str(_champ(case_donjon, "message", ""))
+
+
+## Ce qui DÉCRIT LA CASE ELLE-MÊME : son placeable (son `text_message`) ou son dictionnaire (son `message`),
+## JAMAIS le texte de son piège. C'est ce que lisent une case qui bloque le passage, une porte verrouillée ou
+## le nom d'une source d'usage : sans cela, un coffre piégé au `text_message` vide faisait dire à chaque
+## tentative d'avancer « Un dard surgit de la serrure » — le texte du piège — sans que le piège parte jamais.
+static func get_message_de_la_case(case_donjon) -> String:
+	var placeable := get_placeable(case_donjon)
+	if placeable != null and not placeable.text_message.strip_edges().is_empty():
+		return placeable.text_message
 	return str(_champ(case_donjon, "message", ""))
 
 

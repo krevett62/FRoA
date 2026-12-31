@@ -125,6 +125,12 @@ var quetes: Dictionary = {}
 ## par l'écran qui a provoqué le fait : l'écran du journal n'a qu'à le lire. Donnée de PARTIE, comme le
 ## progrès : il part avec la sauvegarde.
 var journal_des_quetes: Array[String] = []
+## LE JOURNAL DE L'EXPÉDITION EN COURS DANS UN DONJON (les lignes du panneau, voir Dungeon.journal_donjon) :
+## il vit ici pour SURVIVRE AU CHANGEMENT DE SCÈNE D'UN COMBAT. L'écran du donjon est détruit puis reconstruit
+## au retour du combat ; sans ce tableau partagé, il repartait vide et l'indice du check passif joué sur la case
+## du combat était perdu. Remis à zéro à la partie neuve, au chargement d'une sauvegarde, à l'entrée dans un
+## donjon et à la sortie — pas dans la sauvegarde : c'est un historique d'écran, pas une donnée de partie.
+var journal_donjon: Array[String] = []
 ## Quand on a tenté d'identifier chaque objet : un dictionnaire
 ## `clé de l'objet → minutes totales de la dernière tentative`, les minutes venant de
 ## `TempsJeu.get_minutes_totales()` — le même repère que les autels et les réassorts de boutique. On ne peut
@@ -132,10 +138,14 @@ var journal_des_quetes: Array[String] = []
 ## La clé est le FICHIER de l'objet (son modèle), pas l'exemplaire : deux potions identiques se reconnaissent
 ## ensemble, comme deux gobelins du même `.tres` partagent le savoir de leur espèce (voir Identification).
 var tentatives_identification: Dictionary = {}
-## Choses cachées déjà RÉVÉLÉES par une inspection (même format) : pièges repérés, passages
-## secrets trouvés. Un piège révélé ne se déclenche plus (on l'enjambe), un passage révélé se
-## traverse (voir Fouille et dungeon.gd).
+## Choses cachées déjà RÉVÉLÉES par une inspection (même format) : passages secrets trouvés et placeables
+## `is_hidden` révélés. Un passage révélé se traverse ; un placeable caché révélé devient visible et
+## utilisable (voir Fouille et dungeon.gd).
 var cases_revelees: Array[String] = []
+## PIÈGES REPÉRÉS par une inspection active (même format). Un piège repéré se déclenche quand même si on
+## marche dessus, mais l'équipe se met en posture de défense le temps de la résolution. État distinct de
+## `cases_revelees` : un placeable caché et piégé peut être révélé sans que son piège le soit, et l'inverse.
+var pieges_reveles: Array[String] = []
 ## Pièges DÉSAMORCÉS (même format) : le mécanisme est mort, la case est sûre pour de bon et la
 ## carte peut le dire. Voir Engine/combat/piege.gd (desamorcer) et dungeon.gd (l'action).
 var pieges_desamorces: Array[String] = []
@@ -614,6 +624,8 @@ func sortir_sur_la_carte() -> String:
 	equipe_active.statut = PartyData.Status.ACTIVE
 	definir_site_equipe(equipe_active, donjon)
 	site_actuel = donjon
+	# L'EXPÉDITION SOUS TERRE EST FINIE : son journal ne suivra pas sur la carte.
+	journal_donjon.clear()
 	sauvegarder_partie()
 	return GameConstants.WORLDMAP
 
@@ -787,6 +799,8 @@ func teleporter_equipe(equipe: PartyData, site: FicheSite) -> String:
 	if site.est_un_donjon():
 		equipe.dans_donjon = true
 		equipe.sur_la_carte = false
+		# NOUVELLE ENTRÉE DANS UN DONJON : le journal de l'expédition précédente ne s'affiche pas ici.
+		journal_donjon.clear()
 		sauvegarder_partie()
 		return GameConstants.DUNGEON_SCENE
 	# ET TOUT AUTRE LIEU LAISSE L'ÉQUIPE SUR LA CARTE, devant lui : c'est le cas du campement, et c'est
@@ -1553,6 +1567,7 @@ func _ecrire(cible: int, chemin: String, est_le_slot: bool) -> bool:
 	save.cases_explorees = cases_explorees
 	save.pieges_declenches = pieges_declenches
 	save.cases_revelees = cases_revelees
+	save.pieges_reveles = pieges_reveles
 	save.pieges_desamorces = pieges_desamorces
 	save.serrures_ouvertes = serrures_ouvertes
 	save.butins_caches_trouves = butins_caches_trouves
@@ -1635,6 +1650,9 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	# son dictionnaire vide) : la partie a tout à prendre, ce qui est son état d'origine.
 	quetes = save.quetes
 	journal_des_quetes = save.journal_des_quetes
+	# Le journal d'expédition de donjon est un historique d'écran, pas une donnée de sauvegarde :
+	# une partie rechargée repart avec un panneau neuf.
+	journal_donjon.clear()
 	# ET LES IDENTIFICATIONS D'OBJETS DÉJÀ TENTÉES, pour la même raison : sans elles, recharger sa partie
 	# redonnait un essai — le délai de 24 h ne tenait plus. Une sauvegarde d'avant ce champ n'en porte aucun :
 	# on peut alors tout tenter, ce qui est exactement la situation de cette partie-là.
@@ -1651,6 +1669,7 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	cases_explorees = save.cases_explorees
 	pieges_declenches = save.pieges_declenches
 	cases_revelees = save.cases_revelees
+	pieges_reveles = save.pieges_reveles
 	pieges_desamorces = save.pieges_desamorces
 	serrures_ouvertes = save.serrures_ouvertes
 	butins_caches_trouves = save.butins_caches_trouves
@@ -1727,6 +1746,7 @@ func reinitialiser_partie() -> void:
 	cases_explorees.clear()
 	pieges_declenches.clear()
 	cases_revelees.clear()
+	pieges_reveles.clear()
 	pieges_desamorces.clear()
 	serrures_ouvertes.clear()
 	butins_caches_trouves.clear()
@@ -1750,6 +1770,7 @@ func reinitialiser_partie() -> void:
 	quetes.clear()
 	# ET CE QU'ELLES ONT RACONTÉ : une partie neuve n'a rien vécu, donc son journal est vide.
 	journal_des_quetes.clear()
+	journal_donjon.clear()
 	# ET LES QUÊTES MONTÉES À LA VOLÉE AUSSI (voir Quetes.reinitialiser_la_session) : elles ne sont pas au
 	# dossier, c'est donc la SESSION qui les porte — sans quoi une partie neuve se les verrait offrir PARTOUT
 	# (une quête sans donneur s'offre à tous les lieux, voir Quetes.get_propositions).

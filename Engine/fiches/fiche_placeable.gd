@@ -1,13 +1,6 @@
-@tool
 class_name FichePlaceable
 extends Resource
 
-
-## Menu de `statut_utilisation`, calculé depuis le catalogue : la fiche est `@tool` pour que
-## l'inspecteur construise son instance et appelle cette fonction (voir `MenusDeLInspecteur`).
-func _validate_property(propriete: Dictionary) -> void:
-	if str(propriete.get("name", "")) == "statut_utilisation":
-		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 ## Un placeable : tout ce qui peut se trouver sur une case du donjon — un coffre, un autel, une
 ## statue, un levier, une dalle, une porte (voir `CodesDonjon`).
@@ -15,7 +8,8 @@ func _validate_property(propriete: Dictionary) -> void:
 ##     `is_hidden` / `seuil_detection` pour ce qui reste invisible avant d'être trouvé ;
 ##   • ce qu'il contient : le bloc de butin de `FicheEntite`, mêmes champs et mêmes règles ;
 ##   • ce qu'il fait : `trap`, une `FichePiege` — tout le piège vit dans SA fiche (détection, désamorçage,
-##     sauvegarde, indice, seuil passif), le placeable ne recopie rien.
+##     sauvegarde, indice, seuil passif), le placeable ne recopie rien ; et son `usage` (effets d20 et
+##     capacité d100), qui vit lui aussi dans chaque `EffetCapacite` / `FicheCapacite`.
 ##
 ## La définition est ici, l'état dans `GameState` (coffres_ouverts, pieges_declenches,
 ## serrures_ouvertes) : voir `FicheBoutique`, `FicheTresor`.
@@ -72,22 +66,30 @@ func _validate_property(propriete: Dictionary) -> void:
 ## La difficulté pour le repérer en fouille ACTIVE (l'INVESTIGATION) — 0 = en évidence, donc rien à cacher
 ## (la valeur ne sert qu'avec `is_hidden`).
 @export var seuil_detection: int = 0
-## Le SEUIL du CHECK PASSIF d'un placeable `is_hidden` : la PERCEPTION de l'équipe (10 + modificateur + bonus
-## en d20) doit l'atteindre en arrivant à proximité pour que le groupe remarque un INDICE (`indice`), sans
-## rien révéler et sans bouton (`dungeon.gd::_check_passif`). 10 = le défaut, la perception passive d'un
-## personnage sans bonus. Un placeable FERMÉ (un coffre pas encore ouvert) garde son indice pour le moment
-## où on l'OUVRE.
+## Le SEUIL du CHECK PASSIF de la CHOSE CACHÉE (`is_hidden`) : la PERCEPTION de l'équipe (10 + modificateur +
+## bonus en d20) doit l'atteindre en arrivant à proximité pour que le groupe remarque un INDICE (`indice`),
+## sans rien révéler et sans bouton (`dungeon.gd::_check_passif`). 10 = le défaut, la perception passive d'un
+## personnage sans bonus. Ce seuil ne sert QU'À la chose cachée : le butin caché a le sien
+## (`seuil_passif_cache`, groupe « Butin caché »).
 @export var seuil_passif: int = 10
 ## EN d100 : la chance de base (%) et la difficulté qui la réduit, pour TOUS les tests de compétence que ce
-## placeable porte (détection, serrure, solidité, butin caché).
+## placeable porte (détection, serrure, solidité, indice passif du butin caché).
 ## Formule : seuil = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95) (voir ReglesD100).
 @export var cible_d100: int = 60
 ## La difficulté d100 retirée au seuil (0 = aucune). Voir `cible_d100`.
 @export var difficulte_d100: int = 0
-## Ce que le groupe remarque sans rien révéler.
+## Ce que le groupe remarque sans rien révéler, quand le check passif de la chose cachée passe : le placeable
+## `is_hidden` lui-même. Vide = un texte par défaut (`FOUILLE_INDICE_TEXTE_TEXT_3`).
 @export_multiline var indice: String = ""
-## Ce que l'inspection réussie apprend, et ce qui s'affiche quand le placeable est révélé.
+## Ce que l'inspection réussie de la chose cachée apprend : le message affiché quand le placeable
+## `is_hidden` est révélé. Vide = un texte par défaut (`FOUILLE_DESCRIPTION_TEXT_DECOUVREZ_QUELQUE`).
 @export_multiline var description_cachee: String = ""
+## Vrai = le jet de DÉTECTION ACTIVE de cette chose cachée découvre AUSSI le butin caché du placeable (sans
+## attendre qu'il soit utilisé/ouvert, et sans jet de `dd_fouille` séparé). Pour un placeable qui n'est pas
+## utilisable comme un coffre mais qui cache simplement un butin dans un endroit : on remplit cette section
+## et on découvre le butin sur cette fouille. Le d100 de ce test est celui de la chose cachée
+## (`cible_d100` / `difficulte_d100`). Sans effet si `is_hidden` est faux.
+@export var decouvre_le_butin_cache_aussi: bool = false
 
 @export_group("Serrure")
 ## Difficulté pour crocheter ce placeable (une porte fermée, un coffre à clé). 0 = pas de serrure.
@@ -111,38 +113,27 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var trap: FichePiege = null
 
 @export_group("Usage")
-## Ce que le placeable fait quand on l'active — un autel qu'on prie, une statue qu'on touche : des
-## `EffetCapacite`, le vocabulaire des POUVOIRS (dégâts, soins, exécution), avec la sauvegarde propre
-## à chaque effet. Vide = le placeable ne fait que ce que sa serrure, son piège et son butin disent
+## Ce que le placeable FAIT quand on l'active — un autel qu'on prie, une statue qu'on touche : des
+## `EffetCapacite`, le vocabulaire des POUVOIRS (dégâts, soins, exécution). Chaque effet porte TOUT ce
+## qui le concerne : sa formule, SA sauvegarde (`sauvegarde` / `stat_dd`, `si_reussite`, et sa
+## difficulté `dd_fixe`), LES états qu'il pose (`statuts_infliges`) et SON niveau (`niveau_effet`).
+## La fiche ne recopie RIEN de tout cela (plus de statut, de sauvegarde ni de niveau au niveau du
+## placeable). Vide = le placeable ne fait que ce que sa serrure, son piège et son butin disent
 ## (voir `Usage.utiliser`).
 ## `Usage` ne retient rien : la fiche peut borner la répétition (`usage_unique` /
 ## `usage_delai_minutes`) et l'écran retient l'heure du dernier usage dans
 ## `GameState.usages_placeables` (voir `Usage.est_disponible`).
 @export var effets_utilisation: Array[EffetCapacite] = []
+## EN d100 SEULEMENT : la CAPACITÉ DU CLASSEUR qui porte l'ATTAQUE ET L'EFFET de l'usage — un pouvoir / sort
+## comme ceux des monstres (`parametres_d100` : jet de touche, seuil, dégâts, élément, état, second jet — et
+## ses `effets`). Le placeable la résout COMME UN POUVOIR (`ActionsDeCombat.lancer_une_capacite`), avec une
+## source neutre : aucune caractéristique ne s'y ajoute, seules les colonnes de la capacité comptent. Le d20
+## l'ignore (il a ses `effets_utilisation`). Vide = en d100 aussi le placeable retombe sur ses
+## `effets_utilisation`.
+@export var capacite_d100: FicheCapacite = null
 ## Qui l'usage prend : `ALL` (toute la troupe — le défaut, comme un piège de case), ou UN membre au
 ## hasard. Voir `GameConstants.Target`.
 @export var cible_utilisation: GameConstants.Target = GameConstants.Target.ALL
-## L'état que l'usage inflige (un identifiant du catalogue `Statuts` : « benediction », « poison »…).
-## Vide = aucun. Il porte la durée et la force de son PREMIER effet, comme l'état d'un piège.
-##
-## Le menu se choisit dans la liste du catalogue, demandée à `Statuts.get_ids_des_fichiers()` dans
-## `_validate_property` (voir `MenusDeLInspecteur`).
-@export var statut_utilisation: String = ""
-## Ces quatre champs sont ceux du piège : une SOURCE qui ne dit rien laisse l'effet décider, et
-## `0` / `AUCUNE` / `NONE` veut dire « je ne dis rien ».
-@export var autorise_sauvegarde_utilisation: bool = false
-## La difficulté du jet de sauvegarde de l'USAGE (0 = « je ne dis rien », l'effet décide).
-@export var dd_sauvegarde_utilisation: int = 0
-## Le type de sauvegarde du d20 pour l'usage (`AUCUNE` = l'effet décide).
-@export var save_type_d20_utilisation: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
-## Le pendant d100 des deux champs ci-dessus (`NONE` = l'effet décide).
-@export var save_ability_d100_utilisation: GameConstants.Abilities = GameConstants.Abilities.NONE
-## Le niveau d'effet de l'usage, pendant de celui d'une capacité (voir `EffetCapacite.niveau_effet`) : le même
-## état du catalogue, posé avec un niveau (une bénédiction plus forte, une malédiction qui pèse
-## double).
-## 0 veut dire « je ne dis rien » : c'est la valeur de tout l'existant.
-## C'est `FicheEntite.appliquer_statut` qui lit le niveau ; cette fiche ne fait que le transmettre.
-@export var niveau_effet_utilisation: int = 0
 ## Combien de fois on peut l'activer — deux champs, le premier l'emporte :
 ##  • `usage_unique` : UNE SEULE FOIS pour toute la partie — un autel prié reste prié ;
 ##  • `usage_delai_minutes` : on peut y revenir, mais pas avant ce délai, en minutes de JEU (un autel
@@ -174,14 +165,29 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var table_de_tresor: Array[Dictionary] = []
 
 @export_group("Butin caché")
-## Le butin supplémentaire : celui qu'une FOUILLE peut encore trouver, une fois le placeable ouvert
-## ou examiné — un double fond, une bourse sous la dalle.
-## Ce sont les MÊMES cinq champs que le bloc ci-dessus et les mêmes règles (voir `Butin`) : le
+## Le butin supplémentaire : celui qu'une FOUILLE peut encore trouver, une fois le placeable UTILISÉ ou
+## OUVERT — un double fond, une bourse sous la dalle. Il a son PROPRE couple indice passif / texte de découverte
+## / seuil passif (`texte_indice` / `texte_decouvert` / `seuil_passif_cache`) : rien n'est emprunté au groupe
+## « Chose cachée ». Le jet passif n'a lieu qu'après usage / ouverture, et la fouille active non plus.
+## Cas particulier : un placeable `is_hidden` avec `decouvre_le_butin_cache_aussi` (groupe « Chose cachée »)
+## réunit la découverte du butin sur le jet de la chose cachée, sans usage ni `dd_fouille` séparé.
+## Ce sont les MÊMES cinq champs de contenu que le bloc ci-dessus et les mêmes règles (voir `Butin`) : le
 ## spécifique prime par bloc, l'or se lit par champ, une entrée peut être « toujours » donnée.
-## `dd_fouille` à 0 = il n'y a rien de caché (le défaut) : c'est lui qui décide si ce bloc existe.
+## `dd_fouille` à 0 = il n'y a rien de caché (le défaut), SAUF le cas `decouvre_le_butin_cache_aussi` avec
+## `is_hidden` : le seuil de fouille actif est alors remplacé par le jet de détection de la chose cachée.
 ## `table_de_tresor_cache` a exactement la forme de `table_de_tresor` (voir le groupe « Butin ») :
 ##    `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`.
 @export var dd_fouille: int = 0
+## Le SEUIL du CHECK PASSIF du butin caché : la PERCEPTION de l'équipe doit l'atteindre pour que le groupe
+## remarque un indice (`texte_indice`). Le jet n'a lieu qu'une fois le placeable utilisé ou ouvert, et tant que
+## la cache n'est pas trouvée. 10 = le défaut.
+@export var seuil_passif_cache: int = 10
+## Ce que le groupe remarque au check passif du butin caché, sans rien révéler. Vide = un texte par défaut
+## (`FOUILLE_INDICE_BUTIN_CACHE_TEXT`).
+@export_multiline var texte_indice: String = ""
+## Ce que raconte la découverte du butin caché, quand la fouille (ou le jet de chose cachée réuni) le trouve.
+## Vide = la phrase par défaut (`FOUILLE_BUTIN_CACHE_TEXT`).
+@export_multiline var texte_decouvert: String = ""
 ## L'or du butin CACHÉ, celui qu'une fouille peut encore trouver (voir le groupe ci-dessus).
 @export var goldvalue_cache: String = ""
 ## La table de trésor partagée du butin caché.
@@ -246,7 +252,7 @@ func est_forcable() -> bool:
 ## A-t-il quelque chose à faire quand on l'active ? (Sinon l'écran n'a rien à proposer, et l'activer
 ## ne raconte rien.)
 func a_un_usage() -> bool:
-	return not effets_utilisation.is_empty() or not statut_utilisation.strip_edges().is_empty()
+	return not effets_utilisation.is_empty() or capacite_d100 != null
 
 
 ## ==============================================================================
@@ -312,10 +318,11 @@ func a_un_tresor() -> bool:
 ## CE QU'IL CACHE ENCORE : SON BUTIN DE FOUILLE (voir le groupe « Butin caché »)
 ## ==============================================================================
 
-## Ce placeable cache-t-il quelque chose ? Il faut un `dd_fouille` ET un bloc qui dise quelque chose :
-## une cache vide ne mérite pas une fouille.
+## Ce placeable cache-t-il quelque chose ? Il faut un `dd_fouille` (ou le cas réuni
+## `is_hidden` + `decouvre_le_butin_cache_aussi`) ET un bloc qui dise quelque chose : une cache vide ne
+## mérite pas une fouille.
 func a_un_butin_cache() -> bool:
-	if dd_fouille <= 0:
+	if dd_fouille <= 0 and not (is_hidden and decouvre_le_butin_cache_aussi):
 		return false
 	if not get_or_effectif_cache().strip_edges().is_empty():
 		return true

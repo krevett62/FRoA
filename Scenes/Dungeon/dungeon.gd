@@ -38,6 +38,7 @@ const COULEUR_OR_FLECHE := Color(0.88, 0.72, 0.36)
 ## l'étage.
 @onready var journal: Label = find_child("JournalDonjon", true, false)
 @onready var defilement_journal: ScrollContainer = find_child("DefilementJournal", true, false)
+@onready var btn_copier_journal: Button = find_child("BtnCopierJournal", true, false)
 @onready var btn_fouiller: Button = find_child("BtnFouiller", true, false)
 ## LE MENU « AUTRES ACTIONS » : un seul bouton dans la colonne, et les trois gestes (désamorcer, crocheter,
 ## enfoncer) rangés dessous, dans `MenuAutresActions` (voir `_basculer_le_menu_autres_actions`). Les trois
@@ -90,11 +91,28 @@ var popup_quitter_carte: ConfirmationDialog
 ## fenêtre construite à la demande, une par ouverture, pour que les boutons soient toujours ceux de la case
 ## foulée. Sa présence bloque le déplacement, comme la question de sortie automatique.
 var popup_choix_destination: AcceptDialog
+## Le choix d'un membre pour un geste (crocheter, enfoncer) : une fenêtre construite à la demande, un
+## bouton par membre vivant. Vide / invisible quand rien n'attend de réponse.
+var popup_choix_acteur: AcceptDialog = null
 #var coffres_ouverts: Array[String] = [] # Format "id_etage:x,y"
 #var boss_vaincus: Array[String] = []
 
 
 func _ready() -> void:
+	# LE JOURNAL EST CELUI DE L'EXPÉDITION (`GameState.journal_donjon`) : il survit au retour d'un combat, où
+	# cette scène est entièrement reconstruite. Le prendre AVANT tout `_message` de chargement.
+	journal_donjon = GameState.journal_donjon
+	if btn_copier_journal != null:
+		btn_copier_journal.text = Traduction.texte("DONJON_COPIER_JOURNAL_TEXT")
+		btn_copier_journal.tooltip_text = Traduction.texte("DONJON_COPIER_JOURNAL_TIP")
+		btn_copier_journal.pressed.connect(_copier_le_journal)
+	if defilement_journal != null:
+		defilement_journal.mouse_filter = Control.MOUSE_FILTER_STOP
+		var barre := defilement_journal.get_v_scroll_bar()
+		if not barre.changed.is_connected(_sur_barre_du_journal_changee):
+			barre.changed.connect(_sur_barre_du_journal_changee)
+	if journal != null and not journal.resized.is_connected(_sur_journal_redimensionne):
+		journal.resized.connect(_sur_journal_redimensionne)
 	if btn_sortir != null:
 		btn_sortir.visible = true
 		btn_sortir.text = Traduction.texte("DONJON_SORTIR_TEXT_2")
@@ -170,6 +188,7 @@ func _ready() -> void:
 	else:
 		# L'étage n'est plus construit dans le code : il vient du SITE (voir ci-dessous).
 		_charger_l_etage_du_site()
+	_afficher_journal()
 
 
 ## Ouvre le premier étage déclaré par le site où l'équipe se trouve (voir FicheSite.levels) : c'est le SITE qui
@@ -312,8 +331,9 @@ func _ouvrir_le_journal() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if etage_actuel == null:
 		return
-	# La question de sortie automatique ou un choix de destination ouvert, aucune touche ne fait marcher l'équipe.
-	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
+	# La question de sortie automatique, un choix de destination ou un choix d'acteur ouvert : aucune touche
+	# ne fait marcher l'équipe.
+	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert() or _choix_d_acteur_ouvert():
 		return
 	# LE CAMP ouvert est modal : Échap le referme (MenuCamp le fait aussi de son côté), et rien d'autre ne
 	# passe — ni une touche, ni une flèche.
@@ -512,7 +532,7 @@ func _style_de_fleche(fond: Color, contour: Color) -> StyleBoxFlat:
 func _peut_diriger_le_groupe() -> bool:
 	if etage_actuel == null:
 		return false
-	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
+	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert() or _choix_d_acteur_ouvert():
 		return false
 	if menu_camp != null and menu_camp.visible:
 		return false
@@ -555,8 +575,8 @@ func _tourner(sens: int) -> void:
 
 
 func _deplacer(sens: int) -> void:
-	# La question de sortie automatique ou un choix de destination ouvert, on ne fait pas un pas de plus.
-	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
+	# La question de sortie automatique, un choix de destination ou un choix d'acteur ouvert : pas un pas de plus.
+	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert() or _choix_d_acteur_ouvert():
 		return
 	# IMMOBILISÉ PAR SA CHARGE : pas un pas de plus ; le message dit quoi faire (jeter).
 	var bloque := _membre_immobilise()
@@ -594,7 +614,15 @@ func _deplacer(sens: int) -> void:
 	# (coffres_ouverts), une herse ou une serrure cédée (serrures_ouvertes). Une fois ouvert, on passe.
 	if _placeable_bloque_le_passage(cible):
 		var evt_bloque: Dictionary = etage_actuel.evenements_cases.get(cible, {})
-		var message_blocage := CaseDonjon.get_message(evt_bloque)
+		var message_blocage := ""
+		if _placeable_cache_non_revele(cible):
+			# Un placeable CACHÉ (`is_hidden`) que la Fouille n'a pas encore révélé ne se trahit pas : ni son
+			# nom, ni son verrou, ni le texte de son piège. Il barre le passage, c'est tout.
+			message_blocage = Traduction.texte("DONJON_DEPLACER_TEXT_OBSTACLE_CACHE")
+		else:
+			# Le message de la CASE, jamais celui de son PIÈGE : un dard ne surgit pas d'une serrure parce
+			# qu'un coffre fermé bloque le passage (voir CaseDonjon.get_message_de_la_case).
+			message_blocage = CaseDonjon.get_message_de_la_case(evt_bloque)
 		if message_blocage.strip_edges().is_empty():
 			if CodesDonjon.est_de_famille(code_cible, CodesDonjon.COFFRE):
 				message_blocage = Traduction.texte("DONJON_EVENEMENT_CASE_TEXT_COFFRE_FERME") % \
@@ -614,7 +642,8 @@ func _deplacer(sens: int) -> void:
 ## CE QU'UN PAS FAIT À L'ARRIVÉE SUR UNE CASE : le son de la porte si le geste la franchit, le compteur de
 ## pas, le temps (DonjonEtage.minutes_par_pas) et la fatigue (c'est ce qui fait tomber la nuit sous terre et
 ## use l'équipe qui marche), la sauvegarde de la position, la révélation autour, la vue et son animation de
-## pas, les messages d'aubes / de fatigue, l'événement de la case, les autres équipes et le check passif.
+## pas, les messages d'aubes / de fatigue, le check passif (sauf sur un piège qui va se déclencher, et AVANT
+## l'événement pour qu'un combat ne l'efface pas), l'événement de la case et les autres équipes.
 ## Un seul endroit pour la MARCHE (`_deplacer`) et pour le FRANCHISSEMENT d'une porte par le geste
 ## (`_franchir_la_porte`).
 func _apres_le_pas(
@@ -641,11 +670,24 @@ func _apres_le_pas(
 	elif GameState.get_nom_fatigue_equipe() != fatigue_avant:
 		var palier: PalierFatigue = GameState.get_palier_fatigue_equipe()
 		_message(Traduction.texte("PARTIE_REGION_TEXT_FATIGUE") % [palier.nom, palier.description])
+	# UN PIÈGE QUI VA SE DÉCLENCHER SUR CE PAS : son jet passif ne doit pas être rejoué (et réussir) APRÈS
+	# coup, alors que le piège vient de parler. On le note AVANT l'événement de case.
+	var piege_sur_le_pas := _un_piege_va_se_declencher(pos_joueur)
+	# LE CHECK PASSIF PASSE AVANT L'ÉVÉNEMENT DE CASE : si la case déclenche un combat (rencontre aléatoire,
+	# gardien), l'indice est déjà écrit dans le journal de l'expédition, qui survit au changement de scène
+	# (voir GameState.journal_donjon).
+	var pos_avant_evenement := pos_joueur
+	var etage_avant_evenement := etage_actuel
+	if not piege_sur_le_pas:
+		_actualiser_indice()
 	_verifier_evenement_case(code_cible)
 	# UNE AUTRE ÉQUIPE SUR CETTE CASE ? On le dit (voir `_annoncer_les_equipes_ici`) : même règle que la taverne.
 	_annoncer_les_equipes_ici()
-	# Le CHECK PASSIF : un indice éventuel, jamais une révélation (voir Engine/fouille.gd).
-	_actualiser_indice()
+	# Si l'événement a DÉPLACÉ l'équipe (téléporteur, escalier, monte-charge), le check passif se refait à la
+	# nouvelle case — comme avant. `_signaler_l_indice` évite de redire un indice déjà donné.
+	if not piege_sur_le_pas and (pos_joueur != pos_avant_evenement or etage_actuel != etage_avant_evenement):
+		_actualiser_indice()
+
 
 func _reveler_autour_joueur() -> void:
 	if etage_actuel == null:
@@ -697,11 +739,45 @@ func _declencher_piege(evt: Dictionary, coord: Vector2i, declencheur: FicheEntit
 	Son.jouer_le_son_de_piege(CaseDonjon.get_placeable(evt), CaseDonjon.get_piege(evt))
 	# Le SYSTÈME de règles part avec l'appel : c'est lui qui juge les sauvegardes des effets d'un piège en ressource
 	# (voir Piege.appliquer_les_effets).
-	for ligne in Piege.declencher(evt, membres, regles, declencheur):
+	# Un piège REPÉRÉ se déclenche quand même ; l'équipe se met simplement en posture de défense le temps
+	# de la résolution (voir `Piege.declencher`, son dernier paramètre).
+	for ligne in Piege.declencher(evt, membres, regles, declencheur, _est_piege_revele(coord)):
 		_message(ligne)
 	_actualiser_bandeau_equipe()
 	# Le piège a parlé : l'indice du check passif n'a plus rien à apprendre, et pourra se redire plus tard.
 	dernier_indice = ""
+
+
+## Le piège de cette case attend-il le PAS du joueur ? Oui pour une case « PIEGE » (ancien dictionnaire
+## ou `FichePiege`) et pour un placeable AU SOL qui ne porte que son piège — une dalle, une lame cachée.
+## Non pour un coffre, une porte ou un placeable à USAGE (autel, levier) : leur piège se déclenche au
+## GESTE (`_declencher_le_piege_du_placeable`, à l'ouverture ou à l'usage), jamais en marchant dessus.
+func _est_un_piege_sous_le_pas(evt: Dictionary) -> bool:
+	if evt.get("type") == "PIEGE":
+		return true
+	if CaseDonjon.get_piege(evt) == null:
+		return false
+	var placeable := CaseDonjon.get_placeable(evt)
+	if placeable == null:
+		return true
+	if placeable.a_un_usage():
+		return false
+	var code := etage_actuel.get_code_case(pos_joueur)
+	if _est_une_porte(code) or CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
+		return false
+	return true
+
+
+## Un piège ARMÉ est-il sur la case COURANTE et va-t-il partir au pas qui vient ? Sert au check passif :
+## un piège qui se déclenche a parlé, son indice passif n'a plus lieu d'être jeté sur ce même pas.
+func _un_piege_va_se_declencher(coord: Vector2i) -> bool:
+	if coord != pos_joueur:
+		return false
+	var evt := _evenement(coord)
+	if not _est_un_piege_sous_le_pas(evt):
+		return false
+	var cle := _cle_de_case(coord)
+	return not cle in GameState.pieges_desamorces and not cle in GameState.pieges_declenches
 
 
 func _verifier_evenement_case(code: String) -> void:
@@ -719,11 +795,12 @@ func _verifier_evenement_case(code: String) -> void:
 	elif evt.get("type") == "TEXTE":
 		_message(evt.get("message", ""))
 		return
-	elif evt.get("type") == "PIEGE":
-		# Un piège REPÉRÉ par une inspection ne surprend plus : on l'enjambe.
-		if _est_revele(pos_joueur):
-			_message(Traduction.texte("DONJON_EVENEMENT_CASE_TEXT_ENJAMBEZ_PRUDEMMENT"))
+	elif _est_un_piege_sous_le_pas(evt):
+		# Un piège DÉSAMORCÉ ne parle plus du tout : on passe dessus comme sur une case ordinaire.
+		if _cle_de_case(pos_joueur) in GameState.pieges_desamorces:
 			return
+		# Un piège REPÉRÉ se déclenche aussi ; l'équipe se met alors en posture de défense le temps du
+		# déclenchement (voir `_declencher_piege` / `Piege.declencher`).
 		_declencher_piege(evt, pos_joueur)
 		return
 
@@ -888,6 +965,70 @@ func _choix_de_destination_ouvert() -> bool:
 		and popup_choix_destination.visible
 
 
+## ==============================================================================
+## LE CHOIX D'UN ACTEUR POUR UN GESTE (crocheter, enfoncer)
+## ==============================================================================
+## Un seul membre vivant : il s'y colle tout de suite, sans fenêtre. Plusieurs : une fenêtre modale, un
+## bouton par membre (même forme que le choix d'une destination). C'est l'acteur choisi qui tente le geste
+## et, si un piège à cible unique part, c'est LUI qui l'encaisse (voir `Piege.get_cibles`).
+func _membres_vivants(membres: Array[FicheEntite]) -> Array[FicheEntite]:
+	var vivants: Array[FicheEntite] = []
+	for membre in membres:
+		if membre != null and membre.est_vivant():
+			vivants.append(membre)
+	return vivants
+
+
+func _demander_un_acteur(
+	titre: String, question: String, membres: Array[FicheEntite], au_choix: Callable
+) -> void:
+	if membres.is_empty():
+		return
+	if membres.size() == 1:
+		if au_choix.is_valid():
+			au_choix.call(membres[0])
+		return
+	_fermer_le_choix_d_acteur()
+	var dialogue := AcceptDialog.new()
+	dialogue.name = "ChoixActeur"
+	dialogue.title = titre
+	dialogue.dialog_text = question
+	dialogue.ok_button_text = Traduction.texte("COMMON_RENONCER_TEXT")
+	dialogue.always_on_top = true
+	dialogue.exclusive = true
+	for membre in membres:
+		var bouton := dialogue.add_button(membre.nom, false, "")
+		bouton.pressed.connect(_choisir_un_acteur.bind(dialogue, membre, au_choix))
+	dialogue.confirmed.connect(_fermer_le_choix_d_acteur.bind(dialogue))
+	dialogue.close_requested.connect(_fermer_le_choix_d_acteur.bind(dialogue))
+	add_child(dialogue)
+	popup_choix_acteur = dialogue
+	dialogue.popup_centered()
+
+
+func _choisir_un_acteur(dialogue: AcceptDialog, membre: FicheEntite, au_choix: Callable) -> void:
+	_fermer_le_choix_d_acteur(dialogue)
+	if au_choix.is_valid():
+		au_choix.call(membre)
+
+
+func _fermer_le_choix_d_acteur(dialogue: AcceptDialog = null) -> void:
+	var cible := dialogue if dialogue != null else popup_choix_acteur
+	if cible == null or not is_instance_valid(cible) or cible.is_queued_for_deletion():
+		return
+	if popup_choix_acteur == cible:
+		popup_choix_acteur = null
+	if cible.visible:
+		cible.hide()
+	cible.queue_free()
+
+
+func _choix_d_acteur_ouvert() -> bool:
+	return popup_choix_acteur != null \
+		and is_instance_valid(popup_choix_acteur) \
+		and popup_choix_acteur.visible
+
+
 ## Le tirage de rencontre, sur le compteur des pas : plus on s'attarde sous terre (marcher, mais aussi fouiller),
 ## plus on risque de croiser quelque chose.
 func _tenter_rencontre() -> void:
@@ -905,8 +1046,9 @@ func _tenter_rencontre() -> void:
 ## Deux vitesses :
 ##   - le CHECK PASSIF, à chaque pas, ne donne qu'un INDICE (écrit seulement quand il change — voir
 ##     `_signaler_l_indice`) ;
-##   - l'INSPECTION, sur le bouton « Fouiller » (ou la touche F), RÉVÈLE : le piège est repéré (on l'enjambe
-##     ensuite), le passage secret s'ouvre (on le traverse).
+##   - l'INSPECTION, sur le bouton « Fouiller » (ou la touche F), RÉVÈLE : le piège est repéré (il se
+##     déclenche quand même si on marche dessus, mais l'équipe se met en défense ; désamorcer est le seul
+##     moyen de l'éteindre pour de bon), le passage secret s'ouvre (on le traverse).
 ##
 ## Elle regarde la case où l'on se tient, celle que l'on regarde, ET — pour la fouille seule — celle d'après, tant
 ## que la vue n'est pas bouchée (voir `_cases_a_fouiller`).
@@ -935,9 +1077,24 @@ func _objet_cache(coord: Vector2i) -> Dictionary:
 	return evt if Fouille.est_cache(evt) else {}
 
 
-## Vrai si la chose de cette case a déjà été révélée par une inspection.
+## Vrai si la chose CACHÉE de cette case (passage secret, placeable `is_hidden`) a déjà été révélée par une
+## inspection. Les pièges ont leur propre état (`_est_piege_revele`) : un placeable caché et piégé peut être
+## révélé sans que son piège le soit, et l'inverse.
 func _est_revele(coord: Vector2i) -> bool:
 	return _cle_de_case(coord) in GameState.cases_revelees
+
+
+## Vrai si le PIÈGE de cette case a été repéré par une inspection active (voir `GameState.pieges_reveles`).
+func _est_piege_revele(coord: Vector2i) -> bool:
+	return _cle_de_case(coord) in GameState.pieges_reveles
+
+
+## Vrai si la case porte un placeable `is_hidden` que la Fouille n'a pas encore révélé : l'équipe ne doit
+## ni le voir dans ses gestes ni apprendre son nom avant de l'avoir trouvé. Il peut toujours barrer le
+## passage (`bloque_le_passage`), mais sans se trahir (voir `_deplacer`).
+func _placeable_cache_non_revele(coord: Vector2i) -> bool:
+	var placeable := CaseDonjon.get_placeable(_evenement(coord))
+	return placeable != null and placeable.is_hidden and not _est_revele(coord)
 
 
 ## Les cases sur lesquelles les gestes de l'équipe agissent : celle où l'on se tient, et celle que l'on regarde.
@@ -1040,7 +1197,9 @@ func _porte_verrouillee(coord: Vector2i) -> bool:
 ## Le mot d'une PORTE VERROUILLÉE : celui du placeable (`text_message`), sinon celui de la case, sinon la
 ## phrase des règles (« Cette porte est solidement verrouillée. »).
 func _message_de_la_porte_verrouillee(coord: Vector2i) -> String:
-	var message := CaseDonjon.get_message(_evenement(coord))
+	# Le message de la PORTE (son placeable ou sa case), JAMAIS celui de son piège : un dard ne surgit pas
+	# d'une serrure parce qu'on a poussé une porte encore verrouillée.
+	var message := CaseDonjon.get_message_de_la_case(_evenement(coord))
 	if message.strip_edges().is_empty():
 		message = Traduction.texte("DONJON_DEPLACER_TEXT_PORTE_SOLIDEMENT")
 	return message
@@ -1073,14 +1232,14 @@ func _franchir_la_porte(coord: Vector2i) -> void:
 ## l'OUVRE ou qu'on l'UTILISE, jamais avant — le verrou est contrôlé par l'appelant avant d'arriver ici, et
 ## `_declencher_piege` tient la mémoire (`pieges_declenches`, `pieges_desamorces`). Rend vrai si le piège a
 ## parlé ce coup-ci.
-func _declencher_le_piege_du_placeable(coord: Vector2i) -> bool:
+func _declencher_le_piege_du_placeable(coord: Vector2i, declencheur: FicheEntite = null) -> bool:
 	var evt := _evenement(coord)
 	if CaseDonjon.get_piege(evt) == null:
 		return false
 	var cle := _cle_de_case(coord)
 	if cle in GameState.pieges_declenches or cle in GameState.pieges_desamorces:
 		return false
-	_declencher_piege(evt, coord)
+	_declencher_piege(evt, coord, declencheur)
 	return true
 
 
@@ -1104,64 +1263,100 @@ func _check_passif() -> String:
 	if membres.is_empty():
 		return ""
 	for coord in _cases_a_portee():
-		if _est_revele(coord):
-			continue
+		# Chaque chose cachée a SON état de révélation : appeler `_indice_de_la_case` même sur une case déjà
+		# révélée laisse le piège non repéré parler, ou l'inverse (voir `_indice_de_la_case`).
 		var phrase := _indice_de_la_case(coord, membres)
 		if not phrase.is_empty():
 			return phrase
+		# Le BUTIN CACHÉ se remarque même sur une case déjà révélée (un coffre ouvert par exemple) : il a sa
+		# propre condition de disponibilité (voir `_indice_du_butin_cache`).
+		var phrase_du_butin := _indice_du_butin_cache(coord, membres)
+		if not phrase_du_butin.is_empty():
+			return phrase_du_butin
 	return ""
 
 
 ## L'INDICE passif d'une case (voir `Fouille.indice` : la PERCEPTION contre le `seuil_passif` de la chose).
 ## DEUX choses indépendantes peuvent le donner, et le PIÈGE parle en premier :
-##   1. le PIÈGE de la case (sa `FichePiege.indice`, ou l'ancien dictionnaire), s'il est caché ;
-##   2. le PLACEABLE CACHÉ lui-même (`FichePlaceable.is_hidden` et son `indice`), SAUF s'il est FERMÉ : un
-##      coffre pas encore ouvert garde son indice pour le moment où on l'ouvre (`_ouvrir_coffre`) ;
+##   1. le PIÈGE de la case (sa `FichePiege.indice`, ou l'ancien dictionnaire), s'il est caché et pas encore
+##      repéré par une inspection active ;
+##   2. le PLACEABLE CACHÉ lui-même (`FichePlaceable.is_hidden` et son `indice`), tant qu'il n'est pas révélé ;
+##      sa section « Chose cachée » ne sert QU'À ça : indice passif, révélation active ;
 ##   3. un PASSAGE SECRET, qui est un secret de la case.
 func _indice_de_la_case(coord: Vector2i, membres: Array[FicheEntite]) -> String:
 	var evt := _evenement(coord)
 	var placeable := CaseDonjon.get_placeable(evt)
 	var type := Fouille.get_type(evt)
-	# 1. Le PIÈGE (fiche ou dictionnaire).
-	if CaseDonjon.get_piege(evt) != null or type == "PIEGE":
-		if Fouille.est_cache(evt):
-			var phrase_du_piege := Fouille.indice(evt, membres, regles)
-			if not phrase_du_piege.is_empty():
-				return phrase_du_piege
+	var cle := _cle_de_case(coord)
+	# 1. Le PIÈGE (fiche ou dictionnaire), SEULEMENT S'IL EST ENCORE ARMÉ ET PAS DÉJÀ REPÉRÉ : un piège
+	# déclenché, désamorcé ou repéré a déjà parlé, le check passif ne redonne pas son indice après coup.
+	if not cle in GameState.pieges_declenches and not cle in GameState.pieges_desamorces \
+			and not _est_piege_revele(coord):
+		if CaseDonjon.get_piege(evt) != null or type == "PIEGE":
+			if Fouille.est_cache(evt):
+				var phrase_du_piege := Fouille.indice(evt, membres, regles)
+				if not phrase_du_piege.is_empty():
+					return phrase_du_piege
 	# 2. Le PLACEABLE CACHÉ : sa propre fiche, contre son propre `seuil_passif`, jamais le piège qu'il porte.
-	if placeable != null and placeable.is_hidden and placeable.seuil_detection > 0 \
-			and not _placeable_ferme(coord):
+	if placeable != null and placeable.is_hidden and not _est_revele(coord):
 		var phrase_du_placeable := Fouille.indice(placeable, membres, regles)
 		if not phrase_du_placeable.is_empty():
 			return phrase_du_placeable
 	# 3. Un PASSAGE SECRET.
-	if type == "PASSAGE_SECRET" and Fouille.est_cache(evt):
+	if type == "PASSAGE_SECRET" and Fouille.est_cache(evt) and not _est_revele(coord):
 		return Fouille.indice(evt, membres, regles)
 	return ""
 
 
-## Un placeable FERMÉ : un COFFRE que `coffres_ouverts` n'a pas encore. Le check passif d'un placeable caché
-## et fermé attend l'OUVERTURE (`_ouvrir_coffre`) : c'est les mains dessus qu'on remarque son indice.
-func _placeable_ferme(coord: Vector2i) -> bool:
-	if not CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
+## Le check passif du BUTIN CACHÉ d'un placeable : son PROPRE `seuil_passif_cache` et son PROPRE
+## `texte_indice` (voir `Fouille.indice_du_butin_cache`), seulement quand le placeable a été UTILISÉ ou OUVERT
+## (`_placeable_pret_pour_la_cache`) et que la cache n'est pas déjà trouvée. Renvoie "" sinon.
+func _indice_du_butin_cache(coord: Vector2i, membres: Array[FicheEntite]) -> String:
+	if _cle_de_case(coord) in GameState.butins_caches_trouves:
+		return ""
+	var placeable := CaseDonjon.get_placeable(_evenement(coord))
+	if placeable == null or not placeable.a_un_butin_cache():
+		return ""
+	if not _placeable_pret_pour_la_cache(coord):
+		return ""
+	return Fouille.indice_du_butin_cache(placeable, membres, regles)
+
+
+## Le placeable a-t-il été UTILISÉ (placeable à usage, `usages_placeables`) ou OUVERT (coffre dans
+## `coffres_ouverts`, porte déverrouillée dans `serrures_ouvertes` pour un non-coffre) ? C'est la condition
+## de disponibilité du butin caché : ni son check passif, ni sa fouille active n'existent avant cet instant.
+func _placeable_utilise_ou_ouvert(coord: Vector2i) -> bool:
+	var evt := _evenement(coord)
+	var cle := _cle_de_case(coord)
+	var placeable := CaseDonjon.get_placeable(evt)
+	if placeable == null:
 		return false
-	return not _cle_de_case(coord) in GameState.coffres_ouverts
+	if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
+		return cle in GameState.coffres_ouverts
+	if placeable.a_un_usage() and GameState.usages_placeables.has(cle):
+		return true
+	if not CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE) \
+			and cle in GameState.serrures_ouvertes:
+		return true
+	return false
 
 
 ## Le placeable de cette case est-il PRÊT à livrer son BUTIN CACHÉ ? Il faut son piège NEUTRALISÉ (désamorcé
-## ou déjà déclenché, donc plus armé) ET lui OUVERT ou DÉVERROUILLÉ (serrure cédée, clé possédée, coffre
-## ouvert). Un placeable encore caché (`is_hidden`) doit d'abord avoir été révélé. Tant qu'il ne l'est pas,
-## la fouille active ne cherche pas sa cache : le butin caché se joue APRÈS le piège et l'ouverture.
+## ou déjà déclenché, donc plus armé), lui UTILISÉ ou OUVERT (`_placeable_utilise_ou_ouvert`) et, s'il était
+## caché (`is_hidden`), d'abord RÉVÉLÉ. Tant qu'il ne l'est pas, ni le check passif ni la fouille active ne
+## cherchent sa cache : le butin caché se joue APRÈS le piège et l'usage / l'ouverture.
 func _placeable_pret_pour_la_cache(coord: Vector2i) -> bool:
 	var evt := _evenement(coord)
 	var placeable := CaseDonjon.get_placeable(evt)
-	if placeable != null and placeable.is_hidden and not _est_revele(coord):
+	if placeable == null or not placeable.a_un_butin_cache():
+		return false
+	if placeable.is_hidden and not _est_revele(coord):
+		return false
+	if not _placeable_utilise_ou_ouvert(coord):
 		return false
 	var cle := _cle_de_case(coord)
 	if CaseDonjon.get_piege(evt) != null and not cle in GameState.pieges_desamorces \
 			and not cle in GameState.pieges_declenches:
-		return false
-	if _placeable_verrouille(coord) or _placeable_ferme(coord):
 		return false
 	return true
 
@@ -1181,12 +1376,22 @@ func _signaler_l_indice(texte: String) -> void:
 		_message(texte)
 
 
-## L'inspection, sur le bouton « Fouiller » : elle révèle pour de bon ce qui se cache. Le verrou « une seule fois »
-## vit dans GameState.cases_revelees (donc dans la sauvegarde).
+## L'inspection, sur le bouton « Fouiller » : elle révèle pour de bon ce qui se cache.
+##   • la CHOSE CACHÉE d'un placeable (`is_hidden`) a sa propre détection active (`seuil_detection`), même
+##     quand la case porte aussi un piège ; révélée, elle peut livrer son butin caché sur le même jet si
+##     `decouvre_le_butin_cache_aussi` ;
+##   • le PIÈGE a la sienne (seuil de sa fiche) et, repéré, s'annonce par une ligne (« nom repère piège ») ;
+##   • le BUTIN CACHÉ d'un placeable déjà UTILISÉ ou OUVERT se cherche ensuite, avec son `dd_fouille` et son
+##     `texte_decouvert` — jamais avant, jamais avec les champs de la chose cachée.
+## Les états « révélé » vivent dans GameState.cases_revelees (chose cachée) et GameState.pieges_reveles (piège).
+## ORDRE DU JOURNAL : les faits (découvertes, piège repéré, butin) d'abord, les détails de jets ensuite, puis
+## le pas / la rencontre en dernier — le « couloir est calme » ne coupe plus l'histoire.
 func _on_bouton_fouiller_pressed() -> void:
 	if etage_actuel == null:
 		return
 	if menu_camp != null and menu_camp.visible:
+		return
+	if _choix_d_acteur_ouvert():
 		return
 
 	var membres := _membres_equipe()
@@ -1200,32 +1405,69 @@ func _on_bouton_fouiller_pressed() -> void:
 	# Fouiller, c'est s'attarder : cela compte comme un pas (voir _tenter_rencontre).
 	pas_depuis_combat += 1
 
+	var messages: Array[String] = []
+	var jets: Array[String] = []
 	var trouve := false
-	var description := ""
-	var jet := ""
-	for coord in _cases_a_fouiller():
-		if _est_revele(coord):
-			continue
-		var objet := _objet_cache(coord)
-		if objet.is_empty():
-			continue
-		var inspection := Fouille.inspecter(objet, membres, regles)
-		var verdict: ResultatCompetence = inspection["resultat"]
-		if verdict != null:
-			# Le jet se montre au joueur : c'est un jeu de dés, il a le droit de voir le dé.
-			jet = verdict.detail
-		if not bool(inspection["trouve"]):
-			continue
-		trouve = true
-		GameState.cases_revelees.append(_cle_de_case(coord))
-		description = Fouille.get_description(objet)
 
-	# ET LA CACHE, s'il y en a une : un placeable peut cacher un butin SUPPLÉMENTAIRE, derrière son propre seuil
-	# (`FichePlaceable.dd_fouille`). C'est une AUTRE recherche que l'inspection (l'investigation aussi, mais un
-	# autre seuil), et une cache ne se trouve qu'une fois : GameState.butins_caches_trouves s'en souvient.
-	# Elle ne se cherche QUE sur un placeable DÉSAMORCÉ ET OUVERT/DÉVERROUILLÉ (voir
-	# `_placeable_pret_pour_la_cache`) : le piège et l'ouverture se jouent AVANT la cache.
-	var cache := ""
+	for coord in _cases_a_fouiller():
+		var evt := _evenement(coord)
+		var cle := _cle_de_case(coord)
+		var placeable: FichePlaceable = CaseDonjon.get_placeable(evt)
+
+		# 1. LA CHOSE CACHÉE d'un placeable (`is_hidden`) : sa détection propre, distincte de celle du piège.
+		if placeable != null and placeable.is_hidden and not _est_revele(coord):
+			var inspection := Fouille.inspecter_le_placeable_cache(placeable, membres, regles)
+			var verdict: ResultatCompetence = inspection["resultat"]
+			if verdict != null:
+				jets.append(verdict.detail)
+			if bool(inspection["trouve"]):
+				trouve = true
+				GameState.cases_revelees.append(cle)
+				for phrase in inspection["phrases"]:
+					messages.append(str(phrase))
+				# BUTIN CACHÉ RÉUNI sur le même jet (`decouvre_le_butin_cache_aussi`) : pas d'usage ni de
+				# `dd_fouille` séparé, on découvre le butin sur cette fouille.
+				if placeable.decouvre_le_butin_cache_aussi and placeable.a_un_butin_cache() \
+						and not cle in GameState.butins_caches_trouves:
+					GameState.butins_caches_trouves.append(cle)
+					Quetes.signaler(int(GameConstants.TypeObjectif.TROUVER), "", 1.0, etage_actuel.id_etage)
+					messages.append(Fouille.texte_decouvert_du_butin_cache(
+						placeable, inspection["qui"] as FicheEntite
+					))
+					messages.append(_donner_le_butin(placeable.tirer_butin_cache()))
+
+		# 2. LE PIÈGE de la case : sa propre détection active, s'il est caché et pas encore repéré.
+		var piege := CaseDonjon.get_piege(evt)
+		var est_piege_cache := (piege != null or str(evt.get("type", "")) == "PIEGE") and Fouille.est_cache(evt)
+		if est_piege_cache and not _est_piege_revele(coord):
+			var inspection_piege := Fouille.inspecter(evt, membres, regles)
+			var verdict_piege: ResultatCompetence = inspection_piege["resultat"]
+			if verdict_piege != null:
+				jets.append(verdict_piege.detail)
+			if bool(inspection_piege["trouve"]):
+				trouve = true
+				GameState.pieges_reveles.append(cle)
+				var fouilleur := inspection_piege["qui"] as FicheEntite
+				var nom_du_piege := Traduction.texte("PIEGE_REPERE_NOM_INCONNU_TEXT")
+				if piege != null and not piege.nom.strip_edges().is_empty():
+					nom_du_piege = piege.nom.strip_edges()
+				messages.append(Traduction.texte("PIEGE_REPERE_TEXT") % [
+					fouilleur.nom if fouilleur != null else "", nom_du_piege
+				])
+
+		# 3. LE PASSAGE SECRET (un mur caché) : cas générique de la fouille.
+		if Fouille.est_passage(evt) and not _est_revele(coord):
+			var inspection_passage := Fouille.inspecter(evt, membres, regles)
+			var verdict_passage: ResultatCompetence = inspection_passage["resultat"]
+			if verdict_passage != null:
+				jets.append(verdict_passage.detail)
+			if bool(inspection_passage["trouve"]):
+				trouve = true
+				GameState.cases_revelees.append(cle)
+				for phrase in inspection_passage["phrases"]:
+					messages.append(str(phrase))
+
+	# 4. LE BUTIN CACHÉ des placeables PRÊTS : utilisé ou ouvert, piège neutralisé, chose cachée révélée.
 	for coord in _cases_a_fouiller():
 		var cle_cache := _cle_de_case(coord)
 		if cle_cache in GameState.butins_caches_trouves:
@@ -1235,36 +1477,30 @@ func _on_bouton_fouiller_pressed() -> void:
 			continue
 		if not _placeable_pret_pour_la_cache(coord):
 			continue
+		# Avec `decouvre_le_butin_cache_aussi`, la cache se découvre sur le jet de chose cachée ci-dessus.
+		if placeable.is_hidden and placeable.decouvre_le_butin_cache_aussi:
+			continue
 		var recherche := Fouille.chercher_butin_cache(_evenement(coord), membres, regles)
 		var verdict_cache: ResultatCompetence = recherche["resultat"]
 		if verdict_cache != null:
-			jet = verdict_cache.detail
+			jets.append(verdict_cache.detail)
 		if not bool(recherche["trouve"]):
 			continue
+		trouve = true
 		GameState.butins_caches_trouves.append(cle_cache)
 		# LA QUÊTE : une cache de plus, dans cet étage.
 		Quetes.signaler(int(GameConstants.TypeObjectif.TROUVER), "", 1.0, etage_actuel.id_etage)
-		# CE QU'ON APPREND DU PLACEABLE (`description_cachee`) puis ce qu'on y trouve.
-		var morceaux: Array[String] = []
-		if not placeable.description_cachee.strip_edges().is_empty():
-			morceaux.append(placeable.description_cachee.strip_edges())
 		for phrase in recherche["phrases"]:
-			morceaux.append(str(phrase))
-		morceaux.append(_donner_le_butin(placeable.tirer_butin_cache()))
-		cache = " ".join(PackedStringArray(morceaux))
+			messages.append(str(phrase))
+		messages.append(_donner_le_butin(placeable.tirer_butin_cache()))
 
-	# Le détail du jet suit l'histoire dans le journal, comme une ligne à part.
-	_note_jet(jet)
-
-	# La rencontre se juge d'abord (elle peut lancer un combat), la découverte se raconte ensuite : sinon le
-	# « couloir est calme » effacerait ce qu'on vient de trouver.
+	if messages.is_empty() and not trouve:
+		messages.append(Traduction.texte("DONJON_BOUTON_FOUILLER_TEXT_SONDEZ_PIERRE"))
+	for ligne in messages:
+		_message(ligne)
+	for jet in jets:
+		_note_jet(jet)
 	_tenter_rencontre()
-	if not cache.is_empty():
-		_message(cache)
-	elif not description.is_empty():
-		_message(description)
-	elif not trouve:
-		_message(Traduction.texte("DONJON_BOUTON_FOUILLER_TEXT_SONDEZ_PIERRE"))
 	_actualiser_vue()
 
 
@@ -1322,7 +1558,7 @@ func _piege_a_desamorcer_a_portee() -> Vector2i:
 		var objet := _objet_cache(coord)
 		if objet.is_empty() or Fouille.get_type(objet) != "PIEGE":
 			continue
-		if not _est_revele(coord) or _cle_de_case(coord) in GameState.pieges_desamorces:
+		if not _est_piege_revele(coord) or _cle_de_case(coord) in GameState.pieges_desamorces:
 			continue
 		return coord
 	return Vector2i(-1, -1)
@@ -1333,6 +1569,8 @@ func _piege_a_desamorcer_a_portee() -> Vector2i:
 ## le passage (`bloque_le_passage`). Vector2i(-1, -1) s'il n'y a rien à crocheter.
 func _serrure_a_portee() -> Vector2i:
 	for coord in _cases_a_portee():
+		if _placeable_cache_non_revele(coord):
+			continue
 		var cle := _cle_de_case(coord)
 		if cle in GameState.serrures_ouvertes or cle in GameState.coffres_ouverts:
 			continue
@@ -1362,8 +1600,6 @@ func _on_bouton_desamorcer_pressed() -> void:
 	var verdict: ResultatCompetence = tentative["resultat"]
 	var jet := verdict.detail if verdict != null else ""
 
-	# La rencontre se juge d'abord : elle peut lancer un combat, et la suite du geste serait racontée dans le vide.
-	_tenter_rencontre()
 	if bool(tentative["reussi"]):
 		GameState.pieges_desamorces.append(_cle_de_case(coord))
 		# LA QUÊTE : un piège désamorcé de plus, dans cet étage.
@@ -1383,11 +1619,16 @@ func _on_bouton_desamorcer_pressed() -> void:
 		# déclenche, et on le dit.
 		_message(Traduction.texte("DONJON_BOUTON_DESAMORCER_TEXT_SINON"))
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
+	# La rencontre se juge en DERNIER : le geste et son récit sont déjà au journal (ordre de lecture).
+	_tenter_rencontre()
 	_actualiser_vue()
 
 
+## CROCHETER : l'écran demande QUI s'y colle dès qu'il y a plusieurs membres vivants (fenêtre de choix),
+## puis `_crocheter_avec` fait le geste. Le piège porté par la serrure part à TOUTE TENTATIVE et, s'il est à
+## cible unique, il prend CELUI QUI CROCHÈTE (voir `Piege.get_cibles`).
 func _on_bouton_crocheter_pressed() -> void:
-	if etage_actuel == null or (menu_camp != null and menu_camp.visible):
+	if etage_actuel == null or (menu_camp != null and menu_camp.visible) or _choix_d_acteur_ouvert():
 		return
 	_fermer_le_menu_autres_actions()
 
@@ -1403,24 +1644,50 @@ func _on_bouton_crocheter_pressed() -> void:
 		_message(Traduction.texte("DONJON_BOUTON_CROCHETER_TEXT_FAUT_MATERIEL"))
 		return
 
+	var vivants := _membres_vivants(_membres_equipe())
+	if vivants.is_empty():
+		_message(Traduction.texte("DONJON_BOUTON_CROCHETER_TEXT_PERSONNE_CROCHETER"))
+		return
+	_demander_un_acteur(
+		Traduction.texte("DONJON_CHOIX_ACTEUR_CROCHETER_TITLE"),
+		Traduction.texte("DONJON_CHOIX_ACTEUR_TEXT"),
+		vivants,
+		func(acteur: FicheEntite) -> void: _crocheter_avec(coord, acteur)
+	)
+
+
+## Le geste de crochetage pour l'acteur choisi. Rend le journal dans l'ordre : piège de la tentative, récit du
+## jet, détail du dé, ouverture éventuelle du coffre, puis la rencontre.
+func _crocheter_avec(coord: Vector2i, acteur: FicheEntite) -> void:
+	if etage_actuel == null or (menu_camp != null and menu_camp.visible) or acteur == null:
+		return
+	if not GameState.peut_payer_ressource(GameConstants.RESSOURCE_BRICOLAGE, Serrure.MATERIEL_PAR_TENTATIVE):
+		_message(Traduction.texte("DONJON_BOUTON_CROCHETER_TEXT_FAUT_MATERIEL"))
+		return
 	var membres := _commencer_geste(Traduction.texte("DONJON_BOUTON_CROCHETER_TEXT_PERSONNE_CROCHETER"))
 	if membres.is_empty():
 		return
 
 	var evt: Dictionary = etage_actuel.evenements_cases.get(coord, {})
+	# LE PIÈGE PORTÉ PART À TOUTE TENTATIVE, avec celui qui tente comme déclencheur (une cible ÉQUIPE prend
+	# tout le monde quoi qu'il arrive, voir `Piege.get_cibles`).
+	_declencher_le_piege_du_placeable(coord, acteur)
+	if not acteur.est_vivant():
+		_tenter_rencontre()
+		_actualiser_vue()
+		return
 
-	var tentative := Serrure.crocheter(evt, membres, regles)
+	var tentative := Serrure.crocheter(evt, membres, regles, acteur)
 	var verdict: ResultatCompetence = tentative["resultat"]
 	var jet := verdict.detail if verdict != null else ""
-
-	_tenter_rencontre()
 	var phrase := _texte_phrases(tentative)
+	var coffre_ouvert := false
 	if bool(tentative["reussi"]):
 		GameState.serrures_ouvertes.append(_cle_de_case(coord))
 		# Un coffre crocheté livre son butin tout de suite : la serrure a cédé, l'ouvrir est la suite naturelle du
 		# geste.
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
-			_ouvrir_coffre(coord)
+			coffre_ouvert = true
 		else:
 			# LA QUÊTE : crocheter une PORTE compte pour une serrure. Un coffre se compte à l'ouverture (voir
 			# `_ouvrir_coffre`) — compter les deux ferait deux serrures d'un seul geste.
@@ -1438,6 +1705,13 @@ func _on_bouton_crocheter_pressed() -> void:
 			phrase += Traduction.texte("DONJON_BOUTON_CROCHETER_TEXT_SINON")
 	_message(phrase)
 	_note_jet(jet)
+	if coffre_ouvert:
+		_ouvrir_coffre(coord)
+	elif bool(tentative["reussi"]):
+		var phrase_du_butin := _indice_du_butin_cache(coord, membres)
+		if not phrase_du_butin.is_empty():
+			_signaler_l_indice(phrase_du_butin)
+	_tenter_rencontre()
 	_actualiser_vue()
 
 
@@ -1459,6 +1733,8 @@ func _on_bouton_crocheter_pressed() -> void:
 func _placeable_a_activer() -> Vector2i:
 	var maintenant := GameState.get_minutes_de_jeu()
 	for coord in _cases_a_portee():
+		if _placeable_cache_non_revele(coord):
+			continue
 		var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
 		if placeable == null or not placeable.a_un_usage():
 			continue
@@ -1474,6 +1750,9 @@ func _placeable_a_activer() -> Vector2i:
 ## désamorce, puis on ouvre).
 func _coffre_a_ouvrir() -> Vector2i:
 	for coord in _cases_a_portee():
+		# Un coffre caché non révélé ne s'offre pas au geste : c'est la Fouille qui le fait apparaître.
+		if _placeable_cache_non_revele(coord):
+			continue
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE) \
 				and not _cle_de_case(coord) in GameState.coffres_ouverts:
 			return coord
@@ -1508,6 +1787,8 @@ func _possede_la_cle(cle: String) -> bool:
 ## La coordonnée d'une chose à ENFONCER : une solidité déclarée, pas déjà ouverte.
 func _chose_a_enfoncer() -> Vector2i:
 	for coord in _cases_a_portee():
+		if _placeable_cache_non_revele(coord):
+			continue
 		if not Serrure.est_forcable(_evenement(coord)):
 			continue
 		var cle := _cle_de_case(coord)
@@ -1563,6 +1844,11 @@ func _on_bouton_activer_pressed() -> void:
 			# Le SON du placeable activé (voir `FichePlaceable.son_usage`).
 			if placeable != null:
 				Son.jouer_son(placeable.son_usage)
+			# Le placeable vient d'être UTILISÉ : son check passif de butin caché peut parler maintenant (et
+			# seulement maintenant, voir `_placeable_pret_pour_la_cache`).
+			var phrase_du_butin := _indice_du_butin_cache(coord, membres)
+			if not phrase_du_butin.is_empty():
+				_signaler_l_indice(phrase_du_butin)
 		_actualiser_vue()
 		return
 
@@ -1595,8 +1881,11 @@ func _nom_du_placeable(coord: Vector2i) -> String:
 	return Traduction.texte("DONJON_PLACEABLE_SANS_NOM_TEXT")
 
 
+## ENFONCER : même choix d'acteur que le crochetage (fenêtre s'il y a plusieurs membres vivants), puis
+## `_enfoncer_avec`. Le piège de la chose part à TOUTE TENTATIVE et vise celui qui enfonce s'il est à cible
+## unique (une cible ÉQUIPE prend tout le monde, voir `Piege.get_cibles`).
 func _on_bouton_enfoncer_pressed() -> void:
-	if etage_actuel == null or (menu_camp != null and menu_camp.visible):
+	if etage_actuel == null or (menu_camp != null and menu_camp.visible) or _choix_d_acteur_ouvert():
 		return
 	_fermer_le_menu_autres_actions()
 	var coord := _chose_a_enfoncer()
@@ -1604,24 +1893,54 @@ func _on_bouton_enfoncer_pressed() -> void:
 		_message(Traduction.texte("DONJON_BOUTON_ENFONCER_TEXT_RIEN_ENFONCER"))
 		return
 
+	var vivants := _membres_vivants(_membres_equipe())
+	if vivants.is_empty():
+		_message(Traduction.texte("DONJON_BOUTON_ENFONCER_TEXT_PERSONNE_ENFONCER"))
+		return
+	_demander_un_acteur(
+		Traduction.texte("DONJON_CHOIX_ACTEUR_ENFONCER_TITLE"),
+		Traduction.texte("DONJON_CHOIX_ACTEUR_TEXT"),
+		vivants,
+		func(acteur: FicheEntite) -> void: _enfoncer_avec(coord, acteur)
+	)
+
+
+## Le geste d'enfoncement pour l'acteur choisi. Même ordre de journal que le crochetage : piège de la
+## tentative, récit du jet, détail du dé, ouverture éventuelle du coffre, rencontre en dernier.
+func _enfoncer_avec(coord: Vector2i, acteur: FicheEntite) -> void:
+	if etage_actuel == null or (menu_camp != null and menu_camp.visible) or acteur == null:
+		return
 	var membres := _commencer_geste(Traduction.texte("DONJON_BOUTON_ENFONCER_TEXT_PERSONNE_ENFONCER"))
 	if membres.is_empty():
 		return
 
-	var tentative := Serrure.forcer(_evenement(coord), membres, regles)
+	_declencher_le_piege_du_placeable(coord, acteur)
+	if not acteur.est_vivant():
+		_tenter_rencontre()
+		_actualiser_vue()
+		return
+
+	var tentative := Serrure.forcer(_evenement(coord), membres, regles, acteur)
 	var verdict: ResultatCompetence = tentative["resultat"]
 	var jet := verdict.detail if verdict != null else ""
-	_tenter_rencontre()
 	_message(_texte_phrases(tentative))
+	_note_jet(jet)
+	var coffre_ouvert := false
 	if bool(tentative["reussi"]):
 		GameState.serrures_ouvertes.append(_cle_de_case(coord))
 		# Un coffre enfoncé livre son butin tout de suite, comme un coffre crocheté.
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
-			_ouvrir_coffre(coord)
+			coffre_ouvert = true
 		else:
 			# LA QUÊTE : une porte enfoncée compte pour une serrure (même règle qu'au crochetage).
 			Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
-	_note_jet(jet)
+	if coffre_ouvert:
+		_ouvrir_coffre(coord)
+	elif bool(tentative["reussi"]):
+		var phrase_du_butin := _indice_du_butin_cache(coord, membres)
+		if not phrase_du_butin.is_empty():
+			_signaler_l_indice(phrase_du_butin)
+	_tenter_rencontre()
 	_actualiser_vue()
 
 
@@ -1701,10 +2020,12 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	var butin: Dictionary = ButinDuCombat.tresor_d_un_placeable(placeable, etage_actuel)
 
 	_message(Traduction.texte("DONJON_COFFRE_TEXT_COFFRE_OUVERT") % _donner_le_butin(butin))
-	# UN PLACEABLE CACHÉ ET FERMÉ LIVRE SON INDICE À L'OUVERTURE (voir `_indice_de_la_case`) : le check passif
-	# se joue maintenant qu'on a les mains dessus, et pas avant.
-	if placeable != null and placeable.is_hidden and placeable.seuil_detection > 0 and not _est_revele(coord):
-		_signaler_l_indice(Fouille.indice(placeable, _membres_equipe(), regles))
+	# LE BUTIN CACHÉ DU COFFRE OUVERT : le jet passif (son `seuil_passif_cache` / son `texte_indice`) peut
+	# maintenant parler, sans attendre le pas suivant (voir `_indice_du_butin_cache` et
+	# `_placeable_pret_pour_la_cache` : utilisé ou ouvert, c'est la condition).
+	var phrase_du_butin := _indice_du_butin_cache(coord, _membres_equipe())
+	if not phrase_du_butin.is_empty():
+		_signaler_l_indice(phrase_du_butin)
 	GameState.sauvegarder_partie()
 	_actualiser_vue()
 
@@ -1810,6 +2131,8 @@ func sortir_du_donjon() -> void:
 	GameState.definir_site_equipe(GameState.equipe_active, GameState.site_actuel)
 	GameState.parker_equipe(GameState.equipe_active) # Libère le slot actif au Hub !
 	GameState.sauvegarder_partie()
+	# L'EXPÉDITION SOUS TERRE EST FINIE : son journal ne suit pas au Hub.
+	GameState.journal_donjon.clear()
 
 
 func _on_sortir_donjon() -> void:
@@ -1959,20 +2282,26 @@ func _actualiser_vue() -> void:
 
 func _couleur_case_carte(coord: Vector2i, cle_case: String) -> Color:
 	var code := etage_actuel.get_code_case(coord)
-	# Ce qu'une fouille a révélé se voit sur la carte, même dans un mur : sinon, à quoi bon ?
-	if cle_case in GameState.cases_revelees:
-		# Un piège désamorcé n'est plus un danger : la carte le dit.
-		if cle_case in GameState.pieges_desamorces:
-			return Color.DIM_GRAY
-		var couleur: Variant = Fouille.get_couleur_carte(_objet_cache(coord))
-		if couleur != null:
-			return couleur as Color
+	var evt := _evenement(coord)
 	# UN PLACEABLE DÉCLARE SA COULEUR DE CARTE (voir FichePlaceable.couleur_carte) : un autel, une stèle ou une porte
 	# dérobée DÉCOUVERTE se repère d'un coup d'œil. Un placeable caché ne se montre qu'une fois révélé.
-	var placeable: FichePlaceable = CaseDonjon.get_placeable(etage_actuel.evenements_cases.get(coord, {}))
+	var placeable: FichePlaceable = CaseDonjon.get_placeable(evt)
 	if placeable != null and placeable.couleur_carte.a > 0.0:
 		if not placeable.is_hidden or cle_case in GameState.cases_revelees:
 			return placeable.couleur_carte
+	# UN PASSAGE SECRET révélé se voit sur la carte, même dans un mur.
+	if cle_case in GameState.cases_revelees and Fouille.est_passage(evt):
+		var couleur_passage: Variant = Fouille.get_couleur_carte(evt)
+		if couleur_passage != null:
+			return couleur_passage as Color
+	# UN PIÈGE REPÉRÉ (état à lui, voir `pieges_reveles`) et encore ARMÉ se peint en couleur de piège — sauf si
+	# son placeable est caché et pas encore révélé (le piège ne doit pas trahir sa cachette). Un piège DÉSAMORCÉ
+	# n'est plus un danger : la case reprend la couleur ordinaire de son code ou de son placeable.
+	if cle_case in GameState.pieges_reveles and not cle_case in GameState.pieges_desamorces:
+		if not _placeable_cache_non_revele(coord):
+			var couleur: Variant = Fouille.get_couleur_carte(evt)
+			if couleur != null:
+				return couleur as Color
 	if etage_actuel.est_mur(coord):
 		return Color.DIM_GRAY
 	elif code == "E":
@@ -2124,13 +2453,50 @@ func _afficher_journal() -> void:
 		if not journal_donjon.is_empty()
 		else Traduction.texte(TEXTE_JOURNAL_VIDE)
 	)
+	if btn_copier_journal != null:
+		btn_copier_journal.disabled = journal_donjon.is_empty()
 	# Différé : la barre de défilement ne connaît sa nouvelle hauteur qu'après la mise en page.
 	_mettre_le_journal_en_bas.call_deferred()
 
 
+## Le texte complet du journal, tel qu'il est copié par le bouton « Copier » (une ligne par entrée).
+func texte_du_journal() -> String:
+	return "\n".join(PackedStringArray(journal_donjon))
+
+
+## Copie tout le journal dans le presse-papiers : l'auteur peut le coller dans la discussion pour montrer
+## exactement l'ordre des lignes.
+func _copier_le_journal() -> void:
+	var texte := texte_du_journal()
+	if texte.is_empty():
+		return
+	DisplayServer.clipboard_set(texte)
+	if btn_copier_journal != null:
+		btn_copier_journal.text = Traduction.texte("DONJON_COPIER_JOURNAL_TEXT_COPIE")
+		var arbre := get_tree()
+		if arbre != null:
+			arbre.create_timer(1.5).timeout.connect(_rendre_le_libelle_du_bouton_copier)
+
+
+func _rendre_le_libelle_du_bouton_copier() -> void:
+	if btn_copier_journal != null and is_instance_valid(btn_copier_journal):
+		btn_copier_journal.text = Traduction.texte("DONJON_COPIER_JOURNAL_TEXT")
+
+
+func _sur_journal_redimensionne() -> void:
+	# Le Label vient de changer de hauteur : le défilement se remet en bas une fois la barre recalculée.
+	_mettre_le_journal_en_bas.call_deferred()
+
+
+func _sur_barre_du_journal_changee() -> void:
+	# La plage de défilement a grandi (nouveau texte, mise en page) : suivre jusqu'à la dernière ligne.
+	_mettre_le_journal_en_bas.call_deferred()
+
+
 func _mettre_le_journal_en_bas() -> void:
-	if defilement_journal != null:
-		defilement_journal.scroll_vertical = int(defilement_journal.get_v_scroll_bar().max_value)
+	if defilement_journal == null:
+		return
+	defilement_journal.scroll_vertical = int(defilement_journal.get_v_scroll_bar().max_value)
 
 
 ## Le détail d'un jet de dés (le « dé » d'un geste) : une ligne du journal, à la suite de son histoire.

@@ -104,6 +104,10 @@ func test_la_chose_cachee_la_serrure_le_piege_et_l_usage() -> void:
 	_egal(fiche.indice, "Une dalle qui sonne creux.", "…dans la fiche")
 	_verifier(editeur.regler_description_cachee("Une trappe sous la poussière."), "Ce qu'on apprend en le révélant s'écrit")
 	_egal(fiche.description_cachee, "Une trappe sous la poussière.", "…dans la fiche")
+	_verifier(editeur.regler_decouvre_le_butin_cache_aussi(true), "« Découvre aussi le butin caché » se coche")
+	_egal(fiche.decouvre_le_butin_cache_aussi, true, "…dans la fiche")
+	_verifier(not editeur.regler_decouvre_le_butin_cache_aussi(true), "…et le même état ne change plus rien")
+	_verifier(editeur.regler_decouvre_le_butin_cache_aussi(false), "…et se décoche")
 
 	# --- Serrure ---
 	_verifier(editeur.regler_serrure_difficulte(15), "La difficulté de serrure se règle")
@@ -135,30 +139,25 @@ func test_la_chose_cachee_la_serrure_le_piege_et_l_usage() -> void:
 
 	# --- Usage ---
 	_verifier(not fiche.a_un_usage(), "Un placeable neuf n'a pas d'usage")
-	var statuts := Statuts.get_ids_des_fichiers()
-	if not statuts.is_empty():
-		_verifier(not editeur.regler_statut_utilisation("etat_qui_n_existe_pas"),
-			"⚠️ Un état inconnu du catalogue est refusé")
-		_egal(fiche.statut_utilisation, "", "…rien ne s'écrit")
-		_verifier(editeur.regler_statut_utilisation(statuts[0]), "Un état du catalogue se choisit")
-		_egal(fiche.statut_utilisation, statuts[0], "…dans la fiche")
-		_verifier(fiche.a_un_usage(), "…et la fiche a maintenant un usage")
-		_verifier(editeur.regler_statut_utilisation(""), "…et se retire avec une chaîne vide")
-		_egal(fiche.statut_utilisation, "", "…dans la fiche")
+	# ⚠️ Les six gestes de l'ancienne source (statut, sauvegarde, DD, type d20, caractéristique d100, niveau)
+	# ont disparu : tout cela vit sur CHAQUE EffetCapacite, que l'éditeur choisit sans recopier ses champs.
+	for geste in [
+		"regler_statut_utilisation", "regler_autorise_sauvegarde_utilisation",
+		"regler_dd_sauvegarde_utilisation", "regler_save_type_d20_utilisation",
+		"regler_save_ability_d100_utilisation", "regler_niveau_effet_utilisation",
+	]:
+		_verifier(not editeur.has_method(geste), "L'éditeur n'a plus de geste « %s »" % geste)
+	_verifier(fiche.capacite_d100 == null, "Un placeable neuf ne porte aucune capacité d100 d'usage")
+	var capacite := FicheCapacite.new()
+	capacite.nom = "Pouvoir d'essai"
+	_verifier(editeur.regler_capacite_d100(capacite), "La capacité d100 de l'usage se choisit")
+	_egal(fiche.capacite_d100, capacite, "…dans la fiche")
+	_verifier(fiche.a_un_usage(), "…et la fiche a maintenant un usage")
+	_verifier(not editeur.regler_capacite_d100(capacite), "Régler la même capacité ne change plus rien")
+	_verifier(editeur.regler_capacite_d100(null), "La capacité d100 de l'usage se retire (null)")
+	_verifier(fiche.capacite_d100 == null, "…la fiche n'en porte plus")
 	_verifier(editeur.regler_cible_utilisation(int(GameConstants.Target.ALLY)), "La cible de l'usage se choisit")
 	_egal(int(fiche.cible_utilisation), int(GameConstants.Target.ALLY), "…dans la fiche")
-	_verifier(editeur.regler_autorise_sauvegarde_utilisation(true), "« L'usage accorde une sauvegarde » se coche")
-	_egal(fiche.autorise_sauvegarde_utilisation, true, "…dans la fiche")
-	_verifier(editeur.regler_dd_sauvegarde_utilisation(11), "La difficulté de sauvegarde de l'usage se règle")
-	_egal(fiche.dd_sauvegarde_utilisation, 11, "…dans la fiche")
-	_verifier(editeur.regler_save_type_d20_utilisation(int(GameConstants.TypeSauvegarde.VOLONTE)),
-		"Le type de sauvegarde d20 de l'usage se choisit")
-	_egal(int(fiche.save_type_d20_utilisation), int(GameConstants.TypeSauvegarde.VOLONTE), "…dans la fiche")
-	_verifier(editeur.regler_save_ability_d100_utilisation(int(GameConstants.Abilities.WISDOM)),
-		"La caractéristique d100 de l'usage se choisit")
-	_egal(int(fiche.save_ability_d100_utilisation), int(GameConstants.Abilities.WISDOM), "…dans la fiche")
-	_verifier(editeur.regler_niveau_effet_utilisation(3), "Le niveau d'effet de l'usage se règle")
-	_egal(fiche.niveau_effet_utilisation, 3, "…dans la fiche")
 	_verifier(editeur.regler_usage_unique(true), "« Utilisable une seule fois » se coche")
 	_egal(fiche.usage_unique, true, "…dans la fiche")
 	_verifier(editeur.regler_usage_delai(60.0), "Le délai entre deux usages se règle (en minutes de jeu)")
@@ -224,6 +223,15 @@ func test_le_butin_et_le_butin_cache_sont_deux_blocs_distincts() -> void:
 	_verifier(not fiche.a_un_butin_cache(), "Sans seuil de fouille, la fiche ne cache rien")
 	_verifier(editeur.regler_dd_fouille(15), "Le seuil de fouille se règle")
 	_egal(fiche.dd_fouille, 15, "…dans la fiche")
+	_egal(fiche.seuil_passif_cache, 10, "Le seuil passif du butin caché est 10 par défaut")
+	_verifier(editeur.regler_seuil_passif_cache(9999), "⚠️ Un seuil passif du butin caché hors bornes est RAMENÉ")
+	_egal(fiche.seuil_passif_cache, EditeurDePlaceable.DIFFICULTE_MAX, "…au maximum de l'éditeur")
+	_verifier(editeur.regler_seuil_passif_cache(13), "Le seuil passif du butin caché se règle")
+	_egal(fiche.seuil_passif_cache, 13, "…dans la fiche")
+	_verifier(editeur.regler_texte_indice_cache("  Le fond sonne creux.  "), "L'indice passif du butin caché s'écrit")
+	_egal(fiche.texte_indice, "Le fond sonne creux.", "…dans son champ à lui")
+	_verifier(editeur.regler_texte_decouvert_cache("  Un double fond caché.  "), "Le texte de découverte du butin caché s'écrit")
+	_egal(fiche.texte_decouvert, "Un double fond caché.", "…dans son champ à lui")
 	_egal(editeur.ajouter_objet(objet_cache, 20, true), 0, "⭐⭐ Le même geste, avec cache = true, écrit le butin CACHÉ")
 	_egal(fiche.table_de_tresor_cache.size(), 1, "…dans sa propre table")
 	_egal(fiche.table_de_tresor.size(), 1, "⭐⭐ …et la table ordinaire n'a pas bougé")

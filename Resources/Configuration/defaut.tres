@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://b1p8515hnlvcc" path="res://Engine/jeu/configuration_partie.gd" id="1_config"]
 [ext_resource type="AudioStream" uid="uid://dxmvh7w4caasq" path="res://Assets/Audio/Music/Menu/main_menu.mp3" id="1_tdi6h"]
 [ext_resource type="AudioStream" uid="uid://cuk6082oe53gt" path="res://Assets/Audio/Sounds/Misc/Button-click.mp3" id="2_25xsd"]
-[ext_resource type="AudioStream" uid="uid://d4cv3p5pdtf33" path="res://Assets/Audio/Sounds/Misc/Buy.mp3" id="3_f2yjy"]
+[ext_resource type="AudioStream" uid="uid://bhr7a58p6g4ja" path="res://Assets/Audio/Sounds/Misc/Buy.mp3" id="3_gkals"]
 [ext_resource type="AudioStream" uid="uid://b6o1pdyunv3sw" path="res://Assets/Audio/Sounds/Events/Level-up.mp3" id="5_atavs"]
 [ext_resource type="AudioStream" uid="uid://6dxmln5q0ceh" path="res://Assets/Audio/Sounds/Misc/Rest_tavern.mp3" id="5_rjftd"]
 [ext_resource type="AudioStream" uid="uid://byjht3aobumok" path="res://Assets/Audio/Sounds/Battle/Missed_attack.wav" id="5_wbpxy"]
@@ -18,6 +18,7 @@
 [ext_resource type="AudioStream" uid="uid://cs71jxwnuy071" path="res://Assets/Audio/Sounds/Events/Battle-retreat.mp3" id="10_knd2s"]
 [ext_resource type="AudioStream" uid="uid://c0u7g5r317cn7" path="res://Assets/Audio/Sounds/Events/Event-minor.mp3" id="10_m28gr"]
 [ext_resource type="AudioStream" uid="uid://ttgd4qastfbs" path="res://Assets/Audio/Sounds/Misc/Trap-generic.mp3" id="15_767su"]
+[ext_resource type="AudioStream" uid="uid://dcryvdmbep2dh" path="res://Assets/Audio/Sounds/Battle/Character_death.mp3" id="15_uqmqo"]
 [ext_resource type="AudioStream" uid="uid://ecyox41ukivy" path="res://Assets/Audio/Sounds/Misc/Door-wood_old.mp3" id="16_gkals"]
 [ext_resource type="AudioStream" uid="uid://4xbdpdygvyjn" path="res://Assets/Audio/Sounds/Misc/Temple.mp3" id="16_knd2s"]
 [ext_resource type="AudioStream" uid="uid://b4v8oybjb527p" path="res://Assets/Audio/Sounds/Events/Site-generic.mp3" id="17_5otfa"]
@@ -45,9 +46,10 @@ son_montee_niveau = ExtResource("5_atavs")
 son_victoire = ExtResource("8_3epks")
 son_defaite = ExtResource("6_tf2xy")
 son_fuite = ExtResource("10_knd2s")
-son_achat = ExtResource("3_f2yjy")
-son_vente = ExtResource("3_f2yjy")
+son_achat = ExtResource("3_gkals")
+son_vente = ExtResource("3_gkals")
 son_sacrement = ExtResource("16_knd2s")
+son_mort_personnage = ExtResource("15_uqmqo")
 son_mort_monstre = ExtResource("8_xcgo4")
 son_repos_auberge = ExtResource("5_rjftd")
 son_impact_generique = ExtResource("6_hgaep")

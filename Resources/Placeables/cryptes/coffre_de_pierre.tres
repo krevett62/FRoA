@@ -4,6 +4,34 @@
 [ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://62jerudynimn" path="res://Assets/Models/Emberdeep_dungeon/object/chest_closed.gltf" id="2_ferme"]
 [ext_resource type="PackedScene" uid="uid://b2hw8rlf1bju2" path="res://Assets/Models/Emberdeep_dungeon/object/chest_open_empty.gltf" id="3_ouvert"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="5_wgk30"]
+[ext_resource type="Script" uid="uid://lk7cctby73c1" path="res://Engine/fiches/fiche_piege.gd" id="6_cys4b"]
+
+[sub_resource type="Resource" id="Resource_nfgyy"]
+script = ExtResource("1_7nxlw")
+type_degats = 12
+formule = "1d4"
+statuts_infliges = PackedStringArray("ongoing")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 1
+dd_fixe = 15
+sauvegarde_par_tour = true
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
+
+[sub_resource type="Resource" id="Resource_pe2uw"]
+script = ExtResource("6_cys4b")
+nom = "Dard empoisonné"
+text_message = "Un dard surgit de a serrure"
+seuil_detection = 15
+seuil_desamorcage = 15
+indice = "La serrure vous semble suspecte"
+effets_piege = Array[ExtResource("1_7nxlw")]([SubResource("Resource_nfgyy")])
+cible = 1
+metadata/_custom_type_script = "uid://lk7cctby73c1"
 
 [resource]
 script = ExtResource("1_script")
@@ -14,3 +42,10 @@ code = "C"
 bloque_le_passage = true
 modele = ExtResource("2_ferme")
 modele_ouvert = ExtResource("3_ouvert")
+indice = "La hauteur du coffre semble suspecte par rapport à l'intérieur"
+description_cachee = "Un double fond dissimulé révèle quelque chose"
+serrure_difficulte = 10
+dd_solidite_d20 = 15
+trap = SubResource("Resource_pe2uw")
+dd_fouille = 15
+goldvalue_cache = "20d10"

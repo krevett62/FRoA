@@ -91,13 +91,15 @@ static func get_difficulte_d100(case_fermee) -> int:
 	return placeable.difficulte_d100 if placeable != null else CaseDonjon.get_difficulte_d100(case_fermee)
 
 
-## Crocheter une serrure. Le spécialiste du groupe s'y colle (le meilleur score passif), le système de
-## règles juge. Renvoie :
+## Crocheter une serrure. Le spécialiste du groupe s'y colle (le meilleur score passif) — ou l'ACTEUR
+## désigné par l'écran (`acteur`), qui doit être vivant —, le système de règles juge. Renvoie :
 ##   reussi   : bool               — vrai si la serrure cède
 ##   resultat : ResultatCompetence — le jet joué, null si rien n'a été joué
 ##   qui      : FicheEntite        — celui qui a crocheté
 ##   phrases  : Array[String]      — ce qu'on raconte au joueur
-static func crocheter(case_fermee, membres: Array[FicheEntite], regles: ReglesCombat) -> Dictionary:
+static func crocheter(
+	case_fermee, membres: Array[FicheEntite], regles: ReglesCombat, acteur: FicheEntite = null
+) -> Dictionary:
 	var retour := {
 		"reussi": false,
 		"resultat": null,
@@ -108,7 +110,11 @@ static func crocheter(case_fermee, membres: Array[FicheEntite], regles: ReglesCo
 		return retour
 
 	var competence := get_competence(case_fermee)
-	var qui := Fouille.get_meilleur_pour(membres, competence, regles)
+	var qui: FicheEntite = null
+	if acteur != null and acteur.est_vivant():
+		qui = acteur
+	else:
+		qui = Fouille.get_meilleur_pour(membres, competence, regles)
 	if qui == null:
 		return retour
 
@@ -149,7 +155,9 @@ static func get_solidite(case_fermee) -> int:
 ## `crocheter()` — l'écran traite les deux gestes de la même façon.
 ## Un ÉCHEC fait du BRUIT, et c'est tout : rien n'est écrit dans la partie ici (voir le contrat du
 ## module). Une porte qu'on enfonce peut aussi s'ouvrir sur un piège — c'est l'affaire de l'appelant.
-static func forcer(case_fermee, membres: Array[FicheEntite], regles: ReglesCombat) -> Dictionary:
+static func forcer(
+	case_fermee, membres: Array[FicheEntite], regles: ReglesCombat, acteur: FicheEntite = null
+) -> Dictionary:
 	var retour := {
 		"reussi": false,
 		"resultat": null,
@@ -159,7 +167,11 @@ static func forcer(case_fermee, membres: Array[FicheEntite], regles: ReglesComba
 	if membres.is_empty() or regles == null or not est_forcable(case_fermee):
 		return retour
 
-	var qui := Fouille.get_meilleur_pour(membres, COMPETENCE_FORCER, regles)
+	var qui: FicheEntite = null
+	if acteur != null and acteur.est_vivant():
+		qui = acteur
+	else:
+		qui = Fouille.get_meilleur_pour(membres, COMPETENCE_FORCER, regles)
 	if qui == null:
 		return retour
 

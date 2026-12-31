@@ -16,8 +16,9 @@ extends VBoxContainer
 ##     son indice et ce qu'on apprend ;
 ##   • SERRURE : difficulté de crochetage, compétence, clé nommée (`cle_requise`), et la solidité pour enfoncer ;
 ##   • PIÈGE PORTÉ : la `FichePiege` choisie — tout le piège vit dans SA fiche, rien n'est recopié ici ;
-##   • USAGE : ce que fait le placeable quand on l'active — statut infligé, cible, sauvegarde, niveau d'effet,
-##     répétition (`usage_unique` / `usage_delai_minutes`), et les `EffetCapacite` qu'il porte ;
+##   • USAGE : ce que fait le placeable quand on l'active — cible, répétition (`usage_unique` /
+##     `usage_delai_minutes`), ses `EffetCapacite` d20 (qui portent chacun sauvegarde, états et niveau) et sa
+##     `capacite_d100` (un pouvoir du classeur, pour le d100) ;
 ##   • BUTIN : le bloc de `Butin` (or, chance des objets, tirages, objets) — le même widget `BlocDeTresor` que le
 ##     trésor des rencontres et celui de l'étage ;
 ##   • BUTIN CACHÉ : le second bloc du même genre, celui qu'une fouille (`dd_fouille`) peut encore trouver ;
@@ -64,8 +65,6 @@ var _candidats: Dictionary = {}
 var _textures: Array[String] = []
 ## Les modèles 3D du dossier des modèles, ramassés une fois.
 var _modeles: Array[String] = []
-## Les statuts proposés par le menu de `statut_utilisation` : l'index du menu est l'index + 1 (0 = aucun).
-var _statuts_ids: PackedStringArray = PackedStringArray()
 
 # --- L'entête ---
 var _titre: Label = null
@@ -94,6 +93,7 @@ var _spin_seuil: SpinBox = null
 var _spin_seuil_passif: SpinBox = null
 var _champ_indice: TextEdit = null
 var _champ_description_cachee: TextEdit = null
+var _case_decouvre_butin_cache: CheckBox = null
 
 # --- Serrure ---
 var _spin_serrure: SpinBox = null
@@ -105,13 +105,8 @@ var _spin_solidite: SpinBox = null
 var _btn_piege: Button = null
 
 # --- Usage ---
-var _menu_statut: OptionButton = null
+var _btn_capacite_d100: Button = null
 var _menu_cible: OptionButton = null
-var _case_autorise_sauvegarde: CheckBox = null
-var _spin_dd_usage: SpinBox = null
-var _menu_d20_usage: OptionButton = null
-var _menu_d100_usage: OptionButton = null
-var _spin_niveau_effet_usage: SpinBox = null
 var _case_usage_unique: CheckBox = null
 var _spin_delai_usage: SpinBox = null
 var _section_effets: VBoxContainer = null
@@ -120,6 +115,9 @@ var _section_effets: VBoxContainer = null
 var _bloc_butin: BlocDeTresor = null
 var _bloc_butin_cache: BlocDeTresor = null
 var _spin_dd_fouille: SpinBox = null
+var _spin_seuil_passif_cache: SpinBox = null
+var _champ_texte_indice_cache: TextEdit = null
+var _champ_texte_decouvert_cache: TextEdit = null
 
 # --- Gardien ---
 var _section_gardien: VBoxContainer = null
@@ -373,6 +371,15 @@ func regler_description_cachee(valeur: String) -> bool:
 	return true
 
 
+## Vrai = le jet de détection de la chose cachée découvre aussi le butin caché (sans usage/ouverture).
+func regler_decouvre_le_butin_cache_aussi(valeur: bool) -> bool:
+	if _fiche == null or _fiche.decouvre_le_butin_cache_aussi == valeur:
+		return false
+	_fiche.decouvre_le_butin_cache_aussi = valeur
+	_signaler_modification()
+	return true
+
+
 # ==============================================================================
 ## LA SERRURE — ce qu'il faut pour l'ouvrir
 # ==============================================================================
@@ -438,16 +445,11 @@ func regler_piege(fiche_piege: FichePiege) -> bool:
 ## L'USAGE — ce que le placeable FAIT quand on l'active
 ## ==============================================================================
 
-## L'état que l'usage inflige (un identifiant du catalogue `Statuts`), vide = aucun. Refusé s'il n'existe pas.
-func regler_statut_utilisation(identifiant: String) -> bool:
-	if _fiche == null:
+## La capacité d100 de l'usage : un pouvoir du classeur (`FicheCapacite`), ou null pour l'effacer.
+func regler_capacite_d100(capacite: FicheCapacite) -> bool:
+	if _fiche == null or _fiche.capacite_d100 == capacite:
 		return false
-	var propre := identifiant.strip_edges()
-	if not propre.is_empty() and not Statuts.get_ids_des_fichiers().has(propre):
-		return false
-	if propre == _fiche.statut_utilisation:
-		return false
-	_fiche.statut_utilisation = propre
+	_fiche.capacite_d100 = capacite
 	_rafraichir_l_usage()
 	_signaler_modification()
 	return true
@@ -460,58 +462,6 @@ func regler_cible_utilisation(valeur: int) -> bool:
 	if cible == _fiche.cible_utilisation:
 		return false
 	_fiche.cible_utilisation = cible
-	_signaler_modification()
-	return true
-
-
-func regler_autorise_sauvegarde_utilisation(valeur: bool) -> bool:
-	if _fiche == null or _fiche.autorise_sauvegarde_utilisation == valeur:
-		return false
-	_fiche.autorise_sauvegarde_utilisation = valeur
-	_signaler_modification()
-	return true
-
-
-func regler_dd_sauvegarde_utilisation(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var dd := clampi(valeur, 0, DIFFICULTE_MAX)
-	if dd == _fiche.dd_sauvegarde_utilisation:
-		return false
-	_fiche.dd_sauvegarde_utilisation = dd
-	_signaler_modification()
-	return true
-
-
-func regler_save_type_d20_utilisation(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var type_sauvegarde := _type_de_sauvegarde_d20(valeur)
-	if type_sauvegarde == _fiche.save_type_d20_utilisation:
-		return false
-	_fiche.save_type_d20_utilisation = type_sauvegarde
-	_signaler_modification()
-	return true
-
-
-func regler_save_ability_d100_utilisation(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var capacite := _capacite_de_sauvegarde(valeur)
-	if capacite == _fiche.save_ability_d100_utilisation:
-		return false
-	_fiche.save_ability_d100_utilisation = capacite
-	_signaler_modification()
-	return true
-
-
-func regler_niveau_effet_utilisation(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var niveau := clampi(valeur, 0, 99)
-	if niveau == _fiche.niveau_effet_utilisation:
-		return false
-	_fiche.niveau_effet_utilisation = niveau
 	_signaler_modification()
 	return true
 
@@ -600,6 +550,42 @@ func regler_dd_fouille(valeur: int) -> bool:
 	if dd == _fiche.dd_fouille:
 		return false
 	_fiche.dd_fouille = dd
+	_signaler_modification()
+	return true
+
+
+## Le seuil du CHECK PASSIF du butin caché (la perception de l'équipe doit l'atteindre pour l'indice).
+func regler_seuil_passif_cache(valeur: int) -> bool:
+	if _fiche == null:
+		return false
+	var seuil := clampi(valeur, 0, DIFFICULTE_MAX)
+	if seuil == _fiche.seuil_passif_cache:
+		return false
+	_fiche.seuil_passif_cache = seuil
+	_signaler_modification()
+	return true
+
+
+## L'indice passif du butin caché (ce que le groupe remarque sans le révéler).
+func regler_texte_indice_cache(valeur: String) -> bool:
+	if _fiche == null:
+		return false
+	var propre := valeur.strip_edges()
+	if propre == _fiche.texte_indice:
+		return false
+	_fiche.texte_indice = propre
+	_signaler_modification()
+	return true
+
+
+## Le texte de découverte du butin caché (ce qu'on lit quand la cache est trouvée).
+func regler_texte_decouvert_cache(valeur: String) -> bool:
+	if _fiche == null:
+		return false
+	var propre := valeur.strip_edges()
+	if propre == _fiche.texte_decouvert:
+		return false
+	_fiche.texte_decouvert = propre
 	_signaler_modification()
 	return true
 
@@ -871,6 +857,14 @@ func _construire_l_interface() -> void:
 	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_APPREND")))
 	_champ_description_cachee = _champ_multiligne(func(texte: String) -> void: regler_description_cachee(texte))
 	contenu.add_child(_champ_description_cachee)
+	_case_decouvre_butin_cache = _case(
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DECOUVRE_BUTIN_CACHE"),
+		func(actif: bool) -> void: regler_decouvre_le_butin_cache_aussi(actif)
+	)
+	_case_decouvre_butin_cache.tooltip_text = Traduction.texte(
+		"EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE"
+	)
+	contenu.add_child(_case_decouvre_butin_cache)
 
 	# --- SERRURE ---
 	contenu.add_child(HSeparator.new())
@@ -949,36 +943,21 @@ func _construire_l_interface() -> void:
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
 		"EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_FAIT"
 	)))
-	var ligne_statut := HBoxContainer.new()
-	ligne_statut.add_theme_constant_override("separation", 6)
-	contenu.add_child(ligne_statut)
-	ligne_statut.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_ETAT_INFLIGE")))
-	_menu_statut = OptionButton.new()
-	_menu_statut.focus_mode = Control.FOCUS_NONE
-	_menu_statut.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TIP_ETAT_CATALOGUE")
-	_menu_statut.item_selected.connect(func(rang: int) -> void:
-		if _en_rafraichissement:
-			return
-		if rang <= 0:
-			regler_statut_utilisation("")
-		elif rang - 1 < _statuts_ids.size():
-			regler_statut_utilisation(_statuts_ids[rang - 1])
-	)
-	ligne_statut.add_child(_menu_statut)
+	var ligne_capacite := HBoxContainer.new()
+	ligne_capacite.add_theme_constant_override("separation", 6)
+	contenu.add_child(ligne_capacite)
+	ligne_capacite.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CAPACITE_D100")))
+	_btn_capacite_d100 = UiDEdition.bouton("", _choisir_une_capacite_d100, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_CAPACITE_D100"))
+	_btn_capacite_d100.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_btn_capacite_d100.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_capacite_d100.clip_text = true
+	ligne_capacite.add_child(_btn_capacite_d100)
+	ligne_capacite.add_child(UiDEdition.bouton(
+		"✕", func() -> void: regler_capacite_d100(null),
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_RETIRER_CAPACITE_D100")
+	))
 	_menu_cible = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CIBLE_USAGE"), GameConstants.Target,
 		func(valeur: int) -> void: regler_cible_utilisation(valeur))
-	_case_autorise_sauvegarde = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_USAGE_ACCORDE"), func(actif: bool) -> void:
-		regler_autorise_sauvegarde_utilisation(actif)
-	)
-	contenu.add_child(_case_autorise_sauvegarde)
-	_spin_dd_usage = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_54"), 0, DIFFICULTE_MAX,
-		func(valeur: int) -> void: regler_dd_sauvegarde_utilisation(valeur))
-	_menu_d20_usage = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_55"), GameConstants.TypeSauvegarde,
-		func(valeur: int) -> void: regler_save_type_d20_utilisation(valeur))
-	_menu_d100_usage = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_56"), GameConstants.Abilities,
-		func(valeur: int) -> void: regler_save_ability_d100_utilisation(valeur))
-	_spin_niveau_effet_usage = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_NIVEAU_EFFET"), 0, 99,
-		func(valeur: int) -> void: regler_niveau_effet_utilisation(valeur))
 	_case_usage_unique = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_UTILISABLE_SEULE"), func(actif: bool) -> void:
 		regler_usage_unique(actif)
 	)
@@ -1016,6 +995,15 @@ func _construire_l_interface() -> void:
 	)))
 	_spin_dd_fouille = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_FOUILLE"), 0, DIFFICULTE_MAX,
 		func(valeur: int) -> void: regler_dd_fouille(valeur))
+	_spin_seuil_passif_cache = _ligne_de_spin(contenu,
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE"), 0, DIFFICULTE_MAX,
+		func(valeur: int) -> void: regler_seuil_passif_cache(valeur))
+	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE")))
+	_champ_texte_indice_cache = _champ_multiligne(func(texte: String) -> void: regler_texte_indice_cache(texte))
+	contenu.add_child(_champ_texte_indice_cache)
+	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE")))
+	_champ_texte_decouvert_cache = _champ_multiligne(func(texte: String) -> void: regler_texte_decouvert_cache(texte))
+	contenu.add_child(_champ_texte_decouvert_cache)
 	# ⚠️ Le titre de la section est déjà posé au-dessus (« BUTIN CACHÉ (UNIQUEMENT PAR UNE FOUILLE) ») : le bloc
 	# n'en remet pas un, sinon l'écran l'afficherait deux fois.
 	_bloc_butin_cache = BlocDeTresor.new(
@@ -1202,19 +1190,19 @@ func _remplir_les_champs() -> void:
 	_spin_seuil_passif.value = float(clampi(_fiche.seuil_passif, 0, DIFFICULTE_MAX))
 	_ecrire_multiligne(_champ_indice, _fiche.indice)
 	_ecrire_multiligne(_champ_description_cachee, _fiche.description_cachee)
+	_case_decouvre_butin_cache.set_pressed_no_signal(_fiche.decouvre_le_butin_cache_aussi)
 	_spin_serrure.value = float(clampi(_fiche.serrure_difficulte, 0, DIFFICULTE_MAX))
 	UiDEdition.ecrire_texte(_champ_competence, _fiche.serrure_competence)
 	UiDEdition.ecrire_texte(_champ_cle, _fiche.cle_requise)
 	_spin_solidite.value = float(clampi(_fiche.dd_solidite_d20, 0, DIFFICULTE_MAX))
 	_spin_dd_fouille.value = float(clampi(_fiche.dd_fouille, 0, DIFFICULTE_MAX))
+	_spin_seuil_passif_cache.value = float(clampi(_fiche.seuil_passif_cache, 0, DIFFICULTE_MAX))
+	_ecrire_multiligne(_champ_texte_indice_cache, _fiche.texte_indice)
+	_ecrire_multiligne(_champ_texte_decouvert_cache, _fiche.texte_decouvert)
 	# Les menus d'énuméré : on sélectionne le membre qui porte la valeur écrite.
 	_selectionner_dans_le_menu(_menu_cible, int(_fiche.cible_utilisation))
-	_selectionner_dans_le_menu(_menu_d20_usage, int(_fiche.save_type_d20_utilisation))
-	_selectionner_dans_le_menu(_menu_d100_usage, int(_fiche.save_ability_d100_utilisation))
-	_spin_niveau_effet_usage.value = float(clampi(_fiche.niveau_effet_utilisation, 0, 99))
 	_case_usage_unique.set_pressed_no_signal(_fiche.usage_unique)
 	_spin_delai_usage.value = minf(maxf(_fiche.usage_delai_minutes, 0.0), 10080.0)
-	_case_autorise_sauvegarde.set_pressed_no_signal(_fiche.autorise_sauvegarde_utilisation)
 
 
 func _rafraichir_l_apparence() -> void:
@@ -1233,25 +1221,9 @@ func _rafraichir_le_piege() -> void:
 
 
 func _rafraichir_l_usage() -> void:
-	if _fiche == null:
+	if _fiche == null or _btn_capacite_d100 == null:
 		return
-	# Le menu des états : « (aucun) » puis les identifiants du catalogue (ceux qui ont un fichier).
-	_statuts_ids = Statuts.get_ids_des_fichiers()
-	_menu_statut.clear()
-	_menu_statut.add_item(Traduction.texte("EDITEUR_PLACEABLE_USAGE_TEXT"), 0)
-	for identifiant in _statuts_ids:
-		_menu_statut.add_item(identifiant, _menu_statut.item_count)
-	var rang := 0
-	if not _fiche.statut_utilisation.strip_edges().is_empty():
-		var rang_dans_les_statuts := Array(_statuts_ids).find(_fiche.statut_utilisation)
-		if rang_dans_les_statuts >= 0:
-			rang = rang_dans_les_statuts + 1
-		else:
-			# Un identifiant absent des fichiers (état du code, ou nommé à la main) reste lisible et peut être
-			# effacé en choisissant « (aucun) ».
-			_menu_statut.add_item(_fiche.statut_utilisation, _menu_statut.item_count)
-			rang = _menu_statut.item_count - 1
-	_menu_statut.select(rang)
+	_btn_capacite_d100.text = _nom_de_la_capacite(_fiche.capacite_d100)
 
 
 func _rafraichir_les_effets() -> void:
@@ -1421,6 +1393,22 @@ func _choisir_un_piege() -> void:
 	)
 
 
+func _choisir_une_capacite_d100() -> void:
+	var dossiers := CatalogueDeDonnees.dossiers_pour("FicheCapacite")
+	var chemins := _chemins_candidats("FicheCapacite", dossiers)
+	if chemins.is_empty():
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_CAPACITE_TEXT_EMPTY") \
+			% ", ".join(PackedStringArray(dossiers))
+		return
+	ChoixDeRessource.ouvrir(
+		self, Traduction.texte("EDITEUR_PLACEABLE_CAPACITE_TEXT_CHOISIR_CAPACITE"), chemins,
+		func(ressource: Resource) -> void:
+			var capacite := ressource as FicheCapacite
+			if capacite != null:
+				regler_capacite_d100(capacite)
+	)
+
+
 func _choisir_un_effet() -> void:
 	var chemins := _chemins_candidats("EffetCapacite", CatalogueDeDonnees.dossiers_pour("EffetCapacite"))
 	if chemins.is_empty():
@@ -1559,6 +1547,16 @@ func _nom_de_l_effet(effet: EffetCapacite) -> String:
 	return Traduction.texte("EDITEUR_PLACEABLE_NOM_DE_L_EFFET_TEXT_EFFET_FICHIER")
 
 
+func _nom_de_la_capacite(capacite: FicheCapacite) -> String:
+	if capacite == null:
+		return Traduction.texte("EDITEUR_PLACEABLE_NOM_DE_LA_CAPACITE_TEXT_AUCUNE_CAPACITE")
+	if not capacite.nom.strip_edges().is_empty():
+		return capacite.nom
+	if not capacite.resource_path.is_empty():
+		return capacite.resource_path.get_file().get_basename()
+	return Traduction.texte("EDITEUR_PLACEABLE_NOM_DE_LA_CAPACITE_TEXT_CAPACITE_NOM")
+
+
 func _nom_de_la_creature(fiche: FicheEntite) -> String:
 	if fiche == null:
 		return Traduction.texte("COMMON_CHOISIR_UNE_CREATURE_TEXT")
@@ -1570,26 +1568,6 @@ func _nom_de_la_creature(fiche: FicheEntite) -> String:
 # ==============================================================================
 # LES CONVERSIONS DES ÉNUMÉRÉS — une valeur hors énuméré est ramenée dedans, jamais écrite telle quelle
 # ==============================================================================
-
-func _type_de_sauvegarde_d20(valeur: int) -> GameConstants.TypeSauvegarde:
-	var nom_trouve := ""
-	var valeurs: Dictionary = {}
-	for nom in GameConstants.TypeSauvegarde.keys():
-		var indice := int(GameConstants.TypeSauvegarde[nom])
-		valeurs[indice] = nom
-		if indice == valeur:
-			nom_trouve = nom
-	if nom_trouve.is_empty():
-		return GameConstants.TypeSauvegarde.AUCUNE
-	return GameConstants.TypeSauvegarde[nom_trouve] as GameConstants.TypeSauvegarde
-
-
-func _capacite_de_sauvegarde(valeur: int) -> GameConstants.Abilities:
-	for nom in GameConstants.Abilities.keys():
-		if int(GameConstants.Abilities[nom]) == valeur:
-			return GameConstants.Abilities[nom] as GameConstants.Abilities
-	return GameConstants.Abilities.NONE
-
 
 func _cible(valeur: int) -> GameConstants.Target:
 	for nom in GameConstants.Target.keys():

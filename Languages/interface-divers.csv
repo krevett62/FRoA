@@ -725,7 +725,9 @@ EDITEUR_FORMULAIRE_VALEUR_D_UNE_ENTREE_TIP_MONTANT_NOMBRE,Le montant — un nomb
 EDITEUR_FORMULAIRE_VALEUR_D_UNE_ENTREE_TIP_VALEUR_SIMPLE,Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot.
 EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_CREATURE_GARDIEN,Créature du gardien
 EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_EMPTY,Aucune créature dans %s.
-EDITEUR_PLACEABLE_EFFETS_TEXT,Aucun effet : l'usage ne fait que poser son état (s'il y en a un).
+EDITEUR_PLACEABLE_CAPACITE_TEXT_CHOISIR_CAPACITE,Capacité d100 de l'usage
+EDITEUR_PLACEABLE_CAPACITE_TEXT_EMPTY,"Aucune FicheCapacite dans le projet (%s) : la capacité d100 s'écrit dans le fichier, ou à F10."
+EDITEUR_PLACEABLE_EFFETS_TEXT,Aucun effet d20 : en d20 l'usage ne fait rien de plus (la capacité d100 ne sert qu'en d100).
 EDITEUR_PLACEABLE_EFFET_TEXT_EFFET_AJOUTER,Effet à ajouter à l'usage
 EDITEUR_PLACEABLE_EFFET_TEXT_EMPTY,Aucun effet dans res://Resources/Effects.
 EDITEUR_PLACEABLE_ENREGISTRER_TEXT_ECHEC_ENREGISTREMENT,ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.
@@ -740,16 +742,15 @@ EDITEUR_PLACEABLE_INTERFACE_TEXT_20,Retirer le modèle ouvert.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_46,Difficulté de la sauvegarde du piège ici (0 = celle de la fiche)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_47,Type de sauvegarde d20 du piège
 EDITEUR_PLACEABLE_INTERFACE_TEXT_48,Caractéristique de sauvegarde d100 du piège
-EDITEUR_PLACEABLE_INTERFACE_TEXT_54,Difficulté de la sauvegarde de l'usage (0 = l'effet décide)
-EDITEUR_PLACEABLE_INTERFACE_TEXT_55,Type de sauvegarde d20 de l'usage
-EDITEUR_PLACEABLE_INTERFACE_TEXT_56,Caractéristique de sauvegarde d100 de l'usage
 EDITEUR_PLACEABLE_INTERFACE_TEXT_APPARENCE,APPARENCE
 EDITEUR_PLACEABLE_INTERFACE_TEXT_BLOQUE_PASSAGE,Bloque le passage tant qu'il n'est pas ouvert
 EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_CACHE,BUTIN CACHÉ (UNIQUEMENT PAR UNE FOUILLE)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_COFFRE,"BUTIN (COFFRE, RÉCOMPENSE)"
 EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_FOUILLE,"Le butin de la fouille : mêmes règles, mêmes champs et même règle unique (Butin) que le butin ordinaire."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CAPACITE_D100,Capacité d100 (pouvoir du classeur)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_CACHE_INVISIBLE,Caché (invisible avant d'être trouvé)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_BESTIAIRE,Choisir dans le bestiaire une créature que ce gardien fera naître.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_CAPACITE_D100,Choisir une FicheCapacite (pouvoir du classeur) que l'usage résout en d100.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_FICHEPIEGE,Choisir la FichePiege portée par ce placeable.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_IMAGE,Choisir l'image du placeable (elle remplace celle de son code).
 EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_MODELE,Choisir un modèle 3D (.gltf) : il remplace les images du placeable.
@@ -773,44 +774,41 @@ EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_CROCHETER,La difficulté pour croche
 EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_EPAULER,La difficulté pour ÉPAULER ce placeable quand personne ne sait crocheter.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_REPERER,La difficulté pour le repérer.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFET,＋ Effet
-EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_AJOUTENT,"Les effets s'ajoutent ici par leur fiche ; leur contenu (dégâts, soins, état…) s'édite dans son fichier, à F10."
-EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_USAGE,Effets de l'usage
-EDITEUR_PLACEABLE_INTERFACE_TEXT_ETAT_INFLIGE,État infligé
+EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_AJOUTENT,"Les effets s'ajoutent ici par leur fiche ; leur contenu (dégâts, soins, sauvegarde, état, niveau…) s'édite dans son fichier, à F10. Chaque effet porte sa sauvegarde, ses états et son niveau."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_USAGE,Effets d20 de l'usage
 EDITEUR_PLACEABLE_INTERFACE_TEXT_GARDIEN_RENCONTRE,GARDIEN — RENCONTRE FIXE
 EDITEUR_PLACEABLE_INTERFACE_TEXT_IDENTITE,IDENTITÉ
 EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE,Image
 EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE_FACE,Image de face
 EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE_REMPLIT,"L'image qui remplit la face : avec elle, le placeable EST la face (porte dérobée, herse)."
-EDITEUR_PLACEABLE_INTERFACE_TEXT_INDICE_GROUPE,Indice (ce que le groupe remarque sans rien révéler)
-EDITEUR_PLACEABLE_INTERFACE_TEXT_INVISIBLE_TANT,"Invisible tant qu'on ne l'a pas repéré : le check passif donne un INDICE, l'inspection (Fouiller) le RÉVÈLE."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_INDICE_GROUPE,Indice passif de la chose cachée (ce que le groupe remarque sans rien révéler)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_INVISIBLE_TANT,"Invisible tant qu'on ne l'a pas repéré : le check passif donne un INDICE, l'inspection (Fouiller) le RÉVÈLE. Cette section ne sert qu'à ça."
 EDITEUR_PLACEABLE_INTERFACE_TEXT_MESSAGE_LU,Message lu à l'ouverture (vide = celui des règles)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE,Modèle 3D
 EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE_MONTRE,Le modèle montré quand le placeable est OUVERT (un coffre ouvert). Vide = un seul modèle.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE_OUVERT,Modèle ouvert
-EDITEUR_PLACEABLE_INTERFACE_TEXT_NIVEAU_EFFET,Niveau d'effet de l'usage (0 = celui de l'état)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_NOM_LU,Nom (lu par le joueur)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE,Piège
 EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE_ACCORDE,Le piège accorde aussi une sauvegarde (si la fiche n'en donnait pas)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE_PORTE,PIÈGE PORTÉ
 EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_DONNE,"Ce que ce placeable donne quand on l'ouvre ou qu'on le fouille. Il PRIME sur le trésor de l'étage : tant que ce bloc ne dit rien, un coffre prend le trésor de repli du niveau. L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS ; un poids de 0 écarte un objet pour de bon."
-EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_FAIT,"Ce que le placeable FAIT quand on l'active : un autel qu'on prie, une statue qu'on touche. Sans état ni effet, il ne fait que ce que sa serrure, son piège et son butin disent."
-EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_APPREND,Ce qu'on apprend en le révélant
-EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_FOUILLE,"Ce qu'une FOUILLE peut encore trouver, une fois le placeable ouvert ou examiné. Le seuil de fouille à 0 veut dire qu'il n'y a rien de caché, même si le bloc ci-dessous est rempli."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_FAIT,"Ce que le placeable FAIT quand on l'active : un autel qu'on prie, une statue qu'on touche. Chaque effet porte sa sauvegarde, ses états et son niveau ; en d100, la capacité du classeur porte l'attaque et l'effet. Sans effet ni capacité, il ne fait que ce que sa serrure, son piège et son butin disent."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_APPREND,Ce qu'on apprend en révélant la chose cachée
+EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_FOUILLE,"Le butin caché a SON propre seuil de fouille, son indice passif et son texte de découverte. Il n'est cherchable qu'une fois le placeable utilisé ou ouvert (ou, si « Découvre aussi le butin caché » est coché sur un placeable caché, sur le jet qui le révèle)."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_RETIRER_CAPACITE_D100,Retirer la capacité d100.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_RETIRER_PIEGE,Retirer le piège.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SERRURE,SERRURE
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_DETECTION,Seuil de détection (0 = en évidence)
-EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF,Seuil du check passif (perception, défaut 10)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF,Seuil du check passif de la chose cachée (perception, défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_FOUILLE,Seuil de fouille (0 = rien de caché)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SOLIDITE_DIFFICULTE,Solidité — difficulté pour l'enfoncer (0 = rien à forcer)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TIENT_VUE,"Tient la vue (occupe la face, comme un mur)"
-EDITEUR_PLACEABLE_INTERFACE_TEXT_USAGE_ACCORDE,L'usage accorde une sauvegarde
 EDITEUR_PLACEABLE_INTERFACE_TEXT_USAGE_QUAND,USAGE — QUAND ON L'ACTIVE
 EDITEUR_PLACEABLE_INTERFACE_TEXT_UTILISABLE_SEULE,Utilisable UNE SEULE FOIS pour toute la partie
 EDITEUR_PLACEABLE_INTERFACE_TIP_CODE_CASE,"Le code de case que peint la brosse : un seul mot, sans espace."
 EDITEUR_PLACEABLE_INTERFACE_TIP_COMPETENCE_OUVRE,La compétence qui l'ouvre. Vide = « crochetage ».
 EDITEUR_PLACEABLE_INTERFACE_TIP_COULEUR_PLACEABLE,"La couleur du placeable sur la mini-carte, une fois révélé. Transparent = aucune."
 EDITEUR_PLACEABLE_INTERFACE_TIP_ECRIRE_FICHE,Écrire la fiche de placeable dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.
-EDITEUR_PLACEABLE_INTERFACE_TIP_ETAT_CATALOGUE,L'état du catalogue que l'usage inflige. « (aucun) » = pas d'état.
 EDITEUR_PLACEABLE_INTERFACE_TIP_IDENTIFIANT_OBJET,L'identifiant d'un objet (FicheItem.id) qui l'ouvre. Vide = seul le crochetage ouvre.
 EDITEUR_PLACEABLE_INTERFACE_TIP_VRAI_PLACEABLE,"Vrai : le placeable occupe la face que l'on regarde et bouche la vue (une porte, un autel massif). Faux : il est posé au sol."
 EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TEXT_COMBIEN_CREATURES,Combien de créatures de ce groupe.
@@ -821,6 +819,8 @@ EDITEUR_PLACEABLE_LIGNE_D_EFFET_TEXT,Retirer cet effet de l'usage
 EDITEUR_PLACEABLE_MODELE_TEXT_EMPTY,Aucun modèle 3D dans %s.
 EDITEUR_PLACEABLE_MODELE_TEXT_MODELE_OUVERT,Modèle ouvert du placeable
 EDITEUR_PLACEABLE_MODELE_TEXT_MODELE_PLACEABLE,Modèle 3D du placeable
+EDITEUR_PLACEABLE_NOM_DE_LA_CAPACITE_TEXT_AUCUNE_CAPACITE,(aucune capacité d100)
+EDITEUR_PLACEABLE_NOM_DE_LA_CAPACITE_TEXT_CAPACITE_NOM,(capacité sans nom)
 EDITEUR_PLACEABLE_NOM_DE_LA_TEXTURE_TEXT_AUCUNE_IMAGE,(aucune image)
 EDITEUR_PLACEABLE_NOM_DE_LA_TEXTURE_TEXT_IMAGE_FICHIER,(image sans fichier)
 EDITEUR_PLACEABLE_NOM_DE_L_EFFET_TEXT_EFFET_FICHIER,(effet sans fichier)
@@ -848,7 +848,6 @@ EDITEUR_PLACEABLE_RESUME_TEXT_UN_USAGE,usage
 EDITEUR_PLACEABLE_TEXTURE_TEXT_EMPTY,Aucune image dans %s.
 EDITEUR_PLACEABLE_TEXTURE_TEXT_IMAGE_FACE,Image de face du placeable
 EDITEUR_PLACEABLE_TEXTURE_TEXT_IMAGE_PLACEABLE,Image du placeable
-EDITEUR_PLACEABLE_USAGE_TEXT,(aucun)
 EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_CHOISIR_BESTIAIRE,Choisir dans le bestiaire la créature que ce groupe fera naître.
 EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_EMPTY,Aucune créature : cette rencontre ne fera rien naître.
 EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_GROUPE_CREATURES,＋ Groupe de créatures
@@ -1204,3 +1203,8 @@ VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BLESSURE,blessure
 VOYAGE_EVENEMENT_NOM_EFFET_TEXT_DISSIPATION,dissipation
 VOYAGE_EVENEMENT_NOM_EFFET_TEXT_SOINS,soins
 VOYAGE_EVENEMENT_RESUME_TEXT_COMBAT,combat
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DECOUVRE_BUTIN_CACHE,Découvre aussi le butin caché
+EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE,Le jet de détection de la chose cachée découvre aussi le butin caché sans attendre un usage ou une ouverture.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE,Seuil du check passif du butin caché (défaut 10)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE,Indice passif du butin caché
+EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE,Texte de découverte du butin caché

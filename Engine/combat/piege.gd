@@ -20,7 +20,8 @@ class_name Piege
 ## désamorçage, c'est le désamorceur (voir `get_cibles`). `null` = un piège déclenché sans coupable
 ## désigné (on marche dessus, on ouvre un coffre piégé).
 static func declencher(
-	case_piegee, membres: Array[FicheEntite], regles: ReglesCombat = null, declencheur: FicheEntite = null
+	case_piegee, membres: Array[FicheEntite], regles: ReglesCombat = null, declencheur: FicheEntite = null,
+	sur_ses_gardes: bool = false
 ) -> Array[String]:
 	var logs: Array[String] = []
 	# `case_piegee` peut être une ressource (`FichePiege`) : `is_empty()` n'existe que sur un
@@ -30,9 +31,26 @@ static func declencher(
 	if case_piegee is Dictionary and (case_piegee as Dictionary).is_empty():
 		return logs
 
+	var systeme: ReglesCombat = regles if regles != null else GameState.get_regles()
+
 	var message := CaseDonjon.get_message(case_piegee)
 	if not message.is_empty():
 		logs.append(message)
+
+	# LE PIÈGE REPÉRÉ NE SURPREND PLUS, MAIS IL SE DÉCLENCHE QUAND MÊME : l'équipe se tenait sur ses
+	# gardes. On lui pose l'état `defense` (le même que l'action Défense du combat : +2 CA et sauvegardes
+	# en d20, × DEFENSE_FACTOR sur les dégâts de PV en d100) le temps de la résolution, puis on le retire :
+	# c'est un réflexe de l'instant, pas un buff qui reste après le piège. Un piège NON repéré est une
+	# surprise : rien n'est posé. Un membre qui portait déjà l'état le garde tel quel.
+	var defenses_posees: Array[FicheEntite] = []
+	if sur_ses_gardes:
+		logs.append(Traduction.texte("PIEGE_REPERE_DEFENSE_TEXT"))
+		for membre in membres:
+			if membre == null or not membre.est_vivant() or membre.a_le_statut("defense"):
+				continue
+			membre.appliquer_statut("defense")
+			if membre.a_le_statut("defense"):
+				defenses_posees.append(membre)
 
 	var formule := str(CaseDonjon.get_champ(case_piegee, "degats", ""))
 	var statut := str(CaseDonjon.get_champ(case_piegee, "statut_inflige", ""))
@@ -47,9 +65,13 @@ static func declencher(
 		if not formule.is_empty():
 			# Même mitigation que partout ailleurs : la résistance de la victime s'applique.
 			var defenses := ReglesCombat.mitiger(maxi(0, DiceUtils.get_value(formule)), type_degat, membre)
-			if defenses.degats > 0:
-				membre.subir_degats(defenses.degats)
-				logs.append(Traduction.texte("COMBAT_EFFET_EFFET_TEXT_SUBIT_DEGATS") % [membre.nom, defenses.degats, formule])
+			var degats: int = (
+				systeme.degats_apres_posture_defensive(defenses.degats, membre)
+				if systeme != null else defenses.degats
+			)
+			if degats > 0:
+				membre.subir_degats(degats)
+				logs.append(Traduction.texte("COMBAT_EFFET_EFFET_TEXT_SUBIT_DEGATS") % [membre.nom, degats, formule])
 			else:
 				logs.append(Traduction.texte("COMBAT_EFFET_EFFET_TEXT_SUBIT_AUCUN") % [membre.nom, formule])
 			if defenses.soins > 0:
@@ -61,8 +83,12 @@ static func declencher(
 				logs.append("  " + phrase)
 
 	# Les effets d'une ressource, s'il y en a : voir `appliquer_les_effets`.
-	for phrase in appliquer_les_effets(case_piegee, membres, regles, declencheur):
+	for phrase in appliquer_les_effets(case_piegee, membres, systeme, declencheur):
 		logs.append(phrase)
+
+	# La posture de l'instant se referme : on ne laisse pas l'état « Défense » allumé après le piège.
+	for membre in defenses_posees:
+		membre.retirer_statut("defense")
 
 	return logs
 
@@ -99,7 +125,7 @@ static func appliquer_les_effets(
 	return ApplicationEffets.appliquer(
 		CaseDonjon.get_effets(case_piegee),
 		get_cibles(case_piegee, membres, declencheur),
-		regles,
+		systeme,
 		# La sauvegarde est TOUJOURS ouverte du côté du piège : c'est CHAQUE EFFET qui dit s'il en a une
 		# (`EffetCapacite.sauvegarde` en d20, `stat_dd` en d100) et ce qu'un jet réussi change
 		# (`si_reussite`). Un effet qui n'en déclare pas n'en fait jouer aucune.

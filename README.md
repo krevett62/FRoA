@@ -957,8 +957,8 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
 - `codes_donjon.gd` — `famille()`, `est_de_famille()`, `est_mur()`, `bouche_la_vue()` (le seul
   dictionnaire des codes).
 - `case_donjon.gd` — `get_type()`, `get_piege()`, `get_placeable()`, `get_effets_utilisation()`,
-  `get_seuil_detection()`, `get_seuil_desamorcage()`, `get_serrure_difficulte()`, `get_cle_requise()`,
-  `get_champ()`.
+  `get_capacite_d100_utilisation()`, `get_seuil_detection()`, `get_seuil_desamorcage()`,
+  `get_serrure_difficulte()`, `get_cle_requise()`, `get_champ()`.
 - `fouille.gd` — `inspecter()`, `indice()`, `get_indice_texte()`, `get_meilleur_pour()`,
   `chercher_butin_cache()` → `MINUTES_FOUILLE`.
 - `piege.gd` — `declencher()`, `desamorcer()`, `appliquer_les_effets()` ; `fiche_piege.gd` —

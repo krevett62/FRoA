@@ -4,10 +4,13 @@ extends Node
 ##
 ## Ce qui est verrouillé ici — le MÉCANISME, avec des fiches d'essai montées sur place :
 ##  • le CHECK PASSIF automatique (aucun bouton) : l'indice du PIÈGE d'abord (sur sa FichePiege), puis
-##    celui du PLACEABLE CACHÉ (`is_hidden`, sur sa FichePlaceable) — les deux sont indépendants ;
-##  • un placeable FERMÉ (un coffre pas encore ouvert) garde son indice pour le moment où on l'OUVRE ;
-##  • la recherche ACTIVE (bouton Fouiller) ne cherche le BUTIN CACHÉ que sur un placeable DÉSAMORCÉ et
-##    OUVERT / DÉVERROUILLÉ, et le raconte avec sa `description_cachee` ;
+##    celui du PLACEABLE CACHÉ (`is_hidden`, sur sa FichePlaceable) — les deux sont indépendants — et
+##    celui du BUTIN CACHÉ, avec SON propre `seuil_passif_cache` / `texte_indice`, seulement quand le
+##    placeable a été UTILISÉ ou OUVERT ;
+##  • un placeable CACHÉ (`is_hidden`) donne son indice passif avant d'être révélé, et la Fouille active le
+##    révèle ; sa section « Chose cachée » ne sert qu'à ça ;
+##  • la recherche ACTIVE du BUTIN CACHÉ n'a lieu qu'après usage / ouverture (et piège neutralisé), et le
+##    récit porte son `texte_decouvert` ;
 ##  • un désamorçage raté de plus de cinq points qui déclenche un piège PREMIER prend CELUI QUI DÉSAMORÇAIT,
 ##    pas la tête de troupe ; un piège ÉQUIPE prend tout le monde.
 ##
@@ -150,27 +153,46 @@ func _ecrire_un_etage_source() -> DonjonEtage:
 	autel.trap = piege_de_l_autel
 	etage.evenements_cases[Vector2i(2, 1)] = { "type": "PLACEABLE", "placeable": autel }
 
-	# 2. (2,5) — un coffre CACHÉ et FERMÉ : son indice attend l'ouverture.
+	# 2. (2,5) — un coffre CACHÉ : son indice passif et sa révélation sont la section « Chose cachée ».
 	var coffre_cache := _un_placeable("coffre_cache_essai", CodesDonjon.COFFRE)
 	coffre_cache.is_hidden = true
 	coffre_cache.seuil_detection = 20
 	coffre_cache.seuil_passif = 10
-	coffre_cache.indice = "Un double fond sonne creux."
+	coffre_cache.indice = "Une porte de coffre sous la poussière."
+	coffre_cache.description_cachee = "Un coffre de pierre dissimulé sous la toile."
 	etage.set_code_case(Vector2i(2, 5), CodesDonjon.COFFRE)
 	etage.evenements_cases[Vector2i(2, 5)] = { "type": "PLACEABLE", "placeable": coffre_cache }
+
+	# 2 bis. (2,3) — un coffre VISIBLE avec un BUTIN CACHÉ et SON PROPRE indice passif : rien n'est emprunté
+	# aux champs `seuil_passif` / `indice` de la chose cachée.
+	var coffre_indice_cache := _un_placeable("coffre_indice_cache_essai", CodesDonjon.COFFRE)
+	coffre_indice_cache.dd_fouille = 1
+	coffre_indice_cache.goldvalue_cache = "5"
+	coffre_indice_cache.seuil_passif_cache = 10
+	coffre_indice_cache.texte_indice = "Le fond du coffre semble trop haut."
+	coffre_indice_cache.texte_decouvert = "Un double fond sous la paille."
+	# Les champs de la CHOSE CACHÉE restent vides et ne servent jamais au butin.
+	coffre_indice_cache.indice = "Ce texte appartient à la chose cachée."
+	coffre_indice_cache.description_cachee = "Ce texte appartient à la chose cachée."
+	etage.set_code_case(Vector2i(2, 3), CodesDonjon.COFFRE)
+	etage.evenements_cases[Vector2i(2, 3)] = { "type": "PLACEABLE", "placeable": coffre_indice_cache }
 
 	# 3. (2,7) — un coffre VISIBLE avec un BUTIN CACHÉ : la cache ne se cherche qu'une fois OUVERT.
 	var coffre_cache_butin := _un_placeable("coffre_butin_cache_essai", CodesDonjon.COFFRE)
 	coffre_cache_butin.dd_fouille = 1
 	coffre_cache_butin.goldvalue_cache = "40"
-	coffre_cache_butin.description_cachee = "Un double fond sous la paille."
+	coffre_cache_butin.seuil_passif_cache = 99
+	coffre_cache_butin.texte_indice = "Le fond sonne creux."
+	coffre_cache_butin.texte_decouvert = "Un double fond sous la paille."
 	etage.set_code_case(Vector2i(2, 7), CodesDonjon.COFFRE)
 	etage.evenements_cases[Vector2i(2, 7)] = { "type": "PLACEABLE", "placeable": coffre_cache_butin }
 
-	# 4. (2,9) — un placeable à butin caché que son PIÈGE ARMÉ protège encore.
+	# 4. (2,9) — un placeable à USAGE et à butin caché que son PIÈGE ARMÉ protège encore.
 	var protege := _un_placeable("autel_protege_essai", CodesDonjon.SOL)
 	protege.dd_fouille = 1
 	protege.goldvalue_cache = "9"
+	protege.texte_decouvert = "Une bourse sous la pierre."
+	protege.effets_utilisation.append(_un_effet(GameConstants.Effect.HEAL, "1"))
 	protege.trap = _un_piege("Piège de l'autel protégé", 15, 15, GameConstants.CiblagePiege.EQUIPE)
 	etage.evenements_cases[Vector2i(2, 9)] = { "type": "PLACEABLE", "placeable": protege }
 
@@ -214,6 +236,15 @@ func _derniere_ligne(donjon: Node) -> String:
 	return str(journal[journal.size() - 1]) if not journal.is_empty() else ""
 
 
+## Vrai si UNE ligne du journal contient ce texte (on lit les lignes elles-mêmes : `str(Array)` échappe
+## les apostrophes et rendrait un `contains` menteur).
+func _journal_contient(donjon: Node, texte: String) -> bool:
+	for ligne in donjon.get("journal_donjon") as Array:
+		if str(ligne).contains(texte):
+			return true
+	return false
+
+
 ## ==============================================================================
 ## 1. LE CHECK PASSIF : LE PIÈGE D'ABORD, PUIS LE PLACEABLE CACHÉ
 ## ==============================================================================
@@ -252,26 +283,30 @@ func test_l_indice_passif_du_piege_puis_du_placeable() -> void:
 		autel.seuil_passif = 99
 		_egal(str(donjon.call("_check_passif")), "", "Deux seuils passifs hors de portée : aucun indice")
 
-		# Une fois la case révélée (fouille active réussie), le check passif se tait.
+		# Une fois les DEUX choses révélées (placeable et piège, chacun son état), le check passif se tait.
 		piege.seuil_passif = 10
 		autel.seuil_passif = 10
-		GameState.cases_revelees.append(str(donjon.call("_cle_de_case", case_autel)))
-		_egal(str(donjon.call("_check_passif")), "", "Une chose déjà révélée ne redonne plus d'indice")
+		var cle_autel := str(donjon.call("_cle_de_case", case_autel))
+		GameState.cases_revelees.append(cle_autel)
+		_verifier(str(donjon.call("_check_passif")).contains(piege.indice),
+			"Un placeable révélé ne fait pas taire le piège qui n'a pas encore été repéré")
+		GameState.pieges_reveles.append(cle_autel)
+		_egal(str(donjon.call("_check_passif")), "", "Les deux choses révélées : plus d'indice")
 	_lacher(donjon)
 	_vider_le_dossier_de_test()
 	_fin(titre)
 
 
 ## ==============================================================================
-## 2. UN PLACEABLE FERMÉ GARDE SON INDICE POUR L'OUVERTURE
+## 2. UN PLACEABLE CACHÉ DONNE SON INDICE AVANT D'ÊTRE RÉVÉLÉ, PUIS LA FOUILLE LE RÉVÈLE
 ## ==============================================================================
 
-func test_un_placeable_ferme_donne_son_indice_a_l_ouverture() -> void:
-	var titre := "Un placeable caché et fermé donne son indice à l'ouverture, pas avant"
+func test_un_placeable_cache_donne_son_indice_avant_d_etre_revele() -> void:
+	var titre := "Un placeable caché donne son indice passif avant d'être révélé, et la Fouille active le révèle"
 	_debut(titre)
 	_isoler()
-	# Perception 30 : le check passif (1d20 min 1 + 30) passe toujours le seuil 10 du coffre.
-	var equipe := _une_equipe([_un_membre("Torpierre", 0, 0, 30)])
+	# Perception 30 (indice passif toujours réussi) et Investigation 30 (révélation active toujours réussie).
+	var equipe := _une_equipe([_un_membre("Torpierre", 30, 0, 30)])
 	var source := _ecrire_un_etage_source()
 	if source == null:
 		_vider_le_dossier_de_test()
@@ -283,28 +318,84 @@ func test_un_placeable_ferme_donne_son_indice_a_l_ouverture() -> void:
 	var coffre := CaseDonjon.get_placeable(source.evenements_cases.get(case_coffre, {})) as FichePlaceable
 	_verifier(coffre != null, "Le coffre caché est posé devant le départ")
 	if coffre != null:
-		_egal(str(donjon.call("_check_passif")), "",
-			"Coffre FERMÉ : son check passif n'est pas encore joué à proximité")
-		donjon.call("_ouvrir_coffre", case_coffre)
-		_verifier(cle in GameState.coffres_ouverts, "Le coffre s'est ouvert")
-		_verifier(str(donjon.get("dernier_indice")).contains(coffre.indice),
-			"À l'OUVERTURE, le check passif se joue et donne son indice : « %s »" % str(donjon.get("dernier_indice")))
 		_verifier(str(donjon.call("_check_passif")).contains(coffre.indice),
-			"…et une fois ouvert, le check passif de proximité le donne aussi")
+			"Coffre caché non révélé : le check passif donne déjà son indice")
+		_egal(donjon.call("_coffre_a_ouvrir"), Vector2i(-1, -1),
+			"…mais il ne s'offre pas encore au geste E")
+		donjon.call("_on_bouton_fouiller_pressed")
+		_verifier(cle in GameState.cases_revelees, "La Fouille active réussie révèle le placeable caché")
+		_verifier(not cle in GameState.coffres_ouverts,
+			"…sans l'ouvrir pour autant : la révélation le montre, rien de plus")
+		_verifier(_journal_contient(donjon, coffre.description_cachee),
+			"Le journal raconte la révélation avec `description_cachee` : « %s »" % coffre.description_cachee)
+		_verifier(not cle in GameState.pieges_declenches, "Aucun piège n'est déclenché par la simple fouille")
+		_egal(donjon.call("_coffre_a_ouvrir"), case_coffre,
+			"Le coffre révélé s'offre maintenant au geste E")
+		donjon.call("_on_bouton_activer_pressed")
+		_verifier(cle in GameState.coffres_ouverts, "…et le geste E l'ouvre ensuite")
+		_egal(str(donjon.call("_check_passif")), "",
+			"Une fois révélé, le placeable caché ne redonne plus d'indice")
 	_lacher(donjon)
 	_vider_le_dossier_de_test()
 	_fin(titre)
 
 
 ## ==============================================================================
-## 3. LE BUTIN CACHÉ : DÉSAMORCÉ ET OUVERT, RIEN AVANT
+## 2 bis. L'INDICE PASSIF DU BUTIN CACHÉ (SON PROPRE SEUIL ET SON PROPRE TEXTE)
+## ==============================================================================
+
+func test_l_indice_passif_du_butin_cache() -> void:
+	var titre := "L'indice passif du butin caché : son texte à lui, après l'ouverture, puis plus rien"
+	_debut(titre)
+	_isoler()
+	var equipe := _une_equipe([_un_membre("Torpierre", 0, 0, 30)])
+	var source := _ecrire_un_etage_source()
+	if source == null:
+		_vider_le_dossier_de_test()
+		_fin(titre)
+		return
+	var donjon := _ouvrir_le_donjon(source, equipe, Vector2i(1, 3), 1)
+	var case_coffre := Vector2i(2, 3)
+	var cle := str(donjon.call("_cle_de_case", case_coffre))
+	var coffre := CaseDonjon.get_placeable(source.evenements_cases.get(case_coffre, {})) as FichePlaceable
+	_verifier(coffre != null and coffre.a_un_butin_cache(),
+		"Le coffre à indice porte un butin caché")
+	if coffre != null:
+		_egal(str(donjon.call("_check_passif")), "",
+			"Coffre FERMÉ : l'indice de son butin caché n'est pas encore joué")
+		donjon.call("_ouvrir_coffre", case_coffre)
+		_verifier(str(donjon.get("dernier_indice")).contains(coffre.texte_indice),
+			"À l'OUVERTURE, le check passif donne le `texte_indice` du butin caché : « %s »" % str(donjon.get("dernier_indice")))
+		_verifier(not str(donjon.get("dernier_indice")).contains(coffre.indice),
+			"…et jamais l'`indice` de la chose cachée")
+		_verifier(str(donjon.call("_check_passif")).contains(coffre.texte_indice),
+			"…tant que la cache n'est pas trouvée, le check passif de proximité le redonne")
+		donjon.call("_on_bouton_fouiller_pressed")
+		_verifier(cle in GameState.butins_caches_trouves,
+			"La fouille active trouve le butin caché")
+		_verifier(_journal_contient(donjon, coffre.texte_decouvert),
+			"Le récit porte le `texte_decouvert` du butin caché : « %s »" % coffre.texte_decouvert)
+		_verifier(not _journal_contient(donjon, coffre.description_cachee),
+			"…et pas la `description_cachee` de la chose cachée")
+		_egal(str(donjon.call("_check_passif")), "",
+			"La cache trouvée, le check passif n'a plus de butin caché à signaler")
+	_lacher(donjon)
+	_vider_le_dossier_de_test()
+	_fin(titre)
+
+
+## ==============================================================================
+## 3. LE BUTIN CACHÉ : SEULEMENT UTILISÉ OU OUVERT, ET PIÈGE NEUTRALISÉ
 ## ==============================================================================
 
 func test_le_butin_cache_se_cherche_apres_ouverture_et_desamorcage() -> void:
-	var titre := "La fouille active ne cherche le butin caché qu'après ouverture et désamorçage"
+	var titre := "La fouille active ne cherche le butin caché qu'après usage ou ouverture, et piège neutralisé"
 	_debut(titre)
 	_isoler()
-	var equipe := _une_equipe([_un_membre("Torpierre", 0, 0)])
+	var membre_essai := _un_membre("Torpierre", 0, 0)
+	# Blessé d'un point : le soin de l'autel produit alors un récit (un soin sur des PV pleins ne dit rien).
+	membre_essai.pv_actuels = membre_essai.pv_max - 1
+	var equipe := _une_equipe([membre_essai])
 	var source := _ecrire_un_etage_source()
 	if source == null:
 		_vider_le_dossier_de_test()
@@ -329,9 +420,8 @@ func test_le_butin_cache_se_cherche_apres_ouverture_et_desamorcage() -> void:
 	if coffre != null:
 		_egal(GameState.gold, or_avant + int(coffre.goldvalue_cache),
 			"…et l'or caché tombe dans la bourse")
-		var recit := _derniere_ligne(donjon)
-		_verifier(recit.contains(coffre.description_cachee),
-			"Le récit porte le message `description_cachee` du placeable : « %s »" % recit)
+		_verifier(_journal_contient(donjon, coffre.texte_decouvert),
+			"Le récit porte le `texte_decouvert` du butin caché : « %s »" % coffre.texte_decouvert)
 	else:
 		_verifier(false, "Le coffre à butin caché est introuvable dans l'étage d'essai")
 
@@ -341,7 +431,7 @@ func test_le_butin_cache_se_cherche_apres_ouverture_et_desamorcage() -> void:
 	_egal(GameState.gold, or_apres, "Fouiller encore ne redonne pas la cache")
 	_lacher(donjon)
 
-	# --- B. Un placeable à PIÈGE ARMÉ : la cache attend qu'il soit neutralisé ----------------------------
+	# --- B. Un placeable à USAGE et PIÈGE ARMÉ : ni neutralisé seul, ni utilisé sans usage ------------------
 	donjon = _ouvrir_le_donjon(source, equipe, Vector2i(1, 9), 1)
 	var case_autel := Vector2i(2, 9)
 	var cle_autel := str(donjon.call("_cle_de_case", case_autel))
@@ -350,12 +440,18 @@ func test_le_butin_cache_se_cherche_apres_ouverture_et_desamorcage() -> void:
 	_verifier(not cle_autel in GameState.butins_caches_trouves,
 		"Piège armé : la fouille active ne cherche pas encore le butin caché")
 	GameState.pieges_desamorces.append(cle_autel)
+	donjon.call("_on_bouton_fouiller_pressed")
+	_verifier(not cle_autel in GameState.butins_caches_trouves,
+		"Piège neutralisé mais placeable NON UTILISÉ : le butin caché reste introuvable")
+	donjon.call("_on_bouton_activer_pressed")
+	_verifier(GameState.usages_placeables.has(cle_autel), "Le placeable à usage a été activé")
 	var or_avant_autel := GameState.gold
 	donjon.call("_on_bouton_fouiller_pressed")
 	_verifier(cle_autel in GameState.butins_caches_trouves,
-		"Piège DÉSAMORCÉ : la fouille active révèle alors le butin caché")
+		"Placeable UTILISÉ (et piège neutralisé) : la fouille active révèle alors le butin caché")
 	if autel != null:
 		_egal(GameState.gold, or_avant_autel + int(autel.goldvalue_cache), "…et son or tombe")
+		_verifier(_journal_contient(donjon, autel.texte_decouvert), "…avec son `texte_decouvert`")
 	_lacher(donjon)
 	_vider_le_dossier_de_test()
 	_fin(titre)
@@ -382,7 +478,7 @@ func test_l_echec_cuisant_de_desamorcage_prend_le_desamorceur() -> void:
 	var donjon := _ouvrir_le_donjon(source, equipe, Vector2i(1, 11), 1)
 	var case_premier := Vector2i(2, 11)
 	var cle_premier := str(donjon.call("_cle_de_case", case_premier))
-	GameState.cases_revelees.append(cle_premier)
+	GameState.pieges_reveles.append(cle_premier)
 	donjon.call("_on_bouton_desamorcer_pressed")
 	_verifier(cle_premier in GameState.pieges_declenches,
 		"Contre 1000, le désamorçage échoue de loin et DÉCLENCHE le piège")
@@ -398,7 +494,7 @@ func test_l_echec_cuisant_de_desamorcage_prend_le_desamorceur() -> void:
 	donjon = _ouvrir_le_donjon(source, equipe, Vector2i(1, 12), 1)
 	var case_equipe := Vector2i(2, 12)
 	var cle_equipe := str(donjon.call("_cle_de_case", case_equipe))
-	GameState.cases_revelees.append(cle_equipe)
+	GameState.pieges_reveles.append(cle_equipe)
 	donjon.call("_on_bouton_desamorcer_pressed")
 	_verifier(cle_equipe in GameState.pieges_declenches, "Le piège ÉQUIPE se déclenche aussi")
 	_verifier(ragnar.pv_actuels < ragnar_avant, "Le piège ÉQUIPE prend la tête de troupe")

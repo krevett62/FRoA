@@ -28,7 +28,7 @@ class_name Fouille
 ## (voir ReglesCombat.resoudre_competence(), ReglesD20 et ReglesD100).
 ##
 ## CONTRAT : comme Voyage et Piege, rien n'est écrit dans GameState — l'écran retient ce qui a été révélé
-## (GameState.cases_revelees).
+## (GameState.cases_revelees pour une chose cachée, GameState.pieges_reveles pour un piège repéré).
 
 ## Types de case qui peuvent se cacher, et la compétence qui les repère en fouille ACTIVE.
 ## « PLACEABLE » : un placeable dont `is_hidden` est vrai (une porte dérobée, une trappe sous la
@@ -189,6 +189,42 @@ static func inspecter(objet, membres: Array[FicheEntite], regles: ReglesCombat) 
 	return resultat
 
 
+## L'INSPECTION DE LA CHOSE CACHÉE D'UN PLACEABLE (`is_hidden`), distincte de celle de son piège : le jet
+## actif se joue sur le SEUIL DE DÉTECTION DU PLACEABLE (`FichePlaceable.seuil_detection`, `cible_d100` /
+## `difficulte_d100`), même quand la case porte aussi un piège — `CaseDonjon.get_type` donne la priorité au
+## piège, d'où ce point d'entrée explicite. Même forme de retour que `inspecter()`.
+static func inspecter_le_placeable_cache(
+	placeable: FichePlaceable, membres: Array[FicheEntite], regles: ReglesCombat
+) -> Dictionary:
+	var resultat := {
+		"trouve": false,
+		"resultat": null,
+		"qui": null,
+		"phrases": [] as Array[String],
+	}
+	if placeable == null or not placeable.is_hidden or placeable.seuil_detection <= 0:
+		return resultat
+	if membres.is_empty() or regles == null:
+		return resultat
+	var qui := get_meilleur_pour(membres, str(COMPETENCE_PAR_TYPE["PLACEABLE"]), regles)
+	if qui == null:
+		return resultat
+	var verdict := regles.resoudre_competence(
+		qui, str(COMPETENCE_PAR_TYPE["PLACEABLE"]), placeable.seuil_detection, false,
+		placeable.cible_d100, placeable.difficulte_d100
+	)
+	resultat["resultat"] = verdict
+	resultat["qui"] = qui
+	if not verdict.valide or not verdict.reussi:
+		return resultat
+	resultat["trouve"] = true
+	var description := placeable.description_cachee.strip_edges()
+	if description.is_empty():
+		description = Traduction.texte("FOUILLE_DESCRIPTION_TEXT_DECOUVREZ_QUELQUE")
+	(resultat["phrases"] as Array[String]).append(description)
+	return resultat
+
+
 ## Le CHECK PASSIF : un indice, ou "". Le MOTEUR le joue tout seul, sans bouton : le meilleur perceveur
 ## du groupe (score passif stable, `get_meilleur_pour`) lance le test passif du système — 1d20 + compétence
 ## contre `seuil_passif` en d20 ; 1d100 ≤ cible_d100 + BONUS_PASSIF + compétence − difficulté_d100 en d100
@@ -297,9 +333,9 @@ static func get_couleur_carte(objet) -> Variant:
 ## C'EST UNE AUTRE RECHERCHE que l'inspection ci-dessus, et les deux ne se confondent pas :
 ##   • une chose CACHÉE (un piège, une porte dérobée) est un secret de la CASE : on la repère, et elle
 ##     reste repérée (voir `inspecter`) ;
-##   • un BUTIN CACHÉ ne se voit pas : il se CHERCHE dans un objet qu'on a déjà sous la main (le double
-##     fond d'un coffre ouvert). Il a son propre seuil (`FichePlaceable.dd_fouille`) et sa propre
-##     compétence (l'investigation), et l'écran le retient à part.
+##   • un BUTIN CACHÉ ne se voit pas : il se CHERCHE dans un objet qu'on a déjà utilisé ou ouvert (le double
+##     fond d'un coffre ouvert). Il a son propre seuil actif (`FichePlaceable.dd_fouille`), son propre couple
+##     passif (`seuil_passif_cache` / `texte_indice`) et ses propres textes, et l'écran le retient à part.
 ##
 ## CONTRAT : comme le reste du module, rien n'est écrit ici — l'écran note ce qu'il a trouvé.
 
@@ -334,9 +370,44 @@ static func chercher_butin_cache(objet, membres: Array[FicheEntite], regles: Reg
 		return resultat
 
 	resultat["trouve"] = true
-	(resultat["phrases"] as Array[String]).append(
-		Traduction.texte("FOUILLE_BUTIN_CACHE_TEXT") % [
-			qui.nom,
-			placeable.nom if not placeable.nom.is_empty() else Traduction.texte("DONJON_PLACEABLE_SANS_NOM_TEXT")
-		])
+	(resultat["phrases"] as Array[String]).append(texte_decouvert_du_butin_cache(placeable, qui))
 	return resultat
+
+
+## Le TEXTE DE DÉCOUVERTE du butin caché : son `texte_decouvert` s'il est écrit, sinon la phrase par défaut
+## nommant celui qui a trouvé et le placeable (`FOUILLE_BUTIN_CACHE_TEXT`).
+static func texte_decouvert_du_butin_cache(placeable: FichePlaceable, qui: FicheEntite) -> String:
+	if placeable != null and not placeable.texte_decouvert.strip_edges().is_empty():
+		return placeable.texte_decouvert.strip_edges()
+	var nom_du_placeable := Traduction.texte("DONJON_PLACEABLE_SANS_NOM_TEXT")
+	if placeable != null and not placeable.nom.is_empty():
+		nom_du_placeable = placeable.nom
+	var nom_du_fouilleur := ""
+	if qui != null:
+		nom_du_fouilleur = qui.nom
+	return Traduction.texte("FOUILLE_BUTIN_CACHE_TEXT") % [nom_du_fouilleur, nom_du_placeable]
+
+
+## Le CHECK PASSIF DU BUTIN CACHÉ : la PERCEPTION de l'équipe contre `seuil_passif_cache`, avec le texte
+## `texte_indice` (ou le défaut `FOUILLE_INDICE_BUTIN_CACHE_TEXT`). Même forme que `indice()`, mais ce
+## seuil et ce texte sont ceux du butin caché, jamais ceux de la chose cachée.
+static func indice_du_butin_cache(
+	placeable: FichePlaceable, membres: Array[FicheEntite], regles: ReglesCombat
+) -> String:
+	if placeable == null or not placeable.a_un_butin_cache() or placeable.seuil_passif_cache <= 0:
+		return ""
+	if membres.is_empty() or regles == null:
+		return ""
+	var qui := get_meilleur_pour(membres, COMPETENCE_PASSIVE, regles)
+	if qui == null:
+		return ""
+	var verdict := regles.resoudre_competence(
+		qui, COMPETENCE_PASSIVE, placeable.seuil_passif_cache, true,
+		placeable.cible_d100, placeable.difficulte_d100
+	)
+	if not verdict.valide or not verdict.reussi:
+		return ""
+	var texte: String = placeable.texte_indice.strip_edges()
+	if texte.is_empty():
+		texte = Traduction.texte("FOUILLE_INDICE_BUTIN_CACHE_TEXT")
+	return "%s : %s" % [qui.nom, texte]

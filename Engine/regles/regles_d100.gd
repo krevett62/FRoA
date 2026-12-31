@@ -374,6 +374,14 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	return resultat
 
 
+## LA POSTURE DÉFENSIVE sur des dégâts DÉJÀ MITIGÉS (voir `ReglesCombat.degats_apres_posture_defensive`) :
+## en d100, l'état `defense` réduit les DÉGÂTS DE PV par `DEFENSE_FACTOR`, comme dans `resoudre_capacite`.
+func degats_apres_posture_defensive(degats: int, cible: FicheEntite) -> int:
+	if degats <= 0 or cible == null or not cible.a_le_statut("defense"):
+		return degats
+	return floori(float(degats) * DEFENSE_FACTOR)
+
+
 ## LE SECOND JET DU CLASSEUR — `DoEffect` (voir Docs/VBA/GameScripts.bas) : « l'EFFET de cette action
 ## s'applique-t-il ? ». Jet à part entière, indépendant de celui de la touche : une attaque empoisonneuse
 ## peut donc porter sans empoisonner. Ses colonnes : « EffAtt », « EffBon », « EffDef », « EffFactor »,
