@@ -21,18 +21,16 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_m2rif")
 id = 0
 nom = "Guerrier"
-sous_classes = Array[String](["chevalier_occultiste"])
-terme_attaque = "2 + (niveau - 1) / 4"
 de_vie = "1d10"
 style_magie = 1
-attaque = []
+terme_attaque = "2 + (niveau - 1) / 4"
 attaques = [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4]
 competences_de_classe = Array[String](["athletisme", "acrobaties", "perception", "survie", "personnalite"])
 competences_maitrisables = 2
 sauvegardes_maitrisees = Array[String](["vigueur"])
-exigences = {
+exigences = Dictionary[String, int]({
 "force": 13
-}
+})
 equipement_de_depart = Array[Dictionary]([{
 "item": ExtResource("2_5qdtp"),
 "quantite": 1
@@ -40,6 +38,8 @@ equipement_de_depart = Array[Dictionary]([{
 "item": ExtResource("3_5ben5"),
 "quantite": 1
 }])
+sous_classes = Array[String](["chevalier_occultiste"])
 pv_bonus_constitution = true
 croissance = SubResource("Resource_1qsot")
+xp_table_prereglee = "wiz_medium"
 metadata/_custom_type_script = "uid://7gvmj4cl6wsq"

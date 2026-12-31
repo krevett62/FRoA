@@ -1932,6 +1932,177 @@ const MODE_MONTEE_PAR_SYSTEME: Dictionary = {
 static func get_mode_montee_par_defaut(systeme: SystemeRegles) -> ModeMontee:
 	return MODE_MONTEE_PAR_SYSTEME.get(systeme, ModeMontee.REPOS)
 
+
+## LE STYLE DE CALCUL DE LA COURBE D'XP d'une classe (`DefinitionClasse.xp_courbe_style`) : la courbe prend
+## le relais QUAND `xp_par_niveau` s'arrête, ou seule si la table est vide. Les trois champs D2/D3/D4
+## (`DefinitionClasse.xp_courbe_d2/d3/d4`) gardent leur nom de cellule du classeur, mais chaque style les lit
+## à sa manière — le commentaire de chaque membre dit laquelle.
+##
+## Dans TOUS les styles : `D2` est le palier du niveau 2 quand il n'y a PAS de table (avec une table, la
+## courbe part de son DERNIER palier, qui sert d'ancre) ; `D2 = 0` veut dire « pas de courbe » ; et le
+## palier ne redescend jamais, même avec des coefficients absurdes.
+enum XpCourbeStyle {
+	## La récursion de la feuille de calcul (le défaut — les classes existantes n'ont rien à changer) :
+	##   niveau 2   : `D2`
+	##   niveau 3   : `ARRONDI(B2 × (2 × (3/2)^(3 − D3) − D4))`
+	##   niveau ≥ 4 : `ARRONDI(B(n−1) × (2 × (n/(n−1))^(2n/(n−1) − D3) − 1))`
+	## D3 = vitesse à laquelle la montée en régime s'installe ; D4 = décalage du niveau 3 seulement.
+	FEUILLE,
+	## Un PAS constant ajouté à chaque niveau : `palier(n) = palier(n−1) + ARRONDI(D2 × D3 + D4)`.
+	## D3 = part de D2 ajoutée par niveau (1 = un D2 complet) ; D4 = montant fixe en plus.
+	LINEAIRE,
+	## Une FORME en puissance, ramenée au dernier palier connu : `forme(n) = (n−1)^D3 + D4 × (n−1)`.
+	## D3 = puissance (1 = linéaire, 2 = quadratique, entre = intermédiaire) ; D4 = pente linéaire ajoutée.
+	POLYNOMIALE,
+	## Un POURCENTAGE par niveau, ramené au dernier palier connu : le palier est multiplié par
+	## `1 + D3 + D4 × j` à chaque niveau (j = 0 au niveau 3, 1 au niveau 4…, donc le taux D3 s'accélère de D4).
+	## D3 = taux par niveau (0,25 = +25 %) ; D4 = accélération du taux par niveau (0 = taux constant).
+	GEOMETRIQUE
+}
+
+
+## ==============================================================================
+## LES TABLES D'XP PRÉRÉGLÉES
+## ==============================================================================
+## Une table d'XP par niveau — XP TOTALE nécessaire pour ÊTRE au niveau, index 0 = niveau 1 = 0 — que
+## PLUSIEURS CLASSES PARTAGENT. Une classe choisit la sienne dans `DefinitionClasse.xp_table_prereglee` :
+## quand elle en nomme une, c'est ELLE qui parle à la place de son `xp_par_niveau` écrit à la main.
+## Corriger un chiffre ici corrige toutes les classes qui la nomment — une seule source.
+##
+## VIDE ou nom inconnu : la classe garde son `xp_par_niveau` (une faute de frappe ne fait perdre sa table à
+## personne). Les paliers doivent MONTER avec le niveau — `Tests/test_courbe_xp.gd` le vérifie.
+const XP_TABLES_PREREGLEES: Dictionary = {
+	# La table de D&D 5e / du d20 (20 niveaux).
+	"dd5": [
+		0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000,
+		85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000,
+	],
+	# La table de D&D 4e / du d20 (30 niveaux).
+	"dd4": [
+		0, 1000, 2250, 3750, 5500, 7500, 10000, 13000, 16500, 20500,
+		26000, 32000, 39000, 47000, 57000, 69000, 83000, 99000, 119000, 143000,
+		175000, 210000, 255000, 310000, 375000, 450000, 550000, 675000, 825000, 1000000,
+	],
+	# Les tables de D&D 3e (PF) / du d20 (20 niveaux)
+	"pf_fast": [
+		0, 1300, 3300, 6000, 10000, 15000, 23000, 34000, 50000, 71000,
+		105000, 145000, 210000, 295000, 425000, 600000, 850000, 1200000, 1700000, 2400000,
+	],
+	"pf_medium": [
+		0, 2000, 5000, 9000, 15000, 23000, 35000, 51000, 75000, 105000,
+		155000, 220000, 315000, 445000, 635000, 890000, 1300000, 1800000, 2550000, 3600000,
+	],
+	"pf_slow": [
+		0, 3000, 7500, 14000, 23000, 35000, 53000, 77000, 115000, 160000,
+		235000, 330000, 475000, 665000, 955000, 1350000, 1900000, 2700000, 3850000, 5350000,
+	],
+	# ADD style (20 niveaux, non "official" tables)
+	"add_1250": [
+		0, 1250, 2500, 5000, 10000, 20000, 41000, 50000, 100000, 250000, 
+		500000, 750000, 1000000, 1250000, 1500000, 1750000, 2000000, 2250000, 2500000, 2750000,
+	],
+	"add_1500": [
+		0, 1500, 3000, 6000, 12000, 24000, 49000, 75000, 150000, 325000, 
+		575000, 825000, 1075000, 1325000, 1575000, 1825000, 2075000, 2325000, 2575000, 2825000,
+	],
+	"add_1750": [
+		0, 1750, 3500, 7000, 14000, 28000, 57000, 100000, 200000, 400000, 
+		650000, 900000, 1150000, 1400000, 1650000, 1900000, 2150000, 2400000, 2650000, 2900000,
+	],
+	"add_2000": [
+		0, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 475000, 
+		725000, 975000, 1225000, 1475000, 1725000, 1975000, 2225000, 2475000, 2725000, 2975000,
+	],
+	"add_2250": [
+		0, 2250, 4500, 9000, 18000, 36000, 75000, 150000, 300000, 550000, 
+		800000, 1050000, 1300000, 1550000, 1800000, 2050000, 2300000, 2550000, 2800000, 3050000,
+	],
+	"add_2500": [
+		0, 2500, 5000, 10000, 20000, 40000, 80000, 175000, 350000, 600000, 
+		875000, 1150000, 1425000, 1700000, 1975000, 2250000, 2525000, 2800000, 3075000, 3350000,
+	],
+	# --- Les cinq tables « Wizardry » (50 niveaux) ---
+	# Elles suivent la même progression : 800 × k par palier DOUBLÉ jusqu'au niveau 11, puis chaque
+	# niveau vaut `1,2 × le précédent + 0,2 × (le doublement virtuel du niveau 12)` — les cinq tables
+	# sont ce même calcul pour k = 1 / 1,25 / 1,5 / 1,75 / 2.
+	"wiz_low": [
+		0, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400, 204800,
+		409600, 655360, 950272, 1304166, 1728839, 2238446, 2849975, 3583810, 4464412, 5521134,
+		6789200, 8310880, 10136896, 12328115, 14957578, 18112933, 21899359, 26443070, 31895524, 38438468,
+		46290001, 55711841, 67018049, 80585498, 96866437, 116403564, 139848116, 167981579, 201741734, 242253920,
+		290868544, 349206092, 419211150, 503217220, 604024504, 724993244, 870155732, 1044350718, 1253384701, 1504225481,
+	],
+	"wiz_medium": [
+		0, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000, 256000,
+		512000, 819200, 1187840, 1630208, 2161049, 2798058, 3562468, 4479760, 5580510, 6901410,
+		8486490, 10388586, 12671101, 15410119, 18696940, 22641125, 27374147, 33053773, 39869324, 48047985,
+		57862378, 69639649, 83772374, 100731644, 121082768, 145504116, 174809733, 209976473, 252176561, 302816666,
+		363584792, 436506543, 524012644, 629019965, 755028750, 906239292, 1087691942, 1305435122, 1566726938, 1880277117,
+	],
+	"wiz_high": [
+		0, 1200, 2400, 4800, 9600, 19200, 38400, 76800, 153600, 307200,
+		614400, 983040, 1425408, 1956249, 2593258, 3357668, 4274960, 5375710, 6696610, 8281690,
+		10183786, 12466301, 15205319, 18492140, 22436325, 27169347, 32848973, 39664524, 47843185, 57657578,
+		69434849, 83567574, 100526844, 120877968, 145299316, 174604933, 209771673, 251971761, 302611866, 363379992,
+		436301743, 523807844, 628815165, 754823950, 906034492, 1087487142, 1305230322, 1566522138, 1880072317, 2256332531,
+	],
+	"wiz5_hybrid": [
+		0, 1400, 2800, 5600, 11200, 22400, 44800, 89600, 179200, 358400,
+		716800, 1146880, 1662976, 2282291, 3025469, 3917282, 4987457, 6271667, 7812719, 9661981,
+		11881095, 14544031, 17739554, 21574181, 26175733, 31697595, 38323829, 46275309, 55817085, 67267216,
+		81007373, 97495561, 117281386, 141024376, 169515964, 203705869, 244733755, 293967218, 353047373, 423943559,
+		509018982, 611109489, 733618097, 880628426, 1057040820, 1268735692, 1522769538, 1827610153, 2193418891, 2632389389,
+	],
+	"wiz_elite": [
+		0, 1600, 3200, 6400, 12800, 25600, 51200, 102400, 204800, 409600,
+		819200, 1310720, 1900544, 2608332, 3457677, 4476891, 5699947, 7167614, 8928814, 11042254,
+		13578382, 16621735, 20273758, 24656185, 29915097, 36225791, 43798623, 52886021, 63790898, 76876750,
+		92579772, 111423398, 134035749, 161170570, 193732355, 232806497, 279695467, 335962231, 403482347, 484506486,
+		581735452, 698410211, 838419921, 1006431573, 1208045555, 1449982333, 1740306466, 2088695425, 2506762175, 3008442290,
+	],
+	# Les 40 niveaux du jeu stratégique (SRPG_FE) : 100 XP par niveau, plafonnés à leur dernier palier
+	# tant que la classe n'a pas de courbe.
+	"srpg": [
+		0, 100, 200, 300, 400, 500, 600, 700, 800, 900,
+		1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900,
+		2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900,
+		3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900,
+	],
+	# Les dix paliers du d20 personnalisé : la courbe prend le relais à partir du niveau 11.
+	"d20_10_paliers": [0, 100, 300, 600, 1000, 1600, 2400, 3500, 5000, 7000],
+	# La table de style Diablo 2 (100 niveaux).
+	"diablo_style": [
+		0, 500, 1500, 3750, 7875, 14175, 22680, 32886, 44396, 57715,
+		72144, 90180, 112725, 140906, 176132, 220165, 275207, 344008, 430010, 537513,
+		671891, 839864, 1049830, 1312287, 1640359, 2050449, 2563061, 3203826, 3902260, 4663553,
+		5493363, 6397855, 7383752, 8458379, 9629723, 10906488, 12298162, 13815086, 15468534, 17270791,
+		19235252, 21376515, 23710491, 26254525, 29027522, 32050088, 35344686, 38935798, 42850109, 47116709,
+		51767302, 56836449, 62361819, 68384473, 74949165, 82104680, 89904191, 98405658, 107672256, 117772849,
+		128782495, 140783010, 153863570, 168121381, 183662396, 200602101, 219066380, 239192444, 261129853, 285041630,
+		311105466, 339515048, 370481492, 404234916, 441026148, 481128591, 524840254, 572485967, 624419793, 681027665,
+		742730244, 809986056, 883294891, 963201521, 1050299747, 1145236814, 1248718217, 1361512946, 1484459201, 1618470619,
+		1764543065, 1923762030, 2097310703, 2286478756, 2492671933, 2717422497, 2962400612, 3229426756, 3520485254, 3837739017,
+	],
+}
+
+## Les NOMS des tables pré-réglées, dans l'ordre du catalogue — ce que le menu de l'inspecteur propose.
+static func get_noms_des_tables_xp() -> Array[String]:
+	var noms: Array[String] = []
+	for nom in XP_TABLES_PREREGLEES:
+		noms.append(str(nom))
+	return noms
+
+
+## La table pré-réglée d'un nom, en tableau d'entiers (VIDE si le nom n'est pas au catalogue).
+static func get_table_xp_prereglee(nom: String) -> Array[int]:
+	var table: Array[int] = []
+	var source: Variant = XP_TABLES_PREREGLEES.get(nom)
+	if source is Array:
+		for valeur in source:
+			table.append(int(valeur))
+	return table
+
+
 ## Un coût qui dépend du style passe par `DefinitionClasse.get_cout_capacite()`, qui traduit le
 ## style de la CLASSE en AbilityCost. Alias de `StyleMagie`.
 const MAGIE_MANA := StyleMagie.MANA

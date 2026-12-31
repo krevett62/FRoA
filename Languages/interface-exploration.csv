@@ -54,6 +54,10 @@ CAMP_SORTS_TITRE_TITLE,Sorts à préparer pour la sortie
 CARTE_ARRIVER_A_DESTINATION_TEXT_ARRIVEZ,Vous arrivez à %s — %s.
 CARTE_ARRIVER_A_DESTINATION_TEXT_ICI_AUSSI,⭐ %s est ici aussi (%d membre·s) : la Gestion de l'équipe peut les réunir.
 CARTE_ARRIVER_A_LA_PORTE_TEXT,Vous voici à la porte « %s » — %s.
+CARTE_AVERTISSEMENT_EFFETS_CONTINUER,Continuer la route
+CARTE_AVERTISSEMENT_EFFETS_PHRASE_TEXT,"Si vous continuez la route, %s (%s) prendra fin et infligera ses effets totaux à %s."
+CARTE_AVERTISSEMENT_EFFETS_TITRE,Effets en cours
+CARTE_AVERTISSEMENT_EFFETS_TOURS_TEXT,%d tour%s restant%s
 CARTE_BOUTON_CAMPER_PRESSE_TEXT_LIEU_NOM,un lieu sans nom
 CARTE_BOUTON_CAMPER_PRESSE_TEXT_ROUTE,"Sur la route, à %s — %s."
 CARTE_CAMPER_TEXT,Camper (C)

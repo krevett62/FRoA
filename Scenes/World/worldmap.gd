@@ -61,6 +61,10 @@ var _voyage_porte: LiaisonRegion = null
 ## La question du passage — « Voulez-vous voyager vers … ? » avec son temps de route
 ## (`LiaisonRegion.heures`) —, construite en code pour ne pas avoir à toucher la scène.
 var dialogue_passage: ConfirmationDialog = null
+## L'avertissement de la route — « Si vous continuez la route, Poison (3 tours restants) prendra fin et
+## infligera ses effets totaux à … » —, construit en code comme les autres questions. Il s'ouvre quand une
+## étape ferait s'achever un effet néfaste compté en tours (voir _demander_l_avertissement_des_effets).
+var dialogue_avertissement: ConfirmationDialog = null
 ## La question d'un point d'intérêt — « L'eau est glacée. Y puiser ? » —, construite en code comme celle du
 ## passage : la carte n'a pas à porter un dialogue de plus dans sa scène.
 var dialogue_point: ConfirmationDialog = null
@@ -159,6 +163,15 @@ func _ready() -> void:
 	dialogue_passage.cancel_button_text = Traduction.texte("CARTE_PASSAGE_TEXT_RESTER_ICI")
 	dialogue_passage.confirmed.connect(_on_passage_confirme)
 	add_child(dialogue_passage)
+	# L'avertissement de la route, construit de la même façon : il prévient avant de consommer une étape qui
+	# ferait s'achever un effet néfaste compté en tours (voir continuer_la_route).
+	dialogue_avertissement = ConfirmationDialog.new()
+	dialogue_avertissement.name = "DialogueAvertissementRoute"
+	dialogue_avertissement.title = Traduction.texte("CARTE_AVERTISSEMENT_EFFETS_TITRE")
+	dialogue_avertissement.ok_button_text = Traduction.texte("CARTE_AVERTISSEMENT_EFFETS_CONTINUER")
+	dialogue_avertissement.cancel_button_text = Traduction.texte("COMMON_RENONCER_TEXT")
+	dialogue_avertissement.confirmed.connect(_on_avertissement_de_route_confirme)
+	add_child(dialogue_avertissement)
 	zone_carte.resized.connect(_placer_marqueurs)
 	# Le lecteur de coordonnées (outil de développement, voir _creer_le_lecteur) vit dans la zone de carte :
 	# ses nombres sont exactement ceux de `FicheSite.position_carte`.
@@ -275,6 +288,13 @@ func _demander_le_passage() -> void:
 		Voyage.get_texte_duree(liaison.heures),
 		liaison.nom
 	]
+	# La traversée compte aussi ses tours (voir GameState.changer_de_region) : un effet qui s'y achèvera est
+	# annoncé avant que le joueur ne franchisse la porte.
+	var avertissements := GameState.get_avertissement_des_effets_en_tours(liaison.heures)
+	if not avertissements.is_empty():
+		dialogue_passage.dialog_text = "%s\n\n%s" % [
+			dialogue_passage.dialog_text, "\n".join(PackedStringArray(avertissements))
+		]
 	dialogue_passage.popup_centered()
 
 
@@ -1207,9 +1227,40 @@ func commencer_le_voyage_vers_la_porte(liaison: LiaisonRegion) -> void:
 
 ## Continuer la route : une étape de plus (c'est ce que fait le bouton « Voyager » pendant un voyage).
 ## « Camper » reste à côté, et le voyage attend là où il en est.
+##
+## ⚠️ AVANT de consommer l'étape : si des effets NÉFASTES comptés en tours vont s'achever pendant ces heures
+## de marche — une étape vaut 60 × heures / MINUTES_PAR_ROUND tours, soit 240 pour quatre heures — et frapper
+## leurs porteurs, le joueur en est prévenu, effet par effet et tour restant par tour restant. Rien n'avance
+## tant qu'il n'a pas confirmé (voir _on_avertissement_de_route_confirme).
 func continuer_la_route() -> void:
 	# Un trajet vers une porte n'a pas de `_voyage_destination` (une porte n'est pas un FicheSite) : s'arrêter à
 	# lui seul ferait qu'on ne marcherait jamais vers une porte.
+	if _voyage_destination == null and _voyage_porte == null:
+		return
+	var heures_prochaine := minf(GameConstants.HEURES_PAR_ETAPE, _voyage_heures_restantes)
+	if heures_prochaine > 0.0 and dialogue_avertissement != null:
+		var avertissements := GameState.get_avertissement_des_effets_en_tours(heures_prochaine)
+		if not avertissements.is_empty():
+			_demander_l_avertissement_des_effets(avertissements)
+			return
+	_continuer_la_route_confirmee()
+
+
+## La question des effets qui vont s'achever en route : une phrase par (effet, personnage), et « Continuer la
+## route » pour acquiescer (le bouton d'annulation rend la main sans avoir marché).
+func _demander_l_avertissement_des_effets(lignes: Array[String]) -> void:
+	if dialogue_avertissement == null:
+		return
+	dialogue_avertissement.dialog_text = "\n".join(PackedStringArray(lignes))
+	dialogue_avertissement.popup_centered()
+
+
+func _on_avertissement_de_route_confirme() -> void:
+	_continuer_la_route_confirmee()
+
+
+## L'étape elle-même, une fois le joueur d'accord.
+func _continuer_la_route_confirmee() -> void:
 	if _voyage_destination == null and _voyage_porte == null:
 		return
 	var etape := _faire_une_etape()
@@ -1313,7 +1364,14 @@ func _faire_une_etape() -> Dictionary:
 	# aussi : le rythme de la route est une donnée (Fatigue.PAR_HEURE_ROUTE).
 	var heures_de_nuit := Voyage.get_heures_de_nuit(heures, GameState.temps)
 	var fatigue_avant := GameState.get_nom_fatigue_equipe()
-	var aubes := GameState.avancer_le_temps(heures, Fatigue.PAR_HEURE_ROUTE)
+	# La marche USE ses heures comme des tours de jeu (60 par heure, voir FicheEntite.tours_de_duree) : les
+	# effets à durée en tours s'achèvent en chemin et leurs tics tombent — leurs lignes vont au journal.
+	var aubes := GameState.avancer_le_temps(
+		heures, Fatigue.PAR_HEURE_ROUTE, FicheEntite.tours_de_duree(heures)
+	)
+	for ligne_du_temps in GameState.journal_du_temps:
+		if not str(ligne_du_temps).strip_edges().is_empty():
+			logs.append(str(ligne_du_temps))
 	if heures_de_nuit > 0.0:
 		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_HEURES_DE_NUIT") % Voyage.get_texte_duree(heures_de_nuit))
 	if aubes > 0:
@@ -1695,7 +1753,11 @@ func _demander_qui_tente(site: FicheSite) -> void:
 	for membre in equipe.membres:
 		if membre == null or not membre.est_vivant():
 			continue
-		var bouton := dialogue_epreuve.add_button(membre.nom, false, "")
+		# Le NOM et le BONUS de l'épreuve entre parenthèses, comme le choix d'acteur du donjon
+		# (voir dungeon._demander_un_acteur) : le joueur voit qui a le plus de chances de réussir.
+		var bonus := PointInteret.get_bonus_du_test(site, membre)
+		var texte := membre.nom if bonus.is_empty() else "%s (%s)" % [membre.nom, bonus]
+		var bouton := dialogue_epreuve.add_button(texte, false, "")
 		bouton.pressed.connect(_on_membre_tente.bind(membre, site))
 		proposes += 1
 	if proposes == 0:

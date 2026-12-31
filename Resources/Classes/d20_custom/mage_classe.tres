@@ -44,4 +44,5 @@ choix_sorts = {
 croissance = SubResource("Resource_b8nai")
 caracteristique_incantation = 3
 scaling_dd = "2 + (niveau - 1) / 4"
+xp_table_prereglee = "wiz_high"
 cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

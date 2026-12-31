@@ -21,29 +21,25 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_ucy55")
 id = 1
 nom = "Voleur"
-terme_attaque = "2 + (niveau - 1) / 4"
 style_magie = 1
 attaque_sournoise = "1d6+(niveau-1)*1d6"
-attaque = []
+terme_attaque = "2 + (niveau - 1) / 4"
 attaques = [1, 1, 1, 1, 1, 1, 1, 2, 2, 2]
-capacites = {
-1: Array[String](["se_cacher"])
-}
-competences = {
+competences = Dictionary[String, Variant]({
 "crochetage": 2,
 "desamorcage": 2,
 "perception": 2
-}
+})
 competences_de_classe = Array[String](["acrobaties", "crochetage", "discretion", "investigation", "perception", "personnalite"])
 competences_maitrisables = 4
-expertises = {
+expertises = Dictionary[int, int]({
 1: 1,
 6: 1
-}
+})
 sauvegardes_maitrisees = Array[String](["reflexe"])
-exigences = {
+exigences = Dictionary[String, int]({
 "dexterite": 13
-}
+})
 equipement_de_depart = Array[Dictionary]([{
 "item": ExtResource("1_jd02x"),
 "quantite": 1
@@ -51,5 +47,9 @@ equipement_de_depart = Array[Dictionary]([{
 "item": ExtResource("2_3davh"),
 "quantite": 1
 }])
+capacites = Dictionary[int, Array]({
+1: Array[String](["se_cacher"])
+})
 pv_bonus_constitution = true
 croissance = SubResource("Resource_1qsot")
+xp_table_prereglee = "wiz_low"

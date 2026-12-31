@@ -844,8 +844,8 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
 
 - `definition_classe.gd` — `get_attaque()`, `get_attaques()`, `get_sauvegarde()`, `get_mana()`,
   `get_sp()`, `get_emplacements()`, `get_points_de_caracteristiques()`, `get_nb_choix_dons()`,
-  `xp_de_la_courbe()`, `est_lanceur()` → ses champs : `de_vie`, `niveau_max`, `style_magie`, `edition`,
-  `xp_par_niveau`, `cout_entrainement`, `croissance`.
+  `get_table_xp()`, `xp_de_la_courbe()`, `est_lanceur()` → ses champs : `de_vie`, `niveau_max`, `style_magie`, `edition`,
+  `xp_table_prereglee`, `xp_par_niveau`, `xp_courbe_style` (et D2/D3/D4), `cout_entrainement`, `croissance`.
 - `definition_race.gd` — `autorise()`, `get_modificateur()`, `get_competence()`, `degree_restriction()`.
 - `definitions_personnage.gd` — `get_classe()`, `get_race()`, `get_classes_du_systeme()`,
   `definir_dossiers_du_jeu()`, `recharger()`, `peut_embrasser()`.

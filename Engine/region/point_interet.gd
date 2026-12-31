@@ -280,6 +280,28 @@ static func get_resultat_du_test(
 	)
 
 
+## Le BONUS que ce personnage présente à l'épreuve de ce lieu, ÉCRIT pour le bouton qui le choisit — le même
+## affichage que le choix d'acteur du donjon (voir dungeon._demander_un_acteur) : la compétence que le lieu
+## règle, sinon la caractéristique. d20 : « +N » (le total formaté) ; d100 : la valeur brute. VIDE si le lieu
+## ne règle aucune épreuve — le bouton n'a alors que le nom.
+static func get_bonus_du_test(site: FicheSite, perso: FicheEntite) -> String:
+	if site == null or perso == null or not site.a_un_test():
+		return ""
+	var en_d20 := GameState.systeme_de_regles == GameConstants.SystemeRegles.D20
+	var total := 0
+	if not site.competence.strip_edges().is_empty():
+		total = perso.get_total_competence(site.competence)
+	else:
+		var nom_stat := FicheEntite.nom_stat_pour_ability(site.caracteristique)
+		if nom_stat.is_empty():
+			return ""
+		if en_d20:
+			total = perso.get_modificateur(nom_stat)
+		else:
+			total = perso.get_stat_totale(nom_stat)
+	return GameConstants.formater_modificateur(total) if en_d20 else str(total)
+
+
 ## Qui l'échec atteint — la liste passée à `Voyage.appliquer_evenement`, et jamais vide.
 ##
 ##   • à `false` (le défaut) : le SEUL PERSONNAGE QUI A TENTÉ ;

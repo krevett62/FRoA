@@ -274,12 +274,45 @@ func _bouton_du_texte(racine: Node, texte: String) -> Button:
 	return null
 
 
-## Le bouton de la fenêtre de choix d'acteur qui porte le nom du membre.
+## Le bouton de la fenêtre de choix d'acteur qui porte le nom du membre (avec ou sans son bonus
+## entre parenthèses : voir `dungeon.gd::_demander_un_acteur`).
 func _bouton_membre(donjon: Node, nom: String) -> Button:
 	var dialogue := donjon.get("popup_choix_acteur") as AcceptDialog
 	if dialogue == null:
 		return null
-	return _bouton_du_texte(dialogue, nom)
+	for enfant in dialogue.get_children(true):
+		if enfant is Button:
+			var texte := (enfant as Button).text
+			if texte == nom or texte.begins_with(nom + " ("):
+				return enfant as Button
+		var trouve := _bouton_membre_dans(enfant, nom)
+		if trouve != null:
+			return trouve
+	return null
+
+
+func _bouton_membre_dans(racine: Node, nom: String) -> Button:
+	for enfant in racine.get_children(true):
+		if enfant is Button:
+			var texte := (enfant as Button).text
+			if texte == nom or texte.begins_with(nom + " ("):
+				return enfant as Button
+		var trouve := _bouton_membre_dans(enfant, nom)
+		if trouve != null:
+			return trouve
+	return null
+
+
+## Le texte attendu d'un bouton de la fenêtre de choix : le nom suivi du bonus TOTAL de la
+## compétence du geste, lu par la même porte que le jet (`FicheEntite.get_total_competence`).
+func _texte_du_bouton(membre: FicheEntite, competence: String) -> String:
+	var total := membre.get_total_competence(competence)
+	var nombre := (
+		GameConstants.formater_modificateur(total)
+		if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20
+		else str(total)
+	)
+	return "%s (%s)" % [membre.nom, nombre]
 
 
 ## Récupère le piège posé sur la case `coord` de l'étage d'essai.
@@ -459,6 +492,12 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 	# Ragnar est EN TÊTE de l'ordre de marche ; Vesper est choisie dans la fenêtre de choix d'acteur.
 	var ragnar := _un_membre("Ragnar")
 	var vesper := _un_membre("Vesper")
+	# Des profils différents pour éprouver le bonus affiché : Ragnar est fort (Athlétisme), Vesper a les
+	# doigts lestes (Crochetage) — les deux gestes ne montrent donc pas le même chiffre.
+	ragnar.force = 18
+	ragnar.athletisme = 2
+	vesper.dexterite = 16
+	vesper.crochetage = 3
 	var equipe := _une_equipe([ragnar, vesper])
 	var source := _ecrire_un_etage_source()
 	if source == null:
@@ -479,7 +518,10 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 		"Plusieurs membres vivants : crocheter ouvre la fenêtre de choix de l'acteur")
 	var bouton_vesper := _bouton_membre(donjon, "Vesper")
 	_verifier(bouton_vesper != null, "La fenêtre propose un bouton par membre (Vesper)")
+	var competence_crochetage := Serrure.get_competence(source.evenements_cases.get(case_crocheter, {}))
 	if bouton_vesper != null:
+		_egal(bouton_vesper.text, _texte_du_bouton(vesper, competence_crochetage),
+			"Le bouton de crochetage affiche le nom et le bonus total de Crochetage entre parenthèses")
 		bouton_vesper.emit_signal("pressed")
 	_verifier(cle_crocheter in GameState.pieges_declenches,
 		"Le piège part dès la TENTATIVE de crocheter")
@@ -519,6 +561,10 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 		"Plusieurs membres vivants : enfoncer ouvre aussi la fenêtre de choix de l'acteur")
 	var bouton_b := _bouton_membre(donjon, "Vesper")
 	if bouton_b != null:
+		_egal(bouton_b.text, _texte_du_bouton(vesper, Serrure.COMPETENCE_FORCER),
+			"Le bouton d'enfoncement affiche le bonus d'Athlétisme, pas celui de Crochetage")
+		_verifier(bouton_b.text != _texte_du_bouton(vesper, competence_crochetage),
+			"…et les deux gestes montrent bien deux bonus différents pour le même membre")
 		bouton_b.emit_signal("pressed")
 	_verifier(cle_enfoncer_equipe in GameState.pieges_declenches,
 		"Le piège part dès la TENTATIVE d'enfoncer")

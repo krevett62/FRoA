@@ -47,3 +47,4 @@ pv_bonus_constitution = true
 croissance = SubResource("Resource_1qsot")
 caracteristique_incantation = 4
 scaling_dd = "2 + (niveau - 1) / 4"
+xp_table_prereglee = "wiz_high"

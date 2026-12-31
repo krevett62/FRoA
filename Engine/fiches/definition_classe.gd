@@ -27,6 +27,9 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids_du_systeme(int(systeme)))
 		"dons_disponibles":
 			MenusDeLInspecteur.completer_le_menu(propriete, _les_identifiants_des_dons())
+		# Les tables d'XP que plusieurs classes PARTAGENT (`GameConstants.XP_TABLES_PREREGLEES`).
+		"xp_table_prereglee":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_noms_des_tables_xp())
 		# Clés d'un dictionnaire nommées par leur catalogue : les caractéristiques du SYSTÈME de la classe (la
 		# même liste que celle de ses points à répartir) et les trois jets de `GameConstants.SAUVEGARDES`. Une
 		# clé fausse y est silencieuse.
@@ -719,37 +722,62 @@ func get_points_de_caracteristiques(niveau: int) -> int:
 
 
 ## --- Montée de niveau ---
-## XP totale nécessaire pour ÊTRE à ce niveau (index 0 = niveau 1 = 0)
+## La TABLE PRÉRÉGLÉE que la classe PARTAGE avec d'autres, choisie dans `GameConstants.XP_TABLES_PREREGLEES`
+## (le menu de l'inspecteur propose les noms du catalogue). Quand elle est nommée ET connue, c'est ELLE la
+## table de la classe : `xp_par_niveau` est ignoré. VIDE (le défaut) ou nom inconnu = la classe lit son
+## propre `xp_par_niveau`, comme avant. La lecture passe toujours par `get_table_xp()`.
+@export var xp_table_prereglee: String = ""
+## XP totale nécessaire pour ÊTRE à ce niveau (index 0 = niveau 1 = 0), quand la classe ne nomme pas de
+## table pré-réglée (voir `xp_table_prereglee`).
 @export var xp_par_niveau: Array[int] = [0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]
 ## --- La COURBE, quand la table s'arrête avant le plafond ---
 ##
-## Les trois « cellules » D2/D3/D4 de la feuille de calcul : elles calculent le palier suivant à partir
-## du précédent, exactement comme sa colonne B (qui est récursive) :
+## Le STYLE de calcul (voir GameConstants.XpCourbeStyle) dit COMMENT les trois paramètres D2/D3/D4 sont
+## lus ; l'ancien (FEUILLE) est celui de la feuille de calcul :
 ##
 ##   niveau 2   : `D2`                                        (le point de départ, XP TOTALE)
 ##   niveau 3   : `ARRONDI(B2 × (2 × (3/2)^(3 − D3) − D4))`
 ##   niveau ≥ 4 : `ARRONDI(B(n−1) × (2 × (n/(n−1))^(2n/(n−1) − D3) − 1))`
 ##
-## Elle sert À PARTIR DE LA FIN de `xp_par_niveau`, et seule si la table est vide : le d20 continue après
-## son niveau 20 sans table, le d100 a une courbe PAR PERSONNAGE. `D2 = 0` (le défaut) veut dire « pas de
-## courbe » : la table est la seule vérité et son dernier palier ne bouge plus — une classe SANS plafond
-## (`niveau_max = 0`) dont la table s'arrête y reste bloquée.
+## La courbe sert À PARTIR DE LA FIN de la table, et seule si la table est vide : le d20 continue après
+## son niveau 20 sans table, le d100 a une courbe PAR PERSONNAGE. Dans tous les styles, `D2 = 0` veut dire
+## « pas de courbe » : la table est la seule vérité et son dernier palier ne bouge plus — une classe SANS
+## plafond (`niveau_max = 0`) dont la table s'arrête y reste bloquée.
+@export var xp_courbe_style: GameConstants.XpCourbeStyle = GameConstants.XpCourbeStyle.FEUILLE
+## L'ÉCHELLE de la courbe d'XP : le palier du niveau 2 quand il n'y a pas de table (avec une table, la
+## courbe part de son dernier palier et D2 ne joue pas). 0 = pas de courbe. Le reste de son rôle dépend
+## du style (voir xp_courbe_style).
 @export var xp_courbe_d2: int = 52
-## L'exposant `D3` de la courbe d'XP (voir la formule juste au-dessus) : il règle la VITESSE à laquelle la montée en régime s'installe.
+## Le COEFFICIENT D3 de la courbe d'XP, lu selon le style (voir xp_courbe_style et GameConstants.XpCourbeStyle) :
+## FEUILLE = la vitesse à laquelle la montée en régime s'installe ; LINEAIRE = la part de D2 ajoutée par
+## niveau ; POLYNOMIALE = la puissance (1 = linéaire, 2 = quadratique) ; GEOMETRIQUE = le taux par niveau.
 @export var xp_courbe_d3: float = 0.225
-## Le décalage `D4` de la courbe d'XP, qui ne joue qu'au niveau 3 (voir la formule juste au-dessus). 0 = aucun décalage.
+## Le DÉCALAGE D4 de la courbe d'XP, lu selon le style : FEUILLE = le décalage du niveau 3 seulement ;
+## LINEAIRE = un montant fixe ajouté à chaque pas ; POLYNOMIALE = une pente linéaire ajoutée ;
+## GEOMETRIQUE = l'accélération du taux par niveau. 0 = aucun décalage.
 @export var xp_courbe_d4: float = 0.0
 ## Or demandé pour passer du niveau précédent à ce niveau (style entraînement)
 @export var cout_entrainement: Array[int] = []
 
 
+## La table d'XP de la classe : la table PRÉRÉGLÉE qu'elle nomme, ou son `xp_par_niveau` à défaut.
+## VIDE quand aucun des deux n'en donne une (courbe seule).
+func get_table_xp() -> Array[int]:
+	if not xp_table_prereglee.is_empty():
+		var prereglee := GameConstants.get_table_xp_prereglee(xp_table_prereglee)
+		if not prereglee.is_empty():
+			return prereglee
+	return xp_par_niveau
+
+
 func get_xp_requis(niveau: int) -> int:
 	if niveau <= 1:
 		return 0
-	if niveau <= xp_par_niveau.size():
-		return valeur_de(xp_par_niveau, niveau)
+	var table := get_table_xp()
+	if niveau <= table.size():
+		return valeur_de(table, niveau)
 	if not a_une_courbe_xp():
-		return valeur_de(xp_par_niveau, niveau)
+		return valeur_de(table, niveau)
 	return xp_de_la_courbe(niveau)
 
 
@@ -760,20 +788,29 @@ func a_une_courbe_xp() -> bool:
 	return xp_courbe_d2 > 0
 
 
-## Le palier d'un niveau au-delà de la table, calculé DE PROCHE EN PROCHE depuis le dernier palier
-## CONNU : c'est la récursion de la feuille. La courbe prolonge les chiffres écrits sans les remplacer,
-## d'où le départ sur la fin de la table, ou sur `D2` quand il n'y en a pas.
+## Le palier d'un niveau au-delà de la table, calculé selon `xp_courbe_style`. Quel que soit le style,
+## il part du dernier palier CONNU — la fin de la table, ou `D2` quand il n'y en a pas — et ne redescend
+## JAMAIS : une courbe qui le ferait (coefficients mal réglés) ferait monter de niveau en boucle.
 func xp_de_la_courbe(niveau: int) -> int:
 	if not a_une_courbe_xp():
 		return 0
-	var depart := maxi(2, xp_par_niveau.size())
-	var palier := xp_courbe_d2 if depart <= 2 else valeur_de(xp_par_niveau, depart)
-	for n in range(depart + 1, niveau + 1):
-		palier = _palier_suivant(palier, n)
-	return palier
+	var table := get_table_xp()
+	var depart := maxi(2, table.size())
+	var palier := xp_courbe_d2 if depart <= 2 else valeur_de(table, depart)
+	if niveau <= depart:
+		return palier
+	match xp_courbe_style:
+		GameConstants.XpCourbeStyle.LINEAIRE:
+			return palier + (niveau - depart) * _pas_lineaire()
+		GameConstants.XpCourbeStyle.POLYNOMIALE, GameConstants.XpCourbeStyle.GEOMETRIQUE:
+			return _palier_par_la_forme(palier, depart, niveau)
+		_:
+			for n in range(depart + 1, niveau + 1):
+				palier = _palier_suivant(palier, n)
+			return palier
 
 
-## Un palier à partir du précédent : la formule du classeur, ligne par ligne.
+## Un palier à partir du précédent pour le style FEUILLE : la formule du classeur, ligne par ligne.
 ##   niveau 3   : `B3 = ARRONDI(B2 × (2 × (3/2)^(3 − D3) − D4))`
 ##   niveau ≥ 4 : `Bn = ARRONDI(B(n−1) × (2 × (n/(n−1))^(2n/(n−1) − D3) − 1))`
 ##
@@ -785,6 +822,41 @@ func _palier_suivant(palier: int, niveau: int) -> int:
 	var exposant := 2.0 * rapport - xp_courbe_d3
 	var facteur := 2.0 * pow(rapport, exposant) - (xp_courbe_d4 if niveau == 3 else 1.0)
 	return maxi(palier, roundi(float(palier) * facteur))
+
+
+## Le pas d'une courbe LINEAIRE : ce que chaque niveau ajoute au précédent, `ARRONDI(D2 × D3 + D4)`.
+## Jamais négatif : un pas négatif ferait redescendre les paliers, donc monter de niveau en boucle.
+func _pas_lineaire() -> int:
+	return maxi(0, roundi(float(xp_courbe_d2) * xp_courbe_d3 + xp_courbe_d4))
+
+
+## Un palier calculé par la FORME de la courbe (POLYNOMIALE ou GEOMETRIQUE, voir `_forme_xp`), RAMENÉE
+## au dernier palier connu : la table n'est pas remplacée, elle est prolongée. Jamais moins que l'ancre.
+func _palier_par_la_forme(dernier: int, depart: int, niveau: int) -> int:
+	var reference := _forme_xp(depart)
+	if reference <= 0.0:
+		return dernier
+	return maxi(dernier, roundi(float(dernier) * _forme_xp(niveau) / reference))
+
+
+## La FORME d'une courbe absolue au niveau demandé — un nombre sans unité, qui vaut 1 au niveau 2.
+##   • POLYNOMIALE : `(n−1)^D3 + D4 × (n−1)` (D3 = puissance, D4 = pente linéaire ajoutée) ;
+##   • GEOMETRIQUE : le produit, niveau après niveau, de `1 + D3 + D4 × j` (j = 0 au niveau 3, 1 au
+##     niveau 4…) — le taux par niveau est D3, et D4 l'accélère. Un facteur négatif compte pour 0.
+func _forme_xp(niveau: int) -> float:
+	match xp_courbe_style:
+		GameConstants.XpCourbeStyle.POLYNOMIALE:
+			var pas := float(niveau - 1)
+			return pow(pas, xp_courbe_d3) + xp_courbe_d4 * pas
+		GameConstants.XpCourbeStyle.GEOMETRIQUE:
+			var forme := 1.0
+			var multiplicateur := 1.0 + xp_courbe_d3
+			for j in range(0, niveau - 2):
+				forme *= maxf(0.0, multiplicateur)
+				multiplicateur += xp_courbe_d4
+			return forme
+		_:
+			return 1.0
 
 
 func get_cout_entrainement(niveau: int) -> int:

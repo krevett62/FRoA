@@ -161,7 +161,7 @@ func test_progressions_coherentes() -> void:
 			_croissante_suivant(func(n: int) -> int: return def_classe.get_sp(n)),
 			"%s : SP qui redescendent" % def_classe.nom
 		)
-		_verifier(_croissante(def_classe.xp_par_niveau), "%s : paliers d'XP qui redescendent" % def_classe.nom)
+		_verifier(_croissante(def_classe.get_table_xp()), "%s : paliers d'XP qui redescendent" % def_classe.nom)
 		for nom_stat in def_classe.sauvegardes:
 			_verifier(
 				_croissante_suivant(func(n: int) -> int: return def_classe.get_sauvegarde(nom_stat, n)),

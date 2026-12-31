@@ -1072,6 +1072,32 @@ func get_minutes_de_jeu() -> float:
 	return temps.get_minutes_totales()
 
 
+## L'AVERTISSEMENT DE LA ROUTE : les effets NÉFASTES comptés EN TOURS qui vont s'achever pendant les `heures`
+## prochaines et frapper leurs porteurs — une phrase par (effet, personnage), prête pour le dialogue de la
+## carte (voir worldmap.continuer_la_route). La durée d'une étape de route vaut 60 × heures tours
+## (`FicheEntite.tours_de_duree`) : un poison de trois tours prendra fin, et ses tics tomberont, pendant
+## l'étape. VIDE quand rien de néfaste ne s'achève — la route se fait alors sans question.
+func get_avertissement_des_effets_en_tours(heures: float) -> Array[String]:
+	var phrases: Array[String] = []
+	var tours := FicheEntite.tours_de_duree(heures)
+	if tours <= 0:
+		return phrases
+	for perso in guilde_personnages:
+		if perso == null:
+			continue
+		for entree in perso.get_effets_nefastes_en_tours(tours):
+			var nombre := int(entree["tours_restants"])
+			var pluriel := "" if nombre <= 1 else Traduction.texte("COMMON_PLURIEL_TEXT")
+			var restant := Traduction.texte_formate(
+				"CARTE_AVERTISSEMENT_EFFETS_TOURS_TEXT", [nombre, pluriel, pluriel]
+			)
+			phrases.append(Traduction.texte_formate(
+				"CARTE_AVERTISSEMENT_EFFETS_PHRASE_TEXT",
+				[str(entree["nom"]), restant, perso.nom]
+			))
+	return phrases
+
+
 ## La fatigue de l'équipe QUI MARCHE : les autres équipages se reposent en ville et ne s'usent donc pas.
 ## Voir Fatigue pour les rythmes et les paliers.
 ## `montant` est une valeur FINE et le reste : la charge multiplie, mais personne n'arrondit — c'est
@@ -2012,8 +2038,13 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	# qu'une fois arrivé, et la traversée n'a que ce que la porte déclare (voir `evenements`).
 	if liaison.heures > 0.0:
 		var fatigue_avant := get_nom_fatigue_equipe()
-		var aubes := avancer_le_temps(liaison.heures, Fatigue.PAR_HEURE_ROUTE)
+		var aubes := avancer_le_temps(
+			liaison.heures, Fatigue.PAR_HEURE_ROUTE, FicheEntite.tours_de_duree(liaison.heures)
+		)
 		logs.append(Traduction.texte("PARTIE_REGION_TEXT_ROUTE") % [Voyage.get_texte_duree(liaison.heures), liaison.nom])
+		for ligne_du_temps in journal_du_temps:
+			if not str(ligne_du_temps).strip_edges().is_empty():
+				logs.append(str(ligne_du_temps))
 		if aubes > 0:
 			logs.append(Traduction.texte("PARTIE_REGION_TEXT_AUBES"))
 		if get_nom_fatigue_equipe() != fatigue_avant:

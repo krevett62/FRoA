@@ -5859,6 +5859,15 @@ static func horloges_d_une_duree(duree_type: int, valeur: int, hors_combat: bool
 	return { "tours": valeur, "heures": 0.0 }
 
 
+## Le nombre de TOURS que valent des heures d'horloge : une heure = 60 minutes, et un tour vaut
+## MINUTES_PAR_ROUND minutes (une étape de route de quatre heures en fait donc 240). C'est ce qui ramène
+## une durée écrite en tours sur l'horloge de la carte, sans changer l'unité : voir avancer_le_temps.
+static func tours_de_duree(heures: float) -> int:
+	if heures <= 0.0:
+		return 0
+	return maxi(1, roundi(heures * 60.0 / GameConstants.MINUTES_PAR_ROUND))
+
+
 ## Pose un effet durable — un renfort, un affaiblissement — avec sa durée traduite en horloges. C'est LE
 ## point de pose des effets qui durent, en combat (`ApplicationEffets`) comme au camp : deux façons de
 ## poser un renfort feraient deux vérités sur sa durée. Rend "" quand l'effet ne tient rien.
@@ -6465,19 +6474,28 @@ func appliquer_statut_pour_heures(id: String, heures: float, nom_source: String 
 ## HEURES s'égrènent et s'effacent à l'échéance. Renvoie les phrases à journaliser.
 ##
 ## `tours_ecoules` est le nombre de TOURS DE COMBAT que ce temps représente hors combat : un pas de donjon
-## (ou une fouille, un geste) en vaut UN (`GameState.avancer_de_minutes(..., 1)`). Chaque tour rejoue alors
-## `traiter_debut_tour` : les états qui MORDENT à chaque tour (poison, dégâts continus, régénération) font
-## leur tic et perdent un tour, exactement comme en combat. Sans `tours_ecoules` (route, nuit, artisanat),
-## seuls les états en heures s'égrènent — les autres restent gelés pour le prochain combat.
+## (ou une fouille, un geste) en vaut UN (`GameState.avancer_de_minutes(..., 1)`), et une ÉTAPE DE ROUTE
+## vaut 60 × heures / MINUTES_PAR_ROUND tours (voir `tours_de_duree` et worldmap._faire_une_etape — quatre
+## heures de marche font 240 tours). Chaque tour rejoue alors `traiter_debut_tour` : les états qui MORDENT à
+## chaque tour (poison, dégâts continus, régénération) font leur tic et perdent un tour, exactement comme en
+## combat ; les états passés à l'horloge en minutes à la fin d'un combat mordent aussi, chacun autant de fois
+## que leurs minutes restantes le permettent. Sans `tours_ecoules` (nuit, artisanat), seuls les états en
+## heures s'égrènent — les autres restent gelés pour le prochain combat.
 func avancer_le_temps(heures: float, tours_ecoules: int = 0) -> Array[String]:
 	var logs: Array[String] = []
 	if heures <= 0.0 and tours_ecoules <= 0:
 		return logs
 	# 1. LES TOURS ÉCOULÉS HORS COMBAT (un pas = un tour) : même porte que le début de tour d'un combat.
+	# `true` : les états qui vivent SUR L'HORLOGE (heures_restantes) sont tirés à part juste après, pour
+	# n'être comptés qu'autant que leur horloge le permet (voir _tic_des_etats_en_heures).
 	for _tour in range(maxi(0, tours_ecoules)):
 		if not est_vivant():
 			break
-		logs.append_array(traiter_debut_tour())
+		logs.append_array(traiter_debut_tour(true))
+	# 2. LES ÉTATS D'HORLOGE QUI MORDENT À CHAQUE TOUR : un poison sorti du combat (durée passée en minutes)
+	# mord une fois par tour écoulé, MAIS jamais au-delà de ses minutes restantes — sinon 240 tours d'étape
+	# feraient frapper 240 fois un poison qui n'en avait que cinq. Le tic tombe avant l'échéance d'horloge.
+	_tic_des_etats_en_heures(tours_ecoules, logs)
 	if heures <= 0.0:
 		return logs
 	var eteints := {}
@@ -6505,6 +6523,100 @@ func avancer_le_temps(heures: float, tours_ecoules: int = 0) -> Array[String]:
 	for nom_etat in eteints:
 		logs.append(Traduction.texte("ENTITE_AVANCER_LE_TEMPS_TEXT") % [nom_etat, nom])
 	return logs
+
+
+## Le tic des états portés SUR L'HORLOGE (`heures_restantes`) qui mordent à chaque tour (un poison sorti
+## du combat, dont la durée est passée en minutes — un tour vaut MINUTES_PAR_ROUND minutes) : ils mordent
+## une fois par tour écoulé, tant que leur horloge leur laisse des tours. Un état qui a déjà épuisé son
+## horloge ne frappe donc PAS dans le vide avant que l'échéance ne le retire (voir avancer_le_temps).
+##
+## Les états à PÉRIODE d'heures (une maladie) ne passent pas par ici : c'est `avancer_le_temps` qui les joue
+## à leur rythme, sur les heures.
+func _tic_des_etats_en_heures(tours_ecoules: int, logs: Array[String]) -> void:
+	if tours_ecoules <= 0 or not est_vivant():
+		return
+	for etat in etats_actifs:
+		if not est_vivant():
+			return
+		var eff: EffetCapacite = etat.get("effet")
+		if eff == null or not eff.declencher_chaque_tour:
+			continue
+		if not etat.has("heures_restantes") or float(etat.get("periode_heures", 0.0)) > 0.0:
+			continue
+		var tours_restants := maxi(0, roundi(
+			float(etat["heures_restantes"]) * 60.0 / GameConstants.MINUTES_PAR_ROUND
+		))
+		for _tour in range(mini(tours_ecoules, tours_restants)):
+			if not est_vivant():
+				return
+			_tic_d_un_etat(etat, logs)
+
+
+## Les EFFETS NÉFASTES portés par cette fiche dont la durée restante se compte EN TOURS et qui vont S'ACHEVER
+## dans les `tours` prochains tours : de quoi PRÉVENIR le joueur avant une étape de route (voir
+## `GameState.get_avertissement_des_effets_en_tours`). Une entrée par effet : `{ "nom", "tours_restants" }`,
+## les doublons d'un même effet fondus à la durée la plus longue.
+##
+## « En tours » veut dire : un état qui se décompte en tours de combat (`tours_restants` positif), ou un état
+## passé à l'horloge en minutes à la fin d'une rencontre (`heures_restantes`, sans période) — ses minutes
+## redeviennent des tours pour l'avertissement, un tour valant MINUTES_PAR_ROUND minutes. Les états qui ne
+## nuisent pas (renforts, bénédictions) sont ignorés : seuls les dégâts et les états subis préviennent.
+func get_effets_nefastes_en_tours(tours: int) -> Array[Dictionary]:
+	var resultat: Array[Dictionary] = []
+	if tours <= 0 or not est_vivant():
+		return resultat
+	var par_nom := {}
+	for etat in etats_actifs:
+		var restant := _tours_restants_comptes(etat)
+		if restant <= 0 or restant > tours:
+			continue
+		if not _etat_est_nefaste(etat):
+			continue
+		var nom_effet := _nom_affiche_de_l_etat(etat)
+		if not par_nom.has(nom_effet):
+			par_nom[nom_effet] = restant
+		else:
+			par_nom[nom_effet] = maxi(int(par_nom[nom_effet]), restant)
+	for nom_effet in par_nom:
+		resultat.append({ "nom": nom_effet, "tours_restants": int(par_nom[nom_effet]) })
+	return resultat
+
+
+## Le nombre de TOURS que cet état a encore à vivre, quand sa durée se lit en tours ; 0 pour un état
+## permanent, un état en HEURES à période (une maladie, jouée à l'heure) ou un état instantané.
+func _tours_restants_comptes(etat: Dictionary) -> int:
+	if etat.has("heures_restantes"):
+		if float(etat.get("periode_heures", 0.0)) > 0.0:
+			return 0
+		return maxi(0, roundi(
+			float(etat["heures_restantes"]) * 60.0 / GameConstants.MINUTES_PAR_ROUND
+		))
+	var restant := int(etat.get("tours_restants", PERMANENT))
+	if restant <= 0:
+		return 0
+	return restant
+
+
+## Cet état NUIT-il à son porteur ? Le CATALOGUE tranche quand l'état y est (`Statut.positif`), sinon la
+## nature de l'effet (dégâts ou malédiction). Jamais un nom d'état écrit ici.
+func _etat_est_nefaste(etat: Dictionary) -> bool:
+	var statut := Statuts.get_statut(str(etat.get("statut", "")))
+	if statut != null:
+		return not statut.positif
+	var effet: EffetCapacite = etat.get("effet")
+	if effet == null:
+		return false
+	return effet.type == GameConstants.Effect.DAMAGE or effet.type == GameConstants.Effect.CURSE
+
+
+## Le nom que le joueur lit pour un état : celui du catalogue, sinon son identifiant, sinon son nom de source
+## — la même lecture que `get_effets_actifs`.
+func _nom_affiche_de_l_etat(etat: Dictionary) -> String:
+	var statut := Statuts.get_statut(str(etat.get("statut", "")))
+	if statut != null:
+		return statut.nom
+	var id := str(etat.get("statut", ""))
+	return id if not id.is_empty() else str(etat.get("nom", ""))
 
 
 ## L'effet RETENU pour un état posé : celui du catalogue, sauf quand la SOURCE le personnalise.
@@ -6989,8 +7101,12 @@ func restaurer_etats() -> int:
 			restaures += 1
 	return restaures
 
-## À appeler au début ou à la fin du tour de l'entité en combat
-func traiter_debut_tour() -> Array[String]:
+## À appeler au début ou à la fin du tour de l'entité en combat.
+##
+## `sans_les_etats_en_heures` : appelé par `avancer_le_temps` pour ses tours groupés, il laisse les états
+## portés sur l'horloge (`heures_restantes`) à `_tic_des_etats_en_heures`, qui les compte sans dépasser leur
+## échéance ; le combat, lui, garde le comportement d'origine (un poison en heures mord à chaque round).
+func traiter_debut_tour(sans_les_etats_en_heures: bool = false) -> Array[String]:
 	var logs: Array[String] = []
 	# L'échéance des PV empruntés passe en premier : les points prêtés se remboursent avant que le tour ne
 	# commence, et une fiche que l'échéance ramène à zéro tombe ici même (voir
@@ -7053,7 +7169,8 @@ func traiter_debut_tour() -> Array[String]:
 		# `eff` peut être nul : un état qui n'est qu'une RÈGLE (Charmé, Aveugle) n'a aucun effet à dérouler —
 		# seule sa durée court.
 		if eff != null and eff.declencher_chaque_tour and float(etat.get("periode_heures", 0.0)) <= 0.0:
-			_tic_d_un_etat(etat, logs)
+			if not (sans_les_etats_en_heures and etat.has("heures_restantes")):
+				_tic_d_un_etat(etat, logs)
 				
 		# 2. Décompte de la durée. PERMANENT ne bouge JAMAIS : c'est ce qui distingue une paralysie
 		# (que seule une capacité lève) d'un étourdissement (qui passe tout seul).

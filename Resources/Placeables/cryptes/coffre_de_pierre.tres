@@ -37,6 +37,8 @@ seuil_desamorcage = 15
 indice = "La serrure vous semble suspecte"
 effets_piege = Array[ExtResource("1_7nxlw")]([SubResource("Resource_nfgyy")])
 cible = 1
+jet_attaque = true
+bonus_attaque = 5
 metadata/_custom_type_script = "uid://lk7cctby73c1"
 
 [resource]

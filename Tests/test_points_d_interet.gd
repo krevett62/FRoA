@@ -344,6 +344,82 @@ func test_la_carte_demande_qui_tente() -> void:
 	_fin("La carte demande QUI tente : un bouton par membre vivant")
 
 
+## ⭐ Demande de l'auteur : « Il est possible de faire pareil lors d'une épreuve sur un site ? » (le donjon
+## montre, à côté du nom de celui qui agit, son bonus de compétence entre parenthèses — crochetage,
+## désamorçage, enfoncer). Ici, même chose pour l'épreuve d'un point d'intérêt : le bouton de chaque membre
+## porte « Nom (bonus) ». Le chiffre vient de la fiche (`PointInteret.get_bonus_du_test`), jamais d'une
+## valeur écrite ici : modificateur formaté en d20, valeur brute en d100.
+func test_les_boutons_de_l_epreuve_portent_le_bonus() -> void:
+	_debut("Dans « Qui tente ? », chaque bouton porte le nom et le bonus de l'épreuve")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var equipe := GameState.creer_equipe("Les Témoins")
+	var fort := _temoin("Témoin")
+	var faible := _temoin("Maladroit")
+	faible.force = 8
+	GameState.ajouter_membre(equipe, fort)
+	GameState.ajouter_membre(equipe, faible)
+	GameState.definir_equipe_active(equipe)
+
+	# 1. Épreuve de CARACTÉRISTIQUE : le bonus est le modificateur de la caractéristique en d20.
+	var par_caracteristique := _lieu_a_epreuve("epreuve_de_force", 12)
+	var carte := _carte()
+	carte._agir_sur_le_point_d_interet(par_caracteristique)
+	var fenetre := carte.get_node_or_null("DialogueEpreuve") as AcceptDialog
+	_verifier(fenetre != null, "La fenêtre s'ouvre")
+	if fenetre != null:
+		var textes := PackedStringArray()
+		for bouton in fenetre.find_children("*", "Button", true, false):
+			if bouton != fenetre.get_ok_button():
+				textes.append((bouton as Button).text)
+		var bonus_fort := PointInteret.get_bonus_du_test(par_caracteristique, fort)
+		var bonus_faible := PointInteret.get_bonus_du_test(par_caracteristique, faible)
+		_verifier(textes.has("%s (%s)" % [fort.nom, bonus_fort]),
+			"Le bouton du fort porte « Nom (bonus) » : %s" % str(textes))
+		_verifier(textes.has("%s (%s)" % [faible.nom, bonus_faible]),
+			"…et celui du faible le sien : %s" % str(textes))
+		_verifier(bonus_fort != bonus_faible,
+			"Les deux bonus diffèrent : le bouton dit vraiment qui est le meilleur")
+		var nom_stat := FicheEntite.nom_stat_pour_ability(par_caracteristique.caracteristique)
+		_egal(bonus_fort, GameConstants.formater_modificateur(fort.get_modificateur(nom_stat)),
+			"Le bonus d'une caractéristique est son modificateur formaté")
+		fenetre.hide()
+
+	# 2. Épreuve de COMPÉTENCE : le bonus est le total de la compétence (le chiffre que le jet joue).
+	var competence := str(Competences.get_ids()[0]) if not Competences.get_ids().is_empty() else ""
+	if not competence.is_empty():
+		var par_competence := _lieu_a_epreuve("epreuve_de_competence", 12)
+		par_competence.competence = competence
+		var bonus_competence := PointInteret.get_bonus_du_test(par_competence, fort)
+		_egal(bonus_competence, GameConstants.formater_modificateur(fort.get_total_competence(competence)),
+			"Le bonus d'une compétence est son total formaté")
+		carte._agir_sur_le_point_d_interet(par_competence)
+		fenetre = carte.get_node_or_null("DialogueEpreuve") as AcceptDialog
+		_verifier(fenetre != null, "La fenêtre de l'épreuve de compétence s'ouvre")
+		if fenetre != null:
+			var textes := PackedStringArray()
+			for bouton in fenetre.find_children("*", "Button", true, false):
+				if bouton != fenetre.get_ok_button():
+					textes.append((bouton as Button).text)
+			_verifier(textes.has("%s (%s)" % [fort.nom, bonus_competence]),
+				"Le bouton de la compétence porte aussi son bonus : %s" % str(textes))
+			fenetre.hide()
+
+	# 3. En d100, le bonus est la valeur BRUTE (pas de signe +), comme le choix d'acteur du donjon.
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+	var par_d100 := _lieu_a_epreuve("epreuve_d100", 12)
+	par_d100.cible_d100 = 50
+	var bonus_d100 := PointInteret.get_bonus_du_test(par_d100, fort)
+	_egal(bonus_d100, str(fort.get_stat_totale(FicheEntite.nom_stat_pour_ability(par_d100.caracteristique))),
+		"En d100, le bonus affiché est la valeur brute de la caractéristique")
+
+	remove_child(carte)
+	carte.free()
+	_rendre_les_sauvegardes()
+	_fin("Dans « Qui tente ? », chaque bouton porte le nom et le bonus de l'épreuve")
+
+
 func test_le_jet_dit_ce_qu_il_a_teste() -> void:
 	_debut("Le jet dit ce qui a été testé : la compétence, ou la caractéristique")
 	_isoler_sauvegardes()

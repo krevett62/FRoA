@@ -1001,8 +1001,13 @@ func _membres_vivants(membres: Array[FicheEntite]) -> Array[FicheEntite]:
 	return vivants
 
 
+## Demande QUI fait le geste quand il y a plusieurs membres vivants. `competence` est celle que le
+## geste va jouer (« crochetage », « athletisme »…) : son bonus total s'affiche entre parenthèses à
+## côté du nom, pour que le joueur voie tout de suite qui a le plus de chances de réussir. Le total
+## vient de `FicheEntite.get_total_competence`, le même chiffre que la fiche du héros et que le jet :
+## « +N » en d20, valeur brute en d100. Vide = le nom seul.
 func _demander_un_acteur(
-	titre: String, question: String, membres: Array[FicheEntite], au_choix: Callable
+	titre: String, question: String, membres: Array[FicheEntite], competence: String, au_choix: Callable
 ) -> void:
 	if membres.is_empty():
 		return
@@ -1019,7 +1024,16 @@ func _demander_un_acteur(
 	dialogue.always_on_top = true
 	dialogue.exclusive = true
 	for membre in membres:
-		var bouton := dialogue.add_button(membre.nom, false, "")
+		var texte := membre.nom
+		if not competence.is_empty():
+			var total := membre.get_total_competence(competence)
+			var nombre := (
+				GameConstants.formater_modificateur(total)
+				if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20
+				else str(total)
+			)
+			texte = "%s (%s)" % [membre.nom, nombre]
+		var bouton := dialogue.add_button(texte, false, "")
 		bouton.pressed.connect(_choisir_un_acteur.bind(dialogue, membre, au_choix))
 	dialogue.confirmed.connect(_fermer_le_choix_d_acteur.bind(dialogue))
 	dialogue.close_requested.connect(_fermer_le_choix_d_acteur.bind(dialogue))
@@ -1721,6 +1735,7 @@ func _on_bouton_crocheter_pressed() -> void:
 		Traduction.texte("DONJON_CHOIX_ACTEUR_CROCHETER_TITLE"),
 		Traduction.texte("DONJON_CHOIX_ACTEUR_TEXT"),
 		vivants,
+		Serrure.get_competence(_evenement(coord)),
 		func(acteur: FicheEntite) -> void: _crocheter_avec(coord, acteur)
 	)
 
@@ -1970,6 +1985,7 @@ func _on_bouton_enfoncer_pressed() -> void:
 		Traduction.texte("DONJON_CHOIX_ACTEUR_ENFONCER_TITLE"),
 		Traduction.texte("DONJON_CHOIX_ACTEUR_TEXT"),
 		vivants,
+		Serrure.COMPETENCE_FORCER,
 		func(acteur: FicheEntite) -> void: _enfoncer_avec(coord, acteur)
 	)
 
