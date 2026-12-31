@@ -3,12 +3,30 @@
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_y6ebo"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_hf2rj"]
 [ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="3_b2ngq"]
+[ext_resource type="Resource" uid="uid://ufvi7bm3iwgh" path="res://Resources/Encounters/d20_custom/embuscade_route.tres" id="4_xqqll"]
+
+[sub_resource type="Resource" id="Resource_g8jkc"]
+script = ExtResource("3_b2ngq")
+nom = "Or_perdu"
+texte = "Dans la bousculade, des doigts agiles ont fait leur œuvre : votre bourse est plus légère et un de vos objets a disparu."
+or_perte = "3d10"
+perte_objet = true
+metadata/_custom_type_script = "uid://cfyl4vcvgwbey"
+
+[sub_resource type="Resource" id="Resource_1h54e"]
+script = ExtResource("3_b2ngq")
+nom = "Voleurs"
+texte = "Vous surprenez une bande qui tente de vous subtiliser votre bourse! Heureusement vous étiez attentifs...mais le bandit ne compte pas en rester là et il n'est pas seul!"
+rencontre = ExtResource("4_xqqll")
+metadata/_custom_type_script = "uid://cfyl4vcvgwbey"
 
 [resource]
 script = ExtResource("3_b2ngq")
 id = "bourse_derobee"
 nom = "Bourse dérobée"
-texte = "Dans la bousculade d'un marché de passage, des doigts agiles ont fait leur œuvre : votre bourse est plus légère et un paquet a disparu."
-poids = 8
-or_perte = "2d10"
-perte_objet = true
+texte = "Sur la route vous rencontrez un marché de passage..."
+poids = 10000
+test_competence = "perception"
+test_difficulte = 15
+resultat_reussite = SubResource("Resource_1h54e")
+resultat_echec = SubResource("Resource_g8jkc")

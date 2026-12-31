@@ -2,7 +2,7 @@ keys,fr
 evenement/bois_de_reparation/nom,Bois de réparation
 evenement/bois_de_reparation/texte,"Un arbre mort, droit et sec, à portée de hache."
 evenement/bourse_derobee/nom,Bourse dérobée
-evenement/bourse_derobee/texte,"Dans la bousculade d'un marché de passage, des doigts agiles ont fait leur œuvre : votre bourse est plus légère et un paquet a disparu."
+evenement/bourse_derobee/texte,"Sur la route vous rencontrez un marché de passage..."
 evenement/chasse/nom,Chasse
 evenement/chasse/texte,"Une piste fraîche traverse la route : de quoi nourrir la troupe, si on sait la suivre."
 evenement/cueillette/nom,Cueillette

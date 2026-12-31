@@ -61,6 +61,15 @@ func _membre(nom_membre: String, stats: Dictionary = {}) -> FicheEntite:
 	return fiche
 
 
+## Une phrase est-elle dans le journal ? Ligne par ligne : `str(logs)` échappe les apostrophes (« l\'issue »),
+## une recherche sur le tableau entier raterait un texte qui en contient.
+func _journal_contient(logs: Array, texte: String) -> bool:
+	for ligne in logs:
+		if str(ligne).contains(texte):
+			return true
+	return false
+
+
 func _effet_de_degats(formule: String) -> EffetCapacite:
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.DAMAGE
@@ -73,6 +82,7 @@ func _issue(id: String, or_gain: String = "", or_perte: String = "") -> Evenemen
 	var evenement := EvenementVoyage.new()
 	evenement.id = id
 	evenement.nom = id
+	evenement.texte = "Récit de l'issue %s." % id
 	evenement.or_gain = or_gain
 	evenement.or_perte = or_perte
 	return evenement
@@ -139,6 +149,16 @@ func test_l_epreuve_choisit_l_issue_et_l_equipe_envoie_son_meilleur() -> void:
 		str(logs).contains(GameConstants.get_nom_competence(competence)),
 		"Le journal nomme ce qui était testé : %s" % str(logs)
 	)
+	# Le joueur doit lire le message de l'ISSUE (son nom et son récit), pas une deuxième fois celui du parent.
+	_verifier(
+		_journal_contient(logs, reussi.resultat_reussite.nom)
+		and _journal_contient(logs, reussi.resultat_reussite.texte),
+		"Le journal raconte l'issue de réussite (nom et récit) : %s" % str(logs)
+	)
+	_verifier(
+		not _journal_contient(logs, reussi.resultat_echec.nom),
+		"…et ne raconte pas l'issue d'échec ce jour-là : %s" % str(logs)
+	)
 
 	# 2. UN ÉCHEC (DD inatteignable) : seule l'issue d'échec parle — toute la troupe perd 5 po et saigne.
 	var rate := _evenement_eprouve(competence, 9999, GameConstants.CiblageEvenement.EQUIPE)
@@ -149,6 +169,11 @@ func test_l_epreuve_choisit_l_issue_et_l_equipe_envoie_son_meilleur() -> void:
 	_verifier(
 		not str(recit_rate["logs"]).contains("réussi"),
 		"Le journal dit bien l'échec, pas une réussite : %s" % str(recit_rate["logs"])
+	)
+	_verifier(
+		_journal_contient(recit_rate["logs"], rate.resultat_echec.nom)
+		and _journal_contient(recit_rate["logs"], rate.resultat_echec.texte),
+		"…et raconte l'issue d'échec (nom et récit) : %s" % str(recit_rate["logs"])
 	)
 
 	_fin("Une épreuve d'événement choisit son issue ; ciblée sur l'équipe, c'est son meilleur qui tente")
@@ -349,3 +374,47 @@ func test_le_resume_nomme_l_epreuve_et_ses_issues() -> void:
 		"VOYAGE_EVENEMENT_RESUME_TEXT_ECHEC", [evenement.resultat_echec.get_resume()]
 	)), "…et son issue d'échec : %s" % resume)
 	_fin("Le résumé d'un événement éprouvé nomme le test et ses deux issues")
+
+
+## ==============================================================================
+## 6. UNE BRANCHE IMBRIQUÉE DANS UN .TRES GARDE SES PROPRES TEXTES
+## ==============================================================================
+
+func test_une_branche_imbriquee_garde_ses_propres_textes() -> void:
+	_debut("Une branche imbriquée dans un .tres n'emprunte pas la clé de traduction de son parent")
+	# Cas réel : dans un .tres, les sous-ressources `resultat_reussite` / `resultat_echec` n'ont pas d'`id`
+	# et portent le chemin `…/parent.tres::Resource_xxx`. Avant le correctif, ce chemin donnait l'identifiant
+	# du PARENT (`bourse_derobee`) et les deux branches affichaient son nom et son récit traduits.
+	var parent := EvenementVoyage.new()
+	parent.id = "evenement_parent"
+	parent.nom = "Le parent"
+	parent.texte = "Récit du parent."
+	var branche := _issue("", "5", "")
+	branche.nom = "La réussite"
+	branche.texte = "Vous trouvez un passage sûr."
+	branche.take_over_path("res://Resources/EvenementsVoyage/d20/Major/evenement_parent.tres::Resource_essai")
+	_egal(
+		branche.resource_path.contains("::"),
+		true,
+		"La sous-ressource de l'essai porte bien le chemin « parent::Resource_… »"
+	)
+	_egal(
+		Traduction.cle_de_donnee(branche, "nom"),
+		"",
+		"Une sous-ressource sans id n'a pas de clé de catalogue"
+	)
+	_egal(
+		branche.get_nom_affiche(),
+		"La réussite",
+		"…et garde le nom écrit dans son .tres"
+	)
+	_egal(
+		branche.get_texte_affiche(),
+		"Vous trouvez un passage sûr.",
+		"…comme le récit écrit dans son .tres"
+	)
+	_verifier(
+		Traduction.cle_de_donnee(parent, "nom") != Traduction.cle_de_donnee(branche, "nom"),
+		"Le parent et sa branche ne partagent pas la même clé"
+	)
+	_fin("Une branche imbriquée dans un .tres n'emprunte pas la clé de traduction de son parent")

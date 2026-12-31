@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_drap2"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_pbna1"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_6ciq7"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_pbna1"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_0ha78"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_m3slr"]
 [ext_resource type="Texture2D" uid="uid://dgexpdl4jkw1u" path="res://Assets/Sprites/Monsters/Wizardry/Highwayman.png" id="6_drap2"]
@@ -12,6 +13,10 @@
 script = ExtResource("2_pbna1")
 type_degats = 0
 formule = "1d5+0"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_eovwx"]
@@ -22,9 +27,9 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 portee = 1
-range_squares = 1
 effets_hit = Array[ExtResource("2_pbna1")]([SubResource("Resource_ht6je")])
 basic_attack = true
+range_squares = 1
 
 [sub_resource type="Resource" id="Resource_mnufc"]
 script = ExtResource("1_drap2")

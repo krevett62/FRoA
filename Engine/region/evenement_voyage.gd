@@ -40,9 +40,12 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var nom: String = ""
 ## Ce que le joueur lit quand l'événement survient
 @export_multiline var texte: String = ""
-## Fréquence relative dans la table de la région : 10 est deux fois plus fréquent que 5.
-## Poids 0 = l'événement ne sort jamais (pratique pour le désactiver sans le supprimer).
-@export_range(0, 100) var poids: int = 10
+## Fréquence relative dans la table de la région : 10 est deux fois plus fréquent que 5, et un poids de 0
+## met l'événement en réserve (jamais tiré, sans le supprimer de la fiche).
+## ⚠️ Ce n'est PAS un pourcentage : rien ne le plafonne à 100. Le tirage SOMME les poids (`Voyage.tirer_evenement`) :
+## un poids de 500 pèse simplement cinq fois plus qu'un poids de 100, et un très grand poids fait sortir
+## l'événement presque à tous les coups. Un poids négatif compte pour 0.
+@export var poids: int = 10
 
 @export_group("Route calme (épreuve)")
 ## Les compétences que l'épreuve accepte (« survie », « medecine », « connaissances »… : voir

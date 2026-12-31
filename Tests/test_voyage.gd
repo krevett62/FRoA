@@ -83,6 +83,24 @@ func _evenement(id: String) -> EvenementVoyage:
 	return EvenementsVoyage.get_par_id(id)
 
 
+## La fiche (ou la branche de son épreuve intégrée) qui porte une perte d'or : un événement du catalogue
+## peut déléguer son issue à `resultat_reussite` / `resultat_echec`, et sa forme change avec la data.
+func _evenement_qui_perd_de_l_or(evenement: EvenementVoyage) -> EvenementVoyage:
+	var a_visiter: Array[EvenementVoyage] = []
+	if evenement != null:
+		a_visiter.append(evenement)
+	while not a_visiter.is_empty():
+		var courant: EvenementVoyage = a_visiter.pop_back()
+		if courant == null:
+			continue
+		if not courant.or_perte.is_empty():
+			return courant
+		for issue in [courant.resultat_reussite, courant.resultat_echec]:
+			if issue != null:
+				a_visiter.append(issue)
+	return null
+
+
 ## ==============================================================================
 ## 1. L'ÉCHELLE DE LA CARTE
 ## ==============================================================================
@@ -199,9 +217,14 @@ func test_evenements_du_region() -> void:
 		_verifier(not identifiants.has(evenement.id), "L'identifiant %s est unique" % evenement.id)
 		identifiants[evenement.id] = true
 
-	# Tous les genres d'événement sont représentés : c'est ce qui fait vivre la route
+	# Tous les genres d'événement sont représentés : c'est ce qui fait vivre la route.
+	# ⭐ Une fiche peut déléguer son issue à une épreuve intégrée (`resultat_reussite` / `resultat_echec`) :
+	# on explore TOUT l'arbre, sinon une perte rangée dans une branche passerait pour absente.
 	var genres := {"or": false, "objet": false, "effet": false, "combat": false, "perte": false}
-	for evenement in region.evenements:
+	var a_visiter: Array[EvenementVoyage] = []
+	a_visiter.append_array(region.evenements)
+	while not a_visiter.is_empty():
+		var evenement: EvenementVoyage = a_visiter.pop_back()
 		if evenement == null:
 			continue
 		if not evenement.or_gain.is_empty() or not evenement.or_perte.is_empty():
@@ -214,6 +237,9 @@ func test_evenements_du_region() -> void:
 			genres["combat"] = true
 		if evenement.perte_objet:
 			genres["perte"] = true
+		for issue in [evenement.resultat_reussite, evenement.resultat_echec]:
+			if issue != null:
+				a_visiter.append(issue)
 	for genre in genres:
 		_verifier(genres[genre], "La table contient au moins un événement de type « %s »" % genre)
 
@@ -288,6 +314,32 @@ func test_tirage_pondere() -> void:
 		total += comptes[id]
 	_egal(total, 2000, "Chaque tirage donne un événement")
 
+	# ⭐ UN POIDS N'EST PAS UN POURCENTAGE : il n'a aucune raison d'être plafonné à 100. Le champ doit accepter
+	# une grande valeur (ni l'inspecteur ni l'éditeur de données ne le bornent à 100), et le tirage la respecte.
+	var tres_lourd := EvenementVoyage.new()
+	tres_lourd.id = "tres_lourd"
+	tres_lourd.poids = 5000
+	_verifier(tres_lourd.est_actif(), "Un événement de poids 5000 reste actif")
+	var seule_lourde: Array[EvenementVoyage] = [tres_lourd]
+	var toujours_tire := true
+	for i in range(20):
+		if Voyage.tirer_evenement(seule_lourde) != tres_lourd:
+			toujours_tire = false
+	_verifier(toujours_tire, "Un poids supérieur à 100 se tire normalement")
+	for propriete in tres_lourd.get_property_list():
+		if str(propriete.get("name", "")) != "poids":
+			continue
+		var plafond := 0.0
+		if int(propriete.get("hint", 0)) == PROPERTY_HINT_RANGE:
+			var bornes := str(propriete.get("hint_string", "")).split(",")
+			if bornes.size() >= 2 and bornes[1].is_valid_float():
+				plafond = bornes[1].to_float()
+		_verifier(
+			plafond == 0.0 or plafond > 100.0,
+			"Le champ poids ne doit pas être plafonné à 100 (hint : « %s »)" % str(propriete.get("hint_string", ""))
+		)
+	_verifier(not tres_lourd.get_property_list().is_empty(), "La fiche expose bien ses propriétés")
+
 	_fin("Le tirage des événements respecte les poids")
 
 
@@ -352,16 +404,21 @@ func test_application_des_evenements() -> void:
 	var gain := Voyage.appliquer_evenement(marchands, equipe)
 	_verifier(gain["or"] >= 2 and gain["or"] <= 12, "2d6 po tombent juste (%d po)" % gain["or"])
 
-	# Or perdu et objet volé
-	var volee := _evenement("bourse_derobee")
-	var perte := Voyage.appliquer_evenement(volee, equipe)
-	_verifier(perte["or"] < 0 and perte["or"] >= -20, "2d10 po sont perdus (%d po)" % perte["or"])
+	# Or perdu et objet volé : la fiche du catalogue peut porter sa perte à la racine ou dans une branche
+	# d'épreuve (l'auteur enrichit les événements) — on éprouve la branche qui la porte, sans figer ni la
+	# notation des dés ni la valeur exacte.
+	var volee := _evenement_qui_perd_de_l_or(_evenement("bourse_derobee"))
+	_verifier(volee != null, "Bourse dérobée porte une perte d'or, à sa racine ou dans une branche")
+	var perte := {}
+	if volee != null:
+		perte = Voyage.appliquer_evenement(volee, equipe)
+	_verifier(int(perte.get("or", 0)) < 0, "Une perte d'or retire de l'or (%s po)" % str(perte.get("or", 0)))
 	# ⚠️ `perte_objet` dit ce qui S'EST PASSÉ, pas ce que l'événement demande : depuis la règle de l'auteur
 	# (« un objet du sac d'un des personnages du groupe, non équipé, et pas un objet de quête »), une troupe
 	# les mains vides ne perd aucun objet — et le compte rendu ne prétend pas le contraire. Le cas rempli
 	# (objet du sac emporté, objet porté et objet de quête épargnés) est éprouvé par test_objet_perdu.
 	_verifier(
-		not perte["perte_objet"],
+		not bool(perte.get("perte_objet", false)),
 		"Une troupe les mains vides ne perd aucun objet, et le compte rendu le dit"
 	)
 

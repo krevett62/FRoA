@@ -235,6 +235,13 @@ static func identifiant_de(ressource: Resource) -> String:
 	var id := _texte_du_champ(ressource, "id")
 	var modele := _texte_du_champ(ressource, "modele_source")
 	var chemin := modele if not modele.is_empty() else ressource.resource_path
+	# ⚠️ UNE SOUS-RESSOURCE IMBRIQUÉE DANS UN `.tres` (`…/bourse_derobee.tres::Resource_g8jkc`) PORTE LE
+	# CHEMIN DE SON PARENT, PAS LE SIEN. Lui prêter l'identifiant du parent ferait prendre à ses textes la
+	# clé du parent (`evenement/bourse_derobee/nom`) : la branche `resultat_reussite`/`resultat_echec` d'une
+	# épreuve afficherait alors le nom et le récit du parent au lieu des siens. Sans fiche à elle dans le
+	# catalogue, elle garde les textes de son `.tres`.
+	if chemin.contains("::"):
+		chemin = ""
 	var identifiant := id if not id.is_empty() else chemin.get_file().get_basename()
 	if identifiant.is_empty():
 		return ""
