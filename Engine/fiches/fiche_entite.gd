@@ -1597,6 +1597,9 @@ func _definir_slot(slot: GameConstants.SlotType, item: FicheItem) -> void:
 	else:
 		set(champ, item)
 	_appliquer_etat_porte(item)
+	# Un objet qui porte un bonus de Constitution ou de PV_MAX déplace le plafond des PV en entrant comme
+	# en sortant : s'il baisse, les PV actuels sont ramenés dessous (voir borner_les_pv_actuels).
+	borner_les_pv_actuels()
 
 
 ## Pose sur le porteur l'état que l'objet donne (voir FicheItem.statut_porte). L'état est PERMANENT : il ne se
@@ -3120,6 +3123,24 @@ func get_bonus_de_stat(nom_stat: String) -> int:
 ## PV maximum.
 func get_pv_max_totale() -> int:
 	return maxi(0, get_stat_totale("pv_max"))
+
+
+## Ramène les PV ACTUELS sous le plafond EFFECTIF.
+##
+## Le maximum se calcule à la demande (Constitution, objets, états, dons : voir `get_pv_max_totale`), donc
+## une baisse de Constitution ne touche pas d'elle-même la réserve : sans cette borne, un personnage plein
+## se retrouverait à « 23 / 20 » jusqu'au prochain soin. Elle est appelée à chaque geste qui déplace le
+## plafond (ajout, tic, retrait ou expiration d'un état, équipement, caractéristique de base, restauration).
+##
+## ⚠️ L'EMPRUNT DE PV TEMPORAIRES RESTE DÛ : `pv_actuels` a le droit de dépasser le maximum du montant
+## emprunté (voir `ajouter_pv_temporaires`), le plafond est donc le maximum PLUS `get_pv_temporaires()`.
+## Rend vrai si les PV actuels ont été abaissés.
+func borner_les_pv_actuels() -> bool:
+	var plafond := maxi(0, get_pv_max_totale()) + get_pv_temporaires()
+	if pv_actuels <= plafond:
+		return false
+	pv_actuels = plafond
+	return true
 
 
 ## Tirer les PV d'un ennemi qui entre en scène.
@@ -4849,6 +4870,7 @@ func retirer_etats_de_source(nom_source: String) -> int:
 		if str(etats_actifs[i].get("nom", "")) == nom_source:
 			etats_actifs.remove_at(i)
 			retires += 1
+	borner_les_pv_actuels()
 	return retires
 
 
@@ -4948,6 +4970,7 @@ func dissiper_les_etats(categories: PackedStringArray = PackedStringArray(),
 			continue
 		etats_actifs.remove_at(i)
 		levees += 1
+	borner_les_pv_actuels()
 	return levees
 
 
@@ -5961,7 +5984,9 @@ func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int
 		# diffèrent (un sort de niveau 3 lancé en emplacement 5).
 		"niveau_sort": niveau_sort
 	})
-	return verifier_mort_par_les_caracteristiques(portrait)
+	var mort := verifier_mort_par_les_caracteristiques(portrait)
+	borner_les_pv_actuels()
+	return mort
 
 
 ## Jet qui résiste à un tic — il ne soigne PAS l'état : la victime échappe au tic de la période et
@@ -6522,6 +6547,7 @@ func avancer_le_temps(heures: float, tours_ecoules: int = 0) -> Array[String]:
 		etats_actifs.remove_at(i)
 	for nom_etat in eteints:
 		logs.append(Traduction.texte("ENTITE_AVANCER_LE_TEMPS_TEXT") % [nom_etat, nom])
+	borner_les_pv_actuels()
 	return logs
 
 
@@ -6662,6 +6688,7 @@ func retirer_statut(id: String) -> int:
 		if _etat_est_du_statut(etats_actifs[i], id):
 			etats_actifs.remove_at(i)
 			retires += 1
+	borner_les_pv_actuels()
 	return retires
 
 
@@ -6731,6 +6758,7 @@ func retirer_les_statuts_de_famille(famille: GameConstants.States) -> int:
 		if _statut_est_de_la_famille(str(etats_actifs[i].get("statut", "")), famille):
 			etats_actifs.remove_at(i)
 			retires += 1
+	borner_les_pv_actuels()
 	return retires
 
 
@@ -7099,6 +7127,7 @@ func restaurer_etats() -> int:
 					false, 0, int(entree.get("niveau_lanceur", 0)), int(entree.get("niveau_slot", -1)),
 					int(entree.get("niveau_sort", 0)))
 			restaures += 1
+	borner_les_pv_actuels()
 	return restaures
 
 ## À appeler au début ou à la fin du tour de l'entité en combat.
@@ -7187,6 +7216,7 @@ func traiter_debut_tour(sans_les_etats_en_heures: bool = false) -> Array[String]
 				if est_vivant() and i < etats_actifs.size():
 					etats_actifs.remove_at(i)
 			
+	borner_les_pv_actuels()
 	return logs
 
 
@@ -7253,6 +7283,7 @@ func _tic_d_un_etat(etat: Dictionary, logs: Array[String]) -> void:
 		])
 		# Ronger peut tuer : une caractéristique qui TOMBE à zéro emporte la victime, sur-le-champ.
 		var mort := verifier_mort_par_les_caracteristiques(portrait)
+		borner_les_pv_actuels()
 		if not mort.is_empty():
 			logs.append(mort)
 
@@ -7330,6 +7361,7 @@ func tenter_sauvegardes_d_etats(regles: ReglesCombat) -> Array[String]:
 			logs.append(Traduction.texte("ENTITE_TENTER_SAUVEGARDES_D_ETATS_TEXT_REUSSI") % [nom, statut.nom])
 		else:
 			logs.append(Traduction.texte("ENTITE_TENTER_SAUVEGARDES_D_ETATS_TEXT_SINON") % [nom, statut.nom])
+	borner_les_pv_actuels()
 	return logs
 
 
@@ -7360,6 +7392,7 @@ func retirer_etats_temporaires() -> PackedStringArray:
 	for riposte in ripostes_actives:
 		leves.append(str(riposte.nom))
 	ripostes_actives.clear()
+	borner_les_pv_actuels()
 	return leves
 
 
@@ -7954,6 +7987,9 @@ func _ajouter_stat_base(nom_stat: String, delta: int) -> void:
 		"mr": mr += delta
 		"statuts_resistance": statuts_resistance += delta
 		"dissimulation": dissimulation += delta
+	# Une base qui baisse (la Constitution, au premier chef) fait baisser le plafond des PV : on ramène
+	# les PV actuels dessous ici, pour que l'atelier comme la création ne laissent jamais « 23 / 20 ».
+	borner_les_pv_actuels()
 
 
 ## --- Condition de montée de niveau ---

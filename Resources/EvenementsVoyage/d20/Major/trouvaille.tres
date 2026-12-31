@@ -1,9 +1,44 @@
-[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3 uid="uid://cgmbujd5chit4"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_3c4kk"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_0x52s"]
-[ext_resource type="Resource" uid="uid://bqpffvtmm2gj8" path="res://Resources/Items/d20_edited/shortsword.tres" id="3_0ss0w"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_bloodstone.tres" id="2_r71da"]
+[ext_resource type="Resource" uid="uid://b82licj3q1qcw" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="3_4dvjd"]
+[ext_resource type="Resource" uid="uid://e5nrrdkgatm8" path="res://Resources/Items/d20_edited/longbow.tres" id="4_36qma"]
 [ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="4_w555y"]
+[ext_resource type="Resource" uid="uid://bjut3ejte5prk" path="res://Resources/Items/d20_edited/chain_mail.tres" id="5_7hqgp"]
+[ext_resource type="Resource" uid="uid://d4jhpnx1nonyk" path="res://Resources/Items/d20_edited/shield.tres" id="6_2l32c"]
+[ext_resource type="Resource" uid="uid://beha1k30boc71" path="res://Resources/Items/d20_edited/longsword.tres" id="7_bva00"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="8_7uqyl"]
+
+[sub_resource type="Resource" id="Resource_xqqll"]
+script = ExtResource("8_7uqyl")
+entrees = Array[Dictionary]([{
+"item": ExtResource("2_r71da"),
+"poids": "10",
+"qte": "1"
+}, {
+"item": ExtResource("3_4dvjd"),
+"poids": "10",
+"qte": "1"
+}, {
+"item": ExtResource("4_36qma"),
+"poids": "10",
+"qte": "1"
+}, {
+"item": ExtResource("5_7hqgp"),
+"poids": "10",
+"qte": "1"
+}, {
+"item": ExtResource("6_2l32c"),
+"poids": "10",
+"qte": "1"
+}, {
+"item": ExtResource("7_bva00"),
+"poids": "10",
+"qte": "1"
+}])
+metadata/_custom_type_script = "uid://c3l88ifpux1mr"
 
 [resource]
 script = ExtResource("4_w555y")
@@ -11,4 +46,4 @@ id = "trouvaille"
 nom = "Trouvaille"
 texte = "Au pied d'un arbre foudroyé, à moitié enseveli sous les feuilles mortes, quelque chose accroche la lumière."
 poids = 12
-objet_gagne = Array[ExtResource("2_0x52s")]([ExtResource("3_0ss0w")])
+fiche_tresor = SubResource("Resource_xqqll")

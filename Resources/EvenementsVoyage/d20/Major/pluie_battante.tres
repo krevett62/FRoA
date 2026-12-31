@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EvenementVoyage" format=3 uid="uid://dd6pivhd2ecod"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_1b2hp"]
-[ext_resource type="Resource" uid="uid://cof31alg1wh0m" path="res://Resources/Effects/effet_degats_1d4.tres" id="2_8ed2h"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_6gd5k"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_ixq4t"]
 [ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="4_b46vb"]
 
@@ -9,11 +9,20 @@
 script = ExtResource("1_1b2hp")
 type = 7
 statuts_infliges = PackedStringArray("weaken")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+duree_type = 2
+duree_tours = 8
+formule_de_l_etat = "1"
+remplacer_la_cible_de_l_etat = true
+cible_de_l_etat = 17
 
 [resource]
 script = ExtResource("4_b46vb")
 id = "pluie_battante"
 nom = "Pluie battante"
 texte = "Une pluie glaciale s'abat sans prévenir. La route devient un bourbier et vous arrivez trempés jusqu'aux os."
-poids = 15
-effets = Array[ExtResource("1_1b2hp")]([ExtResource("2_8ed2h"), SubResource("Resource_statut")])
+poids = 1500
+effets = Array[ExtResource("1_1b2hp")]([SubResource("Resource_statut")])

@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="FicheRencontre" format=3 uid="uid://ufvi7bm3iwgh"]
 
 [ext_resource type="Resource" uid="uid://7b3jre0472um" path="res://Resources/Monsters/d20_wizardry/bandit.tres" id="1_lojjt"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/netherman.tres" id="2_q543j"]
 [ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="2_table"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/black_bat.tres" id="3_gxhv5"]
 
 [resource]
 script = ExtResource("2_table")
@@ -10,6 +12,22 @@ rencontres_possibles = Array[Dictionary]([{
 "distance": 1,
 "fiche": ExtResource("1_lojjt"),
 "max": 3,
+"min": 2
+}],
+"poids": 60
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("2_q543j"),
+"max": 3,
+"min": 2
+}],
+"poids": 60
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("3_gxhv5"),
+"max": 5,
 "min": 3
 }],
 "poids": 60
