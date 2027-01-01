@@ -7,18 +7,42 @@ extends Control
 ## grand tableau.
 ##
 ## ⭐ CE QUI EST ÉCRIT EST EXACTEMENT CE QUE LE JEU LIT : une case peinte est `region.biomes_cases[case] = index`
-## dans `region.biomes`, la donnée de `FicheRegion.get_biome` (coût d'entrée, franchise, décors de combat). Rien
-## d'autre n'est touché : les lieux, les portes, les événements, la grille et l'image de la région restent tels
-## quels. « Ajouter un terrain… » ajoute une fiche du catalogue (`TypesDeTerrain`) à la fin de `biomes` — les
-## index déjà peints ne bougent pas.
+## dans `region.biomes`, la donnée de `FicheRegion.get_biome` (coût d'entrée, franchise, décors de combat). « Ajouter
+## un terrain… » ajoute une fiche du catalogue (`TypesDeTerrain`) à la fin de `biomes` — les index déjà peints ne
+## bougent pas.
 ##
-## RIEN N'EST ÉCRIT SANS GESTE : peindre marque « modifié », et seul « Enregistrer » (ou Ctrl+S) écrit le `.tres`
-## par `ResourceSaver.save` — le même geste que l'éditeur de cartes de donjon et l'éditeur de données (F10).
+## ⭐ LE PANNEAU « LA FICHE DE LA RÉGION » (comme la fiche de l'étage du `map_creator`) règle les VARIABLES
+## PRINCIPALES de la fiche sans ouvrir l'inspecteur : identité (`id`, `nom`, `description`), grille hexagonale
+## (`largeur_grille`, `hauteur_grille`, `taille_hex`, `cout_heures_par_case`), événements de voyage (créneau et
+## chances du jour et de la nuit) et `terrain_combat`. LES LISTES (lieux `sites`, portes `liaisons`, événements,
+## zones) ne sont jamais touchées par l'éditeur : elles restent dans la fiche, à l'inspecteur ou à l'éditeur de
+## données (F10).
+##
+## ⚠️ RÉDUIRE LA GRILLE (`redimensionner`) GARDE CE QUI RENTRE ET ABANDONNE CE QUI DÉPASSE, comme le
+## « Redimensionner » de l'éditeur de cartes : les cases de `biomes_cases` et `zones_cases` hors de la nouvelle
+## grille sont effacées ; les lieux et les portes hors grille, eux, ne sont PAS supprimés — ils sont signalés dans
+## les avertissements du panneau pour que l'auteur les replace.
+##
+## RIEN N'EST ÉCRIT SANS GESTE : peindre ou modifier un champ marque « modifié », et seul « Enregistrer » (ou
+## Ctrl+S) écrit le `.tres` par `ResourceSaver.save` — le même geste que l'éditeur de cartes de donjon et
+## l'éditeur de données (F10).
 ##
 ## ⚠️ UNE CASE RESTE DANS LA GRILLE : on ne peint que `0 ≤ colonne < largeur_grille` et
 ## `0 ≤ rangée < hauteur_grille` ; cliquer hors de la carte ne fait rien.
 ##
 ## Il se lance comme une scène (`res://Scenes/Editor/editeur_de_region.tscn`) ou depuis le menu de debug (F10).
+
+## Les variables de `FicheRegion` que le panneau « La fiche de la région » sait écrire : les variables PRINCIPALES
+## seulement (identité, grille, cadence et chances d'événements, terrain de combat). Aucune liste n'est ici.
+const CHAMPS_EDITABLES: PackedStringArray = [
+	"id", "nom", "description",
+	"largeur_grille", "hauteur_grille", "taille_hex", "cout_heures_par_case",
+	"heures_entre_evenements", "heures_entre_evenements_nuit",
+	"chance_evenement_par_heure", "chance_evenement_par_heure_nuit",
+	"terrain_combat",
+]
+## Les bornes de `FicheRegion.largeur_grille` / `hauteur_grille` (l'`@export_range(0, 80)` de la fiche).
+const TAILLE_DE_GRILLE_MAX: int = 80
 
 ## Le dossier lu pour la liste des régions. C'est une VARIABLE pour que les essais le redirigent vers leur
 ## propre dossier — la règle du projet : aucun essai n'écrit un octet dans `res://Resources/`.
@@ -34,6 +58,8 @@ var _modifie: bool = false
 var _brosse: int = -1
 ## Les chemins des régions du dossier, dans l'ordre du menu (même index que lui).
 var _chemins: Array[String] = []
+## Pendant un rafraîchissement des champs, leurs signaux ne doivent pas réécrire la fiche.
+var _en_rafraichissement: bool = false
 
 var _choix_region: OptionButton = null
 var _etat: Label = null
@@ -45,6 +71,24 @@ var _menu_ajout: OptionButton = null
 var _types_ajoutables: Array[FicheTypeDeTerrain] = []
 var _compte: Label = null
 var _info_case: Label = null
+
+# Le panneau « La fiche de la région » : ses champs, et les ids proposés par le menu du terrain de combat (même
+# index que ses items ; l'item 0 est « aucun »).
+var _champ_id: LineEdit = null
+var _champ_nom: LineEdit = null
+var _champ_description: TextEdit = null
+var _spin_largeur: SpinBox = null
+var _spin_hauteur: SpinBox = null
+var _btn_redimensionner: Button = null
+var _spin_taille_hex: SpinBox = null
+var _spin_cout: SpinBox = null
+var _spin_heures_jour: SpinBox = null
+var _spin_heures_nuit: SpinBox = null
+var _spin_chance_jour: SpinBox = null
+var _spin_chance_nuit: SpinBox = null
+var _menu_terrain_combat: OptionButton = null
+var _terrains_combat_proposes: Array[String] = []
+var _avertissements: Label = null
 
 
 func _ready() -> void:
@@ -124,7 +168,7 @@ func choisir_brosse(index: int) -> void:
 ## Peindre une case avec le terrain choisi — ou `index` s'il est donné (défaut : la brosse courante). Rend vrai
 ## si la case a changé : hors grille, brosse invalide, ou case déjà peinte de ce terrain rendent faux.
 func peindre(coord: Vector2i, index: int = -2) -> bool:
-	if _region == null:
+	if _region == null or not _region.est_bornee():
 		return false
 	var terrain_index := index if index != -2 else _brosse
 	if terrain_index < 0 or terrain_index >= _region.biomes.size():
@@ -141,7 +185,8 @@ func peindre(coord: Vector2i, index: int = -2) -> bool:
 ## Effacer le terrain d'une case (retour à la case sans biome : coût neutre `cout_heures_par_case`). Rend vrai
 ## si la case portait bien un terrain.
 func effacer_case(coord: Vector2i) -> bool:
-	if _region == null or not _region.est_dans_la_grille(coord) or not _region.biomes_cases.has(coord):
+	if _region == null or not _region.est_bornee() or not _region.est_dans_la_grille(coord) \
+			or not _region.biomes_cases.has(coord):
 		return false
 	_region.biomes_cases.erase(coord)
 	_marquer_modifie()
@@ -198,6 +243,88 @@ func ajouter_un_terrain(type_de_terrain: FicheTypeDeTerrain) -> int:
 	return _region.biomes.size() - 1
 
 
+## ÉCRIRE UNE VARIABLE PRINCIPALE DE LA FICHE (`CHAMPS_EDITABLES`) — la porte unique des champs du panneau, et
+## celle des essais. `largeur_grille` et `hauteur_grille` passent par `redimensionner` (qui retaille la grille).
+## Rend vrai si la valeur a changé (même valeur, champ inconnu ou aucune région ouverte rendent faux).
+func modifier_le_champ(propriete: String, valeur: Variant) -> bool:
+	if _region == null or not CHAMPS_EDITABLES.has(propriete):
+		return false
+	if propriete == "largeur_grille":
+		return redimensionner(int(valeur), _region.hauteur_grille)
+	if propriete == "hauteur_grille":
+		return redimensionner(_region.largeur_grille, int(valeur))
+	var ecrite: Variant = valeur
+	match propriete:
+		"id", "nom", "description", "terrain_combat":
+			ecrite = str(valeur)
+		"chance_evenement_par_heure", "chance_evenement_par_heure_nuit":
+			ecrite = int(valeur)
+		"taille_hex", "cout_heures_par_case", "heures_entre_evenements", "heures_entre_evenements_nuit":
+			ecrite = float(valeur)
+	if _region.get(propriete) == ecrite:
+		return false
+	_region.set(propriete, ecrite)
+	_marquer_modifie()
+	if propriete == "id" or propriete == "nom":
+		_rafraichir_le_libelle_de_la_region()
+	if propriete == "terrain_combat":
+		_rafraichir_le_menu_de_terrain_combat()
+	return true
+
+
+## CHANGER LA TAILLE DE LA GRILLE HEXAGONALE. Ce qui rentre dans la nouvelle grille est gardé ; les cases de
+## `biomes_cases` et de `zones_cases` qui en dépassent sont abandonnées (comme le « Redimensionner » de l'éditeur
+## de cartes de donjon). Les lieux (`sites`) et les portes (`liaisons`) ne sont jamais supprimés : ce qui tombe
+## hors grille est signalé par `avertissements()`. 0 × 0 rend la région à sa plaine ouverte (aucune case peinte
+## possible, aucune donnée effacée). Rend vrai si la taille a changé.
+func redimensionner(largeur: int, hauteur: int) -> bool:
+	if _region == null:
+		return false
+	var nouvelle_largeur := clampi(largeur, 0, TAILLE_DE_GRILLE_MAX)
+	var nouvelle_hauteur := clampi(hauteur, 0, TAILLE_DE_GRILLE_MAX)
+	if nouvelle_largeur == _region.largeur_grille and nouvelle_hauteur == _region.hauteur_grille:
+		return false
+	_region.largeur_grille = nouvelle_largeur
+	_region.hauteur_grille = nouvelle_hauteur
+	if _region.est_bornee():
+		for coord in _region.biomes_cases.keys():
+			if not (coord is Vector2i) or not _region.est_dans_la_grille(coord as Vector2i):
+				_region.biomes_cases.erase(coord)
+		for coord in _region.zones_cases.keys():
+			if not (coord is Vector2i) or not _region.est_dans_la_grille(coord as Vector2i):
+				_region.zones_cases.erase(coord)
+	_marquer_modifie()
+	_rafraichir_les_champs()
+	return true
+
+
+## LES AVERTISSEMENTS DE LA FICHE OUVERTE, affichés en bas du panneau (comme ceux de l'éditeur de cartes) :
+## identifiant vide, terrain de combat inconnu du catalogue, lieux ou portes tombés hors de la grille.
+func avertissements() -> Array[String]:
+	var liste: Array[String] = []
+	if _region == null:
+		return liste
+	if _region.id.strip_edges().is_empty():
+		liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_ID_TEXT"))
+	var terrain_de_combat := _region.terrain_combat.strip_edges()
+	if not terrain_de_combat.is_empty() and TerrainsDeCombat.get_par_id(terrain_de_combat) == null:
+		liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_TERRAIN_TEXT") % terrain_de_combat)
+	if _region.est_bornee():
+		for site in _region.sites:
+			if site == null or _region.est_dans_la_grille(site.case_carte):
+				continue
+			liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_LIEU_TEXT") % [
+				_nom_du_lieu(site), site.case_carte.x, site.case_carte.y
+			])
+		for liaison in _region.liaisons:
+			if liaison == null or _region.est_dans_la_grille(liaison.case_depart):
+				continue
+			liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_TEXT") % [
+				_nom_de_la_porte(liaison), liaison.case_depart.x, liaison.case_depart.y
+			])
+	return liste
+
+
 ## Enregistrer la région ouverte dans son `.tres` (ou dans `chemin` s'il est donné — les essais s'en servent pour
 ## écrire hors de `res://Resources/`). Rend l'erreur de Godot.
 func enregistrer(chemin: String = "") -> int:
@@ -247,6 +374,18 @@ func _sur_ajout_de_terrain(index: int) -> void:
 	var nouvel_index := ajouter_un_terrain(type_du_sol)
 	choisir_brosse(nouvel_index)
 	_rafraichir_le_menu_d_ajout()
+
+
+func _sur_terrain_combat_choisi(index: int) -> void:
+	if _en_rafraichissement or index < 0 or index >= _terrains_combat_proposes.size():
+		return
+	modifier_le_champ("terrain_combat", _terrains_combat_proposes[index])
+
+
+func _on_redimensionner_presse() -> void:
+	if _region == null:
+		return
+	redimensionner(int(_spin_largeur.value), int(_spin_hauteur.value))
 
 
 func _on_enregistrer_presse() -> void:
@@ -330,7 +469,7 @@ func _construire_l_interface() -> void:
 
 	colonne.add_child(UiDEdition.texte_d_aide(Traduction.texte("EDITEUR_REGION_AIDE_TEXT")))
 
-	# LE CORPS : le canevas à gauche (il prend la place), la palette à droite.
+	# LE CORPS : le canevas à gauche (il prend la place), la palette des biomes, puis la fiche de la région.
 	var corps := HBoxContainer.new()
 	corps.name = "Corps"
 	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -393,6 +532,196 @@ func _construire_l_interface() -> void:
 	_info_case.name = "InfoCase"
 	panneau_colonne.add_child(_info_case)
 
+	corps.add_child(_construire_le_panneau_de_la_fiche())
+
+
+## LE PANNEAU DE LA FICHE : les variables principales de `FicheRegion`, ligne par ligne (comme la fiche de
+## l'étage du `map_creator`). Chaque champ écrit par `modifier_le_champ` ; les curseurs de taille de la grille,
+## eux, ne retaillent qu'au clic sur « Redimensionner » (rétrécir abandonne ce qui dépasse).
+func _construire_le_panneau_de_la_fiche() -> PanelContainer:
+	var panneau := PanelContainer.new()
+	panneau.name = "PanneauFiche"
+	panneau.custom_minimum_size = Vector2(380, 0)
+	var marge := MarginContainer.new()
+	for cote in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		marge.add_theme_constant_override(cote, 8)
+	panneau.add_child(marge)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 6)
+	marge.add_child(colonne)
+	colonne.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_FICHE_TEXT")))
+	var defilement := ScrollContainer.new()
+	defilement.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	colonne.add_child(defilement)
+	var fiche := VBoxContainer.new()
+	fiche.name = "Fiche"
+	fiche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fiche.add_theme_constant_override("separation", 5)
+	defilement.add_child(fiche)
+
+	# --- L'IDENTITÉ ---
+	fiche.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_CHAMP_IDENTITE_TEXT")))
+	_champ_id = LineEdit.new()
+	_champ_id.name = "ChampId"
+	_champ_id.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_champ_id.tooltip_text = Traduction.texte("EDITEUR_REGION_CHAMP_ID_TIP_TEXT")
+	_champ_id.text_changed.connect(func(texte: String) -> void:
+		if not _en_rafraichissement:
+			modifier_le_champ("id", texte)
+	)
+	fiche.add_child(_ligne_de_fiche(Traduction.texte("EDITEUR_REGION_CHAMP_ID_TEXT"), _champ_id))
+	_champ_nom = LineEdit.new()
+	_champ_nom.name = "ChampNom"
+	_champ_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_champ_nom.tooltip_text = Traduction.texte("EDITEUR_REGION_CHAMP_NOM_TIP_TEXT")
+	_champ_nom.text_changed.connect(func(texte: String) -> void:
+		if not _en_rafraichissement:
+			modifier_le_champ("nom", texte)
+	)
+	fiche.add_child(_ligne_de_fiche(Traduction.texte("EDITEUR_REGION_CHAMP_NOM_TEXT"), _champ_nom))
+	var etiquette_description := _etiquette_de_champ(
+		Traduction.texte("EDITEUR_REGION_CHAMP_DESCRIPTION_TEXT"),
+		Traduction.texte("EDITEUR_REGION_CHAMP_DESCRIPTION_TIP_TEXT")
+	)
+	fiche.add_child(etiquette_description)
+	_champ_description = TextEdit.new()
+	_champ_description.name = "ChampDescription"
+	_champ_description.custom_minimum_size = Vector2(0, 92)
+	_champ_description.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_champ_description.tooltip_text = Traduction.texte("EDITEUR_REGION_CHAMP_DESCRIPTION_TIP_TEXT")
+	_champ_description.text_changed.connect(func() -> void:
+		if not _en_rafraichissement:
+			modifier_le_champ("description", _champ_description.text)
+	)
+	fiche.add_child(_champ_description)
+
+	# --- LA GRILLE HEXAGONALE ---
+	fiche.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_CHAMP_GRILLE_TEXT")))
+	var infobulle_grille := Traduction.texte("EDITEUR_REGION_CHAMP_TAILLE_GRILLE_TIP_TEXT")
+	_spin_largeur = UiDEdition.spin(0, TAILLE_DE_GRILLE_MAX, infobulle_grille)
+	_spin_largeur.name = "SpinLargeur"
+	_spin_largeur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_spin_hauteur = UiDEdition.spin(0, TAILLE_DE_GRILLE_MAX, infobulle_grille)
+	_spin_hauteur.name = "SpinHauteur"
+	_spin_hauteur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var ligne_taille := HBoxContainer.new()
+	ligne_taille.add_theme_constant_override("separation", 6)
+	ligne_taille.add_child(_etiquette_de_champ(Traduction.texte("EDITEUR_REGION_CHAMP_LARGEUR_TEXT"), infobulle_grille))
+	ligne_taille.add_child(_spin_largeur)
+	ligne_taille.add_child(_etiquette_de_champ(Traduction.texte("EDITEUR_REGION_CHAMP_HAUTEUR_TEXT"), infobulle_grille))
+	ligne_taille.add_child(_spin_hauteur)
+	fiche.add_child(ligne_taille)
+	_btn_redimensionner = UiDEdition.bouton(
+		Traduction.texte("EDITEUR_REGION_CHAMP_REDIMENSIONNER_TEXT"),
+		_on_redimensionner_presse,
+		Traduction.texte("EDITEUR_REGION_CHAMP_REDIMENSIONNER_TIP_TEXT")
+	)
+	_btn_redimensionner.name = "BtnRedimensionner"
+	fiche.add_child(_btn_redimensionner)
+	_spin_taille_hex = _spin_de_fiche(
+		"SpinTailleHex", "taille_hex", 8.0, 256.0, 1.0, false,
+		Traduction.texte("EDITEUR_REGION_CHAMP_TAILLE_HEX_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_TAILLE_HEX_TEXT"), _spin_taille_hex
+	))
+	_spin_cout = _spin_de_fiche(
+		"SpinCout", "cout_heures_par_case", 0.0, 24.0, 0.25, false,
+		Traduction.texte("EDITEUR_REGION_CHAMP_COUT_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(Traduction.texte("EDITEUR_REGION_CHAMP_COUT_TEXT"), _spin_cout))
+
+	# --- LES ÉVÉNEMENTS DE VOYAGE ---
+	fiche.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_CHAMP_EVENEMENTS_TEXT")))
+	_spin_heures_jour = _spin_de_fiche(
+		"SpinHeuresJour", "heures_entre_evenements", 0.25, 24.0, 0.25, false,
+		Traduction.texte("EDITEUR_REGION_CHAMP_HEURES_JOUR_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_HEURES_JOUR_TEXT"), _spin_heures_jour
+	))
+	_spin_heures_nuit = _spin_de_fiche(
+		"SpinHeuresNuit", "heures_entre_evenements_nuit", 0.0, 24.0, 0.25, false,
+		Traduction.texte("EDITEUR_REGION_CHAMP_HEURES_NUIT_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_HEURES_NUIT_TEXT"), _spin_heures_nuit
+	))
+	_spin_chance_jour = _spin_de_fiche(
+		"SpinChanceJour", "chance_evenement_par_heure", 0.0, 100.0, 1.0, true,
+		Traduction.texte("EDITEUR_REGION_CHAMP_CHANCE_JOUR_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_CHANCE_JOUR_TEXT"), _spin_chance_jour
+	))
+	_spin_chance_nuit = _spin_de_fiche(
+		"SpinChanceNuit", "chance_evenement_par_heure_nuit", 0.0, 100.0, 1.0, true,
+		Traduction.texte("EDITEUR_REGION_CHAMP_CHANCE_NUIT_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_CHANCE_NUIT_TEXT"), _spin_chance_nuit
+	))
+
+	# --- LES COMBATS DE LA ROUTE ---
+	fiche.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_CHAMP_COMBATS_TEXT")))
+	_menu_terrain_combat = OptionButton.new()
+	_menu_terrain_combat.name = "MenuTerrainCombat"
+	_menu_terrain_combat.focus_mode = Control.FOCUS_NONE
+	_menu_terrain_combat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_terrain_combat.tooltip_text = Traduction.texte("EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TIP_TEXT")
+	_menu_terrain_combat.item_selected.connect(_sur_terrain_combat_choisi)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TEXT"), _menu_terrain_combat
+	))
+
+	# --- LES AVERTISSEMENTS ---
+	_avertissements = UiDEdition.texte_d_aide("")
+	_avertissements.name = "Avertissements"
+	_avertissements.add_theme_color_override("font_color", UiDEdition.COULEUR_D_AVERTISSEMENT)
+	_avertissements.visible = false
+	fiche.add_child(_avertissements)
+	return panneau
+
+
+## Une ligne du panneau de la fiche : l'étiquette du champ à gauche, son contrôle à droite (qui prend la place).
+func _ligne_de_fiche(texte: String, controle: Control) -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 6)
+	var etiquette := UiDEdition.etiquette(texte)
+	etiquette.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	etiquette.tooltip_text = controle.tooltip_text
+	ligne.add_child(etiquette)
+	controle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne.add_child(controle)
+	return ligne
+
+
+func _etiquette_de_champ(texte: String, infobulle: String = "") -> Label:
+	var etiquette := UiDEdition.etiquette(texte)
+	etiquette.tooltip_text = infobulle
+	etiquette.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return etiquette
+
+
+## Un curseur qui écrit SON champ de la fiche à chaque changement de valeur.
+func _spin_de_fiche(
+	nom: String, propriete: String, mini: float, maxi: float, pas: float, arrondi: bool, infobulle: String
+) -> SpinBox:
+	var spin := SpinBox.new()
+	spin.name = nom
+	spin.min_value = mini
+	spin.max_value = maxi
+	spin.step = pas
+	spin.rounded = arrondi
+	spin.tooltip_text = infobulle
+	spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin.value_changed.connect(func(valeur: float) -> void:
+		if not _en_rafraichissement:
+			modifier_le_champ(propriete, int(valeur) if arrondi else valeur)
+	)
+	return spin
+
 
 ## Remplit le menu des régions depuis `dossier_des_regions` — chaque item porte le nom de la région (ou son id).
 func _remplir_les_regions() -> void:
@@ -418,6 +747,15 @@ func _selectionner_la_region_courante() -> void:
 	var rang := _chemins.find(_chemin)
 	if rang >= 0:
 		_choix_region.select(rang)
+
+
+## Remet le nom de la région ouverte à jour dans le menu quand on vient d'éditer son `nom` ou son `id`.
+func _rafraichir_le_libelle_de_la_region() -> void:
+	if _choix_region != null and _region != null:
+		var rang := _chemins.find(_chemin)
+		if rang >= 0 and rang < _choix_region.item_count:
+			_choix_region.set_item_text(rang, _nom_de_region(_region))
+	_rafraichir_l_etat()
 
 
 ## Reconstruit la palette : une ligne par terrain de `region.biomes` (pastille de sa couleur + bouton) et le menu
@@ -488,6 +826,96 @@ func _rafraichir_le_menu_d_ajout() -> void:
 	_menu_ajout.select(0)
 
 
+## Le menu du terrain de combat : « Aucun (arène par défaut) », puis le catalogue `TerrainsDeCombat` ; un
+## identifiant que le catalogue ne connaît pas est gardé en tête de liste sous son nom, pour ne pas le perdre.
+func _rafraichir_le_menu_de_terrain_combat() -> void:
+	if _menu_terrain_combat == null:
+		return
+	var ancien := _en_rafraichissement
+	_en_rafraichissement = true
+	_menu_terrain_combat.clear()
+	_terrains_combat_proposes.clear()
+	_menu_terrain_combat.add_item(Traduction.texte("EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_AUCUN_TEXT"))
+	_terrains_combat_proposes.append("")
+	for terrain in TerrainsDeCombat.get_tous():
+		if terrain == null:
+			continue
+		var identifiant := str(terrain.id)
+		if identifiant.is_empty():
+			continue
+		var nom := str(terrain.nom).strip_edges()
+		_menu_terrain_combat.add_item(nom if not nom.is_empty() else identifiant)
+		_terrains_combat_proposes.append(identifiant)
+	var choisi := 0
+	if _region != null:
+		var courant := _region.terrain_combat
+		choisi = _terrains_combat_proposes.find(courant)
+		if choisi < 0:
+			_menu_terrain_combat.add_item(
+				Traduction.texte("EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_INCONNU_TEXT") % courant
+			)
+			_terrains_combat_proposes.append(courant)
+			choisi = _terrains_combat_proposes.size() - 1
+		_menu_terrain_combat.disabled = false
+	else:
+		_menu_terrain_combat.disabled = true
+	_menu_terrain_combat.select(choisi)
+	_en_rafraichissement = ancien
+
+
+## Les champs du panneau montrent l'état de la région ouverte (ou se vident et se désactivent sans région).
+func _rafraichir_les_champs() -> void:
+	if _champ_id == null:
+		return
+	var ouverte := _region != null
+	_en_rafraichissement = true
+	for champ in [_champ_id, _champ_nom]:
+		(champ as LineEdit).editable = ouverte
+	_champ_description.editable = ouverte
+	_spin_largeur.editable = ouverte
+	_spin_hauteur.editable = ouverte
+	_spin_taille_hex.editable = ouverte
+	_spin_cout.editable = ouverte
+	_spin_heures_jour.editable = ouverte
+	_spin_heures_nuit.editable = ouverte
+	_spin_chance_jour.editable = ouverte
+	_spin_chance_nuit.editable = ouverte
+	_btn_redimensionner.disabled = not ouverte
+	if ouverte:
+		UiDEdition.ecrire_texte(_champ_id, str(_region.id))
+		UiDEdition.ecrire_texte(_champ_nom, str(_region.nom))
+		if _champ_description.text != _region.description:
+			_champ_description.text = _region.description
+		_spin_largeur.set_value_no_signal(float(_region.largeur_grille))
+		_spin_hauteur.set_value_no_signal(float(_region.hauteur_grille))
+		_spin_taille_hex.set_value_no_signal(_region.taille_hex)
+		_spin_cout.set_value_no_signal(_region.cout_heures_par_case)
+		_spin_heures_jour.set_value_no_signal(_region.heures_entre_evenements)
+		_spin_heures_nuit.set_value_no_signal(_region.heures_entre_evenements_nuit)
+		_spin_chance_jour.set_value_no_signal(float(_region.chance_evenement_par_heure))
+		_spin_chance_nuit.set_value_no_signal(float(_region.chance_evenement_par_heure_nuit))
+	else:
+		UiDEdition.ecrire_texte(_champ_id, "")
+		UiDEdition.ecrire_texte(_champ_nom, "")
+		if _champ_description.text != "":
+			_champ_description.text = ""
+		for spin in [_spin_largeur, _spin_hauteur, _spin_taille_hex, _spin_cout, _spin_heures_jour,
+				_spin_heures_nuit, _spin_chance_jour, _spin_chance_nuit]:
+			var curseur := spin as SpinBox
+			curseur.set_value_no_signal(curseur.min_value)
+	_en_rafraichissement = false
+	_rafraichir_le_menu_de_terrain_combat()
+	_rafraichir_les_avertissements()
+
+
+func _rafraichir_les_avertissements() -> void:
+	if _avertissements == null:
+		return
+	var liste := avertissements()
+	_avertissements.text = "\n".join(PackedStringArray(liste))
+	_avertissements.visible = not liste.is_empty()
+
+
 ## ==============================================================================
 ## LES RAFRAÎCHISSEMENTS
 ## ==============================================================================
@@ -498,6 +926,7 @@ func _marquer_modifie() -> void:
 	_rafraichir_l_etat()
 	_rafraichir_le_compte()
 	_rafraichir_l_info_case()
+	_rafraichir_les_avertissements()
 
 
 func _rafraichir_le_dessin() -> void:
@@ -510,6 +939,7 @@ func _rafraichir_le_dessin() -> void:
 func _rafraichir_tout() -> void:
 	_rafraichir_le_dessin()
 	_rafraichir_la_palette()
+	_rafraichir_les_champs()
 	_rafraichir_l_etat()
 	_rafraichir_le_compte()
 	_rafraichir_l_info_case()
@@ -583,4 +1013,24 @@ static func _nom_du_terrain(terrain: FicheTypeDeTerrain) -> String:
 	var nom := str(terrain.nom).strip_edges()
 	if nom.is_empty():
 		return terrain.id
+	return nom
+
+
+static func _nom_du_lieu(site: FicheSite) -> String:
+	if site == null:
+		return ""
+	var nom := str(site.nom_affiche).strip_edges()
+	if nom.is_empty():
+		nom = str(site.nom).strip_edges()
+	if nom.is_empty():
+		return site.id
+	return nom
+
+
+static func _nom_de_la_porte(liaison: LiaisonRegion) -> String:
+	if liaison == null:
+		return ""
+	var nom := str(liaison.nom).strip_edges()
+	if nom.is_empty():
+		return liaison.id
 	return nom

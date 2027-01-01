@@ -1208,7 +1208,7 @@ EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE,Le jet de détection de la 
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE,Seuil du check passif du butin caché (défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE,Indice passif du butin caché
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE,Texte de découverte du butin caché
-EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain choisi. Clic droit (ou glisser) : effacer une case. La carte affichée est l'image de la région (fond_carte), la même que sur l'écran de carte."
+EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain choisi. Clic droit (ou glisser) : effacer une case. La carte affichée est l'image de la région (fond_carte), la même que sur l'écran de carte. Les variables principales de la fiche se règlent à droite."
 EDITEUR_REGION_AJOUTER_TERRAIN_TEXT,Ajouter un terrain…
 EDITEUR_REGION_AUCUNE_PALETTE_TEXT,"Cette région ne déclare aucun terrain dans biomes : ajoute-lui un terrain ci-dessous."
 EDITEUR_REGION_AUCUNE_REGION_TEXT,Aucune région trouvée dans le dossier.
@@ -1218,7 +1218,7 @@ EDITEUR_REGION_COMPTE_TEXT,%d / %d cases peintes
 EDITEUR_REGION_ECHEC_TEXT,Échec : %s
 EDITEUR_REGION_EFFACER_TOUT_TEXT,Tout effacer
 EDITEUR_REGION_ENREGISTRER_TEXT,Enregistrer
-EDITEUR_REGION_ENREGISTRER_TIP_TEXT,Écrit les biomes peints dans le .tres de la région (Ctrl+S).
+EDITEUR_REGION_ENREGISTRER_TIP_TEXT,"Écrit la fiche et les biomes peints dans le .tres de la région (Ctrl+S)."
 EDITEUR_REGION_ETAT_ENREGISTRE_TEXT,enregistré
 EDITEUR_REGION_ETAT_MODIFIE_TEXT,modifié (non enregistré)
 EDITEUR_REGION_ETAT_TEXT,%s — %s
@@ -1227,4 +1227,40 @@ EDITEUR_REGION_SANS_GRILLE_TEXT,"Cette région n'a pas de grille (largeur/hauteu
 EDITEUR_REGION_TITRE_TEXT,Éditeur de carte régionale
 EDITEUR_REGION_TOUT_REMPLIR_TEXT,Tout remplir
 DEBUG_EDITEUR_DE_REGIONS_TEXT,Éditeur de carte régionale
-DEBUG_EDITEUR_DE_REGIONS_SERT_TEXT,"L'éditeur de carte régionale : les biomes d'une région peints à la souris sur son image fond_carte (biomes_cases), puis enregistrés dans son .tres."
+DEBUG_EDITEUR_DE_REGIONS_SERT_TEXT,"L'éditeur de carte régionale : les biomes d'une région peints à la souris sur son image fond_carte (biomes_cases) et les variables principales de la fiche, puis enregistrés dans son .tres."
+EDITEUR_REGION_FICHE_TEXT,La fiche de la région
+EDITEUR_REGION_CHAMP_IDENTITE_TEXT,Identité
+EDITEUR_REGION_CHAMP_ID_TEXT,Identifiant
+EDITEUR_REGION_CHAMP_ID_TIP_TEXT,"Le slug de la région : celui que citent les portes des autres régions et les sauvegardes."
+EDITEUR_REGION_CHAMP_NOM_TEXT,Nom affiché
+EDITEUR_REGION_CHAMP_NOM_TIP_TEXT,"Le nom que le joueur lit sur la carte. Vide : c'est l'identifiant qui s'affiche."
+EDITEUR_REGION_CHAMP_DESCRIPTION_TEXT,Description
+EDITEUR_REGION_CHAMP_DESCRIPTION_TIP_TEXT,"Une phrase pour l'auteur : ce qu'on trouve ici. Aucune règle ne la lit."
+EDITEUR_REGION_CHAMP_GRILLE_TEXT,Grille hexagonale
+EDITEUR_REGION_CHAMP_LARGEUR_TEXT,Largeur
+EDITEUR_REGION_CHAMP_HAUTEUR_TEXT,Hauteur
+EDITEUR_REGION_CHAMP_TAILLE_GRILLE_TIP_TEXT,"Largeur et hauteur de la grille en hexagones. 0 : aucune grille (plaine ouverte)."
+EDITEUR_REGION_CHAMP_REDIMENSIONNER_TEXT,Redimensionner
+EDITEUR_REGION_CHAMP_REDIMENSIONNER_TIP_TEXT,"Change la taille de la grille : ce qui rentre est gardé, ce qui dépasse (biomes et zones peints) est abandonné."
+EDITEUR_REGION_CHAMP_TAILLE_HEX_TEXT,Taille d'un hexagone (px)
+EDITEUR_REGION_CHAMP_TAILLE_HEX_TIP_TEXT,"Largeur plat-à-plat d'un hexagone en pixels : la grille et l'image suivent."
+EDITEUR_REGION_CHAMP_COUT_TEXT,Coût d'une case vide (h)
+EDITEUR_REGION_CHAMP_COUT_TIP_TEXT,"Heures de marche pour entrer dans une case sans biome peint. 0 ou moins : infranchissable."
+EDITEUR_REGION_CHAMP_EVENEMENTS_TEXT,Événements de voyage
+EDITEUR_REGION_CHAMP_HEURES_JOUR_TEXT,Créneau de jour (h)
+EDITEUR_REGION_CHAMP_HEURES_JOUR_TIP_TEXT,"Heures de marche avant chaque tirage d'événement, le jour."
+EDITEUR_REGION_CHAMP_HEURES_NUIT_TEXT,Créneau de nuit (h)
+EDITEUR_REGION_CHAMP_HEURES_NUIT_TIP_TEXT,"Le même réglage la nuit (21 h → 6 h). 0 : comme le jour."
+EDITEUR_REGION_CHAMP_CHANCE_JOUR_TEXT,Chance de jour (%)
+EDITEUR_REGION_CHAMP_CHANCE_JOUR_TIP_TEXT,"Chances sur 100 qu'il arrive quelque chose pendant un créneau de marche, le jour."
+EDITEUR_REGION_CHAMP_CHANCE_NUIT_TEXT,Chance de nuit (%)
+EDITEUR_REGION_CHAMP_CHANCE_NUIT_TIP_TEXT,"La chance la nuit (21 h → 6 h), en pour cent : elle remplace celle du jour."
+EDITEUR_REGION_CHAMP_COMBATS_TEXT,Combats de la route
+EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TEXT,Terrain de combat
+EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TIP_TEXT,"Le terrain tactique d'une embuscade sur la route : le fond et la grille du combat."
+EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_AUCUN_TEXT,Aucun (arène par défaut)
+EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_INCONNU_TEXT,%s (inconnu du catalogue)
+EDITEUR_REGION_AVERTISSEMENT_ID_TEXT,L'identifiant de la région est vide.
+EDITEUR_REGION_AVERTISSEMENT_LIEU_TEXT,"Lieu hors grille : %s (%d, %d)"
+EDITEUR_REGION_AVERTISSEMENT_PORTE_TEXT,"Porte hors grille : %s (%d, %d)"
+EDITEUR_REGION_AVERTISSEMENT_TERRAIN_TEXT,Terrain de combat inconnu : %s

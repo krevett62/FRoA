@@ -342,3 +342,209 @@ func _trouver_un_bouton(racine: Node, texte: String) -> Button:
 		if noeud is Button and (noeud as Button).text == texte:
 			return noeud as Button
 	return null
+
+
+## ==============================================================================
+## 7. LES VARIABLES PRINCIPALES DE LA FICHE S'ÉDITENT ET S'ENREGISTRENT
+## ==============================================================================
+
+func test_les_variables_principales_de_la_fiche_s_editent_et_s_enregistrent() -> void:
+	_debut("Les variables principales de la fiche s'éditent et s'enregistrent")
+
+	var ecran := _monter_l_ecran()
+	var region := ecran.region()
+	var chemin := ecran.chemin_courant()
+
+	# Le panneau de la fiche est monté, avec ses champs nommés.
+	for nom in ["ChampId", "ChampNom", "ChampDescription", "SpinLargeur", "SpinHauteur",
+			"BtnRedimensionner", "SpinTailleHex", "SpinCout", "SpinHeuresJour", "SpinHeuresNuit",
+			"SpinChanceJour", "SpinChanceNuit", "MenuTerrainCombat", "Avertissements"]:
+		_verifier(ecran.find_child(nom, true, false) != null, "Le panneau de la fiche montre %s" % nom)
+	_egal(ecran.avertissements().size(), 0, "Une fiche d'essai complète n'a pas d'avertissement")
+
+	# Un curseur du panneau écrit SON champ de la fiche quand on bouge sa valeur.
+	var spin_cout := ecran.find_child("SpinCout", true, false) as SpinBox
+	_verifier(spin_cout != null, "Le curseur du coût d'une case vide est là")
+	if spin_cout != null:
+		var cout_vise := region.cout_heures_par_case + 0.25
+		spin_cout.value = cout_vise
+		_egal(region.cout_heures_par_case, cout_vise, "Bouger le curseur du coût écrit le coût sur la fiche")
+		_verifier(ecran.est_modifie(), "…et marque la fiche comme modifiée")
+
+	# Chaque variable principale : écrite sur la fiche EN MÉMOIRE, rien sur le disque.
+	var champs := {
+		"id": "region_renommee",
+		"nom": "Région renommée",
+		"description": "Une description neuve.",
+		"taille_hex": 48.0,
+		"heures_entre_evenements": 2.5,
+		"heures_entre_evenements_nuit": 1.75,
+		"chance_evenement_par_heure": 42,
+		"chance_evenement_par_heure_nuit": 57,
+	}
+	for propriete in champs.keys():
+		_verifier(ecran.modifier_le_champ(propriete, champs[propriete]),
+			"Modifier %s rend vrai" % propriete)
+		_egal(region.get(propriete), champs[propriete], "…et %s est écrit sur la fiche" % propriete)
+	# Le coût d'une case vide a déjà été réglé par le curseur ci-dessus : on le relit pour l'enregistrement.
+	champs["cout_heures_par_case"] = region.cout_heures_par_case
+
+	# Le menu des régions suit le nom neuf.
+	var choix := ecran.find_child("ChoixRegion", true, false) as OptionButton
+	_verifier(choix != null, "Le menu des régions est là")
+	if choix != null:
+		_egal(choix.get_item_text(choix.selected), "Région renommée", "Le menu des régions montre le nom neuf")
+
+	# Un champ inconnu ou une valeur identique ne change rien.
+	_verifier(not ecran.modifier_le_champ("champ_qui_n_existe_pas", 3), "Un champ inconnu est refusé")
+	_verifier(not ecran.modifier_le_champ("nom", "Région renommée"), "Réécrire la même valeur ne change rien")
+
+	# Le terrain de combat : un terrain du catalogue s'il y en a un (jamais recopié), sinon un id d'essai.
+	var terrains_de_combat := TerrainsDeCombat.get_tous()
+	var terrain_choisi := "terrain_d_essai"
+	if not terrains_de_combat.is_empty() and terrains_de_combat[0] != null:
+		terrain_choisi = terrains_de_combat[0].id
+	_verifier(ecran.modifier_le_champ("terrain_combat", terrain_choisi), "On choisit un terrain de combat")
+	_egal(region.terrain_combat, terrain_choisi, "…écrit dans terrain_combat")
+	champs["terrain_combat"] = terrain_choisi
+
+	# RIEN N'EST ENCORE ÉCRIT SUR LE DISQUE : sans « Enregistrer », le fichier garde l'ancienne fiche.
+	var avant := ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
+	_verifier(avant != null, "Le fichier se relit avant l'enregistrement")
+	if avant != null:
+		_egal(avant.id, "region_d_essai", "Sans « Enregistrer », le fichier garde son ancien identifiant")
+		_verifier(avant.nom != "Région renommée", "…et son ancien nom")
+
+	# « Enregistrer » écrit tout, et le fichier relu porte chaque variable.
+	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la fiche")
+	_verifier(not ecran.est_modifie(), "…et la fiche n'est plus modifiée")
+	var relue := ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
+	_verifier(relue != null, "La fiche enregistrée se relit")
+	if relue != null:
+		for propriete in champs.keys():
+			_egal(relue.get(propriete), champs[propriete], "La fiche relue garde %s" % propriete)
+	_verifier(not ecran.modifier_le_champ("nom", "Région renommée"),
+		"Réécrire la valeur enregistrée ne change rien")
+	_verifier(not ecran.est_modifie(), "…et la fiche reste enregistrée")
+
+	ecran.free()
+	_fin("Les variables principales de la fiche s'éditent et s'enregistrent")
+
+
+## ==============================================================================
+## 8. REDIMENSIONNER LA GRILLE GARDE CE QUI RENTRE ET SIGNALE CE QUI DÉPASSE
+## ==============================================================================
+
+func test_redimensionner_la_grille_garde_ce_qui_rentre_et_signale_le_reste() -> void:
+	_debut("Redimensionner la grille garde ce qui rentre et signale ce qui dépasse")
+
+	# La région d'essai reçoit un lieu et une porte (dans la grille), plus des zones peintes.
+	var region := _region_d_essai()
+	var lieu_dedans := FicheSite.new()
+	lieu_dedans.id = "lieu_dedans"
+	lieu_dedans.nom = "Lieu dedans"
+	lieu_dedans.case_carte = Vector2i(0, 0)
+	var lieu_dehors := FicheSite.new()
+	lieu_dehors.id = "lieu_dehors"
+	lieu_dehors.nom = "Lieu dehors"
+	lieu_dehors.case_carte = Vector2i(4, 3)
+	var lieux: Array[FicheSite] = [lieu_dedans, lieu_dehors]
+	region.sites = lieux
+	var porte := LiaisonRegion.new()
+	porte.id = "porte_dehors"
+	porte.nom = "Porte dehors"
+	porte.case_depart = Vector2i(4, 3)
+	var portes: Array[LiaisonRegion] = [porte]
+	region.liaisons = portes
+	region.zones_cases = {Vector2i(0, 0): 0, Vector2i(4, 3): 0}
+
+	var ecran := _monter_l_ecran(region)
+	region = ecran.region()
+	_egal(ecran.avertissements().size(), 0, "Tant que tout tient dans la grille, aucun avertissement")
+
+	# Un identifiant vide est signalé, et disparaît quand on le remplit.
+	_verifier(ecran.modifier_le_champ("id", ""), "On peut vider l'identifiant")
+	_verifier(ecran.avertissements().has(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_ID_TEXT")),
+		"Un identifiant vide est signalé")
+	_verifier(ecran.modifier_le_champ("id", "region_d_essai"), "On remet l'identifiant")
+	_egal(ecran.avertissements().size(), 0, "…et l'avertissement disparaît")
+
+	# Un terrain de combat que le catalogue ne connaît pas est signalé.
+	_verifier(ecran.modifier_le_champ("terrain_combat", "terrain_qui_n_existe_pas"),
+		"On écrit un terrain de combat inconnu")
+	_verifier(_contient_avertissement(ecran.avertissements(), "terrain_qui_n_existe_pas"),
+		"Un terrain de combat inconnu du catalogue est signalé")
+	_verifier(ecran.modifier_le_champ("terrain_combat", ""), "On remet le terrain de combat à aucun")
+	_egal(ecran.avertissements().size(), 0, "…et l'avertissement disparaît")
+
+	# Rétrécir à 3 × 2 : ce qui rentre reste, ce qui dépasse est abandonné.
+	_verifier(ecran.redimensionner(3, 2), "Rétrécir la grille rend vrai")
+	_egal(region.largeur_grille, 3, "La largeur de la grille est la nouvelle")
+	_egal(region.hauteur_grille, 2, "La hauteur de la grille est la nouvelle")
+	_verifier(ecran.est_modifie(), "Redimensionner marque la fiche comme modifiée")
+	_verifier(region.biomes_cases.has(Vector2i(0, 0)), "La case (0, 0) reste peinte")
+	_verifier(region.biomes_cases.has(Vector2i(1, 1)), "La case (1, 1) reste peinte")
+	_verifier(not region.biomes_cases.has(Vector2i(4, 3)), "La case (4, 3) hors grille est abandonnée")
+	_verifier(not region.zones_cases.has(Vector2i(4, 3)), "La zone hors grille est abandonnée aussi")
+	_verifier(region.zones_cases.has(Vector2i(0, 0)), "…la zone restée dans la grille est gardée")
+	_egal(region.sites.size(), 2, "Les lieux ne sont jamais supprimés par le redimensionnement")
+
+	# Le compte suit la grille neuve (2 cases peintes sur 3 × 2).
+	var compte := ecran.find_child("Compte", true, false) as Label
+	_verifier(compte != null, "Le compte des cases peintes est là")
+	if compte != null:
+		_egal(compte.text, Traduction.texte("EDITEUR_REGION_COMPTE_TEXT") % [2, 6],
+			"Le compte suit la grille neuve")
+
+	# Le lieu et la porte tombés hors grille sont signalés, pas effacés.
+	_verifier(_contient_avertissement(ecran.avertissements(), "Lieu dehors"),
+		"Un lieu hors grille est signalé dans les avertissements")
+	_verifier(_contient_avertissement(ecran.avertissements(), "Porte dehors"),
+		"Une porte hors grille est signalée dans les avertissements")
+	var avertissements_label := ecran.find_child("Avertissements", true, false) as Label
+	if avertissements_label != null:
+		_verifier(avertissements_label.visible, "Le libellé des avertissements s'affiche quand il y en a")
+
+	# Les curseurs du panneau montrent la taille neuve.
+	var spin_largeur := ecran.find_child("SpinLargeur", true, false) as SpinBox
+	_verifier(spin_largeur != null, "Le curseur de largeur est là")
+	if spin_largeur != null:
+		_egal(int(spin_largeur.value), 3, "Le curseur de largeur montre la nouvelle taille")
+
+	# Redimensionner à la même taille ne change rien.
+	_verifier(not ecran.redimensionner(3, 2), "Redimensionner à la même taille ne change rien")
+
+	# Agrandir à 5 × 4 : les avertissements disparaissent et on peut repeindre.
+	_verifier(ecran.redimensionner(5, 4), "Agrandir la grille rend vrai")
+	_verifier(not _contient_avertissement(ecran.avertissements(), "Lieu dehors"),
+		"Le lieu revenu dans la grille n'est plus signalé")
+	_verifier(ecran.peindre(Vector2i(4, 3), 0), "On peut repeindre une case de la grille agrandie")
+
+	# Ramener la grille à 0 × 0 : la région redevient une plaine ouverte, sans case à peindre.
+	_verifier(ecran.redimensionner(0, 0), "On peut retirer la grille")
+	_verifier(not region.est_bornee(), "La région redevient une plaine ouverte")
+	_verifier(not ecran.peindre(Vector2i(0, 0), 0), "Une région sans grille n'offre plus de case à peindre")
+	_verifier(not ecran.effacer_case(Vector2i(0, 0)), "…ni à effacer")
+
+	# La largeur et la hauteur passent aussi par le champ : la grille se retaille de la même façon.
+	_verifier(ecran.modifier_le_champ("largeur_grille", 3), "La largeur s'écrit par le champ")
+	_verifier(ecran.modifier_le_champ("hauteur_grille", 2), "La hauteur s'écrit par le champ")
+	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la grille retaillée")
+	var relue := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
+	_verifier(relue != null, "La fiche enregistrée se relit")
+	if relue != null:
+		_egal(relue.largeur_grille, 3, "Le fichier relu garde la largeur")
+		_egal(relue.hauteur_grille, 2, "…et la hauteur")
+		_verifier(relue.biomes_cases.has(Vector2i(0, 0)), "…avec les cases qui tenaient dans la grille")
+		_verifier(not relue.biomes_cases.has(Vector2i(4, 3)), "…sans celles qui en dépassaient")
+
+	ecran.free()
+	_fin("Redimensionner la grille garde ce qui rentre et signale ce qui dépasse")
+
+
+## Vrai si l'un des avertissements contient `extrait`.
+func _contient_avertissement(liste: Array[String], extrait: String) -> bool:
+	for message in liste:
+		if message.contains(extrait):
+			return true
+	return false
