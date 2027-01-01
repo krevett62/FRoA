@@ -429,12 +429,14 @@ le même journal. Ce qui lui est propre :
 - `ReglesTactiques` — ce qu'une créature apporte au plateau, et dans quel ordre on joue.
 - `ReglesStrategiques` (`regles/`) — la variante « SRPG » : toucher et critique en pour cent, plancher
   des dégâts à zéro.
-- `CarteStrategique`, `CarteStrategiqueDonnees`, `UniteStrategique`, `FicheMission` — une **carte peinte
-  devient une mission** : `CarteStrategique.mission_complete()` la convertit, `FicheMission` porte le champ
-  de bataille, les deux camps et les événements, `UniteStrategique` recueille les unités posées sur la carte.
-  La racine d'une scène de `Scenes/Maps/Strategiques/` peut porter `CarteStrategiqueDonnees` : son
-  `terrain` (`FicheTerrainCombat`) apporte à la mission ses `cases`, ses `couts` et ses `murs` (sans
-  doublon avec les tuiles) ; sans aucune tuile, la fiche est toute la carte (dimensions et dessin compris).
+- `CarteStrategique`, `UniteStrategique`, `FicheMission` — une **carte peinte devient une mission** :
+  `CarteStrategique.mission_complete()` la convertit, `FicheMission` porte le champ de bataille, les deux
+  camps et les événements, `UniteStrategique` recueille les unités posées sur la carte. ⭐ C'est la **fiche**
+  qui désigne sa carte stratégique : `FicheTerrainCombat.carte_strategique` pointe la scène de
+  `Scenes/Maps/Strategiques/` (qui, elle, ne porte aucun script et ne référence aucune fiche), et
+  `TerrainsDeCombat.pour_une_scene(chemin)` retrouve la fiche d'une carte. La fiche apporte à la mission ses
+  `cases`, ses `couts` et ses `murs` (sans doublon avec les tuiles) ; sans aucune tuile, la fiche est toute
+  la carte (dimensions et dessin compris).
 - `PatronsDeMission` (`patrons/`) — les événements de mission écrits en dur, le carrefour unique.
 
 ### 7.13 Encombrement et fatigue

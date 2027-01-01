@@ -7,8 +7,10 @@ extends RefCounted
 ##
 ## Elle instancie la carte, la lit et la libère aussitôt, hors de l'arbre ; les fiches rendues sont des copies et
 ## le modèle du disque n'est jamais touché. Elle ne fabrique ni fond (voir `FondsDeCombat`) ni prix de terrain :
-## elle TRANSPORTE ce que la carte déclare — les dimensions et les murs des tuiles, et, quand la racine de la scène
-## porte une fiche (`CarteStrategiqueDonnees.terrain`), les types de terrain, les coûts et les murs de cette fiche.
+## elle TRANSPORTE ce que la carte déclare — les dimensions et les murs des tuiles — et, quand une fiche de terrain
+## DÉSIGNE cette scène comme sa `carte_strategique` (`FicheTerrainCombat.carte_strategique`, retrouvée par
+## `TerrainsDeCombat.pour_une_scene`), les types de terrain, les coûts et les murs de cette fiche. ⭐ LA FICHE
+## DÉSIGNE LA SCÈNE, comme `FicheRegion.carte_peinte` : la scène ne porte aucun script et ne connaît pas sa fiche.
 ## Les nœuds `ZoneDeTerrain` d'une scène ne sont plus lus.
 ##
 ## Le décalage est tenu ici, et nulle part ailleurs : une carte peut être DESSINÉE à partir de n'importe quelle
@@ -143,12 +145,13 @@ static func _lire(carte: Node) -> FicheMission:
 		cote = _la_taille_de_case(couche)
 		mission.terrain = _le_terrain(couche, rect)
 
-	# LE TERRAIN DE LA CARTE, QUAND ELLE DÉCLARE SA FICHE (`CarteStrategiqueDonnees.terrain`, sur la racine de la
-	# scène) : la fiche apporte ses TYPES DE TERRAIN peints (`cases`), ses terrains difficiles (`couts`) et ses murs
-	# déclarés (`murs`) — la même donnée que le terrain d'un combat tactique. Sur une carte peinte en tuiles, la
-	# scène garde la main sur les dimensions, les murs des tuiles et le décalage ; sans aucune tuile, la fiche est la
-	# source complète (fond et scène peinte compris). Les nœuds `ZoneDeTerrain` d'une scène ne sont plus lus.
-	var fiche := _la_fiche_de_terrain(carte)
+	# LE TERRAIN DE LA CARTE, QUAND UNE FICHE DÉSIGNE CETTE SCÈNE COMME SA `carte_strategique` (voir
+	# `TerrainsDeCombat.pour_une_scene`) : la fiche apporte ses TYPES DE TERRAIN peints (`cases`), ses terrains
+	# difficiles (`couts`) et ses murs déclarés (`murs`) — la même donnée que le terrain d'un combat tactique. Sur une
+	# carte peinte en tuiles, la scène garde la main sur les dimensions, les murs des tuiles et le décalage ; sans
+	# aucune tuile, la fiche est la source complète (fond et scène peinte compris). Les nœuds `ZoneDeTerrain` d'une
+	# scène ne sont plus lus.
+	var fiche := _la_fiche_de_la_carte(carte)
 	if fiche != null:
 		mission.terrain = _le_terrain_avec_la_fiche(mission.terrain, fiche)
 
@@ -331,11 +334,13 @@ static func _ramasser_les_zones(noeud: Node, equipe: EquipeDeNiveau, decalage: V
 ## LE TERRAIN DE LA CARTE : SA FICHE
 ## ==============================================================================
 
-## La fiche de terrain déclarée sur la racine de la scène (`CarteStrategiqueDonnees.terrain`), ou null.
-static func _la_fiche_de_terrain(carte: Node) -> FicheTerrainCombat:
-	if carte is CarteStrategiqueDonnees:
-		return (carte as CarteStrategiqueDonnees).terrain
-	return null
+## La fiche de terrain qui DÉSIGNE cette scène comme sa `carte_strategique`, ou null. Le chemin de la scène est celui
+## que `PackedScene.instantiate()` a posé sur sa racine (`scene_file_path`) : une scène montée à la main n'en a pas,
+## et n'a donc pas de fiche — c'est la règle du silence.
+static func _la_fiche_de_la_carte(carte: Node) -> FicheTerrainCombat:
+	if carte == null or carte.scene_file_path.is_empty():
+		return null
+	return TerrainsDeCombat.pour_une_scene(carte.scene_file_path)
 
 
 ## Le terrain de la mission : celui des tuiles (dimensions et murs des tuiles, décalage de la carte) complété par la
@@ -354,6 +359,7 @@ static func _le_terrain_avec_la_fiche(terrain_des_tuiles: FicheTerrainCombat,
 		copie.hauteur = fiche.hauteur
 		copie.fond = fiche.fond
 		copie.scene_peinte = fiche.scene_peinte
+		copie.carte_strategique = fiche.carte_strategique
 		var murs_copies: Array[Vector2i] = []
 		murs_copies.assign(fiche.murs)
 		copie.murs = murs_copies

@@ -45,6 +45,18 @@ static func get_par_id(id_terrain: String) -> FicheTerrainCombat:
 	return null
 
 
+## Le terrain qui DÉSIGNE cette scène comme sa `carte_strategique`, ou null. C'est ainsi qu'une carte stratégique
+## retrouve sa fiche : la fiche désigne la scène (`FicheTerrainCombat.carte_strategique`), jamais la scène la fiche —
+## comme `FicheRegion.carte_peinte` désigne la carte peinte d'une région. Un chemin vide ne nomme rien.
+static func pour_une_scene(chemin: String) -> FicheTerrainCombat:
+	if chemin.strip_edges().is_empty():
+		return null
+	for terrain in get_tous():
+		if terrain.carte_strategique != null and terrain.carte_strategique.resource_path == chemin:
+			return terrain
+	return null
+
+
 ## ==============================================================================
 ## LA RÈGLE : QUEL TERRAIN POUR CE LIEU
 ## ==============================================================================

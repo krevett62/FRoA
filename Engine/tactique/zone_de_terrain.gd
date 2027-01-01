@@ -5,10 +5,11 @@ extends Node2D
 ## Un REPÈRE VISUEL de terrain dans l'éditeur 2D (`@tool`) : il dessine un rectangle de cases de la couleur de son
 ## type et son nom, pour voir dans la scène ce que l'auteur a peint. Il ne contient aucune règle.
 ##
-## ⚠️ IL N'EST PLUS LU PAR LE JEU : les types de terrain d'une carte de combat vivent dans la fiche liée à la
-## carte (`CarteStrategiqueDonnees.terrain`, un `FicheTerrainCombat` dont `cases` porte `Vector2i` →
-## `FicheTypeDeTerrain`) ; un nœud `ZoneDeTerrain` posé dans une scène n'ajoute donc rien au jeu. `cases()` et
-## `cases_depuis()` restent les lectures de son rectangle (pour un outil qui voudrait s'en servir).
+## ⚠️ IL N'EST PLUS LU PAR LE JEU : les types de terrain d'une carte de combat vivent dans sa fiche
+## (`FicheTerrainCombat.cases`, `Vector2i` → `FicheTypeDeTerrain`), que la fiche désigne elle-même sa scène
+## stratégique (`FicheTerrainCombat.carte_strategique`) ; un nœud `ZoneDeTerrain` posé dans une scène n'ajoute donc
+## rien au jeu. `cases()` et `cases_depuis()` restent les lectures de son rectangle (pour un outil qui voudrait
+## s'en servir).
 ##
 ## Elle se dessine de la couleur de son type et montre son nom : ce qu'on voit dans l'éditeur est ce qu'on
 ## jouera, puisque c'est cette même couleur que le plateau peint sous ses créatures.

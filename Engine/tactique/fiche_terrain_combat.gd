@@ -41,6 +41,20 @@ extends Resource
 ## l'auteur qui doit les montrer.
 @export var scene_peinte: PackedScene = null
 
+@export_group("La carte stratégique")
+## La SCÈNE DE CARTE STRATÉGIQUE de ce terrain, facultative — une scène de `Scenes/Maps/Strategiques` : ses
+## `TileMapLayer` dessinent le plateau (dimensions, murs des tuiles, décalage) et ses nœuds `EquipeDeNiveau`,
+## ennemis et zones de déploiement donnent les deux camps (voir `CarteStrategique`).
+##
+## ⭐ C'EST LA FICHE QUI DÉSIGNE SA SCÈNE, comme `FicheRegion.carte_peinte` désigne la carte peinte d'une région :
+## la scène ne porte aucun script, ne référence aucune fiche et s'ouvre seule dans l'éditeur 2D. `CarteStrategique`
+## retrouve la fiche d'une carte par ce champ (`TerrainsDeCombat.pour_une_scene(chemin)`), et lui prend ses
+## `cases`, ses `couts` et ses `murs`.
+##
+## NULLE (le défaut) = ce terrain n'est la fiche d'aucune carte stratégique (un terrain de donjon ou de mission
+## tactique, par exemple).
+@export var carte_strategique: PackedScene = null
+
 @export_group("Le plateau")
 ## La taille du plateau, en cases. 0 = la taille d'arène par défaut du jeu (voir en tête de ce fichier).
 @export var largeur: int = 0

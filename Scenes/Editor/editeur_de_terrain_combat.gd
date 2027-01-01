@@ -14,10 +14,12 @@ extends Control
 ##
 ## ⭐ LE DESSIN EST À PART (comme pour les régions) : l'éditeur travaille sur l'IMAGE `fond` du terrain ; en jeu, si
 ## le terrain déclare une scène peinte (`scene_peinte`, de simples `TileMapLayer`), c'est elle qui remplace l'image
-## sous la grille. L'éditeur ne touche ni à `fond` ni à `scene_peinte` (inspecteur), qui sont des dessins.
+## sous la grille. L'éditeur ne touche ni à `fond`, ni à `scene_peinte`, ni à `carte_strategique` (inspecteur), qui
+## sont des scènes ou des images.
 ##
-## ⭐ LES CARTES STRATÉGIQUES LIENT LEUR FICHE : `CarteStrategiqueDonnees.terrain` sur la racine de la scène apporte
-## à la mission les `cases`, `couts` et `murs` de ce terrain (voir `CarteStrategique._lire`).
+## ⭐ C'EST LA FICHE QUI DÉSIGNE SA CARTE STRATÉGIQUE : `FicheTerrainCombat.carte_strategique` pointe la scène de
+## `Scenes/Maps/Strategiques` dont ce terrain apporte les `cases`, `couts` et `murs` (voir `CarteStrategique._lire`) —
+## la scène, elle, ne référence aucune fiche (comme `FicheRegion.carte_peinte`).
 ##
 ## RIEN N'EST ÉCRIT SANS GESTE : peindre ou modifier un champ marque « modifié », et seul « Enregistrer » (ou
 ## Ctrl+S) écrit le `.tres` par `ResourceSaver.save`.
