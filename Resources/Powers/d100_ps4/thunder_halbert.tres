@@ -20,7 +20,6 @@ element = 14
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 4136
 
 [resource]
 script = ExtResource("3_3kdsv")

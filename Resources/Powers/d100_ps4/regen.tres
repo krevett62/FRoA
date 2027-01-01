@@ -33,7 +33,6 @@ autorise_critique = false
 touche_toujours = true
 affecte_les_morts = true
 secondaire = true
-bits_options = 210977
 
 [resource]
 script = ExtResource("3_u6s2c")

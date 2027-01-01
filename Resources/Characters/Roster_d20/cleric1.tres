@@ -32,8 +32,6 @@ spell_slots_max = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 grimoire_sorts = Array[ExtResource("1_1rjy1")]([ExtResource("4_3nqw3")])
 memorisation_requise = true
-slot_main_d = ExtResource("2_lghcv")
-slot_torse = ExtResource("3_ri3sc")
 equipement = Dictionary[int, ExtResource("5_jgbuw")]({
 1: ExtResource("2_lghcv"),
 2: null,

@@ -927,7 +927,7 @@ static func _appliquer_un_effet(
 			# Une levée EST un lancement : elle passe les deux marques de ce lancement (niveau du lanceur en
 			# édition 3, emplacement dépensé en édition 5, modificateur de caractéristique). Sans lanceur —
 			# un autel qui purifie — c'est 0 et -1, comme pour les états qu'il pose. Elle passe aussi les
-			# états qu'elle nomme (pendant d20 de `FicheCapacite.statut_leve`) ; VIDE, elle ne change rien.
+			# états qu'elle nomme (`EffetCapacite.statuts_leves`) ; VIDE, elle ne change rien.
 			var refus: Array[String] = []
 			var levees := membre.dissiper_les_etats(effet.categories_dispel, effet.methode_dispel,
 					niveau_du_lanceur, niveau_du_slot,
@@ -1084,9 +1084,9 @@ static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, 
 
 ## Les états que les effets d'une liste portent eux-mêmes (voir `EffetCapacite.les_etats_infliges`).
 ##
-## C'est ce qui empêche l'ancienne forme de poser deux fois le même état : dès qu'un effet du coup porte
-## l'état, le champ `statut_inflige` de la capacité se tait. Le cas se produit pour une donnée mixte, qu'on
-## ne veut ni refuser ni voir doubler.
+## C'est ce qui empêche de poser deux fois le même état : dès qu'un effet du coup porte l'état, les autres
+## effets du même coup se taisent. Le cas se produit pour une donnée mixte, qu'on ne veut ni refuser ni voir
+## doubler.
 ##
 ## Rend les identifiants SANS DOUBLON, dans l'ordre des effets.
 static func etats_portes_par_les_effets(effets: Array[EffetCapacite]) -> PackedStringArray:

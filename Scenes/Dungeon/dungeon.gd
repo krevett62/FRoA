@@ -734,8 +734,11 @@ func _sauvegarder_position_equipe() -> void:
 ## ÉVÉNEMENTS DE CASES (Escaliers, Coffres, Boss, Combats aléatoires)
 ## ==============================================================================
 
-## Un piège de case (voir Engine/combat/piege.gd) ne se déclenche qu'UNE fois. La mémoire vit dans GameState
-## (donc dans la sauvegarde), jamais dans la ressource de l'étage, qui reste intacte.
+## Un piège de case (voir Engine/combat/piege.gd) ne se déclenche qu'UNE fois — SAUF s'il est RÉARMABLE
+## (`FichePiege.reutilisable`) : celui-là ne s'inscrit pas dans `GameState.pieges_declenches`, reste armé et
+## repique au pas suivant (ou au geste suivant). La mémoire vit dans GameState (donc dans la sauvegarde),
+## jamais dans la ressource de l'étage, qui reste intacte. Un piège écrit en dictionnaire n'a pas de fiche :
+## il reste à usage unique.
 ## `coord` est la case qui porte le piège : celle où l'on se tient (`_verifier_evenement_case`) OU celle
 ## qu'on ouvre ou qu'on désamorce à portée (`_declencher_le_piege_du_placeable`, bouton Désamorcer) — la clé
 ## de mémoire est celle de CETTE case, jamais celle de `pos_joueur` (un coffre piégé devant soi n'est pas la
@@ -750,7 +753,9 @@ func _declencher_piege(evt: Dictionary, coord: Vector2i, declencheur: FicheEntit
 	# Un piège DÉSAMORCÉ est mort : même déclenché de force, il ne fait plus rien.
 	if cle in GameState.pieges_desamorces:
 		return
-	GameState.pieges_declenches.append(cle)
+	var fiche_du_piege := CaseDonjon.get_piege(evt)
+	if fiche_du_piege == null or not fiche_du_piege.reutilisable:
+		GameState.pieges_declenches.append(cle)
 
 	var membres: Array[FicheEntite] = []
 	if GameState.equipe_active != null:

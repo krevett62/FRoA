@@ -18,7 +18,6 @@
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/pluie_battante.tres" id="23_ev_pluie"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/source_claire.tres" id="24_ev_source"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/bourse_derobee.tres" id="25_ev_bourse"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_zone_de_voyage.gd" id="33_nvk52"]
 [ext_resource type="Script" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="biomes_type"]
 [ext_resource type="Resource" path="res://Resources/Terrains/desert.tres" id="t_desert"]
 [ext_resource type="Resource" path="res://Resources/Terrains/foret.tres" id="t_foret"]

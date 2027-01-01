@@ -681,8 +681,9 @@ func test_scene_peinte_ou_fond_et_terrain_de_la_region() -> void:
 		"Sans scène peinte, la vue se libère : l'image fond du terrain sert de plan de travail")
 	canevas.free()
 
-	# ⭐ LA RÉGION RÉFÉRENCE SON TERRAIN DE COMBAT : `FicheRegion.terrain_combat` est une `FicheTerrainCombat`
-	# (la ressource elle-même), lue par le combat ; l'étage de donjon, qui cite encore un identifiant, passe avant.
+	# ⭐ LA RÉGION ET L'ÉTAGE RÉFÉRENCENT LEUR TERRAIN DE COMBAT : `FicheRegion.terrain_combat` et
+	# `DonjonEtage.terrain_combat` sont des `FicheTerrainCombat` (la ressource elle-même), lues par le combat ;
+	# l'étage de donjon passe avant la région.
 	var region_avant := GameState.region
 	var etage_avant := GameState.etage_combat
 	var region := FicheRegion.new()
@@ -697,11 +698,16 @@ func test_scene_peinte_ou_fond_et_terrain_de_la_region() -> void:
 	_egal(combat._terrain_declare_par_le_lieu().id, "",
 		"Sans région ni étage, le combat retombe sur l'arène par défaut")
 	var etage := DonjonEtage.new()
-	etage.terrain_combat = "terrain_de_l_etage"
+	var terrain_de_l_etage := FicheTerrainCombat.new()
+	terrain_de_l_etage.id = "terrain_de_l_etage"
+	etage.terrain_combat = terrain_de_l_etage
 	GameState.region = region
 	GameState.etage_combat = etage
-	_verifier(combat._terrain_declare_par_le_lieu() != terrain_de_la_region,
-		"L'étage de donjon passe avant la région (son identifiant inconnu retombe sur l'arène par défaut)")
+	_egal(combat._terrain_declare_par_le_lieu(), terrain_de_l_etage,
+		"L'étage de donjon passe avant la région et fournit son propre terrain")
+	etage.terrain_combat = null
+	_egal(combat._terrain_declare_par_le_lieu().id, "",
+		"Un étage muet retombe sur l'arène par défaut, sans consulter la région")
 	GameState.region = region_avant
 	GameState.etage_combat = etage_avant
 

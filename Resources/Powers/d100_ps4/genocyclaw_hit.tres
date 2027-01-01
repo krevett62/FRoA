@@ -28,7 +28,6 @@ type_effet = 6
 porte_une_valeur = false
 modificateur_effet = "0"
 autorise_critique = false
-bits_options = 33
 
 [resource]
 script = ExtResource("3_x23bm")

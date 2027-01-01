@@ -863,8 +863,12 @@ static func lancer_une_capacite(
 		# par le chemin d'une capacité, qui a mis le cas en lumière. On demande à la FICHE (son tableau
 		# `attaque_de_base_capacites` peut déclarer une attaque de base qu'une capacité ne s'attribue pas elle-même).
 		#
+		# `utilise_l_arme` : une capacité qui frappe AVEC l'arme en main demande aussi son jet de touche
+		# (une botte secrète, un coup brutal), jugé sur le chemin de l'arme (voir ReglesD20._bonus_de_touche).
+		#
 		# Aucune collision avec la branche du dessus : le d20 ne rend jamais COUP_HOSTILE.
-		if (cap.is_spell_attack or (lanceur != null and lanceur.est_attaque_de_base(cap))) \
+		if (cap.is_spell_attack or cap.utilise_l_arme \
+				or (lanceur != null and lanceur.est_attaque_de_base(cap))) \
 				and regles is ReglesD20:
 			var resultat := (regles as ReglesD20).resoudre_touche_de_capacite(lanceur, cible, cap)
 			if not resultat.valide:

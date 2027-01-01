@@ -14,7 +14,6 @@ modificateur_degats = "0"
 stat_defense_degats = "defense"
 element = 6
 modificateur_effet = "0"
-bits_options = 545
 
 [resource]
 script = ExtResource("3_lp5ye")

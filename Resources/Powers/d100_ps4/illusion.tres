@@ -20,7 +20,6 @@ type_effet = 3
 cible_effet = 21
 modificateur_effet = "0"
 autorise_critique = false
-bits_options = 65672
 
 [resource]
 script = ExtResource("3_pismm")

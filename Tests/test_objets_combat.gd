@@ -56,6 +56,9 @@ func _consommable(nom: String, cap: FicheCapacite) -> FicheItem:
 	item.id = nom.to_lower().replace(" ", "_")
 	item.nom = nom
 	item.type = GameConstants.TypeItem.CONSOMMABLE
+	# Un consommable s'EMPILE : c'est ce que les essais ci-dessous éprouvent (deux exemplaires font une pile).
+	item.empilable = true
+	item.max_pile = 5
 	var capacites: Array[FicheCapacite] = []
 	if cap != null:
 		capacites.append(cap)
@@ -387,3 +390,41 @@ func test_la_ligne_d_un_objet_porte_son_cout() -> void:
 
 	ecran.free()
 	_fin(nom)
+
+
+## ==============================================================================
+## LA PILE A UN PLAFOND (`FicheItem.empilable` / `max_pile`)
+## ==============================================================================
+
+## Un objet empilable s'arrête à `max_pile` exemplaires dans le sac (`recevoir_item`, `Charge.peut_recevoir`) ;
+## un objet NON empilable ne forme jamais de pile : chaque exemplaire se compte seul.
+func test_la_pile_a_un_plafond() -> void:
+	_debut("Un objet empilable s'arrête à max_pile exemplaires ; un non empilable ne fait jamais de pile")
+
+	var perso := _porteur()
+	var fiole := _consommable("Potion d'essai", _pouvoir("Soin d'essai"))
+	_verifier(fiole.empilable, "Le consommable d'essai est empilable")
+	_egal(fiole.get_taille_de_pile_max(), fiole.max_pile, "La taille de pile est celle que la fiche déclare")
+
+	var plafond: int = fiole.get_taille_de_pile_max()
+	for index in range(plafond):
+		_verifier(perso.recevoir_item(fiole.creer_copie()),
+			"L'exemplaire %d entre dans le sac" % (index + 1))
+	_egal(perso.get_exemplaires_de(fiole), plafond, "Le sac tient exactement la pile pleine")
+	_egal(perso.get_utilisations_disponibles().size(), 1, "La pile entière ne fait qu'une ligne servable")
+
+	var en_trop := fiole.creer_copie()
+	_verifier(not perso.recevoir_item(en_trop), "Un exemplaire de plus est refusé (la pile est pleine)")
+	_egal(perso.get_exemplaires_de(fiole), plafond, "…et le sac n'a pas bougé")
+	_verifier(not Charge.peut_recevoir(perso, en_trop), "…et Charge.peut_recevoir répond non aussi")
+
+	# Non empilable : deux exemplaires identiques ne comptent pas ensemble, et rien ne les plafonne.
+	var epee := FicheItem.new()
+	epee.id = "epee_d_essai"
+	epee.nom = "Épée d'essai"
+	_verifier(not epee.empilable, "Une arme n'est pas empilable")
+	_verifier(perso.recevoir_item(epee), "La première épée entre dans le sac")
+	_verifier(perso.recevoir_item(epee.creer_copie()), "…et une seconde épée identique aussi")
+	_egal(perso.get_exemplaires_de(epee), 1, "Deux épées identiques ne font pas une pile : chacune se compte seule")
+
+	_fin("Un objet empilable s'arrête à max_pile exemplaires ; un non empilable ne fait jamais de pile")

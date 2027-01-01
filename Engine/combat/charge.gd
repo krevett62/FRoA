@@ -171,10 +171,15 @@ static func a_de_la_place_pour(perso: FicheEntite, nombre: int = 1) -> bool:
 ## ce côté-là : c'est son nombre d'objets qui décide.
 ## L'écran qui donne l'objet peut demander au joueur de se délester (voir
 ## `CombatTactique._faire_de_la_place_pour`) ; ici on ne fait que répondre à la question.
+##
+## La PILE de l'objet compte aussi (`FicheEntite.peut_recevoir_item`) : une potion empilable dont la pile
+## est déjà à `max_pile` exemplaires ne rentre pas, même dans un sac aéré.
 static func peut_recevoir(perso: FicheEntite, item: FicheItem = null) -> bool:
 	if perso == null:
 		return false
 	if not a_de_la_place_pour(perso, 1):
+		return false
+	if item != null and not perso.peut_recevoir_item(item):
 		return false
 	var seuil := get_seuil_surcharge(perso)
 	if seuil <= 0.0:

@@ -92,7 +92,7 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var armes_maitrisees: Array[String] = []
 ## Les ÉTATS auxquels cette race est INSENSIBLE : l'immunité au sommeil d'un elfe, celle au poison
 ## d'un mort-vivant. Ce sont les identifiants du catalogue `Statuts` (« sleep », « poison »,
-## « paralysis », « charmed »…), le MÊME vocabulaire que FicheCapacite.statuts_immunises et
+## « paralysis », « charmed »…), le MÊME vocabulaire que EffetCapacite.statuts_immunises et
 ## FicheEntite.statuts_immunises.
 ##
 ## Lue EN DIRECT par FicheEntite.get_immunites() : rien à appliquer à la création, et une retouche de ce

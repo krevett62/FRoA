@@ -19,7 +19,6 @@ element = 18
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 69672
 
 [resource]
 script = ExtResource("3_4huwf")

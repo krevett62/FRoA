@@ -108,8 +108,8 @@ extends Resource
 ## `FicheMission.terrain`, et non son identifiant : déplacer ou renommer le `.tres` ne casse plus aucun lien.
 ##
 ## NULLE (le défaut) = « je ne dis rien » : une embuscade sur la route se joue sur l'arène par défaut. Voir
-## `TerrainsDeCombat.pour_le_lieu` (l'étage de donjon, lui, cite encore un identifiant) et
-## `CombatTactique._le_terrain_du_combat`.
+## `TerrainsDeCombat.arene_par_defaut` (l'étage de donjon référence lui aussi sa ressource, dans
+## `DonjonEtage.terrain_combat`) et `CombatTactique._terrain_declare_par_le_lieu`.
 @export var terrain_combat: FicheTerrainCombat = null
 
 @export_group("Cette région — ses lieux")

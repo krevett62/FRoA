@@ -87,7 +87,7 @@ func test_desolidarisation_du_materiel() -> void:
 	_verifier(arme_premier != modele, "L'objet porté n'est plus le modèle")
 	_verifier(arme_second != modele, "L'objet rangé n'est plus le modèle")
 	_verifier(arme_premier != arme_second, "Les deux personnages ne partagent plus d'objet")
-	_verifier(premier.slot_main_d == arme_premier, "L'export de sauvegarde pointe sur l'exemplaire")
+	_verifier(premier.equipement[GameConstants.SlotType.MAIN_D] == arme_premier, "L'équipement du premier pointe sur l'exemplaire")
 
 	# Modifier l'un ne touche pas l'autre
 	arme_premier.nom = "Épée courte de Ragnar"

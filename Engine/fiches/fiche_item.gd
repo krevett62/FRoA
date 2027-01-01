@@ -98,19 +98,24 @@ func doit_etre_identifie() -> bool:
 ## « AUCUNE » (le défaut) veut dire « cet objet ne se prononce pas » : il ne perce alors aucune
 ## protection qui nomme une matière.
 @export var matiere: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
-## L'objet peut-il SORTIR de l'inventaire ? C'est CE champ qui décide (voir `peut_etre_jete`) : faux = objet de quête, ni jetable, ni vendable, ni lâché par un monstre.
+## L'objet peut-il SORTIR de l'inventaire ? C'est CE champ seul qui décide de la sortie : jeté à la main
+## (`peut_etre_jete`), lâché par un monstre ou un trésor (voir `Butin`), perdu en voyage. Faux = l'objet ne
+## quitte jamais le sac (un objet de quête). La VENTE, elle, ne regarde que `sellable`.
 @export var droppable: bool = true
-## Peut-on le VENDRE ? Faux = ni vendable ni jetable (voir le commentaire de `peut_etre_jete`) — la dotation d'une classe, elle, est non-vendable mais reste JETABLE.
+## Peut-on le VENDRE ? C'est CE champ seul qui décide de la vente (voir `Marche.peut_vendre`). Faux = invendable ;
+## l'objet reste jetable tant que `droppable` est vrai — c'est le cas de la dotation d'une classe, que
+## `creation_personnage` marque `sellable = false` sans toucher à `droppable`.
 @export var sellable: bool = true
 ## Le poids unitaire, pour l'encombrement.
 @export var poids: float = 1.0
 
 
-## L'objet se jette-t-il ? C'est `droppable` qui le dit : un objet qui ne peut sortir de
-## l'inventaire par AUCUN chemin est un objet de QUÊTE — ni vendable ni jetable.
+## L'objet se jette-t-il ? C'est `droppable` qui le dit : un objet de QUÊTE ne peut sortir de l'inventaire
+## par aucun chemin (ni jeté, ni lâché, ni vendu en pratique — ses données portent aussi `sellable = false`).
 ##
 ## Ne pas confondre avec la DOTATION D'UNE CLASSE (voir DefinitionClasse.equipement_de_depart) : elle
-## est donnée `sellable = false` mais RESTE jetable.
+## est donnée `sellable = false` mais RESTE jetable, car la vente et la sortie du sac sont deux champs
+## distincts (`sellable` pour `Marche.peut_vendre`, `droppable` ici).
 func peut_etre_jete() -> bool:
 	return droppable
 
@@ -121,11 +126,24 @@ func raison_de_ne_pas_etre_jete() -> String:
 		return ""
 	return Traduction.texte("OBJET_RAISON_DE_NE_PAS_ETRE_JETE_TEXT") % get_nom_affiche()
 
+
+## Combien d'exemplaires tiennent dans une pile de cet objet : `max_pile` (au moins 1) quand il est
+## `empilable`, 1 sinon — un objet non empilable ne forme jamais de pile, chaque exemplaire a sa case.
+func get_taille_de_pile_max() -> int:
+	if not empilable:
+		return 1
+	return maxi(1, max_pile)
+
 # --- INVENTAIRE & ÉQUIPEMENT ---
 @export_group("Inventaire et Équipement")
-## Peut-on en porter plusieurs dans une même case du sac ?
+## Peut-on en porter plusieurs dans une même case du sac ? Ce drapeau dit si des exemplaires de MÊME
+## identifiant forment une PILE : `FicheEntite.get_exemplaires_de` les compte ensemble (une ligne « ×N »),
+## `FicheEntite._cle_d_un_objet` les reconnaît comme le même objet. Faux (le défaut) = chaque exemplaire est
+## unique, même à identifiant égal — deux épées identiques ne font pas une pile.
 @export var empilable: bool = false
-## Combien tiennent dans une pile, quand `empilable` est coché.
+## Combien d'exemplaires tiennent dans UNE pile, quand `empilable` est coché (voir `get_taille_de_pile_max`).
+## Le plafond se respecte à la RÉCEPTION d'un objet (`FicheEntite.peut_recevoir_item`, lu par
+## `recevoir_item` et `Charge.peut_recevoir`) : au-delà, l'objet ne rentre pas dans ce sac.
 @export var max_pile: int = 1
 ## L'emplacement où l'objet s'équipe (`GameConstants.SlotType` : main droite, torse, anneau…). AUCUN = un objet qu'on ne porte pas, comme une potion.
 @export var emplacement: GameConstants.SlotType = GameConstants.SlotType.AUCUN
@@ -170,7 +188,7 @@ func raison_de_ne_pas_etre_jete() -> String:
 @export var portee: int = 1
 ## État infligé à la cible par une attaque RÉUSSIE avec cet objet (identifiant du catalogue
 ## Statuts) : épée empoisonnée, morsure venimeuse d'une araignée, coup qui fait saigner.
-## Vide = aucun état. Même vocabulaire que FicheCapacite.statut_inflige.
+## Vide = aucun état. Même vocabulaire que FicheEntite.statut_inflige et EffetCapacite.statuts_infliges.
 @export var statut_inflige: String = ""
 ## Le NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : une épée empoisonnée peut
 ## infliger un venin PLUS FORT qu'une autre, sans qu'on écrive deux états au catalogue. 0 = aucun niveau.
@@ -1205,9 +1223,7 @@ func raison_de_ne_pas_porter(entite: FicheEntite) -> String:
 
 
 ## Les PRÉREQUIS se lisent dans l'ordre du champ `stats_requirements` : FOR, DEX, CON, INT, SAG, CHANCE,
-## puis NIVEAU (voir son commentaire). Le premier qui manque est nommé.
-## Le NIVEAU (7e case) n'est pas encore vérifié : la fiche ne porte pas de niveau lisible à cet endroit
-## (la progression est portée par la classe, voir DefinitionsPersonnage).
+## puis NIVEAU (la 7e case, comparée à `FicheEntite.level`). Le premier qui manque est nommé.
 func _premier_pre_requis_manquant(entite: FicheEntite) -> String:
 	var cles := ["force", "dexterite", "constitution", "intelligence", "sagesse", "chance"]
 	for index in range(mini(cles.size(), stats_requirements.size())):
@@ -1218,6 +1234,12 @@ func _premier_pre_requis_manquant(entite: FicheEntite) -> String:
 		if valeur < minimum:
 			return Traduction.texte("OBJET_PREMIER_PRE_REQUIS_MANQUANT_TEXT") % [
 				minimum, GameConstants.get_nom_caracteristique(str(cles[index])), valeur
+			]
+	if stats_requirements.size() > cles.size():
+		var niveau_minimum := int(stats_requirements[cles.size()])
+		if niveau_minimum > 0 and entite.level < niveau_minimum:
+			return Traduction.texte("OBJET_PREMIER_PRE_REQUIS_MANQUANT_TEXT") % [
+				niveau_minimum, Traduction.texte("COMMON_NIVEAU_TEXT"), entite.level
 			]
 	return ""
 

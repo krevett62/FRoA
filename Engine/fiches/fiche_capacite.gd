@@ -382,7 +382,11 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## À ne pas confondre avec `Effect.WEAPON_DAMAGE`, qui dit « tant de pour cent des dégâts d'ARME » : celui-là est
 ## un EFFET, celui-ci la CAPACITÉ — une capacité peut porter l'un, l'autre, ou les deux.
 ##
-## FAUX PARTOUT AUJOURD'HUI : rien ne le lit encore.
+## Ce que le drapeau change, et où : la capacité DEMANDE un jet de touche (`ReglesD20.genre_de_pouvoir`,
+## `ActionsDeCombat`), et ce jet suit le CHEMIN DE L'ARME (`ReglesD20._bonus_de_touche` →
+## `FicheEntite.get_bonus_attaque_arme`, maîtrise d'édition et bonus de catégorie compris) même si elle porte
+## `is_spell_attack` ou `stat_attaque` ; l'aperçu et la description d'adversaire lisent la même règle. Les
+## dégâts d'arme, eux, passent par un effet `Effect.WEAPON_DAMAGE`.
 @export var utilise_l_arme: bool = false
 ## La caractéristique avec laquelle cette capacité attaque : elle ne sert pas qu'à la magie — la Dextérité du
 ## gobelin et de sa dague, la Force du hobgoblin, l'Intelligence de la liche et de son contact paralysant.

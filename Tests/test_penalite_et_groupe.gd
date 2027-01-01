@@ -300,6 +300,27 @@ func test_le_port_d_un_objet_passe_par_la_meme_regle() -> void:
 	_fin("Ce qu'un objet refuse, l'équiper refuse aussi — et le dit pareil")
 
 
+## ⭐ LE SEPTIÈME PRÉREQUIS : `stats_requirements[6]` est le NIVEAU du porteur (voir
+## `FicheItem._premier_pre_requis_manquant`), et il se vérifie comme les six caractéristiques.
+func test_le_niveau_est_un_pre_requis() -> void:
+	_debut("Le septième prérequis est le NIVEAU du porteur")
+
+	var piece := _piece("Relique d'essai", 0)
+	var porteur := _membre("Apprenti", GameConstants.Classes.ALL)
+	var niveau_demande := porteur.level + 2
+	piece.stats_requirements = [0, 0, 0, 0, 0, 0, niveau_demande]
+	var raison: String = piece.raison_de_ne_pas_porter(porteur)
+	_verifier(not raison.is_empty(), "Trop bas en niveau, l'objet refuse le porteur")
+	var essai: Dictionary = porteur.equiper_item(piece)
+	_egal(essai.get("succes"), false, "…et l'équiper obéit à la même règle")
+
+	porteur.level = niveau_demande
+	_egal(piece.raison_de_ne_pas_porter(porteur), "", "Au niveau demandé, la règle se tait")
+	_egal(porteur.equiper_item(piece).get("succes"), true, "…et le port passe")
+
+	_fin("Le septième prérequis est le NIVEAU du porteur")
+
+
 ## ==============================================================================
 ## 5. GROUPE + LISTE DE CLASSES : LES DEUX S'APPLIQUENT
 ## ==============================================================================

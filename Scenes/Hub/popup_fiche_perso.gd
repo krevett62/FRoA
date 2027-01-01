@@ -2053,6 +2053,11 @@ func _prendre_de_la_bourse(item: FicheItem) -> void:
 			Traduction.texte("FICHE_PERSO_PRENDRE_DE_LA_BOURSE_TEXT_SAC_PLEIN")
 			% [perso_actuel.nom, GameConstants.INVENTAIRE_MAX_SRPG], false)
 		return
+	if not perso_actuel.peut_recevoir_item(item):
+		_ecrire_message(Traduction.texte("OBJET_PILE_PLEINE_TEXT") % [
+			item.get_nom_affiche(), item.get_taille_de_pile_max()
+		], false)
+		return
 	GameState.retirer_item_guilde(item)
 	perso_actuel.inventaire.append(item)
 	_ecrire_message(Traduction.texte("FICHE_PERSO_PRENDRE_DE_LA_BOURSE_TEXT_PREND_RESERVE") % [perso_actuel.nom, item.get_nom_affiche()], true)

@@ -102,7 +102,9 @@ extends Resource
 
 @export_group("Répétition")
 ## Un piège déclenché ne repique plus : c'est ce que retient `GameState.pieges_declenches`, et c'est la règle
-## par défaut. Un mécanisme qui se RÉARME (une dalle qui remonte, un ressort qui repart) se déclare ici.
+## par défaut. Un mécanisme qui se RÉARME (une dalle qui remonte, un ressort qui repart) se déclare ici : il
+## ne s'inscrit pas dans la mémoire des déclenchés (voir `dungeon.gd::_declencher_piege`) et repart au pas
+## suivant. Un piège désamorcé reste mort comme les autres.
 @export var reutilisable: bool = false
 
 @export_group("Audio")

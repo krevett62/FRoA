@@ -31,7 +31,6 @@ modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
 usages_limites = true
-bits_options = 200961
 
 [resource]
 script = ExtResource("3_76jcn")

@@ -600,47 +600,8 @@ func test_un_dossier_absent_ne_rend_rien_et_ne_crie_pas() -> void:
 
 
 ## ==============================================================================
-## 6. LA PEINTURE : LE NŒUD DE ZONE, ET LE PONT QUI LE LIT
+## 6. LA PEINTURE : LE PONT QUI LIT LA FICHE
 ## ==============================================================================
-
-## ⭐⭐⭐⭐⭐ LE PINCEAU (23 déc. 2026) : le choix de l'auteur entre une couche de tuiles et un nœud — « avec un noeud
-## de zone c'est plus parlant pour moi je pense ». Ce nœud ne contient aucune règle : il dit QUI (un type) et OÙ
-## (un rectangle de cases), et rien de plus.
-func test_une_zone_de_terrain_rend_ses_cases() -> void:
-	_debut("Une zone de terrain rend son rectangle, et se peint de la couleur de son type")
-
-	var zone := ZoneDeTerrain.new()
-	zone.taille_en_cases = Vector2i(3, 2)
-	zone.type_de_terrain = _un_type("marais", UNE_CASE_ET_DEMIE)
-
-	# ⚠️ ON LIT LA ZONE SANS ARBRE (`cases_depuis`) : c'est la porte qu'emprunte le pont d'une carte, et elle ne
-	# dépend d'aucune position globale — une carte se lit HORS de l'arbre, l'auteur ne l'a jamais ouverte pour ça.
-	var depuis := zone.cases_depuis(Vector2i(4, 2))
-	_egal(depuis.size(), 3 * 2, "Une zone de 3 sur 2 rend six cases")
-	_verifier(depuis.has(Vector2i(4, 2)), "…dont son coin haut-gauche")
-	_verifier(depuis.has(Vector2i(6, 3)), "…et son coin bas-droit")
-	_egal(zone.couleur(), zone.type_de_terrain.couleur, "La zone se peint de la couleur de son type")
-	_egal(zone.nom_affiche(), "marais", "…et montre son nom pour l'éditeur")
-
-	# ⚠️⚠️ ET UNE ZONE SANS TYPE NE PEINT RIEN — c'est la règle du silence, et l'éditeur la signale par un
-	# avertissement de configuration plutôt que de laisser croire qu'elle est finie.
-	var muette := ZoneDeTerrain.new()
-	_egal(muette.type_de_terrain, null, "Une zone neuve n'a aucun type")
-	_egal(muette.nom_affiche(), "", "…elle n'affiche donc aucun nom")
-	_egal(
-		muette.couleur(), GameConstants.COULEUR_DU_TERRAIN_DIFFICILE,
-		"…et prend la couleur des terrains difficiles, celle d'hier"
-	)
-	_verifier(
-		not muette._get_configuration_warnings().is_empty(),
-		"…et l'éditeur prévient que cette zone ne peindra rien"
-	)
-
-	zone.free()
-	muette.free()
-
-	_fin("Une zone de terrain rend son rectangle, et se peint de la couleur de son type")
-
 
 ## ⭐⭐⭐⭐⭐ LE PONT (23 déc. 2026 ; INVERSÉ le 9 jan. 2027) : une carte stratégique devient le terrain d'une mission,
 ## exactement comme une fiche écrite à la main — c'est la même donnée (`FicheTerrainCombat.cases`), écrite autrement.
@@ -651,7 +612,8 @@ func test_une_zone_de_terrain_rend_ses_cases() -> void:
 ## scène que ses camps, ses places, ses zones et le décalage de son rectangle de tuiles. Sans scène peinte, la fiche
 ## est toute la carte, et rien ne s'invente.
 ##
-## ⚠️ UN NŒUD `ZoneDeTerrain` POSÉ DANS LA SCÈNE N'EST PLUS LU PAR LE JEU : il n'ajoute et n'efface rien.
+## ⚠️ UN NŒUD DÉCORATIF POSÉ DANS LA SCÈNE (une ancienne zone de terrain peinte à la main) N'EST PAS LU PAR LE
+## JEU : il n'ajoute et n'efface rien — le terrain vient de la fiche.
 func test_le_pont_dune_carte_peint_ses_zones() -> void:
 	_debut("Le pont d'une fiche terrain lui prend ses cases, ses murs et ses coûts")
 
@@ -742,15 +704,16 @@ func test_le_pont_dune_carte_peint_ses_zones() -> void:
 		_egal(plateau_tuiles.est_obstacle(Vector2i(0, 0)), true, "…et il bloque le mur de la fiche")
 		_egal(plateau_tuiles.cout_de(Vector2i(2, 0)), 3, "…et paie le coût de la fiche")
 
-	# ⚠️⚠️ UN NŒUD `ZoneDeTerrain` POSÉ DANS LA SCÈNE N'AJOUTÉ RIEN : les scènes d'essai en portent un exprès, avec un
-	# type que le pont ne doit jamais voir — le type est cherché par son identifiant dans tout le terrain.
+	# ⚠️⚠️ UN NŒUD DÉCORATIF POSÉ DANS LA SCÈNE N'AJOUTÉ RIEN : les scènes d'essai en portent un exprès, qui se
+	# donne un type par métadonnée que le pont ne doit jamais voir — le type est cherché par son identifiant
+	# dans tout le terrain.
 	for mission_lue in [mission, mission_tuiles]:
 		if mission_lue == null or mission_lue.terrain == null:
 			continue
 		for type_du_sol_variant in mission_lue.terrain.cases.values():
 			if type_du_sol_variant is FicheTypeDeTerrain:
 				_verifier((type_du_sol_variant as FicheTypeDeTerrain).id != "zone_ignoree",
-					"Le nœud ZoneDeTerrain de la scène n'ajoute rien")
+					"Le nœud décoratif de la scène n'ajoute aucun terrain")
 
 	# ⚠️ La scène stratégique ne porte AUCUN script : c'est la fiche qui la désigne.
 	var nue := (load(chemin_avec_tuiles) as PackedScene).instantiate()
@@ -770,7 +733,7 @@ func test_le_pont_dune_carte_peint_ses_zones() -> void:
 
 
 ## Une scène stratégique d'essai, écrite dans le dossier d'essai : une couche de tuiles (facultative), et un nœud
-## `ZoneDeTerrain` intrus qui ne doit jamais être lu. Aucun script, aucune référence à une fiche : c'est la fiche
+## décoratif intrus qui ne doit jamais être lu. Aucun script, aucune référence à une fiche : c'est la fiche
 ## qui désigne sa scène (`FicheTerrainCombat.scene_peinte`).
 func _une_scene_strategique(chemin: String, avec_tuiles: bool) -> PackedScene:
 	var racine := Node2D.new()
@@ -793,11 +756,10 @@ func _une_scene_strategique(chemin: String, avec_tuiles: bool) -> PackedScene:
 			couche.set_cell(Vector2i(colonne, 0), 0, Vector2i.ZERO)
 		racine.add_child(couche)
 		couche.owner = racine
-	var intrus := ZoneDeTerrain.new()
+	var intrus := Node2D.new()
 	intrus.name = "Le marais d'hier"
-	intrus.taille_en_cases = Vector2i(2, 2)
 	intrus.position = Vector2(32, 16)
-	intrus.type_de_terrain = _un_type("zone_ignoree")
+	intrus.set_meta("type_de_terrain", _un_type("zone_ignoree"))
 	racine.add_child(intrus)
 	intrus.owner = racine
 	var scene := PackedScene.new()

@@ -349,39 +349,47 @@ func test_marquage_sort_de_camp() -> void:
 ## 5. COHÉRENCE DE L'ÉQUIPEMENT (indispensable pour les sauvegardes)
 ## ==============================================================================
 
-func test_equipement_synchronise_avec_les_exports() -> void:
-	_debut("Équipement synchronisé avec les exports de sauvegarde")
+func test_equipement_dans_le_dictionnaire() -> void:
+	_debut("L'équipement vit dans le dictionnaire et survit à la sauvegarde")
 
 	var entite := _creer_entite("Testeur")
 	var epee := _creer_arme("1d6")
 	entite.inventaire.append(epee)
-	_verifier(entite.slot_main_d == null, "Aucune arme équipée au départ")
+	_verifier(entite.equipement[GameConstants.SlotType.MAIN_D] == null, "Aucune arme équipée au départ")
 
 	var resultat := entite.equiper_item(epee)
 	_verifier(resultat.succes, "L'équipement doit réussir")
 	_verifier(entite.equipement[GameConstants.SlotType.MAIN_D] == epee, "Le dictionnaire contient l'arme")
-	_verifier(entite.slot_main_d == epee, "L'export slot_main_d suit (c'est lui qui est sauvegardé)")
 	_egal(entite.inventaire.size(), 0, "L'arme a quitté le sac")
+
+	# ⭐ CE QUE FAIT UNE SAUVEGARDE : la fiche entière passe par le disque (ResourceSaver puis
+	# ResourceLoader). L'équipement doit s'y retrouver, sinon le port du matériel se perd au rechargement.
+	var dossier := "user://test_tmp"
+	DirAccess.make_dir_recursive_absolute(dossier)
+	var chemin := dossier + "/equipement_aller_retour.tres"
+	_egal(ResourceSaver.save(entite, chemin), OK, "L'écriture de l'essai réussit")
+	var relue: FicheEntite = ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheEntite
+	_verifier(relue != null, "La fiche relue existe")
+	if relue != null:
+		var portee: FicheItem = relue.equipement.get(GameConstants.SlotType.MAIN_D)
+		_verifier(portee != null, "L'arme équipée survit à l'aller-retour sur le disque")
+		if portee != null:
+			_egal(portee.nom, epee.nom, "…et c'est bien la même arme")
+		_egal(relue.inventaire.size(), 0, "Le sac relu est vide")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin))
 
 	resultat = entite.desequiper_slot(GameConstants.SlotType.MAIN_D)
 	_verifier(resultat.succes, "Le retrait doit réussir")
 	_verifier(entite.equipement[GameConstants.SlotType.MAIN_D] == null, "Le dictionnaire est vidé")
-	_verifier(entite.slot_main_d == null, "L'export est vidé (sinon l'arme revient au chargement)")
 	_egal(entite.inventaire.size(), 1, "L'arme revient dans le sac, une seule fois")
 	_egal(entite.get_poids_total(), epee.poids, "Aucun poids en double")
-
-	# Ce que fait le chargement d'une sauvegarde : reconstruire le dictionnaire depuis
-	# les exports. L'état doit rester identique.
-	entite.synchroniser_equipement()
-	_verifier(entite.equipement[GameConstants.SlotType.MAIN_D] == null, "Le chargement ne ressuscite pas l'arme retirée")
-	_egal(entite.inventaire.size(), 1, "Le sac reste correct après chargement")
 
 	# On remet l'arme en place et on vérifie qu'un objet déjà présent n'est pas dupliqué
 	entite.equiper_item(epee)
 	entite.desequiper_slot(GameConstants.SlotType.MAIN_D)
 	_egal(entite.inventaire.size(), 1, "Pas de duplication dans le sac")
 
-	_fin("Équipement synchronisé avec les exports de sauvegarde")
+	_fin("L'équipement vit dans le dictionnaire et survit à la sauvegarde")
 
 
 ## ==============================================================================

@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## Elle instancie la scène, la lit et la libère aussitôt, hors de l'arbre ; les fiches rendues sont des copies et
 ## le modèle du disque n'est jamais touché. Elle ne fabrique ni fond (voir `FondsDeCombat`) ni prix de terrain.
-## Les nœuds `ZoneDeTerrain` d'une scène ne sont pas lus.
+## Aucun nœud décoratif de la scène n'est lu : le terrain vient de la fiche (`FicheTerrainCombat`).
 ##
 ## Le décalage est tenu ici, et nulle part ailleurs : une carte peut être DESSINÉE à partir de n'importe quelle
 ## case (le rectangle utilisé de sa couche de tuiles) alors qu'un plateau commence à (0, 0) ; toutes les cases

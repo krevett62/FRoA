@@ -49,10 +49,6 @@ bonus_competences_kits = {
 "desamorcage": 3,
 "perception": 4
 }
-slot_main_d = ExtResource("4_chv0q")
-slot_main_g = ExtResource("5_fkoml")
-slot_torse = ExtResource("6_1tpp6")
-slot_tete = ExtResource("7_geumk")
 equipement = {
 1: ExtResource("4_chv0q"),
 2: ExtResource("5_fkoml"),

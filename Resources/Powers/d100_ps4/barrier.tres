@@ -23,7 +23,6 @@ temporaire = true
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 69764
 
 [resource]
 script = ExtResource("3_h5ygf")

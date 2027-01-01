@@ -19,7 +19,6 @@ element_de_l_arme = true
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 69768
 
 [resource]
 script = ExtResource("3_ph1i5")

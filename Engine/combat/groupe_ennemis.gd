@@ -49,7 +49,7 @@ func remplacer(index: int, modele: FicheEntite) -> FicheEntite:
 
 
 ## Une instance d'un modèle, sans bande autour : la même règle qu'`accueillir` — dupliquée, ses PV à elle,
-## son équipement synchronisé, ses objets rendus uniques, l'identité de son espèce gardée — pour une
+## ses objets rendus uniques, l'identité de son espèce gardée — pour une
 ## créature qui n'appartient à aucune bande d'ennemis : un ALLIÉ INVOQUÉ par la troupe (voir
 ## CombatTactical.faire_naitre_pres_de et Combat.faire_naitre_pres_de).
 ##
@@ -60,7 +60,6 @@ static func instance_de(modele: FicheEntite) -> FicheEntite:
 		return null
 	# IMPORTANT : duplicate(true) pour que chaque créature ait ses propres PV !
 	var instance: FicheEntite = modele.duplicate(true)
-	instance.synchroniser_equipement()
 	instance.rendre_objets_uniques()
 	# L'instance garde l'identité de son espèce (voir FicheEntite.modele_source) : `duplicate()` ne recopie
 	# PAS `resource_path`, donc sans cette ligne la mémoire de la partie retiendrait « Skeleton A » et

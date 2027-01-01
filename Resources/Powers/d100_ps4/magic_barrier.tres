@@ -22,7 +22,6 @@ cible_effet = 17
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 4226
 
 [resource]
 script = ExtResource("3_yf6jl")

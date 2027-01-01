@@ -31,7 +31,6 @@ statut_leve = 2
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 200737
 
 [resource]
 script = ExtResource("3_lf7jw")

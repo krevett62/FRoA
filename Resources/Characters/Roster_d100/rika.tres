@@ -43,10 +43,6 @@ bonus_competences_kits = {
 "crochetage": 1,
 "perception": 3
 }
-slot_main_d = ExtResource("3_7wlbq")
-slot_main_g = ExtResource("3_7wlbq")
-slot_torse = ExtResource("4_v0qs8")
-slot_tete = ExtResource("5_ttw6d")
 equipement = {
 1: ExtResource("3_7wlbq"),
 2: ExtResource("3_7wlbq"),

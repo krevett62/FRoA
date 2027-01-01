@@ -281,8 +281,9 @@ static func _bonus_de_touche(adversaire: FicheEntite, capacite: FicheCapacite) -
 	# La même condition que `ReglesD20._bonus_de_touche` : une capacité qui DÉCLARE sa caractéristique se
 	# joue sur elle, même sans le drapeau `is_spell_attack` — c'est le cas de toute attaque de base d'un
 	# monstre (le Cimeterre d'un gobelin se joue à la Dextérité). Ne lire que le drapeau annoncerait un
-	# autre toucher que le dé.
-	if capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE:
+	# autre toucher que le dé. Et `utilise_l_arme` l'emporte : le coup suit le chemin de l'arme.
+	if not capacite.utilise_l_arme \
+			and (capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE):
 		return GameConstants.formater_modificateur(capacite.get_attaque_de_sort(adversaire))
 	var regles := GameState.get_regles()
 	if regles == null:

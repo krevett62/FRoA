@@ -28,9 +28,9 @@ extends Resource
 enum Mode { STRATEGIQUE, TACTIQUE }
 
 @export_group("Identité")
-## L'identifiant du terrain, celui qu'un étage de donjon cite dans son `terrain_combat` (une région, elle,
-## référence directement la ressource : `FicheRegion.terrain_combat`). C'est lui qui compte, pas le nom du
-## fichier.
+## L'identifiant du terrain dans le catalogue (`TerrainsDeCombat.get_par_id`). Un lieu, lui, référence
+## directement la ressource (`FicheRegion.terrain_combat`, `DonjonEtage.terrain_combat`) : c'est cet `id`
+## qui compte pour le catalogue, pas le nom du fichier.
 @export var id: String = ""
 ## Le nom du terrain, tel qu'il se lit dans la liste de l'inspecteur.
 @export var nom: String = ""

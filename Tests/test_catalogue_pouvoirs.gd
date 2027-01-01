@@ -306,11 +306,6 @@ func test_les_options_du_classeur_sont_decodees() -> void:
 		if attendu.has("sur_touche"):
 			_verifier(params.sur_touche, "%s s'applique en touchant" % pouvoir.nom)
 
-	# Le masque entier est conservé, même une fois décodé : rien ne doit se perdre.
-	var melee: FicheCapacite = _charger("melee_attack")
-	if melee != null:
-		_egal(melee.parametres_d100.bits_options, 49665, "Le masque du classeur est gardé tel quel")
-
 	# Les deux téléportations portent leur destination (« Hinas » sort, « Ryuka » ramène).
 	var hinas: FicheCapacite = _charger("hinas")
 	if hinas != null:
@@ -334,11 +329,6 @@ func test_les_options_du_classeur_sont_decodees() -> void:
 		if pouvoir == null or pouvoir.parametres_d100 == null:
 			continue
 		_verifier(pouvoir.poids_ia >= 1, "%s a un poids d'IA positif" % pouvoir.nom)
-		var params: ParametresD100 = pouvoir.parametres_d100
-		_egal(
-			params.bits_options & 512 != 0, params.autorise_critique,
-			"%s : le bit de critique et le champ disent la même chose" % pouvoir.nom
-		)
 
 	_fin("Les bits d'options du classeur deviennent des champs du moteur")
 

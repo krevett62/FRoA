@@ -16,7 +16,6 @@ element = 14
 modificateur_effet = "0"
 autorise_critique = false
 demi_degats_si_effleure = true
-bits_options = 1057
 
 [resource]
 script = ExtResource("3_kj1et")

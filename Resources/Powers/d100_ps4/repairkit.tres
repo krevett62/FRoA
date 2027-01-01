@@ -21,7 +21,6 @@ autorise_critique = false
 touche_toujours = true
 affecte_les_morts = true
 usages_limites = true
-bits_options = 203009
 
 [resource]
 script = ExtResource("3_jhsyf")

@@ -764,6 +764,75 @@ func test_un_coffre_cache_verrouille_et_piege_ne_parle_pas_avant_d_etre_trouve()
 ## Le scénario signalé : le piège a PARLÉ (il est dans `pieges_declenches`), puis on fouille —
 ## la fouille ne doit plus « repérer » un piège qui n'existe plus, ni le peindre sur la minimap
 ## comme s'il était encore armé. Un piège désamorcé est dans le même cas.
+func test_un_piege_rearmable_repart_a_chaque_pas() -> void:
+	var titre := "Un piège réarmable repart à chaque pas ; un piège ordinaire reste déclenché une fois pour toutes"
+	_debut(titre)
+	_isoler()
+	var equipe := _une_equipe()
+
+	# L'étage d'essai : une dalle RÉARMABLE sur (2, 1), une dalle ORDINAIRE sur (2, 2).
+	var etage := DonjonEtage.new()
+	etage.id_etage = "etage_piege_rearmable"
+	etage.nom_affiche = "Étage du piège réarmable"
+	etage.carte_grille = EditeurDeCarte.grille_neuve(9, 7)
+	for y in range(1, 4):
+		for x in range(1, 6):
+			etage.set_code_case(Vector2i(x, y), CodesDonjon.SOL)
+	etage.taux_rencontre_par_pas = 0
+
+	var dalle_rearmable := _un_placeable("dalle_rearmable_essai", CodesDonjon.SOL)
+	var piege_rearmable := _un_piege("Dalle qui se réarme", 15)
+	piege_rearmable.reutilisable = true
+	dalle_rearmable.trap = piege_rearmable
+	etage.evenements_cases[Vector2i(2, 1)] = { "type": "PLACEABLE", "placeable": dalle_rearmable }
+
+	var dalle_ordinaire := _un_placeable("dalle_ordinaire_essai", CodesDonjon.SOL)
+	dalle_ordinaire.trap = _un_piege("Dalle ordinaire", 15)
+	etage.evenements_cases[Vector2i(2, 2)] = { "type": "PLACEABLE", "placeable": dalle_ordinaire }
+
+	var chemin := DOSSIER_ESSAI.path_join("etage_piege_rearmable.tres")
+	_egal(ResourceSaver.save(etage, chemin), OK, "L'étage d'essai s'écrit")
+	var etage_lu := ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE) as DonjonEtage
+	var donjon := _ouvrir_le_donjon(etage_lu, equipe, Vector2i(1, 1), 1)
+	var membre := equipe.membres[0] as FicheEntite
+	var cle_rearmable: String = str(donjon.call("_cle_de_case", Vector2i(2, 1)))
+	var cle_ordinaire: String = str(donjon.call("_cle_de_case", Vector2i(2, 2)))
+
+	# 1er pas sur la dalle réarmable : elle parle, et ne s'inscrit PAS dans la mémoire des déclenchés.
+	var pv_avant := membre.pv_actuels
+	donjon.call("_deplacer", 1)
+	_egal(donjon.get("pos_joueur"), Vector2i(2, 1), "On marche sur la dalle réarmable")
+	_verifier(membre.pv_actuels < pv_avant, "Le piège réarmable blesse au premier pas")
+	_verifier(not cle_rearmable in GameState.pieges_declenches,
+		"Un piège réarmable ne s'inscrit pas dans les pièges déclenchés : il reste armé")
+
+	# 2e pas sur la MÊME dalle : elle repart (c'est ce qui manquait).
+	var pv_apres_premier := membre.pv_actuels
+	_repartir(donjon, etage_lu, Vector2i(1, 1))
+	donjon.call("_deplacer", 1)
+	_egal(donjon.get("pos_joueur"), Vector2i(2, 1), "On revient sur la dalle réarmable")
+	_verifier(membre.pv_actuels < pv_apres_premier,
+		"⭐⭐⭐ Le piège réarmable repart au pas suivant (%d → %d PV)" % [pv_apres_premier, membre.pv_actuels])
+
+	# La dalle ORDINAIRE, elle, s'inscrit et ne repart pas.
+	_repartir(donjon, etage_lu, Vector2i(1, 2))
+	var pv_avant_ordinaire := membre.pv_actuels
+	donjon.call("_deplacer", 1)
+	_egal(donjon.get("pos_joueur"), Vector2i(2, 2), "On marche sur la dalle ordinaire")
+	_verifier(membre.pv_actuels < pv_avant_ordinaire, "Le piège ordinaire blesse")
+	_verifier(cle_ordinaire in GameState.pieges_declenches,
+		"Un piège ordinaire reste à usage unique : il s'inscrit dans les déclenchés")
+	var pv_apres_ordinaire := membre.pv_actuels
+	_repartir(donjon, etage_lu, Vector2i(1, 2))
+	donjon.call("_deplacer", 1)
+	_egal(membre.pv_actuels, pv_apres_ordinaire,
+		"…et repasser dessus ne fait plus rien")
+
+	_lacher(donjon)
+	_vider_le_dossier_de_test()
+	_fin(titre)
+
+
 func test_un_piege_declenche_ne_se_redecouvre_plus_a_la_fouille() -> void:
 	var titre := "Un piège déclenché ou désamorcé ne se révèle plus à la Fouille, et n'est plus peint sur la minimap"
 	_debut(titre)

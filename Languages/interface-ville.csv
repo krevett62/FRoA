@@ -333,6 +333,7 @@ OBJET_GET_TEXTE_TEXT_POIDS_KG,Poids : %.1f kg   ·   Valeur : %d po
 OBJET_GET_TEXTE_TEXT_PROPRIETES,Propriétés : [b]%s[/b]
 OBJET_PAYER_USAGE_TEXT,%s se consume en servant : il n'en reste rien.
 OBJET_PENALITE_TEXTE_TEXT,Pénalité d'armure %s
+OBJET_PILE_PLEINE_TEXT,La pile de %s est pleine (%d au maximum).
 OBJET_PREMIER_PRE_REQUIS_MANQUANT_TEXT,%d en %s (il a %d)
 OBJET_RAISON_DE_NE_PAS_ETRE_JETE_TEXT,%s est un objet de quête : on ne s'en défait pas.
 OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_3,%s est réservé à certaines classes — %s n'en fait pas partie.

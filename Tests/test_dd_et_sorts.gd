@@ -844,3 +844,49 @@ func test_une_attaque_de_base_touche_avec_la_caracteristique_qu_elle_declare() -
 	)
 
 	_fin("Une attaque de base touche avec la caractéristique qu'elle déclare, et l'aperçu le dit")
+
+
+## ⭐ `FicheCapacite.utilise_l_arme` : une capacité qui frappe AVEC l'arme en main suit le chemin de l'arme
+## (`ReglesD20._bonus_de_touche` → `FicheEntite.get_bonus_attaque_arme`, maîtrise comprise) même si elle porte
+## `is_spell_attack`, et elle demande un jet de touche (`genre_de_pouvoir`).
+func test_une_capacite_qui_utilise_l_arme_suit_le_chemin_de_l_arme() -> void:
+	_debut("Une capacité qui utilise l'arme suit le chemin de l'arme, même marquée sort")
+
+	var regles := ReglesD20.new()
+	var lanceur := _lanceur(8)
+	lanceur.force = 18
+	var epee := FicheItem.new()
+	epee.id = "epee_de_l_essai"
+	epee.nom = "Épée de l'essai"
+	epee.type = GameConstants.TypeItem.ARME
+	epee.emplacement = GameConstants.SlotType.MAIN_D
+	epee.effet_ability = GameConstants.Abilities.STRENGTH
+	lanceur.inventaire.append(epee)
+	_verifier(lanceur.equiper_item(epee).get("succes", false), "L'épée s'équipe sur le lanceur")
+
+	var cible := FicheEntite.new()
+	cible.nom = "Cible d'essai"
+	cible.pv_max = 50
+	cible.pv_actuels = 50
+
+	var sort := _sort_a_jet_d_attaque()
+	var bonus_de_l_arme := regles.bonus_de_touche_contre(lanceur, cible, false, null)
+	var bonus_du_sort := regles.bonus_de_touche_contre(lanceur, cible, false, sort)
+	_verifier(bonus_de_l_arme != bonus_du_sort,
+		"Témoin : l'arme et le sort ne donnent pas le même bonus sur ce lanceur")
+
+	sort.utilise_l_arme = true
+	_egal(regles.bonus_de_touche_contre(lanceur, cible, false, sort), bonus_de_l_arme,
+		"Avec utilise_l_arme, le toucher est celui de l'ARME")
+	_egal(regles.genre_de_pouvoir(lanceur, sort, cible), GameConstants.GenreDePouvoir.JET_DE_TOUCHE,
+		"…et la capacité demande bien un jet de touche")
+	var touche := regles.resoudre_touche_de_capacite(lanceur, cible, sort)
+	_verifier(touche.valide and touche.jet >= 1, "Le dé de touche part")
+	_egal(touche.attaque, touche.jet + bonus_de_l_arme, "…et son total est celui de l'arme")
+	_egal(
+		DescriptionAdversaire._bonus_de_touche(lanceur, sort),
+		GameConstants.formater_modificateur(bonus_de_l_arme),
+		"L'aperçu annonce exactement le chiffre que le dé juge"
+	)
+
+	_fin("Une capacité qui utilise l'arme suit le chemin de l'arme, même marquée sort")

@@ -156,17 +156,23 @@ func bonus_de_touche_contre(attaquant: FicheEntite, defenseur: FicheEntite,
 ## lue par `get_attaque_de_sort`) — sort à jet d'attaque ou ATTAQUE DE BASE d'un monstre, qui
 ## retomberait sinon sur la Force, faute d'arme équipée sur une fiche de monstre.
 ##
+## ⭐ `FicheCapacite.utilise_l_arme` L'EMPORTE SUR TOUT CELA : une capacité qui frappe avec l'arme en
+## main suit le chemin d'une arme (`bonus_attaque` → `FicheEntite.get_bonus_attaque_arme`), donc la
+## maîtrise d'arme de l'édition et les bonus de catégorie — même si elle a `is_spell_attack`.
+##
 ## Sinon le coup d'arme ordinaire passe par `bonus_attaque`, comme avant.
 func _bonus_de_touche(attaquant: FicheEntite, main_secondaire: bool, capacite: FicheCapacite = null) -> int:
-	if capacite != null \
+	if capacite != null and not capacite.utilise_l_arme \
 			and (capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE):
 		return capacite.get_attaque_de_sort(attaquant)
 	return bonus_attaque(attaquant, main_secondaire)
 
 
 ## Le d20 ne lance un dé pour une capacité que si elle DEMANDE un jet d'attaque (voir
-## `FicheCapacite.is_spell_attack) — un sort qui vise la classe d'armure comme une arme, mais avec
-## sa propre caractéristique et ses propres bonus (voir _bonus_de_touche). Tout le reste passe par
+## `FicheCapacite.is_spell_attack, ou `FicheCapacite.utilise_l_arme` — un coup porté avec l'arme en
+## main vise la défense comme une attaque d'arme) — un sort qui vise la classe d'armure comme une
+## arme, mais avec sa propre caractéristique et ses propres bonus (voir _bonus_de_touche), ou une
+## manœuvre qui frappe avec l'arme (voir _bonus_de_touche : chemin d'arme). Tout le reste passe par
 ## ses EFFETS, sur le chemin commun.
 ##
 ## Ne lance aucun dé : c'est l'appelant qui le fait quand la réponse le demande.
@@ -176,7 +182,7 @@ func genre_de_pouvoir(
 	) -> GameConstants.GenreDePouvoir:
 	if un_coup_est_deja_resolu or capacite == null:
 		return GameConstants.GenreDePouvoir.AUCUN
-	if capacite.is_spell_attack:
+	if capacite.is_spell_attack or capacite.utilise_l_arme:
 		return GameConstants.GenreDePouvoir.JET_DE_TOUCHE
 	return GameConstants.GenreDePouvoir.AUCUN
 
@@ -518,7 +524,7 @@ func texte_attaque(attaquant: FicheEntite, capacite: FicheCapacite = null) -> St
 	if attaquant == null:
 		return ""
 
-	var par_le_sort := capacite != null and (
+	var par_le_sort := capacite != null and not capacite.utilise_l_arme and (
 		capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE
 	)
 	var texte := GameConstants.formater_modificateur(_bonus_de_touche(attaquant, false, capacite))

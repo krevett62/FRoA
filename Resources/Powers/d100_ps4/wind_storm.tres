@@ -18,7 +18,6 @@ element = 13
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 4232
 
 [resource]
 script = ExtResource("3_5rcoe")

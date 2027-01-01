@@ -414,15 +414,17 @@ func _ready() -> void:
 	_commencer_le_tour()
 
 
-## Le terrain que le LIEU déclare : un étage de donjon cite son identifiant (`DonjonEtage.terrain_combat`,
-## résolu par le catalogue), une région référence directement sa `FicheTerrainCombat`
-## (`FicheRegion.terrain_combat`). L'étage passe avant la région ; sans rien de déclaré, c'est l'arène par défaut.
+## Le terrain que le LIEU déclare : un étage de donjon comme une région référencent directement leur
+## `FicheTerrainCombat` (`DonjonEtage.terrain_combat`, `FicheRegion.terrain_combat`). L'étage passe avant la
+## région ; sans rien de déclaré, c'est l'arène par défaut.
 func _terrain_declare_par_le_lieu() -> FicheTerrainCombat:
 	if GameState.etage_combat != null:
-		return TerrainsDeCombat.pour_le_lieu(GameState.etage_combat.terrain_combat)
+		if GameState.etage_combat.terrain_combat != null:
+			return GameState.etage_combat.terrain_combat
+		return TerrainsDeCombat.arene_par_defaut()
 	if GameState.region != null and GameState.region.terrain_combat != null:
 		return GameState.region.terrain_combat
-	return TerrainsDeCombat.pour_le_lieu("")
+	return TerrainsDeCombat.arene_par_defaut()
 
 
 ## La troupe du joueur : ceux qui se tiennent debout (l'écran actuel écarte les morts de la même façon).

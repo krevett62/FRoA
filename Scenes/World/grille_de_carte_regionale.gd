@@ -5,11 +5,11 @@ extends Control
 ## région — ses couches de tuiles — ou, à défaut, son image `fond_carte`), met en valeur la case survolée et
 ## trace le chemin prévisualisé depuis l'équipe.
 ##
-## LE TERRAIN NE SE DESSINE PAS ICI. Les terrains peints (`FicheTypeDeTerrain`, grille interne ou
-## `ZoneDeTerrain` de la carte peinte) ne portent que des CARACTÉRISTIQUES — coût d'entrée, franchise, décors de
-## combat — et ne peignent rien sur la carte : le paysage vient de la carte peinte (`FicheRegion.carte_peinte`,
-## affichée sous ce calque par `Worldmap`) ou de l'image `fond_carte`. Ce calque ne garde donc que la GRILLE :
-## les contours des hexagones, le voile sombre des cases infranchissables, la case survolée et le chemin.
+## LE TERRAIN NE SE DESSINE PAS ICI. Les terrains peints (`FicheTypeDeTerrain`, grille interne de la fiche)
+## ne portent que des CARACTÉRISTIQUES — coût d'entrée, franchise, décors de combat — et ne peignent rien sur
+## la carte : le paysage vient de la carte peinte (`FicheRegion.carte_peinte`, affichée sous ce calque par
+## `Worldmap`) ou de l'image `fond_carte`. Ce calque ne garde donc que la GRILLE : les contours des hexagones,
+## le voile sombre des cases infranchissables, la case survolée et le chemin.
 ##
 ## La géométrie vient de `GrilleHexagonale` (la même que le combat d'armée et le TileSet hexagone) et la
 ## conversion carte → écran reste celle de la carte (`Worldmap.get_rect_carte`) : ce calque ne refait aucun

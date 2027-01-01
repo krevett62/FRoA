@@ -101,8 +101,8 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## le pendant principal de `type_effet_secondaire` : l'un se joue sur le jet de touche, l'autre sur le
 ## second jet du classeur.
 ##
-## C'est le champ du d100, à ne pas confondre avec `FicheCapacite.statut_inflige`, celui du d20. Il se
-## pose à la main, en enum, sans import.
+## C'est le champ du d100, à ne pas confondre avec `EffetCapacite.statuts_infliges`, celui du d20 (porté
+## par les effets de la capacité). Il se pose à la main, en enum, sans import.
 @export var statut_principal: GameConstants.EffetDuClasseur = GameConstants.EffetDuClasseur.AUCUN
 
 ## L'ÉTAT QUE LE POUVOIR LÈVE : colonne 16 du classeur (« Target ») quand son « Type » vaut « Dispel »
@@ -142,7 +142,7 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## (Fix), et il n'a que deux issues — réussi ou raté, sans critique ni effleurement.
 ##
 ## L'effet secondaire lui-même est la colonne `EffType` (Poison, Sleep, Death, Cure status…) : c'est
-## `FicheCapacite.statut_inflige` / `statut_soigne`, ou un effet marqué `EffetCapacite.secondaire`.
+## `EffetCapacite.statuts_infliges` / `statuts_leves`, ou un effet marqué `EffetCapacite.secondaire`.
 ## Statistique qui attaque pour l'effet (« EffAtt » ; « Nul » ⇒ la chaîne vide, aucun apport)
 @export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_attaque_effet: String = ""
 ## Expression de dés ajoutée à cette statistique (« EffBon »)
@@ -159,7 +159,7 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 @export var element_effet: GameConstants.TypeDegats = GameConstants.TypeDegats.AUCUN
 
 ## LE TYPE DU SECOND EFFET — colonne 22 du classeur (« EffType »), posé À LA MAIN ; ce n'est pas
-## `FicheCapacite.statut_inflige`, qui est pour le d20.
+## `EffetCapacite.statuts_infliges`, qui est pour le d20.
 ##
 ## Le classeur y écrit : « Cure status » — le masque d'états de la cible retombe à ZÉRO d'un coup (le
 ## VBA : `Cells(defpos, GetCol("Status")).Value2 = 0`) —, « Death », ou l'un de ses états (Poison,
@@ -190,18 +190,6 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## Le pouvoir S'APPLIQUE EN TOUCHANT (le bit P_ONHIT) : c'est ainsi que le classeur décrit une
 ## attaque d'arme et les effets qu'une arme ajoute à son coup.
 @export var sur_touche: bool = false
-
-## Le masque d'options BRUT du classeur (colonne « OptBit »), recopié tel quel : les drapeaux ci-dessus
-## en sont la partie décodée, ce champ garde le reste. Les 18 bits, nommés comme le VBA les nommait :
-##
-##   CIBLAGE     1 P_SINGLE (une cible)      2 P_SELF (soi-même)      4 P_PARTY (le groupe)
-##               8 P_ENEMY (le camp d'en face)   16 P_FRIENDLY (un allié)
-##   ORIGINE    32 P_KNOWN (pouvoir appris)   32768 P_INNATE (aptitude innée)
-##   USAGE      64 P_ENCOUNTER   128 P_DAILY   256 P_LIMITED (stock limité)
-##            4096 P_ALWAYS (touche toujours)   65536 P_BATTLE   131072 P_CAMP
-##   EFFET     512 P_CRITICAL   1024 P_HALVED (demi-dégâts si effleuré)
-##            2048 P_DEAD (peut viser un mort)   8192 P_SECONDARY   16384 P_ONHIT
-@export var bits_options: int = 0
 
 
 ## Un jeu de paramètres « normaux » : les valeurs par défaut de cette classe, telles quelles.

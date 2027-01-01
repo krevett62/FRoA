@@ -2260,7 +2260,7 @@ enum Effect {
 	## classeur porte ailleurs n'est qu'une valeur de formule (voir Docs/VBA/GameScripts.bas).
 	EXECUTION,
 	## L'ÉTAT DU CATALOGUE, et rien d'autre : cet effet ne produit AUCUNE valeur — il POSE l'état que
-	## son `statut_inflige` nomme (voir EffetCapacite.statut_inflige). C'est lui qui donne à un état
+	## son `statuts_infliges` nomme (voir EffetCapacite.statuts_infliges). C'est lui qui donne à un état
 	## ses chances et sa place dans la liste des effets d'un coup.
 	##
 	## AJOUTÉ EN FIN D'ÉNUMÉRATION : les .tres et les parties sauvegardent cet index, un décalage
@@ -2947,7 +2947,8 @@ enum FormeDeZone { SINGLE, BLAST, BURST, WALL, CONE, EXPLOSION, LINE }
 ##   • EFFET_DU_CLASSEUR — un pouvoir du classeur dont la valeur n'est PAS un coup sur les points de vie :
 ##     elle devient un EFFET (soin, renfort, affaiblissement, réserve vidée), au chemin commun à tous
 ##     les effets du jeu ;
-##   • JET_DE_TOUCHE — un sort d20 qui DEMANDE un jet d'attaque (voir FicheCapacite.is_spell_attack).
+##   • JET_DE_TOUCHE — une capacité d20 qui DEMANDE un jet d'attaque (voir FicheCapacite.is_spell_attack,
+##     et FicheCapacite.utilise_l_arme pour un coup porté avec l'arme en main).
 ## AUCUN est la réponse par défaut de l'interface : un système qui ne dit rien ne fait rien.
 enum GenreDePouvoir { AUCUN, COUP_HOSTILE, EFFET_DU_CLASSEUR, JET_DE_TOUCHE }
 

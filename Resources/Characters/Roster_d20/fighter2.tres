@@ -26,9 +26,6 @@ statuts_au_depart = PackedStringArray()
 pv_actuels = 8
 pv_max = 8
 sauvegardes_maitrisees = Array[String](["vigueur"])
-slot_main_d = ExtResource("2_a64r1")
-slot_main_g = ExtResource("3_vb0ax")
-slot_torse = ExtResource("4_8iuuh")
 equipement = {
 1: ExtResource("2_a64r1"),
 2: ExtResource("3_vb0ax"),

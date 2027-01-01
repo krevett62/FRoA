@@ -32,7 +32,6 @@ touche_toujours = true
 affecte_les_morts = true
 usages_limites = true
 secondaire = true
-bits_options = 211201
 
 [resource]
 script = ExtResource("3_peuca")

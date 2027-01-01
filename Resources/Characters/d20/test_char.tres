@@ -65,8 +65,6 @@ scaling_dd = "2 + (niveau - 1) / 4"
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 maitrises_des_kits = Array[String](["connaissances"])
 dons = Array[ExtResource("1_loffo")]([SubResource("Resource_p8fxy")])
-slot_main_d = ExtResource("3_dr48y")
-slot_torse = ExtResource("4_22mb6")
 equipement = Dictionary[int, ExtResource("2_ssfxw")]({
 1: ExtResource("3_dr48y"),
 2: null,

@@ -45,7 +45,6 @@ hd = "1d10+15"
 pv_actuels = 21
 pv_max = 21
 systeme = 2
-slot_main_d = ExtResource("2_lsot5")
 equipement = {
 1: ExtResource("2_lsot5"),
 2: null,

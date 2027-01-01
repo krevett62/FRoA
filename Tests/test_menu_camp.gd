@@ -615,6 +615,9 @@ func _creer_objet_utilisable(nom: String, marque: String) -> FicheItem:
 	objet.id = nom
 	objet.nom = nom
 	objet.type = GameConstants.TypeItem.CONSOMMABLE
+	# Une potion s'EMPILE (voir FicheItem.empilable) : deux exemplaires forment une pile de deux.
+	objet.empilable = true
+	objet.max_pile = 5
 	var capacites: Array[FicheCapacite] = [soin]
 	objet.capacite_utilisation = capacites
 	return objet

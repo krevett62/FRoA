@@ -125,16 +125,18 @@ func _validate_property(propriete: Dictionary) -> void:
 ## REPOS de la série qui se joue avant la première animation (voir `AnimationsDeCreature`).
 @export var animations_tactiques: SpriteFrames = null
 
-## La série par catégorie d'arme, sur le plateau : la clé est la catégorie de l'arme (`FicheItem.srpg_categorie`,
-## une chaîne libre — « épée », « lance », « hache »…), la valeur la série à jouer. Sans entrée pour l'arme tenue,
-## c'est `animations_tactiques` qui répond. La comparaison est celle du triangle (casse et espaces ignorés, accents
-## respectés, voir `_serie_de_la_categorie`) : la catégorie s'écrit deux fois, sur l'objet et en clé de cette table.
+## La série par catégorie d'arme pour l'écran CLASSIQUE (vue de profil) : la clé est la catégorie de l'arme
+## (`FicheItem.srpg_categorie`, une chaîne libre — « épée », « lance », « hache »…), la valeur la série à jouer.
+## Sans entrée pour l'arme tenue, c'est `animations` (la série classique ordinaire) qui répond. La comparaison est
+## celle du triangle (casse et espaces ignorés, accents respectés, voir `_serie_de_la_categorie`) : la catégorie
+## s'écrit deux fois, sur l'objet et en clé de cette table.
 ##
 ## Typée : `Dictionary[String, SpriteFrames]`. Ses clés n'ont pas de menu : il n'existe aucune liste des catégories
 ## d'ANIMATION dans le projet (`GameConstants.CATEGORIES_SRPG` mêle les armes et les six éléments).
 @export var animations_par_categorie: Dictionary[String, SpriteFrames] = {}
 
-## La même table, pour l'écran classique (vue de profil) — voir `animations_par_categorie`.
+## La même table, pour l'écran TACTIQUE (sur le plateau) : sans entrée pour l'arme tenue, c'est
+## `animations_tactiques` qui répond — voir `animations_par_categorie`.
 ## Les deux tables ne se remplacent pas, comme les deux séries ordinaires : une catégorie déclarée d'un seul côté
 ## laisse l'autre écran sur sa série ordinaire. Typée elle aussi, et sans menu de clés.
 @export var animations_tactiques_par_categorie: Dictionary[String, SpriteFrames] = {}
@@ -1419,79 +1421,15 @@ func get_entrees_tirables() -> Array[Dictionary]:
 
 
 @export_group("Équipement de départ")
-## L'objet équipé à la MAIN DROITE — ces champs et le dictionnaire `equipement` (juste en dessous) sont le miroir l'un de l'autre : c'est le setter qui tient l'autre à jour.
-@export var slot_main_d: FicheItem:
-	set(val):
-		slot_main_d = val
-		_maj_slot(GameConstants.SlotType.MAIN_D, val)
-## L'objet équipé à la MAIN GAUCHE.
-@export var slot_main_g: FicheItem:
-	set(val):
-		slot_main_g = val
-		_maj_slot(GameConstants.SlotType.MAIN_G, val)
-## L'objet équipé au TORSE.
-@export var slot_torse: FicheItem:
-	set(val):
-		slot_torse = val
-		_maj_slot(GameConstants.SlotType.TORSE, val)
-## L'objet équipé à la TÊTE.
-@export var slot_tete: FicheItem:
-	set(val):
-		slot_tete = val
-		_maj_slot(GameConstants.SlotType.TETE, val)
-## L'objet équipé aux ÉPAULES.
-@export var slot_epaules: FicheItem:
-	set(val):
-		slot_epaules = val
-		_maj_slot(GameConstants.SlotType.EPAULES, val)
-## L'objet équipé aux BRAS.
-@export var slot_bras: FicheItem:
-	set(val):
-		slot_bras = val
-		_maj_slot(GameConstants.SlotType.BRAS, val)
-## L'objet équipé aux MAINS.
-@export var slot_mains: FicheItem:
-	set(val):
-		slot_mains = val
-		_maj_slot(GameConstants.SlotType.MAINS, val)
-## L'objet équipé à la TAILLE.
-@export var slot_taille: FicheItem:
-	set(val):
-		slot_taille = val
-		_maj_slot(GameConstants.SlotType.TAILLE, val)
-## L'objet équipé aux JAMBES.
-@export var slot_jambes: FicheItem:
-	set(val):
-		slot_jambes = val
-		_maj_slot(GameConstants.SlotType.JAMBES, val)
-## L'objet équipé aux PIEDS.
-@export var slot_pieds: FicheItem:
-	set(val):
-		slot_pieds = val
-		_maj_slot(GameConstants.SlotType.PIEDS, val)
-## L'anneau équipé à la main GAUCHE.
-@export var slot_anneau_g: FicheItem:
-	set(val):
-		slot_anneau_g = val
-		_maj_slot(GameConstants.SlotType.ANNEAU_G, val)
-## L'anneau équipé à la main DROITE.
-@export var slot_anneau_d: FicheItem:
-	set(val):
-		slot_anneau_d = val
-		_maj_slot(GameConstants.SlotType.ANNEAU_D, val)
-## L'AMULETTE équipée.
-@export var slot_amulette: FicheItem:
-	set(val):
-		slot_amulette = val
-		_maj_slot(GameConstants.SlotType.AMULETTE, val)
-
+## L'ÉQUIPEMENT PORTÉ, seule forme de l'équipement d'une fiche : c'est lui que lit tout le jeu et lui qui part
+## dans les sauvegardes (`SaveData.guilde_personnages`). `_definir_slot` est le seul endroit qui l'écrit.
+##
 ## FORME : `{ GameConstants.SlotType: FicheItem }`, typé `Dictionary[int, FicheItem]`.
 ##    • CLÉ — un SLOT de l'énuméré, écrit par son nom dans l'inspecteur (MAIN_D, MAIN_G, TORSE, TETE, EPAULES,
 ##      BRAS, MAINS, TAILLE, JAMBES, PIEDS, ANNEAU_G, ANNEAU_D, AMULETTE) ;
 ##    • VALEUR — la `FicheItem` équipée, ou `null` quand le slot est vide.
 ##
-## C'est le MIROIR des champs `slot_*` ci-dessus : on écrit les `slot_*` et ce dictionnaire suit tout seul
-## (`_maj_slot`). Une valeur d'un autre type est REFUSÉE à l'écriture, et le champ des clés propose les slots
+## Une valeur d'un autre type est REFUSÉE à l'écriture, et le champ des clés propose les slots
 ## nommés (leur RANG dans `GameConstants.NOMS_SLOTS`, jamais la place du mot dans sa table).
 @export var equipement: Dictionary[int, FicheItem] = {
 	GameConstants.SlotType.MAIN_D: null,
@@ -1561,41 +1499,12 @@ var nombre_dans_l_unite: int = 1
 
 ##--- Fonctions ---##
 
-func _maj_slot(slot: GameConstants.SlotType, item: FicheItem) -> void:
-	equipement[slot] = item
-	notify_property_list_changed() # Rafraîchit le dictionnaire dans l'inspecteur.
-
-## Nom de l'export correspondant à chaque emplacement. L'équipement existe sous deux formes qui doivent rester
-## d'accord : le dictionnaire `equipement` (utilisé par tout le jeu) et les exports `slot_xxx` (sérialisés dans les
-## sauvegardes).
-const CHAMPS_SLOTS: Dictionary = {
-	GameConstants.SlotType.MAIN_D: "slot_main_d",
-	GameConstants.SlotType.MAIN_G: "slot_main_g",
-	GameConstants.SlotType.TORSE: "slot_torse",
-	GameConstants.SlotType.TETE: "slot_tete",
-	GameConstants.SlotType.EPAULES: "slot_epaules",
-	GameConstants.SlotType.BRAS: "slot_bras",
-	GameConstants.SlotType.MAINS: "slot_mains",
-	GameConstants.SlotType.TAILLE: "slot_taille",
-	GameConstants.SlotType.JAMBES: "slot_jambes",
-	GameConstants.SlotType.PIEDS: "slot_pieds",
-	GameConstants.SlotType.ANNEAU_G: "slot_anneau_g",
-	GameConstants.SlotType.ANNEAU_D: "slot_anneau_d",
-	GameConstants.SlotType.AMULETTE: "slot_amulette"
-}
-
-## Écrit un emplacement dans les DEUX représentations à la fois. Passer par set() déclenche le setter de l'export,
-## qui remet `equipement` à jour : sans ça une sauvegarde rechargée ressuscite l'ancien contenu de l'emplacement
-## (l'export est relu après le dictionnaire et réécrit dedans), ce qui duplique l'objet.
+## Écrit un emplacement de l'équipement — le SEUL endroit qui écrit `equipement`.
 func _definir_slot(slot: GameConstants.SlotType, item: FicheItem) -> void:
 	# L'ÉTAT QUE L'OBJET DONNE À QUI LE PORTE s'en va et vient avec lui (voir FicheItem.statut_porte). C'est ICI
 	# qu'il se pose et se retire, parce que c'est le SEUL endroit qui écrit un emplacement.
 	_retirer_etat_porte(slot)
-	var champ: String = CHAMPS_SLOTS.get(slot, "")
-	if champ.is_empty():
-		equipement[slot] = item
-	else:
-		set(champ, item)
+	equipement[slot] = item
 	_appliquer_etat_porte(item)
 	# Un objet qui porte un bonus de Constitution ou de PV_MAX déplace le plafond des PV en entrant comme
 	# en sortant : s'il baisse, les PV actuels sont ramenés dessous (voir borner_les_pv_actuels).
@@ -1647,28 +1556,6 @@ func rendre_objets_uniques() -> void:
 ## `FicheItem.creer_copie` : un objet acheté, fabriqué ou ramassé arrive prêt à servir.
 func _exemplaire_de(item: FicheItem) -> FicheItem:
 	return item.creer_copie()
-
-func _init() -> void:
-	# Assure que le dictionnaire est prêt dès la création de la ressource
-	synchroniser_equipement()
-
-## Appelle cette fonction au chargement ou dans _init() pour lier les exports au dictionnaire
-func synchroniser_equipement() -> void:
-	equipement = {
-		GameConstants.SlotType.MAIN_D: slot_main_d,
-		GameConstants.SlotType.MAIN_G: slot_main_g,
-		GameConstants.SlotType.TORSE: slot_torse,
-		GameConstants.SlotType.TETE: slot_tete,
-		GameConstants.SlotType.EPAULES: slot_epaules,
-		GameConstants.SlotType.BRAS: slot_bras,
-		GameConstants.SlotType.MAINS: slot_mains,
-		GameConstants.SlotType.TAILLE: slot_taille,
-		GameConstants.SlotType.JAMBES: slot_jambes,
-		GameConstants.SlotType.PIEDS: slot_pieds,
-		GameConstants.SlotType.ANNEAU_G: slot_anneau_g,
-		GameConstants.SlotType.ANNEAU_D: slot_anneau_d,
-		GameConstants.SlotType.AMULETTE: slot_amulette
-	}
 
 func subir_degats(montant: int) -> void:
 	var avant := pv_actuels
@@ -1816,7 +1703,7 @@ func appliquer_les_statuts_au_depart() -> void:
 ## les deux chemins qui baissent les PV (les dégâts, l'échéance d'un emprunt) passent par ici.
 ##
 ## Les états du corps s'effacent, puis la mort se NOMME : l'état « Mort » (voir Statuts) est posé, ce qui la rend
-## visible et donne tout son sens au `statut_soigne = "dead"` des réveils (voir LancementsDeCamp.lancer).
+## visible et donne tout son sens au `statuts_leves = ["dead"]` des réveils (voir LancementsDeCamp.lancer).
 ##
 ## `est_vivant()` (PV > 0) reste la seule vérité du jeu : l'état « Mort » la NOMME, il ne la remplace pas. Les
 ## RENFORTS (un effet à durée, la colonne « M-<stat> » du classeur) ne sont PAS des états et gardent leur échéance.
@@ -1994,13 +1881,26 @@ func desequiper_slot(slot: GameConstants.SlotType, force_retrait: bool = false) 
 	return { "succes": true, "message": item_actuel.get_nom_affiche() + Traduction.texte("ENTITE_DESEQUIPER_SLOT_TEXT_RETIRE") }
 
 
+## L'objet tiendrait-il dans ce sac, côté PILE ? Un objet empilable (`FicheItem.empilable`) dont la pile est
+## déjà à `max_pile` exemplaires (voir `FicheItem.get_taille_de_pile_max`) ne rentre pas : faux. Un objet
+## non empilable répond toujours oui (il ne forme pas de pile). La place et le poids, eux, se demandent à
+## `Charge.peut_recevoir`.
+func peut_recevoir_item(item: FicheItem) -> bool:
+	if item == null:
+		return false
+	if not item.empilable:
+		return true
+	return get_exemplaires_de(item) < item.get_taille_de_pile_max()
+
+
 ## Reçoit un objet : le SEUL chemin par lequel une fiche prend un objet en main sans passer par le commerce ni par
 ## l'équipement (ce dont un événement de voyage a besoin, « Guerrier1 trouve : Shortsword »). La charge suit,
 ## comme partout ; c'est le pendant de `donner_item`, qui le fait d'une fiche à l'autre.
 ##
-## Rend faux quand il n'y a rien à recevoir, jamais d'erreur : un événement de route ne doit pas s'interrompre.
+## Rend faux quand il n'y a rien à recevoir ou quand la pile est PLEINE (`peut_recevoir_item`), jamais
+## d'erreur : un événement de route ne doit pas s'interrompre.
 func recevoir_item(item: FicheItem) -> bool:
-	if item == null:
+	if item == null or not peut_recevoir_item(item):
 		return false
 	inventaire.append(item)
 	rafraichir_charge()
@@ -2017,8 +1917,8 @@ func retirer_item(item: FicheItem) -> bool:
 	return true
 
 
-## L'objet est-il porté ? `equipement` est le magasin — les `slot_*` n'en sont que le miroir pour l'inspecteur
-## (voir `_maj_slot`). C'est ce que demande la règle d'une mésaventure de voyage : « un objet non équipé ».
+## L'objet est-il porté ? Tout l'équipement vit dans le dictionnaire `equipement`. C'est ce que demande la
+## règle d'une mésaventure de voyage : « un objet non équipé ».
 func est_equipe(item: FicheItem) -> bool:
 	return item != null and equipement.values().has(item)
 
@@ -2032,6 +1932,10 @@ func donner_item(item: FicheItem, destinataire: FicheEntite) -> Dictionary:
 		return { "succes": false, "message": Traduction.texte("ENTITE_ITEM_TEXT_IMPOSSIBLE_DONNER") }
 	if not inventaire.has(item):
 		return { "succes": false, "message": Traduction.texte("ENTITE_ITEM_TEXT_SAC") % [nom, item.get_nom_affiche()] }
+	if not destinataire.peut_recevoir_item(item):
+		return { "succes": false, "message": Traduction.texte("OBJET_PILE_PLEINE_TEXT") % [
+			item.get_nom_affiche(), item.get_taille_de_pile_max()
+		] }
 
 	inventaire.erase(item)
 	destinataire.inventaire.append(item)
@@ -4020,13 +3924,19 @@ func get_exemplaires_de(objet: FicheItem) -> int:
 
 
 ## L'identité d'un objet, pour savoir s'il s'empile. Deux exemplaires sont « les mêmes » quand ils sont le
-## MÊME OBJET DU CATALOGUE : c'est son identifiant qui le dit, et lui seul.
+## MÊME OBJET DU CATALOGUE et que cet objet est EMPILABLE (`FicheItem.empilable`) : c'est son identifiant
+## qui le dit, et lui seul.
+##
+## Un objet NON empilable reste unique par nature : chaque exemplaire a sa clé d'INSTANCE, il ne compte
+## jamais dans la pile d'un autre (voir `get_exemplaires_de` et `get_utilisations_disponibles`).
 ##
 ## Surtout pas son FICHIER : deux copies du même objet arrivent par des chemins différents (menu de debug,
 ## événement de voyage, coffre) et l'une peut perdre son chemin de fichier en route. Le chemin ne sert donc
-## que de SECOURS, pour un objet sans identifiant. Un objet écrit à la main (ni identifiant, ni fichier)
-## reste unique par nature : c'est son INSTANCE.
+## que de SECOURS, pour un objet empilable sans identifiant. Un objet écrit à la main (ni identifiant, ni
+## fichier) reste unique par nature : c'est son INSTANCE.
 func _cle_d_un_objet(objet: FicheItem) -> String:
+	if not objet.empilable:
+		return "instance:%d" % objet.get_instance_id()
 	if not objet.id.is_empty():
 		return "id:" + objet.id
 	if not objet.resource_path.is_empty():
@@ -7144,7 +7054,7 @@ func traiter_debut_tour(sans_les_etats_en_heures: bool = false) -> Array[String]
 
 	# Une capacité passive applique ce qu'elle porte, EN PERMANENCE — elle ne se rejoue pas chaque tour.
 	# Au début de chaque tour, on MAINTIENT donc ce que la passive applique, et rien de plus :
-	#   • un effet qui POSE UN ÉTAT (`statut_inflige`) le pose ici, PERMANENT, sur son porteur seul. La
+	#   • un effet qui POSE UN ÉTAT (`statuts_infliges`) le pose ici, PERMANENT, sur son porteur seul. La
 	#     FORCE de l'état vient de l'effet qui l'applique (voir `_effet_par_tour`), et c'est L'ÉTAT qui
 	#     travaille ensuite, à SON rythme : un soin par round comme le poison, une fois pour toutes comme
 	#     la cachette ;

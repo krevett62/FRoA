@@ -108,7 +108,7 @@ func _preparer_la_partie() -> void:
 	var etage := DonjonEtage.new()
 	etage.id_etage = "essai_tactique"
 	etage.nom_affiche = "L'essai du plateau"
-	etage.terrain_combat = TERRAIN_DE_L_ESSAI
+	etage.terrain_combat = TerrainsDeCombat.get_par_id(TERRAIN_DE_L_ESSAI)
 	GameState.etage_combat = etage
 	GameState.fonds_combat_niveau = [] as Array[Texture2D]
 

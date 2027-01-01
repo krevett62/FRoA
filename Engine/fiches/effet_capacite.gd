@@ -83,9 +83,9 @@ extends Resource
 ## valeur. C'est la brique qui donne à un état sa propre chance, sa propre sauvegarde et sa propre vie (durée,
 ## formule, élément) : plusieurs effets d'un même coup peuvent donc en poser plusieurs.
 ##
-## Le même état écrit aux deux endroits n'est posé qu'UNE FOIS : dès qu'un effet du coup le porte, l'ancien
-## champ unique d'une capacité (`FicheCapacite.statut_inflige`) se tait (voir ActionsDeCombat et
-## ApplicationEffets). C'était un couple `statut_inflige` / `statuts_infliges` : seul le pluriel reste.
+## La liste est la SEULE forme : une capacité ne pose plus d'état par un champ à elle, seulement par ses effets.
+## Le même état écrit aux deux endroits n'est posé qu'UNE FOIS : dès qu'un effet du coup le porte, les autres
+## effets du même coup se taisent (voir ActionsDeCombat et ApplicationEffets).
 ##
 ## La façon la plus simple d'écrire un effet qui ne fait QUE cela est son `type = Effect.STATUT` : aucune
 ## valeur n'est alors calculée (aucun dé tiré pour rien), et l'état suit son CATALOGUE — sa durée, sa force et
@@ -97,8 +97,8 @@ extends Resource
 ## La porte unique est `les_etats_infliges`, plus bas : aucun appelant n'a à savoir comment la liste est
 ## écrite, ni même combien d'états un effet en porte.
 @export var statuts_infliges: PackedStringArray = PackedStringArray()
-## L'ÉTAT QUE CET EFFET LÈVE — l'opposé du champ du dessus, et le pendant de `FicheCapacite.statut_leve` /
-## `statuts_soignes` du d100.
+## L'ÉTAT QUE CET EFFET LÈVE — l'opposé du champ du dessus ; le d100 exprime sa levée par
+## `ParametresD100.statut_leve`, ou par ce champ comme le d20.
 ##
 ## Sans lui, une levée du d20 ne saurait prendre que par CATÉGORIE (`categories_dispel`). Une levée qui NOMME un
 ## état est la visée la plus précise, et elle l'emporte sur tout le reste :
@@ -113,7 +113,8 @@ extends Resource
 ## qu'aucun état ne serait levé.
 @export var statuts_leves: PackedStringArray = PackedStringArray()
 ## Les ÉTATS DU CATALOGUE AUXQUELS CET EFFET REND INSENSIBLE : la même liste que `statuts_infliges`, dans
-## l'autre sens. La FICHE d'une capacité portait la sienne (`FicheCapacite.statuts_immunises`).
+## l'autre sens. Une immunité est un effet comme un autre : elle ne vit que sur l'effet, jamais sur la
+## fiche de la capacité.
 ##
 ## C'est la seule forme : `type_statuts`, le champ singulier qui nommait l'état d'un effet `IMMUNITE_STATUTS`, a
 ## été retiré — cette liste porte ce qu'un effet de N'IMPORTE QUEL type protège, sans exiger qu'il soit une
@@ -210,7 +211,7 @@ extends Resource
 ## Le NIVEAU DE CET EFFET — et le SPÉCIFIQUE l'EMPORTE SUR LE GÉNÉRAL. Il commande DEUX choses, pour cet
 ## effet SEUL :
 ##   • la multiplication de SA formule (voir `formule_effective`) ;
-##   • le NIVEAU de l'état qu'il pose lui-même (voir `statut_inflige`).
+##   • le NIVEAU de l'état qu'il pose lui-même (voir `statuts_infliges`).
 ## À 0 (le défaut), l'effet SUIT CE QUE LA SOURCE QUI L'APPLIQUE ANNONCE : le niveau d'état de la capacité ou
 ## de l'objet (`get_niveau_de_l_etat`), le `niveau_effet` d'un événement de voyage. Un piège et un placeable
 ## n'ont plus de niveau à eux — chaque effet porte le sien. Si personne n'annonce rien, il part à la BASE

@@ -19,7 +19,6 @@ element = 14
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
-bits_options = 4225
 
 [resource]
 script = ExtResource("3_aby7x")

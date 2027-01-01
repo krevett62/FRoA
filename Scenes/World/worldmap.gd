@@ -315,9 +315,9 @@ func _appliquer_la_region() -> void:
 
 
 ## Monte (ou démonte) le DESSIN de la carte peinte de la région : les `TileMapLayer` de sa scène
-## (`FicheRegion.carte_peinte`, voir `CarteRegionale.extraire_les_couches`), dépouillés du reste — les
-## `ZoneDeTerrain` de la scène ne sont que des données de terrain et ne dessinent rien. Sans carte peinte, il
-## n'y a rien à monter : c'est l'image `fond_carte` qui s'affiche (voir `_afficher_le_fond`).
+## (`FicheRegion.carte_peinte`, voir `CarteRegionale.extraire_les_couches`), dépouillés du reste — aucun autre
+## nœud de la scène n'est lu. Sans carte peinte, il n'y a rien à monter : c'est l'image `fond_carte` qui
+## s'affiche (voir `_afficher_le_fond`).
 func _construire_la_carte_peinte() -> void:
 	if carte_peinte != null:
 		# Détaché tout de suite (queue_free seul le laisserait dans l'arbre jusqu'à la fin de l'image) : la place

@@ -10,9 +10,9 @@ extends Resource
 ## ⭐⭐⭐ UNE SEULE FICHE POUR LES DEUX CARTES (demande de l'auteur, 8 janvier 2027 : « réutiliser les
 ## ficheTerrain qu'on a créé pour le tactique également pour la hexmap, en séparant les réglages : une section
 ## pour le tactique, une section pour le hexcrawl »). Ses paramètres sont donc rangés en familles :
-##   • HABILLAGE — commun : la `couleur` (teinte sous le terrain tactique, et couleur de la `ZoneDeTerrain` qui
-##     le peint dans l'éditeur). Les TUILES de la carte de région, elles, ne vivent plus ici : elles se peignent
-##     à la main dans la scène peinte de la région (`FicheRegion.carte_peinte`, voir `CarteRegionale`) ;
+##   • HABILLAGE — commun : la `couleur` (teinte peinte sous le terrain tactique). Les TUILES de la carte de
+##     région, elles, ne vivent plus ici : elles se peignent à la main dans la scène peinte de la région
+##     (`FicheRegion.carte_peinte`, voir `CarteRegionale`) ;
 ##   • HEXCRAWL — la carte de région seule : `cout_heures` (prix d'entrée d'un hexagone, ≤ 0 = infranchissable) ;
 ##   • STRATÉGIQUE — le fond d'animation de la fenêtre d'un coup, seul mode qui affiche cet écran ;
 ##   • TACTIQUE OU STRATÉGIQUE — le plateau des deux modes : `prix_d_entree`, `infranchissable`, classes/races
@@ -33,13 +33,12 @@ extends Resource
 ## aucune règle.
 @export_multiline var description: String = ""
 @export_group("Habillage (les deux cartes)")
-## La teinte qui peint ce terrain : sous une case du plateau tactique, et pour la `ZoneDeTerrain` qui le pose
-## sur une carte dans l'éditeur. Elle vit ici et non dans l'écran : c'est le terrain qui sait de quelle couleur
-## il se dessine.
+## La teinte qui peint ce terrain sous une case du plateau tactique. Elle vit ici et non dans l'écran : c'est
+## le terrain qui sait de quelle couleur il se dessine.
 ##
 ## Sur la carte de région, un terrain ne DESSINE rien en jeu : le paysage est la carte peinte
-## (`FicheRegion.carte_peinte`) ou l'image `fond_carte`, et une `ZoneDeTerrain` n'y porte que les
-## caractéristiques (voir `carte_regionale.gd`).
+## (`FicheRegion.carte_peinte`) ou l'image `fond_carte`, et la fiche ne porte que les caractéristiques
+## (voir `carte_regionale.gd`).
 @export var couleur: Color = GameConstants.COULEUR_DU_TERRAIN_DIFFICILE
 
 @export_group("Hexcrawl — carte de région")

@@ -11,8 +11,8 @@ class_name CarteRegionale
 ##
 ## ⚠️ AUCUNE DONNÉE DE TERRAIN DANS LA SCÈNE : les terrains (coût d'entrée, franchise, décors de combat) vivent
 ## dans la fiche de la région (`FicheRegion.biomes` + `biomes_cases`), peints à la souris dans l'éditeur de
-## carte régionale (`Scenes/Editor/editeur_de_region.tscn`). Une scène qui déclarerait des `ZoneDeTerrain` ne
-## changerait rien au jeu : ce fichier ne les lit pas.
+## carte régionale (`Scenes/Editor/editeur_de_region.tscn`). Aucun nœud de terrain ne vit dans la scène : ce
+## fichier ne lit que les couches de tuiles, tout le reste est ignoré.
 ##
 ## SANS CARTE PEINTE — ou quand la région n'en déclare pas — c'est son image 2D (`FicheRegion.fond_carte`) qui
 ## sert de fond d'affichage (voir `Worldmap._construire_la_carte_peinte`).

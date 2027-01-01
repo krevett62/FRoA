@@ -356,7 +356,11 @@ static func tenter(fiche: FicheEntite, recette: FicheArtisanat, membres: Array =
 		var quantite := maxi(0, recette.quantite_resultat)
 		if objet != null:
 			for i in quantite:
-				fiche.inventaire.append(objet.creer_copie())
+				var copie := objet.creer_copie()
+				# Un objet EMPILABLE dont la pile est pleine (voir FicheItem.max_pile) ne rentre pas dans le
+				# sac : il part à la bourse de la guilde plutôt que d'être perdu.
+				if not fiche.recevoir_item(copie):
+					GameState.inventaire_guilde.append(copie)
 			fabrication["objet"] = objet
 			# La quête compte ce que la fabrication a donné, pas l'objet déjà dans le sac.
 			Quetes.signaler(int(GameConstants.TypeObjectif.FABRIQUER), objet.id, float(quantite))

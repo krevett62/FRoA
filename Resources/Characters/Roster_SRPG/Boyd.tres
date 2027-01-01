@@ -33,7 +33,6 @@ hd = "1d10+15"
 pv_actuels = 19
 pv_max = 19
 systeme = 2
-slot_main_d = ExtResource("2_hpycn")
 equipement = {
 1: ExtResource("2_hpycn"),
 2: null,

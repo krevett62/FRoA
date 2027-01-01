@@ -426,10 +426,10 @@ le même journal. Ce qui lui est propre :
   sous-dossiers récursivement** (`TerrainsDeCombat.chemins`, `get_tous()`) : on y range les terrains par mode
   (`Strategiques/`, `Tactiques/` dans `Resources/TerrainsCombat`), et l'éditeur de terrain de combat lit le
   même lister.
-- `FicheTypeDeTerrain`, `TypesDeTerrain`, `ZoneDeTerrain`, `EffetsDuTerrain` — les **types de terrain** :
+- `FicheTypeDeTerrain`, `TypesDeTerrain`, `EffetsDuTerrain` — les **types de terrain** :
   ce qu'une case fait à qui marche dessus (prix de déplacement, effets au tour, événements), lus par
-  `EffetsDuTerrain`. ⚠️ Un nœud `ZoneDeTerrain` posé dans une scène n'est plus lu par le jeu (repère
-  visuel `@tool` seulement) : les types d'une carte de combat vivent dans sa fiche (`FicheTerrainCombat.cases`).
+  `EffetsDuTerrain`. Les types d'une carte de combat vivent dans sa fiche (`FicheTerrainCombat.cases`) :
+  aucun nœud de terrain n'est posé dans une scène.
 - `DeploiementTactique`, `ZoneDeDeploiement`, `EquipeDeNiveau` — où chacun commence, dans quel ordre on
   joue, et ce que le niveau accorde au joueur (sa zone de déploiement, ses unités).
 - `PosturesDeCombat` — la posture d'une créature (à distance, mêlée, corps à corps) : elle pèse dans le
@@ -482,7 +482,8 @@ le même journal. Ce qui lui est propre :
   (`regler_le_zoom()`, mêmes bornes que le `map_creator`) ; le **bouton du milieu maintenu** (ou Espace +
   clic gauche) déplace le plateau dans sa fenêtre (`defiler_la_carte`), comme dans le `map_creator`. En jeu,
   `scene_peinte` remplace `fond`, et le combat lit la **référence** `FicheRegion.terrain_combat` (une
-  `FicheTerrainCombat`) quand il n'y a pas d'étage de donjon.
+  `FicheTerrainCombat`) quand il n'y a pas d'étage de donjon — un étage référence lui aussi la sienne
+  dans `DonjonEtage.terrain_combat`.
 - `EditeurDeRegion` (`Scenes/Editor/editeur_de_region.gd`, avec `canevas_de_region.gd`) — peindre les
   **biomes** d'une `FicheRegion` à la souris sur son image `fond_carte` : la donnée écrite est `biomes_cases`
   (la même que lit `FicheRegion.get_biome`). Le canevas convertit le clic en case hexagonale ; il est dans un
@@ -899,7 +900,8 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `traiter_debut_tour()`, `tenter_sauvegardes_d_etats()`, `appliquer_effet_hors_combat()`,
   `est_immunise_contre()`, `synchroniser_etats()`.
 - Équipement et poids : `equiper_item()`, `desequiper_slot()`, `donner_item()`, `rendre_objets_uniques()`,
-  `synchroniser_equipement()`, `get_poids_total()`, `rafraichir_charge()`, `ajouter_fatigue()`.
+  `get_poids_total()`, `rafraichir_charge()`, `ajouter_fatigue()`. L'équipement porté vit dans le
+  dictionnaire `equipement` (`GameConstants.SlotType` → `FicheItem`), seul écrit par `_definir_slot()`.
 - Repos : `se_reposer_selon()`, `se_reposer()`.
 - Niveau : `gagner_xp()`, `passer_au_niveau()`, `peut_monter_niveau()`, `a_l_autorisation_de_monter()`,
   `apprendre_capacite()`, `choisir_capacite()`, `choisir_caracteristique()`,
@@ -1002,11 +1004,10 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `est_franchissable_en_hexcrawl()`, `cout_heures`, `get_fonds_combat_hexcrawl(nuit)`)
   et son catalogue (`TypesDeTerrain.get_par_id()`). Il ne porte plus de tuiles : le dessin de la carte de
   région se peint dans sa scène peinte.
-- `zone_de_terrain.gd`, `effets_du_terrain.gd` — la zone peinte sur une carte stratégique (un rectangle de
-  cases carrées : `type_de_terrain`, `taille_en_cases`, `cases()`, `cases_depuis(coin)`), et ses effets
-  pendant le combat : `effets_du_tour()`, `appliquer_l_evenement()`, `marquer_declenchee()`. Sur une
-  carte de région, les terrains ne se posent pas en nœuds : ils vivent dans `FicheRegion.biomes_cases`
-  (peints par `EditeurDeRegion`).
+- `effets_du_terrain.gd` — les effets d'un type de terrain pendant le combat :
+  `effets_du_tour()`, `appliquer_l_evenement()`, `marquer_declenchee()`. Sur une carte stratégique, les
+  terrains vivent dans la fiche (`FicheTerrainCombat.cases`) ; sur une carte de région, dans
+  `FicheRegion.biomes_cases` (peints par `EditeurDeRegion`).
 - `deploiement_tactique.gd`, `zone_de_deploiement.gd`, `equipe_de_niveau.gd` — qui commence où, la zone
   de déploiement d'un niveau, et l'équipe que le niveau accorde au joueur.
 - `postures_de_combat.gd` — `PosturesDeCombat` : la posture d'une créature, et son poids dans le choix.

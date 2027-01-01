@@ -43,10 +43,6 @@ perception = 3
 bonus_competences_kits = {
 "perception": 3
 }
-slot_main_d = ExtResource("3_ut0e5")
-slot_main_g = ExtResource("3_ut0e5")
-slot_torse = ExtResource("4_1d8h4")
-slot_tete = ExtResource("5_wwj8r")
 equipement = {
 1: ExtResource("3_ut0e5"),
 2: ExtResource("3_ut0e5"),

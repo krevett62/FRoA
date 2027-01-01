@@ -10,12 +10,14 @@ extends Resource
 @export var type: int = GameConstants.TYPE_ZONE.DONJON
 ## Les fonds de combat possibles dans cet étage : un est tiré au hasard à chaque rencontre.
 @export var battle_backgrounds: Array[Texture2D]
-## L'identifiant d'une `FicheTerrainCombat` du catalogue (`res://Resources/TerrainsCombat`), qui porte le
-## fond du combat et la grille sur laquelle il se joue : murs, terrains difficiles, taille.
+## Le terrain du combat tactique de cet étage : une `FicheTerrainCombat` du catalogue
+## (`res://Resources/TerrainsCombat`) — le fond ET la grille du combat : murs, terrains difficiles, taille.
+## C'est la RESSOURCE elle-même, comme `FicheRegion.terrain_combat` et `FicheMission.terrain`, et non son
+## identifiant : déplacer ou renommer le `.tres` ne casse plus aucun lien.
 ##
-## VIDE (le défaut) : l'étage joue sur l'arène par défaut. Voir `TerrainsDeCombat.pour_le_lieu`, la seule
-## règle de choix.
-@export var terrain_combat: String = ""
+## NULLE (le défaut) = l'étage joue sur l'arène par défaut (`TerrainsDeCombat.arene_par_defaut`). Voir
+## `CombatTactique._terrain_declare_par_le_lieu`, la seule règle de choix.
+@export var terrain_combat: FicheTerrainCombat = null
 ## Temps qui passe à chaque PAS dans cet étage, en minutes : c'est ce qui fait tomber la nuit sous terre.
 ## La valeur par défaut vit dans GameConstants (MINUTES_PAR_PAS), avec le rythme de fatigue.
 @export var minutes_par_pas: float = GameConstants.MINUTES_PAR_PAS
