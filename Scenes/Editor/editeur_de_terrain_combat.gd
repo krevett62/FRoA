@@ -66,6 +66,7 @@ var _en_rafraichissement: bool = false
 var _choix_terrain: OptionButton = null
 var _etat: Label = null
 var _btn_enregistrer: Button = null
+var _defilement_carte: ScrollContainer = null
 var _canevas: CanevasDeTerrainCombat = null
 var _champ_id: LineEdit = null
 var _champ_nom: LineEdit = null
@@ -139,6 +140,15 @@ func zoom() -> int:
 func regler_le_zoom(taille: int) -> void:
 	_taille_case = clampi(taille, ZOOM_MIN, ZOOM_MAX)
 	_rafraichir_le_dessin()
+
+
+## DÉPLACE LE PLATEAU DANS SA FENÊTRE : ajoute `delta` au défilement du conteneur (bouton du milieu maintenu, ou
+## Espace + clic gauche sur le canevas). Un delta positif va vers la droite ou le bas.
+func defiler_la_carte(delta: Vector2) -> void:
+	if _defilement_carte == null:
+		return
+	_defilement_carte.scroll_horizontal += int(round(delta.x))
+	_defilement_carte.scroll_vertical += int(round(delta.y))
 
 
 ## Les terrains d'un dossier : les `.tres` qui sont bien des `FicheTerrainCombat`, SOUS-DOSSIERS COMPRIS — le
@@ -483,11 +493,11 @@ func _construire_l_interface() -> void:
 
 	# Le canevas vit dans un conteneur à défilement, comme la grille du `map_creator` : zoomé au-delà de la place
 	# disponible, on fait défiler la carte au lieu de l'écraser.
-	var defilement_carte := ScrollContainer.new()
-	defilement_carte.name = "DefilementCarte"
-	defilement_carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defilement_carte.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	corps.add_child(defilement_carte)
+	_defilement_carte = ScrollContainer.new()
+	_defilement_carte.name = "DefilementCarte"
+	_defilement_carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_defilement_carte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corps.add_child(_defilement_carte)
 	_canevas = CanevasDeTerrainCombat.new()
 	_canevas.name = "Canevas"
 	_canevas.case_cliquee.connect(_sur_clic_de_case)
@@ -495,7 +505,8 @@ func _construire_l_interface() -> void:
 	_canevas.molette.connect(func(tournee: int) -> void:
 		regler_le_zoom(_taille_case + tournee * 6)
 	)
-	defilement_carte.add_child(_canevas)
+	_canevas.deplacement.connect(defiler_la_carte)
+	_defilement_carte.add_child(_canevas)
 
 	var panneau := PanelContainer.new()
 	panneau.name = "Panneau"

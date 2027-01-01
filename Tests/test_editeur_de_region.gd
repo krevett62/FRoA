@@ -744,6 +744,56 @@ func test_le_zoom_se_regle_a_la_molette_et_aux_boutons() -> void:
 	_fin("Le zoom de la carte se règle à la molette et aux boutons")
 
 
+func test_deplacer_la_carte_au_bouton_du_milieu() -> void:
+	_debut("Déplacer la carte agrandie au bouton du milieu")
+	var grande := _region_d_essai()
+	grande.largeur_grille = 40
+	grande.hauteur_grille = 40
+	var ecran := _monter_l_ecran(grande)
+	var canevas := ecran.canevas()
+	var defilement := ecran.find_child("DefilementCarte", true, false) as ScrollContainer
+	_verifier(defilement != null, "Le canevas vit dans un conteneur à défilement")
+	if defilement == null or canevas == null:
+		ecran.free()
+		_fin("Déplacer la carte agrandie au bouton du milieu")
+		return
+	ecran.regler_le_zoom(EditeurDeRegion.ZOOM_MAX)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(
+		canevas.size.x > defilement.size.x or canevas.size.y > defilement.size.y,
+		"Au zoom maximal, la carte déborde de la fenêtre"
+	)
+	var avant_h := defilement.scroll_horizontal
+	var avant_v := defilement.scroll_vertical
+	var appui := InputEventMouseButton.new()
+	appui.button_index = MOUSE_BUTTON_MIDDLE
+	appui.pressed = true
+	appui.position = Vector2(120, 120)
+	canevas._gui_input(appui)
+	var glisser := InputEventMouseMotion.new()
+	glisser.position = Vector2(60, 80)
+	glisser.relative = Vector2(-60, -40)
+	canevas._gui_input(glisser)
+	_egal(defilement.scroll_horizontal, avant_h + 60, "Glisser vers la gauche fait défiler vers la droite")
+	_egal(defilement.scroll_vertical, avant_v + 40, "Glisser vers le haut fait défiler vers le bas")
+	var relache := InputEventMouseButton.new()
+	relache.button_index = MOUSE_BUTTON_MIDDLE
+	relache.pressed = false
+	relache.position = Vector2(60, 80)
+	canevas._gui_input(relache)
+	var apres_h := defilement.scroll_horizontal
+	var apres_v := defilement.scroll_vertical
+	var apres := InputEventMouseMotion.new()
+	apres.position = Vector2(20, 40)
+	apres.relative = Vector2(-40, -40)
+	canevas._gui_input(apres)
+	_egal(defilement.scroll_horizontal, apres_h, "Bouton relâché, la carte ne glisse plus (horizontal)")
+	_egal(defilement.scroll_vertical, apres_v, "Bouton relâché, la carte ne glisse plus (vertical)")
+	ecran.free()
+	_fin("Déplacer la carte agrandie au bouton du milieu")
+
+
 ## ==============================================================================
 ## 11. LES ZONES DE VOYAGE SE PEIGNENT ET S'ÉDITENT COMME LES ZONES DU MAP_CREATOR
 ## ==============================================================================
@@ -865,6 +915,11 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 	site_voisin.case_carte = Vector2i(0, 0)
 	var sites_voisins: Array[FicheSite] = [site_voisin]
 	voisine.sites = sites_voisins
+	var porte_voisine := LiaisonRegion.new()
+	porte_voisine.id = "porte_voisine"
+	porte_voisine.nom = "Porte voisine"
+	var portes_voisines: Array[LiaisonRegion] = [porte_voisine]
+	voisine.liaisons = portes_voisines
 	_egal(ResourceSaver.save(voisine, DOSSIER_DES_ESSAIS.path_join("region_voisine.tres")), OK,
 		"La région voisine d'essai s'écrit dans le dossier d'essai")
 
@@ -882,7 +937,7 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 	_egal(ecran.liaison_choisie(), porte, "La porte neuve est armée pour le placement")
 	_verifier(ecran.est_modifie(), "Ajouter une porte marque la fiche comme modifiée")
 	for nom in ["BoutonLiaison_0", "ChampLiaisonId_0", "ChampLiaisonNom_0",
-			"MenuLiaisonRegion_0", "MenuLiaisonSite_0", "SpinLiaisonHeures_0"]:
+			"MenuLiaisonRegion_0", "MenuLiaisonSite_0", "MenuLiaisonPorte_0", "SpinLiaisonHeures_0"]:
 		_verifier(ecran.find_child(nom, true, false) != null, "La ligne de porte montre %s" % nom)
 
 	# Un identifiant vide et une cible vide sont signalés, puis disparaissent quand on les remplit.
@@ -898,6 +953,31 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 	_verifier(ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine"),
 		"On choisit le lieu d'arrivée parmi les lieux de la région visée")
 	_egal(porte.site_arrivee, "ville_voisine", "…écrit sur la LiaisonRegion")
+
+	# Une autre porte de la région visée peut servir de destination : elle efface le lieu d'arrivée.
+	var menu_porte := ecran.find_child("MenuLiaisonPorte_0", true, false) as OptionButton
+	_verifier(menu_porte != null, "La ligne de porte montre le menu de la porte d'arrivée")
+	var rang_porte := -1
+	if menu_porte != null:
+		for i in range(menu_porte.item_count):
+			if str(menu_porte.get_item_metadata(i)) == "porte_voisine":
+				rang_porte = i
+	_verifier(rang_porte >= 0, "Le menu des portes propose les portes de la région visée")
+	if rang_porte >= 0 and menu_porte != null:
+		menu_porte.select(rang_porte)
+		menu_porte.item_selected.emit(rang_porte)
+	_egal(porte.porte_arrivee, "porte_voisine", "Choisir une porte d'arrivée l'écrit sur la LiaisonRegion")
+	_egal(porte.site_arrivee, "", "…et efface le lieu d'arrivée")
+	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_inconnue")
+	_verifier(_contient_avertissement(ecran.avertissements(), "porte d'arrivée inconnue"),
+		"Une porte d'arrivée absente de la région visée est signalée")
+	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
+	_verifier(not _contient_avertissement(ecran.avertissements(), "porte d'arrivée inconnue"),
+		"…et le reproche tombe quand la porte existe")
+	ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine")
+	_egal(porte.porte_arrivee, "", "Choisir un lieu d'arrivée efface la porte d'arrivée")
+	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
+
 	_verifier(ecran.modifier_la_liaison(0, "heures", 6.5), "On règle les heures de traversée")
 	_egal(porte.heures, 6.5, "…écrites sur la LiaisonRegion")
 	ecran.modifier_la_liaison(0, "heures", 999.0)
@@ -913,8 +993,10 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 	ecran.modifier_la_liaison(0, "region_cible", "autre_voisine")
 	_egal(porte.region_cible, "autre_voisine", "Changer de région met la cible à jour")
 	_egal(porte.site_arrivee, "", "…et efface un lieu d'arrivée qui n'appartient plus à la cible")
+	_egal(porte.porte_arrivee, "", "…ainsi qu'une porte d'arrivée absente de la nouvelle cible")
 	ecran.modifier_la_liaison(0, "region_cible", "region_voisine")
 	ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine")
+	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
 
 	# La porte armée pose sa case de départ au clic gauche ; le clic droit annule sans effacer le biome.
 	_verifier(region.biomes_cases.has(Vector2i(1, 1)), "La case (1, 1) porte un biome avant le clic droit")
@@ -945,7 +1027,7 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 
 	# Enregistrement : la porte et ses champs se relisent sur le disque.
 	ecran.modifier_la_liaison(0, "region_cible", "region_voisine")
-	ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine")
+	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
 	ecran.modifier_la_liaison(0, "heures", 4.5)
 	_verifier(ecran.placer_la_liaison(Vector2i(2, 3), porte2), "On pose la porte restante")
 	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la région avec ses portes")
@@ -958,7 +1040,8 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 			_egal(porte_relue.id, "porte_2", "…son identifiant")
 			_egal(porte_relue.nom, "Deuxième porte", "…son nom")
 			_egal(porte_relue.region_cible, "region_voisine", "…sa région d'arrivée")
-			_egal(porte_relue.site_arrivee, "ville_voisine", "…son lieu d'arrivée")
+			_egal(porte_relue.porte_arrivee, "porte_voisine", "…sa porte d'arrivée")
+			_egal(porte_relue.site_arrivee, "", "…et pas de lieu d'arrivée")
 			_egal(porte_relue.heures, 4.5, "…ses heures")
 			_egal(porte_relue.case_depart, Vector2i(2, 3), "…sa case de départ")
 

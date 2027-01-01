@@ -69,11 +69,12 @@ besoin d'exister en deux exemplaires.
   écrits en `.tres` — donc modifiables depuis l'éditeur, sans toucher au code.
 - **L'éditeur** (`Scenes/Editor/`) : un atelier de cartes (`map_creator.tscn`), un éditeur de carte
   régionale (`editeur_de_region.tscn`, les biomes, **zones de voyage** et **portes vers d'autres régions**
-  peints à la souris sur l'image `fond_carte`, avec zoom molette, variables principales, lieux et terrain de
-  combat de la fiche) et des données (`editeur_de_donnees.tscn`, `editeur_de_table.tscn`) pour peindre
-  donjons, terrains de combat (grille hexagonale ou carrée, zoom molette), zones de terrain et de
-  déploiement, et retoucher les `.tres` sans quitter Godot. L'arène de debug filtre ses missions et ses
-  fiches terrain selon le mode choisi et change de mode sans reconstruire son écran.
+  peints à la souris sur l'image `fond_carte`, avec zoom molette, déplacement au bouton du milieu, variables
+  principales, lieux et terrain de combat de la fiche) et des données (`editeur_de_donnees.tscn`,
+  `editeur_de_table.tscn`) pour peindre donjons, terrains de combat (grille hexagonale ou carrée, zoom molette
+  et déplacement), zones de terrain et de déploiement, et retoucher les `.tres` sans quitter Godot. L'arène de
+  debug filtre ses missions et ses fiches terrain selon le mode choisi et change de mode sans reconstruire son
+  écran.
 - **Les tests** : **228 suites** dans `Tests/` (**1 655 essais**) qui vérifient les règles, y compris en
   retournant les réglages pour éprouver les deux cas.
 
@@ -478,13 +479,16 @@ le même journal. Ce qui lui est propre :
   (`couts`) ; le panneau règle `id`, `nom`, `mode`, `largeur`, `hauteur` (`modifier_le_champ()`,
   `redimensionner()` — abandonne ce qui dépasse), et « Enregistrer » (Ctrl+S) réécrit le `.tres`. Le canevas
   est dans un conteneur à défilement et se règle à la **molette** ou aux boutons `Zoom −` / `Zoom +`
-  (`regler_le_zoom()`, mêmes bornes que le `map_creator`). En jeu, `scene_peinte` remplace `fond`, et le
-  combat lit la **référence** `FicheRegion.terrain_combat` (une `FicheTerrainCombat`) quand il n'y a pas
-  d'étage de donjon.
+  (`regler_le_zoom()`, mêmes bornes que le `map_creator`) ; le **bouton du milieu maintenu** (ou Espace +
+  clic gauche) déplace le plateau dans sa fenêtre (`defiler_la_carte`), comme dans le `map_creator`. En jeu,
+  `scene_peinte` remplace `fond`, et le combat lit la **référence** `FicheRegion.terrain_combat` (une
+  `FicheTerrainCombat`) quand il n'y a pas d'étage de donjon.
 - `EditeurDeRegion` (`Scenes/Editor/editeur_de_region.gd`, avec `canevas_de_region.gd`) — peindre les
   **biomes** d'une `FicheRegion` à la souris sur son image `fond_carte` : la donnée écrite est `biomes_cases`
   (la même que lit `FicheRegion.get_biome`). Le canevas convertit le clic en case hexagonale ; il est dans un
   conteneur à défilement et se règle à la **molette** ou aux boutons `Zoom −` / `Zoom +` (`regler_le_zoom()`).
+  Le **bouton du milieu maintenu** (ou Espace + clic gauche) déplace la carte dans sa fenêtre
+  (`defiler_la_carte`), ce qui rend accessibles les cases hors de la vue une fois zoomé.
   Le panneau « La fiche de la région » règle aussi les **variables principales** de la fiche — identité (`id`,
   `nom`, `description`), grille hexagonale (`largeur_grille`, `hauteur_grille`, `taille_hex`,
   `cout_heures_par_case`), événements de voyage (créneaux et chances jour/nuit) et `terrain_combat` (la liste
@@ -497,14 +501,18 @@ le même journal. Ce qui lui est propre :
   efface la peinture sans toucher au biome ni au lieu), et son identifiant, son nom et sa chance d'événement
   par heure s'éditent sur place ; le canevas teinte les cases peintes et leur écrit `Z<n>`. Les **portes vers
   d'autres régions** (`FicheRegion.liaisons`) s'ajoutent, se sélectionnent et se posent d'un clic sur leur case
-  de départ ; leurs menus choisissent la région cible et le lieu d'arrivée parmi les régions du dossier
-  (`dossier_des_regions`), et `avertissements()` signale une porte sans identifiant, sans cible connue, hors
-  grille ou vers un lieu d'arrivée inconnu. Le canevas dessine chaque porte (losange et nom) à sa case.
+  de départ ; leurs menus choisissent la région cible, le **lieu d'arrivée** (`site_arrivee`) ou une **porte
+  d'arrivée** (`porte_arrivee`, une autre porte de la région visée — choisir l'un efface l'autre) parmi les
+  régions du dossier (`dossier_des_regions`). `avertissements()` signale une porte sans identifiant, sans cible
+  connue, hors grille, vers un lieu ou une porte d'arrivée inconnus. Le canevas dessine chaque porte (losange et
+  nom) à sa case. À l'arrivée en jeu, la porte d'arrivée explicite l'emporte sur la porte de retour automatique
+  et sur le lieu d'arrivée.
 - `CarteRegionale` — le pont d'une **carte régionale peinte** (`Scenes/Maps/Regions/*.tscn`) : la scène n'est
   QUE le dessin (`TileMapLayer` hexagones, affichés à la place de l'image `fond_carte` quand la région la
   déclare dans `FicheRegion.carte_peinte`) ; les terrains, eux, restent toujours `biomes` + `biomes_cases`.
 - `DefinitionsRegions` et `DefinitionsSites` — les régions et les lieux, listés depuis leurs dossiers.
-- `LiaisonRegion` — ce qui relie deux régions (une route, un passage).
+- `LiaisonRegion` — ce qui relie deux régions (une route, un passage) : sa `case_depart`, `region_cible`, son
+  arrivée (`site_arrivee` ou `porte_arrivee`) et ses `heures`.
 - `PointInteret` — un lieu remarquable de la carte, avec ce qu'on y trouve.
 - `FicheSite` — un lieu (ville, donjon, point d'intérêt) : ce qu'on y trouve, ses services, ses entrées.
 - `Voyage` — distance, heures de marche (une échelle transforme les pixels en heures), étapes, et le
@@ -1052,16 +1060,17 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `charger()`, `peindre()`, `effacer_case()`, `remplir_tout()`, `effacer_tout()`, `ajouter_un_terrain()`,
   `modifier_le_champ()`, `redimensionner()`, `avertissements()`, `choisir_lieu()`, `placer_le_lieu()`,
   `ajouter_un_lieu()`, `deselectionner_lieu()`, `enregistrer()`, `zoom()`, `regler_le_zoom()`,
-  `ajouter_une_zone()`, `choisir_zone()`, `peindre_zone()`, `effacer_zone()`, `retirer_la_zone()`,
-  `modifier_la_zone()`, `ajouter_une_liaison()`, `choisir_liaison()`, `deselectionner_liaison()`,
-  `placer_la_liaison()`, `retirer_la_liaison()`, `modifier_la_liaison()` ; le canevas convertit le clic en case
-  hexagonale (`position_vers_coord`), émet `molette`, et dessine les lieux (`lieu_choisi`), les zones peintes
-  (`GrilleDeCarte.couleur_de_zone`, `Z<n>`) et les portes.
+  `defiler_la_carte()`, `ajouter_une_zone()`, `choisir_zone()`, `peindre_zone()`, `effacer_zone()`,
+  `retirer_la_zone()`, `modifier_la_zone()`, `ajouter_une_liaison()`, `choisir_liaison()`,
+  `deselectionner_liaison()`, `placer_la_liaison()`, `retirer_la_liaison()`, `modifier_la_liaison()` ; le
+  canevas convertit le clic en case hexagonale (`position_vers_coord`), émet `molette` et `deplacement`, et
+  dessine les lieux (`lieu_choisi`), les zones peintes (`GrilleDeCarte.couleur_de_zone`, `Z<n>`) et les portes.
 - `Scenes/Editor/editeur_de_terrain_combat.gd`, `canevas_de_terrain_combat.gd` — `EditeurDeTerrainCombat` et
   `CanevasDeTerrainCombat` : `charger()`, `choisir_type()`, `choisir_outil()`, `choisir_cout()`,
   `peindre()`, `effacer_case()`, `peindre_type()`, `poser_un_mur()`, `poser_un_cout()`,
-  `redimensionner()`, `modifier_le_champ()`, `enregistrer()`, `zoom()`, `regler_le_zoom()` ; le canevas
-  convertit le clic en case carrée (`position_vers_case`), émet `molette`, et dessine types, murs et coûts.
+  `redimensionner()`, `modifier_le_champ()`, `enregistrer()`, `zoom()`, `regler_le_zoom()`,
+  `defiler_la_carte()` ; le canevas convertit le clic en case carrée (`position_vers_case`), émet `molette` et
+  `deplacement`, et dessine types, murs et coûts.
 - `liaison_region.gd`, `point_interet.gd` — ce qui relie deux régions ; un lieu remarquable de la carte.
 - `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
   `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.

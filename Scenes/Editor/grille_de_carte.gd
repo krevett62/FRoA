@@ -16,6 +16,9 @@ signal case_cliquee(coord: Vector2i, bouton: int)
 signal case_survolee(coord: Vector2i)
 ## Molette de la souris : +1 vers le haut (grossir), -1 vers le bas (rétrécir).
 signal molette(tournee: int)
+## Glisser pour déplacer la grille : vecteur à AJOUTER au défilement de l'éditeur (`scroll_horizontal += delta.x`,
+## `scroll_vertical += delta.y`). Un glisser vers la gauche rend donc un delta positif et découvre la droite.
+signal deplacement(delta: Vector2)
 
 const COULEUR_FOND := Color(0.055, 0.06, 0.075)
 const COULEUR_SOL := Color(0.16, 0.175, 0.21)
@@ -56,6 +59,9 @@ var coord_selectionnee: Vector2i = Vector2i(-1, -1)
 
 var _appui: bool = false
 var _bouton_appui: int = MOUSE_BUTTON_LEFT
+## Le bouton qui déplace la grille (bouton du milieu, ou clic gauche avec Espace tenu), ou `MOUSE_BUTTON_NONE`
+## quand on ne déplace pas : pendant ce glissement, la souris ne peint ni n'efface.
+var _bouton_deplacement: int = MOUSE_BUTTON_NONE
 
 
 ## ==============================================================================
@@ -235,6 +241,19 @@ func _gui_input(evenement: InputEvent) -> void:
 		return
 	if evenement is InputEventMouseMotion:
 		var mouvement := evenement as InputEventMouseMotion
+		if _bouton_deplacement != MOUSE_BUTTON_NONE:
+			# GLISSER LA GRILLE : le canevas vit dans un conteneur à défilement que l'éditeur fait défiler du delta
+			# opposé au mouvement de la souris, pour que le dessin suive le curseur. Le survol se relit décalé
+			# d'autant, puisque la grille vient de glisser sous la souris.
+			var delta := -mouvement.relative
+			var coord_deplacee := position_vers_coord(mouvement.position + delta)
+			if coord_deplacee != coord_survolee:
+				coord_survolee = coord_deplacee
+				case_survolee.emit(coord_deplacee)
+				queue_redraw()
+			if not delta.is_zero_approx():
+				deplacement.emit(delta)
+			return
 		var coord := position_vers_coord(mouvement.position)
 		if coord != coord_survolee:
 			coord_survolee = coord
@@ -253,6 +272,18 @@ func _gui_input(evenement: InputEvent) -> void:
 			molette.emit(-1)
 			accept_event()
 			return
+		if bouton.pressed and bouton.button_index == MOUSE_BUTTON_MIDDLE:
+			_debuter_le_deplacement(MOUSE_BUTTON_MIDDLE)
+			accept_event()
+			return
+		if not bouton.pressed and bouton.button_index == _bouton_deplacement:
+			_arreter_le_deplacement()
+			accept_event()
+			return
+		if bouton.pressed and bouton.button_index == MOUSE_BUTTON_LEFT and Input.is_key_pressed(KEY_SPACE):
+			_debuter_le_deplacement(MOUSE_BUTTON_LEFT)
+			accept_event()
+			return
 		if bouton.button_index != MOUSE_BUTTON_LEFT and bouton.button_index != MOUSE_BUTTON_RIGHT:
 			return
 		if bouton.pressed:
@@ -265,9 +296,23 @@ func _gui_input(evenement: InputEvent) -> void:
 		accept_event()
 
 
+func _debuter_le_deplacement(bouton: int) -> void:
+	_appui = false
+	_bouton_deplacement = bouton
+	mouse_default_cursor_shape = Control.CURSOR_DRAG
+
+
+func _arreter_le_deplacement() -> void:
+	if _bouton_deplacement == MOUSE_BUTTON_NONE:
+		return
+	_bouton_deplacement = MOUSE_BUTTON_NONE
+	mouse_default_cursor_shape = Control.CURSOR_ARROW
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
 		_appui = false
+		_arreter_le_deplacement()
 		if coord_survolee != Vector2i(-1, -1):
 			coord_survolee = Vector2i(-1, -1)
 			case_survolee.emit(coord_survolee)

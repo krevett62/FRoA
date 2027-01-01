@@ -803,3 +803,55 @@ func test_le_zoom_du_plateau_se_regle_a_la_molette_et_aux_boutons() -> void:
 
 	ecran.free()
 	_fin("Le zoom du plateau se règle à la molette et aux boutons")
+
+
+func test_deplacer_le_plateau_au_bouton_du_milieu() -> void:
+	_debut("Déplacer le plateau agrandi au bouton du milieu")
+	_ecrire_les_types_d_essai()
+	var grand := _terrain_d_essai()
+	grand.largeur = 40
+	grand.hauteur = 40
+	_ecrire_le_terrain_d_essai(grand)
+	var ecran := _monter_l_ecran()
+	var canevas := ecran.canevas()
+	var defilement := ecran.find_child("DefilementCarte", true, false) as ScrollContainer
+	_verifier(defilement != null, "Le canevas vit dans un conteneur à défilement")
+	if defilement == null or canevas == null:
+		ecran.free()
+		_fin("Déplacer le plateau agrandi au bouton du milieu")
+		return
+	ecran.regler_le_zoom(EditeurDeTerrainCombat.ZOOM_MAX)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(
+		canevas.size.x > defilement.size.x or canevas.size.y > defilement.size.y,
+		"Au zoom maximal, le plateau déborde de la fenêtre"
+	)
+	var avant_h := defilement.scroll_horizontal
+	var avant_v := defilement.scroll_vertical
+	var appui := InputEventMouseButton.new()
+	appui.button_index = MOUSE_BUTTON_MIDDLE
+	appui.pressed = true
+	appui.position = Vector2(120, 120)
+	canevas._gui_input(appui)
+	var glisser := InputEventMouseMotion.new()
+	glisser.position = Vector2(50, 70)
+	glisser.relative = Vector2(-70, -50)
+	canevas._gui_input(glisser)
+	_egal(defilement.scroll_horizontal, avant_h + 70, "Glisser vers la gauche fait défiler vers la droite")
+	_egal(defilement.scroll_vertical, avant_v + 50, "Glisser vers le haut fait défiler vers le bas")
+	var relache := InputEventMouseButton.new()
+	relache.button_index = MOUSE_BUTTON_MIDDLE
+	relache.pressed = false
+	relache.position = Vector2(50, 70)
+	canevas._gui_input(relache)
+	var apres_h := defilement.scroll_horizontal
+	var apres_v := defilement.scroll_vertical
+	var apres := InputEventMouseMotion.new()
+	apres.position = Vector2(10, 20)
+	apres.relative = Vector2(-40, -50)
+	canevas._gui_input(apres)
+	_egal(defilement.scroll_horizontal, apres_h, "Bouton relâché, le plateau ne glisse plus (horizontal)")
+	_egal(defilement.scroll_vertical, apres_v, "Bouton relâché, le plateau ne glisse plus (vertical)")
+	ecran.free()
+	_fin("Déplacer le plateau agrandi au bouton du milieu")

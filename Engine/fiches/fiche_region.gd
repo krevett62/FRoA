@@ -13,7 +13,8 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 ##     rend modulaire :
 ##       – ses lieux (`sites`, des `FicheSite`), chacun avec sa CASE sur la grille (`FicheSite.case_carte`) ;
 ##       – ses portes (`liaisons`, des `LiaisonRegion`), chacune avec sa CASE sur la grille
-##         (`LiaisonRegion.case_depart`) et son arrivée dans une AUTRE région (`region_cible` + `site_arrivee`).
+##         (`LiaisonRegion.case_depart`) et son arrivée dans une AUTRE région (`region_cible` + `site_arrivee`
+##         ou `porte_arrivee`).
 ##
 ## LE VOYAGE EST HEXAGONAL : une case = un hexagone (`GrilleHexagonale`, pointy-top odd-r, la même convention
 ## que le `TileSet` hexagone du projet). Chaque case peinte d'un TERRAIN (`FicheTypeDeTerrain`, celui du plateau

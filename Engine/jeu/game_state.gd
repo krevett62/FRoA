@@ -2002,8 +2002,8 @@ func distribuer_objet_trouve(objet: FicheItem, membres: Array[FicheEntite]) -> S
 ## `Voyage.appliquer_evenement` : c'est l'ÉCRAN qui journalise et qui propose le combat (voir
 ## worldmap._on_liaison_pressee). Un dictionnaire VIDE veut dire « on n'est pas passé ».
 ##
-## L'ARRIVÉE EST UN LIEU (`site_arrivee`) ET NON UN POINT LIBRE : tout le jeu sait situer une équipe À UN SITE
-## (le voyage, le hub, « reprendre une exploration », le donjon) et rien d'autre.
+## L'ARRIVÉE EST UNE PORTE (`porte_arrivee`, désignée explicitement ou trouvée comme porte de retour) OU UN
+## LIEU (`site_arrivee`) — jamais un point libre : tout le jeu sait situer une équipe sur une porte ou à un site.
 func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	if liaison == null:
 		return {}
@@ -2015,10 +2015,14 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		# est un échec. On le DIT, sans casser.
 		push_warning("Liaison « %s » : la région « %s » n'existe pas." % [liaison.nom, liaison.region_cible])
 		return {}
+	# LA PORTE D'ARRIVÉE EXPLICITE (LiaisonRegion.porte_arrivee) : si la porte déclare une porte de la région
+	# visée, on se posera sur elle. Sinon on retombe sur la porte de retour automatique, puis sur le lieu
+	# d'arrivée — un lieu reste nécessaire seulement quand aucune porte n'est visée.
+	var porte_arrivee := DefinitionsRegions.get_liaison(arrivee, liaison.porte_arrivee)
 	var site := arrivee.get_site(liaison.site_arrivee)
 	if site == null:
 		site = arrivee.get_site_de_depart()
-	if site == null:
+	if site == null and porte_arrivee == null:
 		push_warning("Liaison « %s » : aucun lieu d'arrivée dans la région « %s »." % [liaison.nom, arrivee.id])
 		return {}
 
@@ -2068,9 +2072,12 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		# lieu de la région. L'équipe n'est donc à AUCUN lieu (`site_actuel` reste vide : aucun service ne
 		# s'ouvre, et « Entrer » n'a rien à proposer) — elle se tient sur la route.
 		#
-		# S'il n'y a pas de porte de retour, on arrive au LIEU DÉCLARÉ (`site_arrivee`) : c'est le bon
-		# comportement pour une région dont le retour n'est pas encore écrit.
-		var porte_du_retour := _porte_de_retour_de(arrivee, region_quittee)
+		# La porte d'arrivée EXPLICITE (`porte_arrivee`) l'emporte ; sinon on cherche la porte de retour
+		# automatique. S'il n'y en a pas, on arrive au LIEU DÉCLARÉ (`site_arrivee`) : c'est le bon comportement
+		# pour une région dont le retour n'est pas encore écrit.
+		var porte_du_retour: LiaisonRegion = porte_arrivee
+		if porte_du_retour == null:
+			porte_du_retour = _porte_de_retour_de(arrivee, region_quittee)
 		# UNE PORTE SANS IDENTIFIANT NE PEUT PAS RETENIR UNE ÉQUIPE (voir LiaisonRegion.id) : on se pose alors au
 		# lieu d'arrivée déclaré, comme avant — il vaut mieux arriver à un lieu que nulle part.
 		if porte_du_retour != null and porte_du_retour.id.is_empty():

@@ -33,12 +33,14 @@ extends Control
 ##
 ## ⭐ LES PORTES VERS D'AUTRES RÉGIONS S'ÉDITENT SUR PLACE : la section « Portes vers d'autres régions » liste les
 ## `liaisons` de la fiche. « ＋ Ajouter une porte » en crée une ; on règle son identifiant, son nom, sa région
-## d'arrivée (`region_cible`, choisie parmi les régions du dossier) et son lieu d'arrivée (`site_arrivee`, choisi
-## parmi les lieux de cette région-là), ses heures de traversée, puis on l'arme pour poser sa case de départ
-## (`LiaisonRegion.case_depart`) d'un clic gauche sur la carte — clic droit ou Échap : annuler.
+## d'arrivée (`region_cible`, choisie parmi les régions du dossier), son lieu d'arrivée (`site_arrivee`) ou sa
+## porte d'arrivée (`porte_arrivee`, une autre porte de la région visée — l'un efface l'autre), ses heures de
+## traversée, puis on l'arme pour poser sa case de départ (`LiaisonRegion.case_depart`) d'un clic gauche sur la
+## carte — clic droit ou Échap : annuler.
 ##
 ## ⭐ LE ZOOM DE LA CARTE (comme le `map_creator`) se règle à la molette au-dessus du canevas ou par les boutons
 ## « Zoom − » / « Zoom + » : `ZOOM_MIN`..`ZOOM_MAX` pixels par hexagone, la carte défile alors dans son conteneur.
+## Le bouton du milieu maintenu (ou Espace + clic gauche) la déplace dans sa fenêtre (`defiler_la_carte`).
 ##
 ## ⚠️ RÉDUIRE LA GRILLE (`redimensionner`) GARDE CE QUI RENTRE ET ABANDONNE CE QUI DÉPASSE, comme le
 ## « Redimensionner » de l'éditeur de cartes : les cases de `biomes_cases` et `zones_cases` hors de la nouvelle
@@ -108,6 +110,7 @@ var _en_rafraichissement: bool = false
 var _choix_region: OptionButton = null
 var _etat: Label = null
 var _btn_enregistrer: Button = null
+var _defilement_carte: ScrollContainer = null
 var _canevas: CanevasDeRegion = null
 var _palette: VBoxContainer = null
 var _boutons_palette: Array[Button] = []
@@ -215,6 +218,15 @@ func zoom() -> int:
 func regler_le_zoom(taille: int) -> void:
 	_taille_case = clampi(taille, ZOOM_MIN, ZOOM_MAX)
 	_rafraichir_le_dessin()
+
+
+## DÉPLACE LA CARTE DANS SA FENÊTRE : ajoute `delta` au défilement du conteneur (bouton du milieu maintenu, ou
+## Espace + clic gauche sur le canevas). Un delta positif va vers la droite ou le bas.
+func defiler_la_carte(delta: Vector2) -> void:
+	if _defilement_carte == null:
+		return
+	_defilement_carte.scroll_horizontal += int(round(delta.x))
+	_defilement_carte.scroll_vertical += int(round(delta.y))
 
 
 ## Les régions d'un dossier : les `.tres` qui sont bien des `FicheRegion` (le dossier peut contenir autre chose).
@@ -624,9 +636,11 @@ func retirer_la_liaison(index: int) -> bool:
 	return true
 
 
-## ÉCRIRE UN CHAMP D'UNE PORTE : `id`, `nom`, `region_cible`, `site_arrivee`, `heures` ou `case_depart`. Changer
-## la région d'arrivée remet le lieu d'arrivée à vide s'il n'appartient pas à la nouvelle région (sinon il reste,
-## pour ne pas perdre un choix valable quand on revient sur la même région). Rend vrai si quelque chose a changé.
+## ÉCRIRE UN CHAMP D'UNE PORTE : `id`, `nom`, `region_cible`, `site_arrivee`, `porte_arrivee`, `heures` ou
+## `case_depart`. Choisir un lieu (`site_arrivee` non vide) efface la porte d'arrivée, et choisir une porte
+## (`porte_arrivee` non vide) efface le lieu d'arrivée : une arrivée est l'un OU l'autre. Changer la région
+## d'arrivée remet à vide ce qui n'appartient pas à la nouvelle région (sinon cela reste, pour ne pas perdre un
+## choix valable quand on revient sur la même région). Rend vrai si quelque chose a changé.
 func modifier_la_liaison(index: int, propriete: String, valeur: Variant) -> bool:
 	if _region == null or index < 0 or index >= _region.liaisons.size():
 		return false
@@ -635,7 +649,7 @@ func modifier_la_liaison(index: int, propriete: String, valeur: Variant) -> bool
 		return false
 	var ecrite: Variant = valeur
 	match propriete:
-		"id", "nom", "region_cible", "site_arrivee":
+		"id", "nom", "region_cible", "site_arrivee", "porte_arrivee":
 			ecrite = str(valeur)
 		"heures":
 			ecrite = clampf(float(valeur), 0.0, 240.0)
@@ -645,16 +659,29 @@ func modifier_la_liaison(index: int, propriete: String, valeur: Variant) -> bool
 			ecrite = valeur
 		_:
 			return false
-	if porte.get(propriete) == ecrite:
+	var change := false
+	if propriete == "site_arrivee" and not str(ecrite).strip_edges().is_empty() \
+			and not porte.porte_arrivee.is_empty():
+		porte.porte_arrivee = ""
+		change = true
+	if propriete == "porte_arrivee" and not str(ecrite).strip_edges().is_empty() \
+			and not porte.site_arrivee.is_empty():
+		porte.site_arrivee = ""
+		change = true
+	if porte.get(propriete) != ecrite:
+		porte.set(propriete, ecrite)
+		change = true
+	if not change:
 		return false
-	porte.set(propriete, ecrite)
 	if propriete == "region_cible":
-		var cible := _region_du_dossier(porte.region_cible)
+		var cible := _region_visee_du_dossier(porte.region_cible)
 		if cible == null or cible.get_site(porte.site_arrivee) == null:
 			porte.site_arrivee = ""
+		if cible == null or DefinitionsRegions.get_liaison(cible, porte.porte_arrivee) == null:
+			porte.porte_arrivee = ""
 	_marquer_modifie()
 	if propriete == "region_cible":
-		# Le menu du lieu d'arrivée dépend de la région visée : toute la ligne se relit.
+		# Les menus d'arrivée dépendent de la région visée : toute la ligne se relit.
 		_rafraichir_les_liaisons()
 	elif propriete == "id" or propriete == "nom":
 		_rafraichir_le_texte_d_un_bouton_de_liaison(index)
@@ -740,17 +767,23 @@ func avertissements() -> Array[String]:
 		if liaison.id.strip_edges().is_empty():
 			liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_SANS_ID_TEXT")
 				% _nom_de_la_porte(liaison))
-		var region_visee := _region_du_dossier(liaison.region_cible)
+		var region_visee := _region_visee_du_dossier(liaison.region_cible)
 		if region_visee == null:
 			liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_CIBLE_TEXT") % [
 				_nom_de_la_porte(liaison),
 				liaison.region_cible if not liaison.region_cible.strip_edges().is_empty() else "?",
 			])
-		elif not liaison.site_arrivee.strip_edges().is_empty() \
-				and region_visee.get_site(liaison.site_arrivee) == null:
-			liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_TEXT") % [
-				_nom_de_la_porte(liaison), liaison.site_arrivee
-			])
+		else:
+			if not liaison.site_arrivee.strip_edges().is_empty() \
+					and region_visee.get_site(liaison.site_arrivee) == null:
+				liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_TEXT") % [
+					_nom_de_la_porte(liaison), liaison.site_arrivee
+				])
+			if not liaison.porte_arrivee.strip_edges().is_empty() \
+					and DefinitionsRegions.get_liaison(region_visee, liaison.porte_arrivee) == null:
+				liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_PORTE_TEXT") % [
+					_nom_de_la_porte(liaison), liaison.porte_arrivee
+				])
 	if _region.est_bornee():
 		for site in _region.sites:
 			if site == null or _region.est_dans_la_grille(site.case_carte):
@@ -1014,11 +1047,11 @@ func _construire_l_interface() -> void:
 
 	# LE CANEVAS DANS UN CONTENEUR À DÉFILEMENT (comme la grille du `map_creator`), pour que le zoom agrandisse
 	# la carte au lieu de l'écraser : au-delà de la place disponible, on fait défiler.
-	var defilement_carte := ScrollContainer.new()
-	defilement_carte.name = "DefilementCarte"
-	defilement_carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defilement_carte.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	corps.add_child(defilement_carte)
+	_defilement_carte = ScrollContainer.new()
+	_defilement_carte.name = "DefilementCarte"
+	_defilement_carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_defilement_carte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corps.add_child(_defilement_carte)
 	_canevas = CanevasDeRegion.new()
 	_canevas.name = "Canevas"
 	_canevas.case_cliquee.connect(_sur_clic_de_case)
@@ -1026,7 +1059,8 @@ func _construire_l_interface() -> void:
 	_canevas.molette.connect(func(tournee: int) -> void:
 		regler_le_zoom(_taille_case + tournee * 6)
 	)
-	defilement_carte.add_child(_canevas)
+	_canevas.deplacement.connect(defiler_la_carte)
+	_defilement_carte.add_child(_canevas)
 
 	var panneau := PanelContainer.new()
 	panneau.name = "Panneau"
@@ -1732,7 +1766,7 @@ func _ligne_de_liaison(index: int) -> VBoxContainer:
 	menu_site.tooltip_text = Traduction.texte("EDITEUR_REGION_LIAISON_SITE_TIP_TEXT")
 	menu_site.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_ARRIVEE_DEFAUT_TEXT"))
 	menu_site.set_item_metadata(0, "")
-	var region_cible := _region_du_dossier(porte.region_cible)
+	var region_cible := _region_visee_du_dossier(porte.region_cible)
 	if region_cible != null:
 		for site in region_cible.get_sites():
 			if site == null:
@@ -1751,6 +1785,35 @@ func _ligne_de_liaison(index: int) -> VBoxContainer:
 			modifier_la_liaison(index, "site_arrivee", str(menu_site.get_item_metadata(rang)))
 	)
 	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_SITE_TEXT"), menu_site))
+
+	# LA PORTE D'ARRIVÉE : une autre porte de la région visée, où l'équipe se pose en arrivant. Vide = la porte
+	# de retour automatique, ou le lieu d'arrivée.
+	var menu_porte := OptionButton.new()
+	menu_porte.name = "MenuLiaisonPorte_%d" % index
+	menu_porte.focus_mode = Control.FOCUS_NONE
+	menu_porte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_porte.tooltip_text = Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_TIP_TEXT")
+	menu_porte.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_AUCUNE_TEXT"))
+	menu_porte.set_item_metadata(0, "")
+	if region_cible != null:
+		for autre in region_cible.liaisons:
+			if autre == null or autre == porte or str(autre.id).strip_edges().is_empty():
+				continue
+			menu_porte.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_OPTION_TEXT")
+				% _nom_de_la_porte(autre))
+			menu_porte.set_item_metadata(menu_porte.item_count - 1, str(autre.id))
+	var rang_porte := _index_de_metadata(menu_porte, str(porte.porte_arrivee))
+	if rang_porte < 0:
+		menu_porte.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_INCONNUE_TEXT")
+			% str(porte.porte_arrivee))
+		menu_porte.set_item_metadata(menu_porte.item_count - 1, str(porte.porte_arrivee))
+		rang_porte = menu_porte.item_count - 1
+	menu_porte.select(rang_porte)
+	menu_porte.item_selected.connect(func(rang: int) -> void:
+		if not _en_rafraichissement:
+			modifier_la_liaison(index, "porte_arrivee", str(menu_porte.get_item_metadata(rang)))
+	)
+	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_TEXT"), menu_porte))
 
 	var spin_heures := SpinBox.new()
 	spin_heures.name = "SpinLiaisonHeures_%d" % index
@@ -1816,6 +1879,15 @@ func _recharger_les_regions_du_dossier() -> void:
 		var region_lue := load(chemin) as FicheRegion
 		if region_lue != null:
 			_regions_du_dossier.append(region_lue)
+
+
+## La région visée par une porte : la région ouverte elle-même si la cible est son identifiant, sinon celle du
+## dossier de l'éditeur. (La région ouverte n'est pas forcément relue depuis le disque, ou peut avoir été modifiée.)
+func _region_visee_du_dossier(identifiant: String) -> FicheRegion:
+	var id_vise := identifiant.strip_edges()
+	if not id_vise.is_empty() and _region != null and id_vise == str(_region.id).strip_edges():
+		return _region
+	return _region_du_dossier(id_vise)
 
 
 ## La région du dossier de l'éditeur qui porte cet identifiant, ou null.

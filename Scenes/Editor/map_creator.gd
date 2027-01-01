@@ -90,6 +90,7 @@ var _choix_etage: OptionButton = null
 var _etat: Label = null
 var _avertissements_label: Label = null
 var _grille: GrilleDeCarte = null
+var _defilement_grille: ScrollContainer = null
 var _curseur: Label = null
 var _groupe_brosses: ButtonGroup = ButtonGroup.new()
 var _brosses_de_base: Dictionary = {}
@@ -1393,6 +1394,15 @@ func regler_le_zoom(taille: int) -> void:
 	_rafraichir_la_grille()
 
 
+## DÉPLACE LA GRILLE DANS SA FENÊTRE : ajoute `delta` au défilement du conteneur (bouton du milieu maintenu, ou
+## Espace + clic gauche sur la grille). Un delta positif va vers la droite ou le bas.
+func defiler_la_carte(delta: Vector2) -> void:
+	if _defilement_grille == null:
+		return
+	_defilement_grille.scroll_horizontal += int(round(delta.x))
+	_defilement_grille.scroll_vertical += int(round(delta.y))
+
+
 # ==============================================================================
 # L'INTERFACE — bâtie en code, comme l'Éditeur de données : la scène n'est qu'une racine
 # ==============================================================================
@@ -1558,16 +1568,17 @@ func _construire_l_interface() -> void:
 	centre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	centre.add_theme_constant_override("separation", 4)
 	corps.add_child(centre)
-	var defilement_grille := ScrollContainer.new()
-	defilement_grille.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defilement_grille.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	centre.add_child(defilement_grille)
+	_defilement_grille = ScrollContainer.new()
+	_defilement_grille.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_defilement_grille.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	centre.add_child(_defilement_grille)
 	_grille = GrilleDeCarte.new()
 	_grille.name = "GrilleDeCarte"
 	_grille.case_cliquee.connect(_sur_clic_de_case)
 	_grille.case_survolee.connect(_sur_survol_de_case)
 	_grille.molette.connect(func(tournee: int) -> void: regler_le_zoom(_taille_case + tournee * 6))
-	defilement_grille.add_child(_grille)
+	_grille.deplacement.connect(defiler_la_carte)
+	_defilement_grille.add_child(_grille)
 	_curseur = _etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_SURVOLEZ_GRILLE"))
 	centre.add_child(_curseur)
 

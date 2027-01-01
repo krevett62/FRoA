@@ -39,6 +39,14 @@ extends Resource
 ## FicheRegion.get_site_de_depart).
 @export var site_arrivee: String = ""
 
+## La PORTE d'arrivée dans la région visée, par son identifiant (`LiaisonRegion.id`) : l'équipe se pose
+## directement sur cette porte de l'autre région, et c'est elle qui est prioritaire sur la porte de retour
+## automatique et sur `site_arrivee`.
+##
+## Vide = la porte de retour vers la région quittée (voir GameState._porte_de_retour_de), sinon `site_arrivee`
+## (ou le lieu de départ de la région d'arrivée).
+@export var porte_arrivee: String = ""
+
 @export_group("Le temps de la traversée")
 ## Combien d'heures demande la traversée. C'est une durée écrite et non une distance : les deux cartes sont
 ## différentes, il n'y a aucune route à mesurer entre elles.

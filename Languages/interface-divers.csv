@@ -517,7 +517,7 @@ EDITEUR_CARTE_INTERFACE_TEXT_CASE_SELECTIONNEE,CASE SÉLECTIONNÉE
 EDITEUR_CARTE_INTERFACE_TEXT_CHANGER_NOMBRE,"Changer le nombre de cases : ce qui rentre est gardé, ce qui dépasse est abandonné."
 EDITEUR_CARTE_INTERFACE_TEXT_CHAQUE_LIGNE,"Chaque ligne a son « Modifier… » : identité, apparence, serrure, piège, usage, butin, butin caché et gardien du placeable s'éditent là, et la fiche s'enregistre avec le niveau."
 EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR,Choisir…
-EDITEUR_CARTE_INTERFACE_TEXT_CLIC_GAUCHE,Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · Outil « Sélectionner une case » : ne peint pas · Molette : zoom · Ctrl+S : enregistrer
+EDITEUR_CARTE_INTERFACE_TEXT_CLIC_GAUCHE,Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · Outil « Sélectionner une case » : ne peint pas · Molette : zoom · Bouton du milieu (ou Espace + clic gauche) : déplacer la grille · Ctrl+S : enregistrer
 EDITEUR_CARTE_INTERFACE_TEXT_CLIQUEZ_CASE,Cliquez une case pour la voir.
 EDITEUR_CARTE_INTERFACE_TEXT_CREER,＋ Créer…
 EDITEUR_CARTE_INTERFACE_TEXT_CREER_NIVEAU,"Créer un niveau vide, et au choix le rattacher à un donjon (ses étages)."
@@ -1208,7 +1208,7 @@ EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE,Le jet de détection de la 
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE,Seuil du check passif du butin caché (défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE,Indice passif du butin caché
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE,Texte de découverte du butin caché
-EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain, la zone ou placer le lieu/la porte armés. Clic droit (ou glisser) : effacer une case ou une zone. Molette sur la carte : zoom (ou boutons Zoom − / Zoom +). La carte affichée est l'image de la région (fond_carte) ; les variables principales de la fiche se règlent à droite."
+EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain, la zone ou placer le lieu/la porte armés. Clic droit (ou glisser) : effacer une case ou une zone. Molette sur la carte : zoom (ou boutons Zoom − / Zoom +). Bouton du milieu maintenu (ou Espace + clic gauche) : déplacer la carte. La carte affichée est l'image de la région (fond_carte) ; les variables principales de la fiche se règlent à droite."
 EDITEUR_REGION_AJOUTER_TERRAIN_TEXT,Ajouter un terrain…
 EDITEUR_REGION_AUCUNE_PALETTE_TEXT,"Cette région ne déclare aucun terrain dans biomes : ajoute-lui un terrain ci-dessous."
 EDITEUR_REGION_AUCUNE_REGION_TEXT,Aucune région trouvée dans le dossier.
@@ -1271,7 +1271,7 @@ EDITEUR_REGION_LIEU_CHOISIR_TEXT,"Choisis un lieu ci-dessus, puis clique sur la 
 EDITEUR_REGION_LIEU_PLACER_TEXT,"Clic gauche : placer « %s » (%d, %d) sur la carte — clic droit ou Échap : annuler."
 EDITEUR_REGION_LIEU_BOUTON_TIP_TEXT,Cliquez pour placer ce lieu sur la carte.
 EDITEUR_TERRAIN_COMBAT_TITRE_TEXT,Éditeur de terrain de combat
-EDITEUR_TERRAIN_COMBAT_AIDE_TEXT,"Clic gauche : poser l'outil choisi (un type de terrain, un mur ou un coût). Clic droit : l'effacer. Molette sur le plateau : zoom (ou boutons Zoom − / Zoom +). Le plan de travail montre la scène peinte du terrain (scene_peinte), sinon son image fond ; la grille est carrée en mode stratégique, hexagonale en mode tactique."
+EDITEUR_TERRAIN_COMBAT_AIDE_TEXT,"Clic gauche : poser l'outil choisi (un type de terrain, un mur ou un coût). Clic droit : l'effacer. Molette sur le plateau : zoom (ou boutons Zoom − / Zoom +). Bouton du milieu maintenu (ou Espace + clic gauche) : déplacer le plateau. Le plan de travail montre la scène peinte du terrain (scene_peinte), sinon son image fond ; la grille est carrée en mode stratégique, hexagonale en mode tactique."
 EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TEXT,Enregistrer
 EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TIP_TEXT,"Écrit la fiche du terrain dans son .tres (Ctrl+S)."
 EDITEUR_TERRAIN_COMBAT_ETAT_MODIFIE_TEXT,modifié (non enregistré)
@@ -1347,6 +1347,11 @@ EDITEUR_REGION_LIAISON_SITE_TEXT,Lieu d'arrivée
 EDITEUR_REGION_LIAISON_SITE_TIP_TEXT,"Le lieu d'arrivée dans la région visée. Vide : son lieu de départ."
 EDITEUR_REGION_LIAISON_ARRIVEE_DEFAUT_TEXT,— lieu de départ de la région —
 EDITEUR_REGION_LIAISON_SITE_INCONNU_TEXT,%s (lieu inconnu)
+EDITEUR_REGION_LIAISON_PORTE_TEXT,Porte d'arrivée
+EDITEUR_REGION_LIAISON_PORTE_TIP_TEXT,"La porte de la région visée où l'équipe arrive. Prioritaire sur le lieu d'arrivée. Vide : la porte de retour automatique ou le lieu d'arrivée."
+EDITEUR_REGION_LIAISON_PORTE_AUCUNE_TEXT,— aucune (porte de retour ou lieu) —
+EDITEUR_REGION_LIAISON_PORTE_OPTION_TEXT,Porte — %s
+EDITEUR_REGION_LIAISON_PORTE_INCONNUE_TEXT,%s (porte inconnue)
 EDITEUR_REGION_LIAISON_HEURES_TEXT,Heures
 EDITEUR_REGION_LIAISON_HEURES_TIP_TEXT,"Durée de la traversée, en heures : elle avance l'horloge et fatigue la troupe."
 EDITEUR_REGION_LIAISON_PLACER_TEXT,"Clic gauche : poser la porte « %s » sur (%d, %d) — clic droit ou Échap : annuler."
@@ -1354,6 +1359,7 @@ EDITEUR_REGION_LIAISON_CHOISIR_TEXT,"Arme une porte ci-dessus pour poser sa case
 EDITEUR_REGION_AVERTISSEMENT_PORTE_SANS_ID_TEXT,La porte « %s » n'a pas d'identifiant.
 EDITEUR_REGION_AVERTISSEMENT_PORTE_CIBLE_TEXT,"Porte vers une région inconnue : %s → %s"
 EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_TEXT,"Porte vers un lieu d'arrivée inconnu : %s → %s"
+EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_PORTE_TEXT,"Porte vers une porte d'arrivée inconnue : %s → %s"
 EDITEUR_TERRAIN_COMBAT_ZOOM_MOINS_TEXT,Zoom −
 EDITEUR_TERRAIN_COMBAT_ZOOM_PLUS_TEXT,Zoom +
 EDITEUR_TERRAIN_COMBAT_ZOOM_TIP_TEXT,"Règle le zoom du plateau : la molette au-dessus du canevas fait la même chose."

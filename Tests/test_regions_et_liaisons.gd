@@ -364,6 +364,43 @@ func test_la_region_part_avec_la_sauvegarde() -> void:
 
 
 ## ==============================================================================
+## 4 bis. UNE PORTE PEUT ARRIVER SUR UNE PORTE DÉSIGNÉE DE LA RÉGION VISÉE
+## ==============================================================================
+
+func test_une_porte_peut_arriver_sur_une_porte_designee() -> void:
+	_debut("Une porte peut arriver sur une porte désignée de la région visée")
+	var zones := _fabriquer_les_zones()
+	var region_a := zones[0]
+	var region_b := zones[1]
+	# Deux portes dans B : la première est la porte de retour automatique (celle que l'ancien code choisissait) ;
+	# la seconde est celle que la porte de A désigne explicitement.
+	var retour := LiaisonRegion.new()
+	retour.id = "retour_auto"
+	retour.nom = "Retour automatique"
+	retour.region_cible = ID_A
+	retour.site_arrivee = SITE_A
+	var visee := LiaisonRegion.new()
+	visee.id = "porte_visee"
+	visee.nom = "Porte visée"
+	visee.region_cible = ID_A
+	visee.site_arrivee = SITE_A
+	var portes_b: Array[LiaisonRegion] = [retour, visee]
+	region_b.liaisons = portes_b
+	_egal(ResourceSaver.save(region_b, DOSSIER_REGIONS + "/region_b.tres"), OK,
+		"La région B d'essai s'écrit avec ses deux portes")
+	var porte_a := region_a.liaisons[0]
+	porte_a.porte_arrivee = "porte_visee"
+	var equipe := _equipe_sur(region_a, region_a.get_site(SITE_A))
+	var jeu := _etat_jeu()
+	var compte_rendu: Dictionary = jeu.changer_de_region(porte_a)
+	_verifier(not compte_rendu.is_empty(), "On franchit la porte vers la région B")
+	_egal(jeu.region.id if jeu.region != null else "", ID_B, "…et l'on est bien dans la région B")
+	_egal(equipe.porte_id, "porte_visee", "L'équipe se pose sur la PORTE D'ARRIVÉE désignée")
+	_verifier(jeu.site_actuel == null, "…et non à un lieu")
+	_fin("Une porte peut arriver sur une porte désignée de la région visée")
+
+
+## ==============================================================================
 ## 5. LA TRAVERSÉE D'UNE PORTE : SON TEMPS, ET CE QUI Y ARRIVE
 ## ==============================================================================
 

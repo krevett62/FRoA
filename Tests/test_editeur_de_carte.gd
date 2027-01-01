@@ -1291,6 +1291,57 @@ func test_le_menu_f10_ouvre_l_editeur_de_cartes() -> void:
 	_fin(titre)
 
 
+func test_deplacer_la_grille_au_bouton_du_milieu() -> void:
+	var titre := "Déplacer la grille agrandie au bouton du milieu"
+	_debut(titre)
+	_preparer_le_dossier_de_test()
+	var ecran := _monter_l_ecran()
+	_egal(ecran.nouveau("niveau a deplacer", DOSSIER_DES_ESSAIS), OK, "Le niveau d'essai s'ouvre")
+	_verifier(ecran.redimensionner(30, 40), "Le niveau d'essai s'agrandit")
+	ecran.regler_le_zoom(EditeurDeCarte.ZOOM_MAX)
+	var canevas := ecran.grille()
+	var defilement := ecran.get("_defilement_grille") as ScrollContainer
+	_verifier(canevas != null and defilement != null, "La grille vit dans un conteneur à défilement")
+	if canevas == null or defilement == null:
+		ecran.free()
+		_fin(titre)
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(
+		canevas.size.x > defilement.size.x or canevas.size.y > defilement.size.y,
+		"Au zoom maximal, la grille déborde de la fenêtre"
+	)
+	var avant_h := defilement.scroll_horizontal
+	var avant_v := defilement.scroll_vertical
+	var appui := InputEventMouseButton.new()
+	appui.button_index = MOUSE_BUTTON_MIDDLE
+	appui.pressed = true
+	appui.position = Vector2(120, 120)
+	canevas._gui_input(appui)
+	var glisser := InputEventMouseMotion.new()
+	glisser.position = Vector2(55, 70)
+	glisser.relative = Vector2(-65, -50)
+	canevas._gui_input(glisser)
+	_egal(defilement.scroll_horizontal, avant_h + 65, "Glisser vers la gauche fait défiler vers la droite")
+	_egal(defilement.scroll_vertical, avant_v + 50, "Glisser vers le haut fait défiler vers le bas")
+	var relache := InputEventMouseButton.new()
+	relache.button_index = MOUSE_BUTTON_MIDDLE
+	relache.pressed = false
+	relache.position = Vector2(55, 70)
+	canevas._gui_input(relache)
+	var apres_h := defilement.scroll_horizontal
+	var apres_v := defilement.scroll_vertical
+	var apres := InputEventMouseMotion.new()
+	apres.position = Vector2(15, 25)
+	apres.relative = Vector2(-40, -45)
+	canevas._gui_input(apres)
+	_egal(defilement.scroll_horizontal, apres_h, "Bouton relâché, la grille ne glisse plus (horizontal)")
+	_egal(defilement.scroll_vertical, apres_v, "Bouton relâché, la grille ne glisse plus (vertical)")
+	ecran.free()
+	_fin(titre)
+
+
 ## ==============================================================================
 ## LES OUTILS DE L'ESSAI
 ## ==============================================================================
