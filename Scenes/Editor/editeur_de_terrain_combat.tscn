@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d4j48ix3hu1kw"]
 
-[ext_resource type="Script" path="res://Scenes/Editor/editeur_de_terrain_combat.gd" id="1_editeur"]
+[ext_resource type="Script" uid="uid://bk0n6o8jvakxy" path="res://Scenes/Editor/editeur_de_terrain_combat.gd" id="1_editeur"]
 
-[node name="EditeurDeTerrainCombat" type="Control"]
+[node name="EditeurDeTerrainCombat" type="Control" unique_id=243031349]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

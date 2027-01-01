@@ -9,12 +9,20 @@
 script = ExtResource("4_effet")
 cible_stat = 60
 formule = "5"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="EffetCapacite_attaque_fort"]
 script = ExtResource("4_effet")
 cible_stat = 25
 formule = "1"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="EffetConditionnel_fort"]
@@ -26,12 +34,20 @@ effets = Array[ExtResource("4_effet")]([SubResource("EffetCapacite_toucher_fort"
 script = ExtResource("4_effet")
 cible_stat = 60
 formule = "-5"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="EffetCapacite_attaque_faible"]
 script = ExtResource("4_effet")
 cible_stat = 25
 formule = "-1"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="EffetConditionnel_faible"]
@@ -44,6 +60,7 @@ effets = Array[ExtResource("4_effet")]([SubResource("EffetCapacite_toucher_faibl
 script = ExtResource("2_dyph4")
 id = "iron_spear"
 nom = "Lance de fer"
+nom_non_identifie = "Objet inconnu"
 emplacement = 3
 classes_autorisees = Array[int]([66, 76, 83, 84, 86, 87, 88, 67, 63])
 srpg_categorie = "lance"
