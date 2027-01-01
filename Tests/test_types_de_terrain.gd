@@ -754,20 +754,8 @@ func test_la_section_hexcrawl_est_independante_du_tactique() -> void:
 	_verifier(not terrain.est_franchissable_en_hexcrawl(), "Un coût d'heures nul ferme l'hexagone")
 	_egal(terrain.prix(), PlateauTactique.COUT_PAR_DEFAUT, "…sans changer le prix tactique")
 
-	# L'habillage : les tuiles de l'atlas hexagone (colonne, ligne) et la couleur commune aux deux cartes.
-	_verifier(terrain.tuiles.is_empty(), "Par défaut, un terrain n'a pas de tuile d'atlas")
-	_egal(terrain.get_tuile_pour(Vector2i(0, 0)), Vector2i(-1, -1),
-		"Sans tuile, la case ne demande rien à l'atlas")
-	var variantes: Array[Vector2i] = [Vector2i(2, 3), Vector2i(4, 5)]
-	terrain.tuiles = variantes
-	var choisie: Vector2i = terrain.get_tuile_pour(Vector2i(7, 2))
-	_verifier(variantes.has(choisie), "Avec des variantes, la case reçoit l'une des tuiles du terrain")
-	_egal(terrain.get_tuile_pour(Vector2i(7, 2)), choisie,
-		"…toujours la même pour la même case (la carte ne papillote pas)")
-	var vues := {}
-	for colonne in range(8):
-		vues[terrain.get_tuile_pour(Vector2i(colonne, 2))] = true
-	_verifier(vues.size() > 1, "…et les variantes se répartissent d'une case à l'autre")
+	# L'habillage : la couleur commune aux deux cartes. Le terrain ne porte plus de tuiles : le dessin de la carte
+	# de région se peint à la main dans sa scène peinte (voir CarteRegionale et test_regions_peintes).
 	terrain.couleur = Color(0.1, 0.2, 0.3, 1.0)
 	_egal(terrain.couleur, Color(0.1, 0.2, 0.3, 1.0), "La couleur d'habillage est commune aux deux cartes")
 
@@ -798,3 +786,76 @@ func test_les_decors_de_combat_hexcrawl_jour_et_nuit() -> void:
 	_verifier(terrain.get_fonds_combat_hexcrawl(false) == jour, "…et le jour garde les siens")
 
 	_fin("Les décors de combat hexcrawl se déclinent jour et nuit")
+
+
+## ⭐⭐⭐ LA ZONE SUR UNE CARTE HEXAGONALE (8 jan. 2027, demande de l'auteur : « peindre une carte et peindre
+## dessus des zones de typeTerrain qui ne dessinent rien, elles sont juste là pour représenter les
+## caractéristiques du terrain ») : la même `ZoneDeTerrain` qu'au plateau tactique s'adapte au `TileSet`
+## hexagone — son coin se lit sur la grille du `TileMapLayer`, ses cases suivent le décalage des rangées, et une
+## colonne comme une rangée restent des hexagones jointifs.
+## ⚠️ On éprouve la GÉOMÉTRIE (le contrat coin → cases), jamais une donnée du jeu : libre à l'auteur de recoller
+## ses zones où il veut.
+func test_une_zone_de_terrain_suit_une_carte_hexagonale() -> void:
+	_debut("Une zone de terrain suit une carte hexagonale")
+
+	var tuiles := TileSet.new()
+	tuiles.tile_shape = TileSet.TILE_SHAPE_HEXAGON
+	tuiles.tile_layout = TileSet.TILE_LAYOUT_STACKED
+	tuiles.tile_offset_axis = TileSet.TILE_OFFSET_AXIS_HORIZONTAL
+	tuiles.tile_size = Vector2i(176, 204)
+
+	var racine := Node2D.new()
+	var couche := TileMapLayer.new()
+	couche.tile_set = tuiles
+	racine.add_child(couche)
+
+	var zone := ZoneDeTerrain.new()
+	zone.taille_en_cases = Vector2i(2, 3)
+	zone.type_de_terrain = _un_type("marais_hex")
+	var coin_voulu := Vector2i(3, 1)
+	zone.position = couche.map_to_local(coin_voulu) - Vector2(tuiles.tile_size) * 0.5
+	racine.add_child(zone)
+
+	_verifier(zone.est_hexagonale(), "La zone reconnaît le TileSet hexagone de sa carte")
+	_egal(zone.coin_depuis(zone.position), coin_voulu,
+		"Le coin de la zone est la case de la grille où elle est posée")
+	var cases := zone.cases_depuis(zone.coin_depuis(zone.position))
+	_egal(cases.size(), 2 * 3, "Une zone de 2 sur 3 rend six cases")
+	_verifier(cases.has(Vector2i(3, 1)) and cases.has(Vector2i(4, 3)),
+		"…de son coin haut-gauche à son coin bas-droit")
+
+	# Une zone posée sur une rangée IMPAIRE (décalée d'une demi-tuile) retrouve quand même sa case.
+	var coin_impair := Vector2i(2, 3)
+	zone.position = couche.map_to_local(coin_impair) - Vector2(tuiles.tile_size) * 0.5
+	_egal(zone.coin_depuis(zone.position), coin_impair,
+		"Le coin d'une zone posée sur une rangée impaire reste juste")
+
+	# Une colonne 1 × N en coordonnées de décalage reste JOINTIVE : chaque hexagone touche le suivant.
+	var colonne_zone := ZoneDeTerrain.new()
+	colonne_zone.taille_en_cases = Vector2i(1, 4)
+	colonne_zone.position = couche.map_to_local(Vector2i(0, 0)) - Vector2(tuiles.tile_size) * 0.5
+	racine.add_child(colonne_zone)
+	var colonne := colonne_zone.cases()
+	_egal(colonne.size(), 4, "Une colonne de 4 cases rend quatre hexagones")
+	for i in range(1, colonne.size()):
+		_egal(GrilleHexagonale.distance(colonne[i - 1], colonne[i]), 1,
+			"Les hexagones %d et %d de la colonne se touchent" % [i - 1, i])
+
+	# Et une carte en cases carrées (les cartes stratégiques) garde son rectangle d'avant.
+	var carree := TileSet.new()
+	carree.tile_size = Vector2i(16, 16)
+	var racine_carree := Node2D.new()
+	var couche_carree := TileMapLayer.new()
+	couche_carree.tile_set = carree
+	racine_carree.add_child(couche_carree)
+	var zone_carree := ZoneDeTerrain.new()
+	zone_carree.position = Vector2(32, 16)
+	racine_carree.add_child(zone_carree)
+	_verifier(not zone_carree.est_hexagonale(), "Une carte en cases carrées n'est pas hexagonale")
+	_egal(zone_carree.coin_depuis(zone_carree.position), Vector2i(2, 1),
+		"…et son coin reste l'arrondi du rectangle")
+
+	racine_carree.free()
+	racine.free()
+
+	_fin("Une zone de terrain suit une carte hexagonale")

@@ -48,11 +48,14 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
 
 
-## Une région qui déclenche À COUP SÛR (chance de 100 par heure) et qui n'a qu'un seul événement tirable : le
-## nombre d'événements venus est donc exactement le nombre de jets.
+## Une région qui déclenche À COUP SÛR (chance de 100 par heure, de JOUR comme de NUIT : la chance de nuit est
+## une donnée à part, absolue, depuis le 8 jan. 2027 — ne régler que celle du jour rendait ce montage flaky la
+## nuit) et qui n'a qu'un seul événement tirable : le nombre d'événements venus est donc exactement le nombre de
+## jets.
 func _region_qui_declenche_toujours() -> FicheRegion:
 	var region := FicheRegion.new()
-	region.chance_evenement_par_heure = 100.0
+	region.chance_evenement_par_heure = 100
+	region.chance_evenement_par_heure_nuit = 100
 	var evenement := EvenementVoyage.new()
 	evenement.id = "essai_a_coup_sur"
 	var liste: Array[EvenementVoyage] = [evenement]

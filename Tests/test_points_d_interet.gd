@@ -753,9 +753,13 @@ func test_l_icone_du_marqueur_et_son_numero() -> void:
 	var marqueur: Button = carte.find_child("Marqueur_le_haut_col", true, false)
 	_verifier(marqueur != null, "Le marqueur du Haut-Col est dessiné")
 	if marqueur != null:
-		_verifier(marqueur.icon != null, "…et il porte une icône")
+		# ⚠️ Depuis le 8 jan. 2027, l'icône du marqueur est un TextureRect enfant nommé « Image » posé sur le
+		# terrain (Button.icon ne remplissait pas la case dans le thème) : on la lit LÀ, pas sur le bouton.
+		var image_du_marqueur := marqueur.find_child("Image", true, false) as TextureRect
+		_verifier(image_du_marqueur != null and image_du_marqueur.texture != null,
+			"…et il porte une icône")
 		_verifier(
-			marqueur.icon == nord.get_sites()[0].get_icone_carte(),
+			image_du_marqueur != null and image_du_marqueur.texture == nord.get_sites()[0].get_icone_carte(),
 			"…qui est celle de SON TYPE (ou de sa fiche, s'il en déclare une)"
 		)
 
@@ -773,8 +777,9 @@ func test_l_icone_du_marqueur_et_son_numero() -> void:
 		var son_marqueur: Button = carte.find_child("Marqueur_%s" % lieu.id, true, false)
 		_verifier(son_marqueur != null, "Le lieu « %s » a son marqueur sur la carte" % lieu.id)
 		if son_marqueur != null:
+			var image_du_lieu := son_marqueur.find_child("Image", true, false) as TextureRect
 			_verifier(
-				son_marqueur.icon == lieu.get_icone_carte(),
+				image_du_lieu != null and image_du_lieu.texture == lieu.get_icone_carte(),
 				"…et l'icône de « %s » est celle de son type" % lieu.id
 			)
 

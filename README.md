@@ -441,6 +441,10 @@ le même journal. Ce qui lui est propre :
 ### 7.14 Les régions et les voyages (`region/`)
 
 - `FicheRegion` — la carte d'une région, son échelle et sa table d'événements de route : une donnée pure.
+- `CarteRegionale` — le pont d'une **carte régionale peinte** (`Scenes/Maps/Regions/*.tscn`) : ses
+  `TileMapLayer` hexagones sont le DESSIN de la carte, ses `ZoneDeTerrain` sont la DONNÉE des terrains (elles
+  ne dessinent rien en jeu) ; sans carte peinte, l'image `fond_carte` reste le fond d'affichage et les
+  valeurs viennent de la grille interne (`biomes_cases`).
 - `DefinitionsRegions` et `DefinitionsSites` — les régions et les lieux, listés depuis leurs dossiers.
 - `LiaisonRegion` — ce qui relie deux régions (une route, un passage).
 - `PointInteret` — un lieu remarquable de la carte, avec ce qu'on y trouve.
@@ -932,10 +936,12 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
 - `fiche_terrain_combat.gd`, `terrains_de_combat.gd` — un terrain de combat, et où le trouver.
 - `fiche_type_de_terrain.gd`, `types_de_terrain.gd` — `FicheTypeDeTerrain` (ce qu'une case fait à qui
   marche dessus : `prix()`, `laisse_passer()` ; et sa section Hexcrawl pour la carte de région :
-  `est_franchissable_en_hexcrawl()`, `cout_heures`, `get_tuile_pour(case)`, `get_fonds_combat_hexcrawl(nuit)`)
-  et son catalogue (`TypesDeTerrain.get_par_id()`).
-- `zone_de_terrain.gd`, `effets_du_terrain.gd` — la zone peinte sur une carte, et ses effets pendant le
-  combat : `effets_du_tour()`, `appliquer_l_evenement()`, `marquer_declenchee()`.
+  `est_franchissable_en_hexcrawl()`, `cout_heures`, `get_fonds_combat_hexcrawl(nuit)`)
+  et son catalogue (`TypesDeTerrain.get_par_id()`). Il ne porte plus de tuiles : le dessin de la carte de
+  région se peint dans sa scène peinte.
+- `zone_de_terrain.gd`, `effets_du_terrain.gd` — la zone peinte sur une carte (cases carrées d'une carte
+  stratégique, ou cases hexagonales d'une carte régionale : `est_hexagonale()`, `coin_depuis()`), et ses
+  effets pendant le combat : `effets_du_tour()`, `appliquer_l_evenement()`, `marquer_declenchee()`.
 - `deploiement_tactique.gd`, `zone_de_deploiement.gd`, `equipe_de_niveau.gd` — qui commence où, la zone
   de déploiement d'un niveau, et l'équipe que le niveau accorde au joueur.
 - `postures_de_combat.gd` — `PosturesDeCombat` : la posture d'une créature, et son poids dans le choix.
@@ -977,6 +983,10 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `get_evenements_actifs()` → `REGION_PIXELS_PAR_HEURE`.
 - `definitions_regions.gd`, `definitions_sites.gd` — `get_region_par_defaut()`, `get_site()`,
   `get_site_de_depart()`, `get_villes()`, `get_donjons()`, `peut_aller()`.
+- `carte_regionale.gd` — `CarteRegionale` : `lire_les_terrains()` (les `ZoneDeTerrain` d'une carte peinte),
+  `extraire_les_couches()` (ses `TileMapLayer`), `echelle_des_tuiles()` (l'alignement sur
+  `GrilleHexagonale`). Une région déclare sa scène peinte dans `FicheRegion.carte_peinte` ; les scènes du
+  projet vivent dans `Scenes/Maps/Regions/`.
 - `liaison_region.gd`, `point_interet.gd` — ce qui relie deux régions ; un lieu remarquable de la carte.
 - `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
   `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.

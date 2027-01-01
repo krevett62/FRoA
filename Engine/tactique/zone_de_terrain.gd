@@ -4,19 +4,23 @@ extends Node2D
 
 ## Une zone de terrain peinte sur une carte.
 ##
-## Pendant exact de `ZoneDeDeploiement` : même dessin dans l'éditeur (`@tool`), même lecture (`cases()`,
-## `cases_depuis(coin)`), même arrondi de rectangle, même taille de case lue sur la carte. `CarteStrategique`
-## les lit de la même façon (voir `_ramasser_les_zones_de_terrain`).
+## Pendant exact de `ZoneDeDeploiement` : même lecture (`cases()`, `cases_depuis(coin)`), même arrondi de
+## rectangle, même taille de case lue sur la carte. `CarteStrategique` la lit pour un plateau tactique,
+## `CarteRegionale` la lit pour la carte de région (hexagonale) : c'est la MÊME peinture.
 ##
 ## Elle n'écrit rien et ne contient aucune règle : elle dit QUELLES CASES et QUEL TYPE, c'est tout. Le prix,
 ## l'interdit de passage et la couleur viennent de la fiche du type (`FicheTypeDeTerrain`) ; le pont d'une carte
-## les range dans un `FicheTerrainCombat.cases`, que le plateau lit sans rien savoir d'une carte.
+## les range dans un dictionnaire que le jeu lit sans rien savoir d'une carte.
 ##
 ## Elle se dessine de la couleur de son type et montre son nom : ce qu'on voit dans l'éditeur est ce qu'on
-## jouera, puisque c'est cette même couleur que le plateau peint sous ses créatures.
+## joue. En jeu, la carte de région ne la montre PAS (elle n'affiche que ses couches de tuiles) : une zone n'y
+## est qu'une donnée — le terrain et ses caractéristiques, sans dessin.
 ##
-## La taille d'une case se lit sur la carte, jamais en dur : la première couche de tuiles de la scène la donne
-## (16 quand il n'y en a aucune).
+## ELLE S'ADAPTE À LA CARTE : sur un `TileMapLayer` en cases carrées (les cartes stratégiques), son rectangle
+## est un rectangle de cases ; sur un `TileSet` HEXAGONAL (les cartes de région, `overworld_hex_tileset.tres`),
+## ses cases sont des hexagones, son coin se lit sur la grille hexagonale de la carte et son dessin suit les
+## hexagones (`GrilleHexagonale` pour la géométrie, `TileMapLayer.map_to_local` pour la position exacte des
+## tuiles peintes).
 
 ## La taille d'une case quand la scène n'a aucune couche de tuiles — 16 est la taille de tous les jeux du projet.
 const TAILLE_DE_CASE_PAR_DEFAUT: Vector2i = Vector2i(16, 16)
@@ -29,7 +33,9 @@ const TAILLE_DE_CASE_PAR_DEFAUT: Vector2i = Vector2i(16, 16)
 		type_de_terrain = valeur
 		queue_redraw()
 
-## La taille de la zone, en cases : ce que l'auteur règle dans l'inspecteur.
+## La taille de la zone, en cases : ce que l'auteur règle dans l'inspecteur. Comptée en colonnes et en rangées
+## de la carte (sur une carte hexagonale : en coordonnées de décalage odd-r, la convention de `GrilleHexagonale`
+## et du `TileMapLayer`).
 @export var taille_en_cases: Vector2i = Vector2i(1, 1):
 	set(valeur):
 		# Jamais zéro : une zone vide n'est pas une zone, et une taille négative n'a aucun sens sur une grille.
@@ -61,8 +67,14 @@ func nom_affiche() -> String:
 ## Elle se cale sur la case la plus proche : une zone posée à trois pixels de travers prend exactement les mêmes
 ## cases qu'une zone posée juste. C'est le seul arrondi de ce fichier (même règle que `ZoneDeDeploiement`) : une
 ## zone qu'on déplace au clic doit rester la zone qu'on voit.
+##
+## En cases carrées, le rectangle va du coin à `taille_en_cases` cases plus loin. En hexagones, c'est le MÊME
+## rectangle en coordonnées de décalage : une rangée de N cases est une ligne droite d'hexagones, une colonne de
+## N cases une ligne d'hexagones qui zigzague d'une rangée à l'autre — les deux restent jointives.
 func cases() -> Array[Vector2i]:
-	var cote := taille_de_case()
+	if est_hexagonale():
+		return cases_depuis(coin_depuis(_position_sur_la_carte(self)))
+	var cote: Vector2i = taille_de_case()
 	var pixels := Vector2(taille_en_cases * cote)
 	var debut := Vector2i(roundi(global_position.x / cote.x), roundi(global_position.y / cote.y))
 	var fin := Vector2i(
@@ -89,6 +101,26 @@ func cases_depuis(coin: Vector2i) -> Array[Vector2i]:
 	return liste
 
 
+## Le coin de la zone (sa case haut-gauche) depuis sa position dans le repère de la carte — celui du
+## `TileMapLayer` de la scène. Les deux ponts s'en servent : `CarteStrategique` lui passe la position composée
+## depuis la racine (la carte est lue hors de l'arbre), `cases()` sa propre position.
+##
+## En cases carrées, c'est l'arrondi d'un rectangle (`position / taille de case`). En hexagones, la zone est
+## posée sur le coin haut-gauche de sa première case (`centre - demi-tuile`) : on demande donc au `TileMapLayer`
+## quelle case contient le CENTRE de cette tuile (`local_to_map`), ce qui donne la même case quelle que soit la
+## rangée — les rangées impaires sont décalées d'une demi-tuile. Sans `TileMapLayer` (essai sans scène), la
+## grille hexagonale du projet (`GrilleHexagonale.case_de_pixels`) répond.
+func coin_depuis(position_sur_la_carte: Vector2) -> Vector2i:
+	var cote := Vector2(taille_de_case())
+	if est_hexagonale():
+		var centre := position_sur_la_carte + cote * 0.5
+		var couche := _la_couche()
+		if couche != null and couche.tile_set != null:
+			return couche.local_to_map(centre - _position_sur_la_carte(couche))
+		return GrilleHexagonale.case_de_pixels(centre, cote.x)
+	return Vector2i(roundi(position_sur_la_carte.x / cote.x), roundi(position_sur_la_carte.y / cote.y))
+
+
 ## La taille d'une case de la carte : celle de sa première couche de tuiles, ou le défaut du projet.
 func taille_de_case() -> Vector2i:
 	var couche := _la_couche()
@@ -97,21 +129,73 @@ func taille_de_case() -> Vector2i:
 	return TAILLE_DE_CASE_PAR_DEFAUT
 
 
-## Le dessin : un carré de la couleur du type par case, et son nom au-dessus du rectangle — la zone ne dit pas si
-## le passage est permis, elle le MONTRE par sa couleur.
+## La carte qui porte la zone est-elle en hexagones ? On le lit sur le `TileSet` de sa couche de tuiles, jamais
+## sur un nom : un `TileSet` carré (les cartes stratégiques) garde le rectangle historique, un `TileSet`
+## hexagonal (les cartes de région) prend les cases hexagonales.
+func est_hexagonale() -> bool:
+	var couche := _la_couche()
+	return couche != null and couche.tile_set != null \
+		and couche.tile_set.tile_shape == TileSet.TILE_SHAPE_HEXAGON
+
+
+## Le dessin : les cases de la zone de la couleur du type, et son nom au-dessus — la zone ne dit pas si le
+## passage est permis, elle le MONTRE par sa couleur. En hexagones, chaque case est l'hexagone de la tuile
+## (mêmes sommets que l'image : largeur de tuile, demi-hauteur pour le rayon).
 ##
 ## Un `_draw()` dessine en coordonnées locales : Godot applique ensuite le transform du nœud. `cases()`, elle,
-## raisonne en coordonnées de carte (elle lit `global_position`) : on retire donc la position du nœud, et rien de
-## plus (comme sur `ZoneDeDeploiement`, où l'ajouter la comptait deux fois).
+## raisonne en coordonnées de carte : on retire donc la position du nœud, et rien de plus (comme sur
+## `ZoneDeDeploiement`, où l'ajouter la comptait deux fois).
 func _draw() -> void:
 	var cote := Vector2(taille_de_case())
 	var teinte := couleur()
 	var bord := Color(teinte.r, teinte.g, teinte.b, 1.0)
-	for case in cases():
-		var coin := Vector2(case) * cote - global_position
+	var mien := _position_sur_la_carte(self)
+	if est_hexagonale():
+		for case_visee in cases():
+			var polygone := PackedVector2Array()
+			for point in _polygone_hexagonal(case_visee, cote):
+				polygone.append(point - mien)
+			if polygone.is_empty():
+				continue
+			draw_colored_polygon(polygone, teinte)
+			draw_polyline(_ferme(polygone), bord, 1.0, true)
+		_le_nom_du_type(cote)
+		return
+	for case_visee in cases():
+		var coin := Vector2(case_visee) * cote - mien
 		draw_rect(Rect2(coin, cote), teinte, true)
 		draw_rect(Rect2(coin, cote), bord, false, 1.0)
 	_le_nom_du_type(cote)
+
+
+## Les six sommets d'une case hexagonale, dans le repère de la carte : centre de la case (celui que donne le
+## `TileMapLayer` de la scène, sinon `GrilleHexagonale`) et sommets d'un hexagone pointy-top inscrit dans la
+## tuile — (0, -h/2), (l/2, -h/4), (l/2, h/4), (0, h/2), (-l/2, h/4), (-l/2, -h/4).
+func _polygone_hexagonal(case_visee: Vector2i, cote: Vector2) -> PackedVector2Array:
+	var polygone := PackedVector2Array()
+	if cote.x <= 0.0 or cote.y <= 0.0:
+		return polygone
+	var centre := _centre_hexagonal(case_visee, cote)
+	var demi_largeur := cote.x * 0.5
+	var demi_hauteur := cote.y * 0.5
+	var quart := cote.y * 0.25
+	polygone.append(centre + Vector2(0.0, -demi_hauteur))
+	polygone.append(centre + Vector2(demi_largeur, -quart))
+	polygone.append(centre + Vector2(demi_largeur, quart))
+	polygone.append(centre + Vector2(0.0, demi_hauteur))
+	polygone.append(centre + Vector2(-demi_largeur, quart))
+	polygone.append(centre + Vector2(-demi_largeur, -quart))
+	return polygone
+
+
+## Le centre d'une case hexagonale dans le repère de la carte : celui que le `TileMapLayer` de la scène utilise
+## pour poser ses tuiles (donc l'hexagone se superpose EXACTEMENT à la tuile peinte), ou `GrilleHexagonale`
+## quand la scène n'a pas de tuiles.
+func _centre_hexagonal(case_visee: Vector2i, cote: Vector2) -> Vector2:
+	var couche := _la_couche()
+	if couche != null and couche.tile_set != null:
+		return _position_sur_la_carte(couche) + couche.map_to_local(case_visee)
+	return GrilleHexagonale.centre_en_pixels(case_visee, cote.x)
 
 
 ## Le nom du type, au-dessus du rectangle : le seul endroit où l'auteur peut LIRE ce qu'il a posé sans cliquer sur
@@ -163,3 +247,26 @@ func _chercher_la_couche(noeud: Node) -> TileMapLayer:
 		if trouvee != null:
 			return trouvee
 	return null
+
+
+## La position d'un nœud dans le repère de sa scène, composée parent par parent jusqu'à la RACINE (exclue) : une
+## carte se lit HORS DE L'ARBRE, où `global_position` n'existe pas (même règle que `CarteStrategique`).
+func _position_sur_la_carte(noeud: Node) -> Vector2:
+	var racine: Node = noeud
+	while racine.get_parent() != null:
+		racine = racine.get_parent()
+	var total := Vector2.ZERO
+	var courant: Node = noeud
+	while courant != null and courant != racine:
+		if courant is Node2D:
+			total += (courant as Node2D).position
+		courant = courant.get_parent()
+	return total
+
+
+## Un polygone refermé sur son premier sommet, pour `draw_polyline`.
+static func _ferme(polygone: PackedVector2Array) -> PackedVector2Array:
+	var ferme := polygone.duplicate()
+	if not polygone.is_empty():
+		ferme.append(polygone[0])
+	return ferme

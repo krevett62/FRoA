@@ -9,6 +9,5 @@ id = "marais"
 nom = "Marais"
 description = "Terres détrempées : chaque pas s'enfonce."
 couleur = Color(0.24, 0.28, 0.14, 0.5)
-tuiles = Array[Vector2i]([Vector2i(11, 2), Vector2i(12, 2), Vector2i(13, 2), Vector2i(14, 2), Vector2i(15, 2), Vector2i(0, 3)])
 cout_heures = 2.0
 metadata/_custom_type_script = "uid://ck0ggud2msgn0"

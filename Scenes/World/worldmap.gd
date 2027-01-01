@@ -33,8 +33,9 @@ var pion: TextureRect = null
 
 @onready var zone_carte: Control = $ZoneCarte
 @onready var carte: TextureRect = $ZoneCarte/Carte
-## Le calque hexagonale dessiné par-dessus l'image peinte : les contours des cases, la couleur de leur biome,
-## la case survolée et le chemin prévisualisé (voir GrilleDeCarte). Il ne prend aucun clic.
+## Le calque hexagonal dessiné par-dessus la carte : les contours des cases, le voile des cases
+## infranchissables, la case survolée et le chemin prévisualisé (voir GrilleDeCarteRegionale). Il ne prend aucun
+## clic.
 @onready var grille: GrilleDeCarteRegionale = $ZoneCarte/Grille as GrilleDeCarteRegionale
 @onready var marqueurs: Control = $ZoneCarte/Marqueurs
 @onready var label_lieu: Label = $Panneau/Marge/Colonne/LabelLieu
@@ -60,6 +61,11 @@ var pion: TextureRect = null
 ## (voir `_afficher_journal`), comme le journal du donjon.
 @onready var defilement_journal: ScrollContainer = $Panneau/Marge/Colonne/Defilement
 
+## Le DESSIN de la carte peinte de la région, quand elle en déclare une (`FicheRegion.carte_peinte`) : un
+## `Node2D` posé entre l'image de fond et la grille, qui porte les `TileMapLayer` extraits de la scène peinte.
+## Null quand la région n'a pas de carte peinte : c'est alors l'image 2D (`carte`) qui sert de fond
+## d'affichage (voir `_construire_la_carte_peinte`).
+var carte_peinte: Node2D = null
 var region: FicheRegion = null
 var site_selectionne: FicheSite = null
 ## La porte sélectionnée : debout dessus, elle est la cible du bouton (« Franchir la porte vers … ») ; un
@@ -298,6 +304,8 @@ func _appliquer_la_region() -> void:
 	# LA MUSIQUE DE LA CARTE : celle de la région (voir `FicheRegion.musique`). Le portier `Son` ne redémarre pas
 	# un flux déjà en cours ; sans musique déclarée, il fait silence.
 	Son.jouer_musique(region.musique if region != null else null)
+	# Le DESSIN de la carte : la scène peinte de la région si elle en déclare une, sinon l'image 2D ci-dessus.
+	_construire_la_carte_peinte()
 	# La grille hexagonale se redessine pour la nouvelle région (elle lit `region` et la carte, voir GrilleDeCarte).
 	_afficher_le_fond()
 	if grille != null:
@@ -306,18 +314,78 @@ func _appliquer_la_region() -> void:
 		grille.rafraichir()
 
 
+## Monte (ou démonte) le DESSIN de la carte peinte de la région : les `TileMapLayer` de sa scène
+## (`FicheRegion.carte_peinte`, voir `CarteRegionale.extraire_les_couches`), dépouillés du reste — les
+## `ZoneDeTerrain` de la scène ne sont que des données de terrain et ne dessinent rien. Sans carte peinte, il
+## n'y a rien à monter : c'est l'image `fond_carte` qui s'affiche (voir `_afficher_le_fond`).
+func _construire_la_carte_peinte() -> void:
+	if carte_peinte != null:
+		# Détaché tout de suite (queue_free seul le laisserait dans l'arbre jusqu'à la fin de l'image) : la place
+		# est libre pour la carte suivante.
+		if carte_peinte.get_parent() != null:
+			carte_peinte.get_parent().remove_child(carte_peinte)
+		carte_peinte.queue_free()
+		carte_peinte = null
+	if region == null or region.carte_peinte == null:
+		return
+	var couches := CarteRegionale.extraire_les_couches(region.carte_peinte)
+	if couches.is_empty():
+		return
+	carte_peinte = Node2D.new()
+	carte_peinte.name = "CartePeinte"
+	for couche in couches:
+		carte_peinte.add_child(couche)
+	zone_carte.add_child(carte_peinte)
+	# AU-DESSUS de l'image de fond, SOUS la grille (contours, survol, chemin) et les marqueurs.
+	zone_carte.move_child(carte_peinte, mini(carte.get_index() + 1, zone_carte.get_child_count() - 1))
+
+
 ## L'image de fond est un DÉCOR : elle se pose exactement sur le rectangle de la grille (voir get_rect_carte),
 ## sans garder ses propres proportions, pour que ses cases peintes soient sous les mêmes hexagones que la
 ## grille, les marqueurs et le pion. Sans cela, l'image (16/9) et la grille (largeur/hauteur des cases)
 ## glissaient l'une par rapport à l'autre.
+##
+## Elle ne s'affiche que TANT QU'AUCUNE CARTE PEINTE n'est déclarée : avec une carte peinte, c'est son dessin
+## qui tient lieu de fond d'affichage, et l'image s'efface (elle ne se verrait que dans les coins transparents
+## des hexagones).
 func _afficher_le_fond() -> void:
-	if carte == null:
+	if carte != null:
+		carte.visible = carte_peinte == null
+		carte.stretch_mode = TextureRect.STRETCH_SCALE
+		var rect := get_rect_carte()
+		carte.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		carte.position = rect.position
+		carte.size = rect.size
+	_afficher_la_carte_peinte()
+
+
+## Place et met à l'échelle le DESSIN peint sur le rectangle de la carte (`get_rect_carte`) : chaque case
+## peinte tombe ainsi pile sur son hexagone de `GrilleHexagonale`, sous les marqueurs, le pion et le calque de
+## contours (voir `CarteRegionale.echelle_des_tuiles`, qui porte le calcul de l'alignement).
+func _afficher_la_carte_peinte() -> void:
+	if carte_peinte == null or region == null or not region.est_bornee():
 		return
-	carte.stretch_mode = TextureRect.STRETCH_SCALE
 	var rect := get_rect_carte()
-	carte.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	carte.position = rect.position
-	carte.size = rect.size
+	var taille_carte := region.get_taille_carte()
+	if rect.size.x <= 0.0 or taille_carte.x <= 0.0:
+		return
+	var cote := _la_taille_de_tuile_peinte()
+	if cote.x <= 0.0 or cote.y <= 0.0:
+		return
+	var echelle := rect.size.x / taille_carte.x
+	carte_peinte.position = rect.position
+	carte_peinte.scale = CarteRegionale.echelle_des_tuiles(region, cote) * echelle
+
+
+## La taille d'une tuile peinte (celle du `TileSet` du premier calque de la carte peinte), ou zéro s'il n'y en a
+## aucune : l'appelant s'arrête plutôt que de diviser par zéro.
+func _la_taille_de_tuile_peinte() -> Vector2:
+	if carte_peinte == null:
+		return Vector2.ZERO
+	for enfant in carte_peinte.get_children():
+		if enfant is TileMapLayer and (enfant as TileMapLayer).tile_set != null:
+			return Vector2((enfant as TileMapLayer).tile_set.tile_size)
+	return Vector2.ZERO
 
 
 ## Franchir une porte vers une autre région (voir LiaisonRegion ; `GameState.changer_de_region` décide).

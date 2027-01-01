@@ -11,7 +11,6 @@ id = "route_foret"
 nom = "Route de forêt"
 description = "Sentier forestier : plus rapide que le sous-bois."
 couleur = Color(0.22, 0.36, 0.15, 0.45)
-tuiles = Array[Vector2i]([Vector2i(4, 13), Vector2i(5, 13), Vector2i(6, 13)])
 cout_heures = 1.2
 fonds_combat_jour = Array[Texture2D]([ExtResource("3_foret")])
 fonds_combat_nuit = Array[Texture2D]([ExtResource("4_nuit")])

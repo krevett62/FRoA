@@ -9,6 +9,5 @@ id = "mer"
 nom = "Mer"
 description = "Eau profonde : infranchissable à pied."
 couleur = Color(0.2, 0.42, 0.58, 0.5)
-tuiles = Array[Vector2i]([Vector2i(15, 3), Vector2i(0, 4), Vector2i(1, 4), Vector2i(2, 4)])
 cout_heures = 0.0
 metadata/_custom_type_script = "uid://ck0ggud2msgn0"

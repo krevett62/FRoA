@@ -9,6 +9,5 @@ id = "route_desert"
 nom = "Route de désert"
 description = "Piste tracée dans le sable : plus rapide que le désert."
 couleur = Color(0.86, 0.74, 0.48, 0.45)
-tuiles = Array[Vector2i]([Vector2i(10, 13), Vector2i(11, 13)])
 cout_heures = 2.0
 metadata/_custom_type_script = "uid://ck0ggud2msgn0"

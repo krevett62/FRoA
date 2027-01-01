@@ -11,7 +11,6 @@ id = "route_toundra"
 nom = "Route de toundra"
 description = "Piste tracée dans la neige : plus rapide que la toundra."
 couleur = Color(0.86, 0.86, 0.84, 0.45)
-tuiles = Array[Vector2i]([Vector2i(12, 13), Vector2i(13, 13)])
 cout_heures = 1.6
 fonds_combat_jour = Array[Texture2D]([ExtResource("3_neige")])
 fonds_combat_nuit = Array[Texture2D]([ExtResource("4_nuit")])
