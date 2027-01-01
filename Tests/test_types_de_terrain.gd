@@ -726,3 +726,39 @@ func test_le_catalogue_lit_le_dossier() -> void:
 		)
 
 	_fin("Le catalogue des types de terrain lit son dossier")
+
+
+## ⭐⭐⭐ LA SECTION HEXCRAWL (8 jan. 2027, demande de l'auteur) : le MÊME type de terrain sert au plateau
+## tactique ET à la carte de région. Ses réglages de voyage sont INDÉPENDANTS des réglages tactiques : un
+## terrain infranchissable au combat peut laisser passer sur la carte, et un terrain à 0 h en hexcrawl reste
+## jouable au plateau.
+func test_la_section_hexcrawl_est_independante_du_tactique() -> void:
+	_debut("La section Hexcrawl d'un terrain est indépendante du tactique")
+
+	var terrain := _un_type("essai_hexcrawl", PlateauTactique.COUT_PAR_DEFAUT)
+	var cout_ordinaire := terrain.cout_heures
+	_verifier(terrain.est_franchissable_en_hexcrawl(), "Un terrain neuf laisse passer en hexcrawl")
+	_egal(terrain.est_franchissable_en_hexcrawl(), terrain.cout_heures > 0.0,
+		"La franchise hexcrawl suit le coût en heures")
+
+	# Fermé au COMBAT (falaise tactique) mais ouvert en HEXCRAWL : la carte de région ne lit pas `infranchissable`.
+	terrain.infranchissable = true
+	terrain.cout_heures = cout_ordinaire
+	_verifier(terrain.est_franchissable_en_hexcrawl(),
+		"Infranchissable au plateau ne dit rien de la carte de région")
+
+	# Inversement : fermé en HEXCRAWL (coût 0) mais jouable au plateau s'il n'est pas tactiquement barré.
+	terrain.infranchissable = false
+	terrain.prix_d_entree = PlateauTactique.COUT_PAR_DEFAUT
+	terrain.cout_heures = 0.0
+	_verifier(not terrain.est_franchissable_en_hexcrawl(), "Un coût d'heures nul ferme l'hexagone")
+	_egal(terrain.prix(), PlateauTactique.COUT_PAR_DEFAUT, "…sans changer le prix tactique")
+
+	# L'habillage : la tuile de l'atlas hexagone (colonne, ligne) et la couleur commune aux deux cartes.
+	_egal(terrain.tuile, Vector2i(-1, -1), "Par défaut, un terrain n'a pas de tuile d'atlas")
+	terrain.tuile = Vector2i(2, 3)
+	_egal(terrain.tuile, Vector2i(2, 3), "La tuile se règle sur l'atlas hexagone")
+	terrain.couleur = Color(0.1, 0.2, 0.3, 1.0)
+	_egal(terrain.couleur, Color(0.1, 0.2, 0.3, 1.0), "La couleur d'habillage est commune aux deux cartes")
+
+	_fin("La section Hexcrawl d'un terrain est indépendante du tactique")

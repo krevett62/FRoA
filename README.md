@@ -979,9 +979,11 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
 - `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
   `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.
 - `voyage.gd` — `distance()`, `duree_heures()`, `commencer()`, `avancer()`, `terminer()`,
-  `tirer_evenements()`, `get_heures_de_nuit()`, `appliquer_evenement()` → `HEURES_PAR_CRENEAU` (les événements
-  tombent par créneau de 4 h ; le déplacement lui-même est fluide, à `SECONDES_PAR_HEURE_DE_MARCHE` secondes
-  réelles par heure de jeu).
+  `tirer_evenements()`, `get_heures_de_nuit()`, `appliquer_evenement()` : les événements tombent par créneau
+  dont la CADENCE est une donnée de la région (`FicheRegion.heures_entre_evenements` le jour,
+  `heures_entre_evenements_nuit` la nuit, lues par `get_heures_par_creneau()` ; `HEURES_PAR_CRENEAU` n'en est
+  que le défaut) ; le déplacement lui-même est fluide, à `SECONDES_PAR_HEURE_DE_MARCHE` secondes réelles par
+  heure de jeu.
 - `evenement_voyage.gd` — `get_resume()`, `est_actif()`.
 - `temps_jeu.gd` — `avancer()`, `avancer_jusqu_a()`, `nb_aubes_entre()`, `est_nuit()`,
   `get_heure_texte()`, `get_texte()` (l'avance depuis la partie passe par `GameState.avancer_de_minutes()`).

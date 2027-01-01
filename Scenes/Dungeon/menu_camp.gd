@@ -499,7 +499,7 @@ func _rafraichir_repos() -> void:
 
 
 ## La chance d'être surpris pendant le camp : celle du camp (Repos), multipliée la nuit
-## (FicheRegion.multiplicateur_nuit). C'est la règle, ici, et non dans l'écran.
+## (Repos.FACTEUR_RISQUE_NUIT). C'est la règle, ici, et non dans l'écran.
 func get_chance_rencontre() -> int:
 	return mini(100, roundi(float(Repos.CHANCE_RENCONTRE_CAMP) * GameState.get_facteur_risque_nuit()))
 

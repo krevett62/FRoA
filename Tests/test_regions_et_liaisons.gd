@@ -131,8 +131,8 @@ func _fabriquer_les_zones() -> Array[FicheRegion]:
 	DefinitionsRegions.dossier_regions = DOSSIER_REGIONS
 
 	# Les cases des zones d'essai : la ville A est à l'ouest, la porte à PORTEE DE PLUSIEURS ÉTAPES (le coût
-	# d'entrée d'une case non peinte est `cout_heures_par_case`, et une étape vaut HEURES_PAR_CRENEAU) — les
-	# recettes de marche vers une porte supposent un trajet de plus d'une étape.
+	# d'entrée d'une case non peinte est `cout_heures_par_case`, et une étape vaut la cadence de la région,
+	# `heures_entre_evenements`) — les recettes de marche vers une porte supposent un trajet de plus d'une étape.
 	var region_a := FicheRegion.new()
 	region_a.id = ID_A
 	region_a.nom = "Région A"
@@ -676,7 +676,7 @@ func test_on_peut_viser_une_porte_en_cours_de_route() -> void:
 	# Un trajet qui mène à un LIEU, monté par le moteur, et une étape de faite : c'est « je marche vers le
 	# village, puis je me ravise ». (L'écran n'a pas à le savoir : le geste éprouvé ici est celui du CLIC.)
 	Voyage.commencer_depuis_un_point(equipe, region_a, porte.case_depart, lieu)
-	Voyage.avancer(equipe, GameConstants.HEURES_PAR_CRENEAU, region_a)
+	Voyage.avancer(equipe, region_a.get_heures_par_creneau(false), region_a)
 	_egal(equipe.voyage_arrivee, SITE_A, "On marche vers un LIEU (prémisse)")
 	_verifier(equipe.est_en_chemin(), "…et le trajet est en cours (prémisse)")
 	_verifier(

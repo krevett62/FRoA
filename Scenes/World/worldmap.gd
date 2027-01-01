@@ -98,10 +98,13 @@ var _voyage_destination: FicheSite = null
 var _voyage_heures_restantes: float = 0.0
 ## Les lignes du journal du voyage, depuis le départ : chaque créneau bouclé y ajoute son bloc.
 var _voyage_lignes: Array[String] = []
-## Le CRÉNEAU d'événements en cours (GameConstants.HEURES_PAR_CRENEAU heures) : les heures de marche écoulées
-## depuis le dernier tirage. Le déplacement est continu, mais les événements de route ne se tirent qu'à cette
-## cadence (voir _clore_le_creneau) — c'est ce qui garde « un événement toutes les 4 h maximum ».
+## Le CRÉNEAU d'événements en cours : les heures de marche écoulées depuis le dernier tirage, et la DURÉE de
+## ce créneau (`_duree_du_creneau`, lue sur la région : `heures_entre_evenements` le jour,
+## `heures_entre_evenements_nuit` la nuit — voir FicheRegion.get_heures_par_creneau). Le déplacement est continu,
+## mais les événements de route ne se tirent qu'à cette cadence (voir _clore_le_creneau) — c'est ce qui garde
+## « un événement tous les X heures maximum », X réglé dans la fiche de la région.
 var _heures_du_creneau: float = 0.0
+var _duree_du_creneau: float = 0.0
 ## Le temps de jeu déjà gagné par la marche et pas encore appliqué à l'horloge : l'horloge avance par pas de
 ## PAS_DE_TEMPS_DE_ROUTE, pour que le temps coule à l'écran pendant que le pion glisse.
 var _heures_en_attente: float = 0.0
@@ -1397,7 +1400,7 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 	var tours := 0
 	while combat == null and _voyage_heures_restantes > 0.0 and tours < 1000:
 		tours += 1
-		var heures := minf(GameConstants.HEURES_PAR_CRENEAU - _heures_du_creneau, _voyage_heures_restantes)
+		var heures := minf(_duree_du_creneau - _heures_du_creneau, _voyage_heures_restantes)
 		_avancer_le_trajet_de(heures)
 		_appliquer_du_temps_de_route(heures)
 		var creneau := _clore_le_creneau(true)
@@ -1616,11 +1619,21 @@ func commencer_le_voyage_vers_case(case_cible: Vector2i) -> void:
 ## fin du trajet.
 func _reinitialiser_le_creneau() -> void:
 	_heures_du_creneau = 0.0
+	_duree_du_creneau = _duree_du_creneau_actuelle()
 	_heures_en_attente = 0.0
 	_lignes_du_creneau.clear()
 	_heures_de_nuit_du_creneau = 0.0
 	_aubes_du_creneau = 0
 	_avertissement_du_creneau = false
+
+
+## La durée du créneau qui COMMENCE, en heures de marche : la cadence de la région pour le moment du jour qu'il
+## est (jour ou nuit — voir FicheRegion.get_heures_par_creneau). Sans région (carte sans monde, essais d'écran),
+## le défaut du jeu s'applique.
+func _duree_du_creneau_actuelle() -> float:
+	if region == null:
+		return GameConstants.HEURES_PAR_CRENEAU
+	return region.get_heures_par_creneau(GameState.temps != null and GameState.temps.est_nuit())
 
 
 ## Le DÉPART EFFECTIF d'un trajet que l'écran vient d'inscrire sur l'équipe : remet le créneau à zéro, montre la
@@ -1653,7 +1666,8 @@ func avancer_le_deplacement(secondes: float) -> void:
 ## glisse le long de son chemin hexagonal à la vitesse du terrain (une case à 2 h se traverse en 6 s, un marais à
 ## 6 h en 18 s). L'horloge de la partie et tout ce qu'elle entraîne (fatigue, effets en tours, nuit, aubes)
 ## suivent en même temps, par pas de PAS_DE_TEMPS_DE_ROUTE ; les événements de route se tirent à la clôture de
-## chaque créneau (GameConstants.HEURES_PAR_CRENEAU heures), et l'équipe arrive d'elle-même au bout du trajet.
+## chaque créneau (la cadence de la région, voir _duree_du_creneau_actuelle), et l'équipe arrive d'elle-même au
+## bout du trajet.
 ##
 ## Le temps s'arrête (sans effacer le trajet) pendant tout ce qui demande une réponse : un combat proposé, le camp,
 ## une fiche, la question du passage ou l'avertissement de la route (voir _deplacement_est_en_pause). Un clic droit
@@ -1673,7 +1687,7 @@ func _avancer_le_deplacement(delta_secondes: float) -> void:
 	heures = minf(heures, _voyage_heures_restantes)
 	_avancer_le_trajet_de(heures)
 	_consommer_du_temps_de_marche(heures)
-	if _heures_du_creneau >= GameConstants.HEURES_PAR_CRENEAU - 0.0001:
+	if _heures_du_creneau >= _duree_du_creneau - 0.0001:
 		_boucler_le_creneau()
 	if _voyage_heures_restantes <= 0.0001:
 		# L'ARRIVÉE : le temps restant en attente est versé, le créneau entamé est bouclé (la dernière portion
@@ -1720,7 +1734,10 @@ func _verifier_l_avertissement_du_creneau() -> bool:
 		return false
 	if _voyage_heures_restantes <= 0.0:
 		return false
-	var heures := minf(GameConstants.HEURES_PAR_CRENEAU, _voyage_heures_restantes)
+	# La fenêtre annoncée est ce qui reste du créneau en cours (sa durée vient de la région, voir
+	# _duree_du_creneau_actuelle) : c'est exactement ce que le prochain tirage couvrira.
+	var duree := _duree_du_creneau if _duree_du_creneau > 0.0 else _duree_du_creneau_actuelle()
+	var heures := minf(duree, _voyage_heures_restantes)
 	var avertissements := GameState.get_avertissement_des_effets_en_tours(heures)
 	if avertissements.is_empty():
 		_avertissement_du_creneau = true
@@ -1802,7 +1819,7 @@ func _appliquer_du_temps_de_route(pas: float) -> void:
 ## Le trajet et sa progression restent inscrits sur l'équipe (`PartyData.halte`) : le pion reste À LA POSITION
 ## EXACTE où il se trouve — entre deux cases s'il y est —, l'horloge s'arrête (le temps en attente est versé,
 ## la fatigue et les effets sont comptés), et le créneau d'événements en cours est CONSERVÉ : il continuera de
-## se remplir à la reprise, jusqu'à ses HEURES_PAR_CRENEAU heures. Reprendre la marche repart de ce point précis
+## se remplir à la reprise, jusqu'au bout de sa durée (`_duree_du_creneau`). Reprendre la marche repart de ce point précis
 ## (`reprendre_la_marche`) ; cliquer ailleurs réécrit la route depuis ce point (`Voyage._viser`). Dans les deux
 ## cas, le temps de marche total d'un trajet A→B est exactement le même, arrêts ou non.
 func arreter_le_deplacement() -> void:
@@ -1900,7 +1917,8 @@ func _ranger_un_objet_trouve(objet: FicheItem, membres: Array[FicheEntite], logs
 		logs.append(ligne)
 
 
-## LA CLÔTURE D'UN CRÉNEAU de route (GameConstants.HEURES_PAR_CRENEAU heures, ou ce qu'il en reste à l'arrivée) :
+## LA CLÔTURE D'UN CRÉNEAU de route (la durée de la région : FicheRegion.get_heures_par_creneau, ou ce qu'il en
+## reste à l'arrivée) :
 ## les événements de la route sont tirés à la case où marche l'équipe, avec la table et la chance de sa zone
 ## peinte, et le bloc raconte la marche au journal. L'horloge, la fatigue et les effets, eux, ont déjà avancé
 ## pendant la marche (voir _appliquer_du_temps_de_route) : leur récit attend ici, dans `_lignes_du_creneau`.
@@ -1927,6 +1945,8 @@ func _clore_le_creneau(juger_les_evenements: bool = true) -> Dictionary:
 	_aubes_du_creneau = 0
 	_heures_du_creneau = 0.0
 	_avertissement_du_creneau = false
+	# Le créneau SUIVANT aura la durée de la région pour le moment où il commence (jour ou nuit).
+	_duree_du_creneau = _duree_du_creneau_actuelle()
 	if not juger_les_evenements or heures <= 0.0:
 		resultat["logs"] = logs
 		return resultat

@@ -1139,14 +1139,13 @@ func get_palier_fatigue_equipe() -> PalierFatigue:
 	return Fatigue.get_palier_le_plus_haut(equipe_active.membres)
 
 
-## Ce que la NUIT change au risque d'un repos : 1.0 le jour, le multiplicateur de la région la
-## nuit (FicheRegion.multiplicateur_nuit). Les camps (donjon comme route) s'en servent.
+## Ce que la NUIT change au risque d'un repos : 1.0 le jour, `Repos.FACTEUR_RISQUE_NUIT` la nuit. Les camps
+## (donjon comme route) s'en servent. C'est une règle du REPOS, pas de la région : les événements de route, eux,
+## ont maintenant leur propre chance de nuit en pour cent (voir FicheRegion.chance_evenement_par_heure_nuit).
 func get_facteur_risque_nuit() -> float:
 	if temps == null or not temps.est_nuit():
 		return 1.0
-	if region == null:
-		return 1.0
-	return maxf(1.0, region.multiplicateur_nuit)
+	return maxf(1.0, Repos.FACTEUR_RISQUE_NUIT)
 
 
 ## --- GESTION DES MEMBRES ---

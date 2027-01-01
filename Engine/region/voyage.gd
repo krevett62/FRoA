@@ -539,15 +539,18 @@ static func get_texte_duree(heures: float) -> String:
 	return Traduction.texte("COMMON_DUREE_HEURES_TEXT") % heures_totales
 
 
-## Les événements qui surviennent pendant un trajet de `heures` heures : UN JET PAR CRÉNEAU
-## (`GameConstants.HEURES_PAR_CRENEAU` heures — l'ancienne « étape » de 4 h ; le déplacement, lui, est continu).
+## Les événements qui surviennent pendant un trajet de `heures` heures : UN JET PAR CRÉNEAU — la cadence est
+## celle de la RÉGION (`FicheRegion.heures_entre_evenements` le jour, `heures_entre_evenements_nuit` la nuit —
+## un nombre d'heures avant chaque tirage, défaut 4 h ; voir `FicheRegion.get_heures_par_creneau`). Le
+## déplacement, lui, est continu.
 ##
-## Chaque créneau juge SA TABLE ET SA CHANCE, selon le moment du jour (la nuit si `temps` est fourni) et la
-## CASE où marche l'équipe (`case_visee`, facultative) :
+## Chaque créneau juge SA TABLE ET SA CHANCE, selon le moment du jour (la nuit si `temps` est fourni, au début
+## de ce créneau-là) et la CASE où marche l'équipe (`case_visee`, facultative) :
 ##   • LA TABLE : celle de la ZONE peinte sur la case si elle a des événements, sinon celle de la région —
 ##     et la nuit celle de la nuit (`FicheRegion.get_evenements_du_moment`) ;
-##   • LA CHANCE : celle de la zone si elle en déclare une, sinon celle de la nuit si elle est renseignée
-##     (absolue), sinon celle du jour × `multiplicateur_nuit` (`FicheRegion.get_chance_evenement_a`).
+##   • LA CHANCE : celle de la zone si elle en déclare une, sinon celle de la région pour ce moment du jour
+##     (jour ou nuit, absolue : `FicheRegion.get_chance_evenement_a`).
+## Le dernier créneau, même écourté par l'arrivée, juge quand même ; un trajet vide ne juge pas.
 ## L'horloge n'est pas modifiée : c'est l'appelant qui fait avancer le temps (GameState.avancer_le_temps).
 static func tirer_evenements(
 		heures: float, region: FicheRegion, temps: TempsJeu = null,
@@ -556,25 +559,27 @@ static func tirer_evenements(
 	var venus: Array[EvenementVoyage] = []
 	if region == null or heures <= 0.0:
 		return venus
-	# UN JET PAR CRÉNEAU, PAS PAR HEURE : compter en `ceil(heures)` ferait juger quatre fois quatre heures,
-	# donc tomber deux événements sur le même créneau. La règle est un événement toutes les HEURES_PAR_CRENEAU
-	# heures maximum ; la carte applique le temps en continu mais ne tire ses événements qu'à cette cadence.
-	var nb_jets := maxi(1, int(round(heures / GameConstants.HEURES_PAR_CRENEAU)))
-	for i in range(nb_jets):
-		var la_nuit := false
-		if temps != null:
-			# Le décalage se compte en HEURES, comme le créneau qu'il désigne : on juge à l'heure où
-			# l'on entre dans ce créneau-là, pas à i heures du départ.
-			la_nuit = temps.dupliquer_decale(float(i) * GameConstants.HEURES_PAR_CRENEAU).est_nuit()
+	# UN JET PAR CRÉNEAU, PAS PAR HEURE : le créneau se déroule à la cadence de la région pour le moment où il
+	# commence. On avance une horloge de lecture (copie de `temps`) créneau par créneau, sans toucher à l'heure
+	# réelle du jeu.
+	var restant := heures
+	var moment := temps
+	var garde := 0
+	while restant > 0.0001 and garde < 500:
+		garde += 1
+		var la_nuit := moment != null and moment.est_nuit()
+		var duree := region.get_heures_par_creneau(la_nuit)
 		# La case où marche l'équipe choisit la ZONE : sa table si elle en a une, sinon la région.
 		var table := region.get_evenements_du_moment(la_nuit, case_visee)
-		if table.is_empty():
-			continue
-		var chance := region.get_chance_evenement_a(case_visee, la_nuit)
-		if DiceUtils.get_value("1d100") <= chance:
-			var evenement := tirer_evenement(table)
-			if evenement != null:
-				venus.append(evenement)
+		if not table.is_empty():
+			var chance := region.get_chance_evenement_a(case_visee, la_nuit)
+			if DiceUtils.get_value("1d100") <= chance:
+				var evenement := tirer_evenement(table)
+				if evenement != null:
+					venus.append(evenement)
+		if moment != null:
+			moment = moment.dupliquer_decale(duree)
+		restant -= duree
 	return venus
 
 

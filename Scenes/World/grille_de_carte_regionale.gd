@@ -12,9 +12,14 @@ extends Control
 ## Ce n'est qu'un DESSIN : il ne prend aucun clic (`mouse_filter = IGNORE` dans la scène), le clic sur la
 ## carte est traité par `Worldmap._on_zone_carte_clic`.
 
-## La couleur d'une case peinte d'un biome est celle du biome (`FicheBiome.couleur`), posée en voile par-dessus
-## l'image ; une case non peinte reste telle quelle, seul son contour la montre.
+## Une case peinte d'un TERRAIN (`FicheTypeDeTerrain`, section Hexcrawl) se dessine :
+##   • avec sa `tuile` de l'atlas hexagone si elle en déclare une (même découpage que le TileSet du projet) ;
+##   • sinon en VOILE de sa `couleur`, posé par-dessus l'image.
+## Une case non peinte reste telle quelle, seul son contour la montre.
 const OPACITE_BIOME: float = 0.38
+## L'atlas des tuiles hexagones (16 colonnes) et la taille d'une tuile : celle des régions du TileSet.
+const ATLAS_HEX: Texture2D = preload("res://Assets/Textures/Tilesets/Hex/overworld_hex_atlas.png")
+const TAILLE_TUILE_HEX: Vector2 = Vector2(176.0, 204.0)
 ## Une case infranchissable (biome à coût ≤ 0) est assombrie pour se voir au premier coup d'œil.
 const VOILE_INFRANCHISSABLE: Color = Color(0.05, 0.04, 0.03, 0.55)
 const COULEUR_CONTOUR: Color = Color(0.08, 0.06, 0.04, 0.55)
@@ -55,9 +60,12 @@ func _draw() -> void:
 				continue
 			var biome := region.get_biome(case_visee)
 			if biome != null:
-				var voile := biome.couleur
-				voile.a = OPACITE_BIOME
-				draw_colored_polygon(points, voile)
+				if biome.tuile.x >= 0 and biome.tuile.y >= 0:
+					_dessiner_la_tuile(points, biome.tuile)
+				else:
+					var voile := biome.couleur
+					voile.a = OPACITE_BIOME
+					draw_colored_polygon(points, voile)
 			if not region.est_franchissable(case_visee):
 				draw_colored_polygon(points, VOILE_INFRANCHISSABLE)
 			draw_polyline(_ferme(points), COULEUR_CONTOUR, 1.0, true)
@@ -75,6 +83,17 @@ func _draw() -> void:
 		if not points_survol.is_empty():
 			draw_colored_polygon(points_survol, COULEUR_SURVOL)
 			draw_polyline(_ferme(points_survol), COULEUR_BORD_SURVOL, 2.0, true)
+
+
+## Peint un hexagone avec la tuile de son terrain : le rectangle qui entoure le polygone écran reçoit la région
+## de l'atlas (les tuiles de l'atlas sont déjà découpées en hexagones pointy-top à fond transparent).
+func _dessiner_la_tuile(points: PackedVector2Array, tuile: Vector2i) -> void:
+	if points.is_empty() or ATLAS_HEX == null:
+		return
+	var rect := Rect2(points[0], Vector2.ZERO)
+	for point in points:
+		rect = rect.expand(point)
+	draw_texture_rect_region(ATLAS_HEX, rect, Rect2(Vector2(tuile) * TAILLE_TUILE_HEX, TAILLE_TUILE_HEX))
 
 
 ## Le centre d'une case à l'ÉCRAN (position dans ce calque, qui couvre la zone de carte).

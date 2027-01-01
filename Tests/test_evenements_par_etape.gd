@@ -8,11 +8,14 @@ extends Node
 ##
 ## ⚠️⚠️ LA CAUSE ÉTAIT DANS `Voyage.tirer_evenements` : il comptait les JETS EN HEURES (`ceil(heures)`), donc
 ## une étape de 4 h jugeait QUATRE fois — et deux dés peuvent sortir. Le nombre de jets est le nombre de
-## CRÉNEAUX (`heures / GameConstants.HEURES_PAR_CRENEAU`), ce qui vaut 1 pour l'étape que `worldmap.gd`
-## demande (il passe `minf(HEURES_PAR_CRENEAU, restant)`).
+## CRÉNEAUX.
 ##
-## ⚠️⚠️ LA CONSTANTE EST LUE, JAMAIS RECOPIÉE : l'auteur la règle entre deux essais. Et ⭐ l'essai MONTE ses
-## propres objets (une région et son événement) : il ne lit aucun .tres de l'auteur.
+## ⭐⭐⭐ DEPUIS LE 8 JAN. 2027 (demande de l'auteur), LA CADENCE D'UN CRÉNEAU EST UNE DONNÉE DE LA RÉGION, plus
+## une constante du jeu : `FicheRegion.heures_entre_evenements` le jour, `heures_entre_evenements_nuit` la nuit
+## (`FicheRegion.get_heures_par_creneau(la_nuit)`). `GameConstants.HEURES_PAR_CRENEAU` n'est plus que le DÉFAUT
+## de la fiche. Les essais LISENT donc la cadence sur la région qu'ils se montent — ils ne recopient ni 4 h ni
+## la constante. Et ⭐ l'essai MONTE ses propres objets (une région et son événement) : il ne lit aucun .tres de
+## l'auteur.
 
 var echecs: Array[String] = []
 
@@ -61,24 +64,24 @@ func _region_qui_declenche_toujours() -> FicheRegion:
 ## LES ESSAIS
 ## ==============================================================================
 
-## ⭐⭐⭐ LE CŒUR DU BUG : une étape de HEURES_PAR_CRENEAU heures ne juge QU'UNE fois. C'est ce que l'auteur a
+## ⭐⭐⭐ LE CŒUR DU BUG : une étape de la cadence de la région ne juge QU'UNE fois. C'est ce que l'auteur a
 ## demandé, et c'est ce que le jeu ne faisait pas (quatre jets pour quatre heures).
 func test_une_etape_ne_rend_qu_un_evenement() -> void:
 	_debut("une étape ne rend qu'un événement")
 	var region := _region_qui_declenche_toujours()
-	var venus := Voyage.tirer_evenements(GameConstants.HEURES_PAR_CRENEAU, region)
-	_egal(venus.size(), 1,
-		"une étape de %s h juge une seule fois" % str(GameConstants.HEURES_PAR_CRENEAU))
+	var cadence := region.get_heures_par_creneau(false)
+	var venus := Voyage.tirer_evenements(cadence, region)
+	_egal(venus.size(), 1, "une étape de %s h juge une seule fois" % str(cadence))
 	_fin("une étape ne rend qu'un événement")
 
 
-## ⭐⭐ LA CONSTANTE RESTE LA MESURE : deux étapes valent deux jets, quelle que soit la longueur qu'il lui donne.
+## ⭐⭐ LA CADENCE EST LA MESURE : deux créneaux valent deux jets, quelle que soit la longueur qu'elle donne.
 func test_chaque_creneau_juge_une_fois() -> void:
 	_debut("chaque créneau juge une fois")
 	var region := _region_qui_declenche_toujours()
-	var deux_etapes := GameConstants.HEURES_PAR_CRENEAU * 2.0
-	var venus := Voyage.tirer_evenements(deux_etapes, region)
-	_egal(venus.size(), 2, "deux créneaux de %s h jugent deux fois" % str(GameConstants.HEURES_PAR_CRENEAU))
+	var cadence := region.get_heures_par_creneau(false)
+	var venus := Voyage.tirer_evenements(cadence * 2.0, region)
+	_egal(venus.size(), 2, "deux créneaux de %s h jugent deux fois" % str(cadence))
 	_fin("chaque créneau juge une fois")
 
 
@@ -87,8 +90,50 @@ func test_chaque_creneau_juge_une_fois() -> void:
 func test_une_etape_courte_juge_quand_meme() -> void:
 	_debut("une étape courte juge quand même")
 	var region := _region_qui_declenche_toujours()
-	var courte := Voyage.tirer_evenements(GameConstants.HEURES_PAR_CRENEAU / 2.0, region)
+	var cadence := region.get_heures_par_creneau(false)
+	var courte := Voyage.tirer_evenements(cadence / 2.0, region)
 	_egal(courte.size(), 1, "une demi-étape juge une fois")
 	var nulle := Voyage.tirer_evenements(0.0, region)
 	_egal(nulle.size(), 0, "un trajet de zéro heure ne juge pas")
 	_fin("une étape courte juge quand même")
+
+
+## ⭐⭐⭐ LA CADENCE SE RÈGLE SUR LA RÉGION : en la divisant par deux, la même durée juge deux fois plus.
+func test_la_cadence_se_regle_sur_la_region() -> void:
+	_debut("la cadence se règle sur la région")
+	var region := _region_qui_declenche_toujours()
+	var cadence := region.get_heures_par_creneau(false)
+	region.heures_entre_evenements = cadence / 2.0
+	_egal(region.get_heures_par_creneau(false), cadence / 2.0,
+		"La cadence du jour est celle que la région annonce")
+	_egal(Voyage.tirer_evenements(cadence, region).size(), 2,
+		"Cadence deux fois plus courte : la même durée juge deux fois")
+	# Un réglage nul ou négatif rend la main au défaut du jeu (la constante), sans jamais diviser par zéro.
+	region.heures_entre_evenements = 0.0
+	_egal(region.get_heures_par_creneau(false), GameConstants.HEURES_PAR_CRENEAU,
+		"Cadence à 0 : le défaut du jeu s'applique")
+	_fin("la cadence se règle sur la région")
+
+
+## ⭐⭐⭐ LA NUIT A SA PROPRE CADENCE (nombre d'heures avant chaque tirage, pas un pourcentage) : plus courte,
+## elle fait juger plus souvent la même fenêtre de nuit ; à 0, elle suit le jour.
+func test_la_cadence_de_nuit_est_reglable() -> void:
+	_debut("la cadence de nuit est réglable")
+	var region := _region_qui_declenche_toujours()
+	var cadence := region.get_heures_par_creneau(false)
+	region.heures_entre_evenements_nuit = cadence / 4.0
+	_egal(region.get_heures_par_creneau(true), cadence / 4.0,
+		"La cadence de nuit est celle que la région annonce")
+	_egal(region.get_heures_par_creneau(false), cadence,
+		"…et la journée garde la sienne")
+	# Une fenêtre qui tient dans la nuit (23 h → 6 h au plus) : la nuit juge à SA cadence.
+	var duree := minf(cadence, 6.0)
+	var jets := Voyage.tirer_evenements(duree, region, TempsJeu.new(1, 23.0)).size()
+	var attendus := int(ceil(duree / (cadence / 4.0)))
+	_verifier(jets >= 1, "La nuit juge au moins une fois sur la fenêtre")
+	_verifier(jets <= attendus,
+		"Elle ne juge pas plus qu'un jet par créneau de nuit (%d sur %d au plus)" % [jets, attendus])
+	# Cadence de nuit à 0 : la nuit suit la cadence du jour.
+	region.heures_entre_evenements_nuit = 0.0
+	_egal(region.get_heures_par_creneau(true), cadence, "Cadence de nuit à 0 : la nuit suit le jour")
+	_fin("la cadence de nuit est réglable")

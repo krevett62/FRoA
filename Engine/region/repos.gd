@@ -11,6 +11,13 @@ class_name Repos
 ## Chance (sur 100) qu'un camp de fortune soit interrompu par une rencontre.
 const CHANCE_RENCONTRE_CAMP: int = 25
 
+## Ce que la NUIT change au risque d'un camp : le camp de fortune voit sa chance de rencontre multipliée
+## par ce facteur entre le crépuscule et l'aube (voir `GameState.get_facteur_risque_nuit` et
+## `menu_camp.get_chance_rencontre`). La règle vit ici, avec le reste du repos : elle ne dépend pas de la
+## région où l'on campe (le multiplicateur de nuit des RÉGIONS ne concerne plus que les événements de route,
+## qui ont maintenant leur propre chance de nuit en pour cent — voir FicheRegion).
+const FACTEUR_RISQUE_NUIT: float = 2.0
+
 
 ## ==============================================================================
 ## LE RÉGLAGE DE LA PARTIE

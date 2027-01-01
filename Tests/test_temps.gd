@@ -200,56 +200,68 @@ func test_aube_et_usages_journaliers() -> void:
 ## ==============================================================================
 
 func test_nuit_sur_la_route() -> void:
-	_debut("La nuit multiplie les rencontres, heure par heure")
+	_debut("La nuit a sa propre cadence et sa propre chance")
 	_isoler_sauvegardes()
 
-	# Un région réglé pour la démonstration : la nuit, les rencontres sont deux fois plus
-	# probables. À 50 % le jour, ×2 la nuit fait 100 % : chaque heure de nuit amène donc
-	# forcément quelque chose, ce qui rend le test déterministe.
+	# ⭐⭐⭐ 8 jan. 2027 : PLUS DE MULTIPLICATEUR DE NUIT. La chance de nuit est ABSOLUE
+	# (`chance_evenement_par_heure_nuit`, défaut 30 %) et la CADENCE de la nuit est réglable à part
+	# (`heures_entre_evenements_nuit`) : ici la nuit tire deux fois plus souvent que le jour, à 100 % absolus.
 	var region: FicheRegion = DefinitionsRegions.get_region_par_defaut().duplicate()
 	region.chance_evenement_par_heure = 50
-	region.multiplicateur_nuit = 2.0
+	region.chance_evenement_par_heure_nuit = 100
+	var cadence_jour := region.get_heures_par_creneau(false)
+	region.heures_entre_evenements_nuit = cadence_jour / 2.0
+	var cadence_nuit := region.get_heures_par_creneau(true)
+	_egal(cadence_nuit, region.heures_entre_evenements_nuit, "La cadence de nuit est lue sur la région")
 	seed(7)
 
-	# ⚠️⚠️ UN JET PAR CRÉNEAU D'ÉTAPE, PLUS UN PAR HEURE (règle de l'auteur, 16 déc. 2026 : « un évènement
-	# toutes les HEURES_PAR_CRENEAU maximum »). Un trajet de huit heures ne juge donc PAS huit fois, et cet
-	# essai est tombé le jour de cette correction parce qu'il attendait « huit événements ». Le nombre de
-	# jets se DÉDUIT maintenant de la constante, il ne s'écrit pas.
-	var creneaux := maxi(1, int(round(8.0 / GameConstants.HEURES_PAR_CRENEAU)))
+	# ⚠️⚠️ UN JET PAR CRÉNEAU, PLUS UN PAR HEURE. Le nombre de jets se DÉDUIT de la cadence lue sur la
+	# région — jamais écrit.
+	var creneaux := maxi(1, int(round(8.0 / cadence_jour)))
+	var creneaux_de_nuit := maxi(1, int(round(8.0 / cadence_nuit)))
 
 	# Huit heures de jour (8 h → 16 h), à 50 % : au plus un événement par créneau
 	var jour := Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 8.0)).size()
 	_verifier(
 		jour <= creneaux,
-		"En plein jour, au plus un événement par étape (%d sur %d créneaux)" % [jour, creneaux]
+		"En plein jour, au plus un événement par créneau (%d sur %d)" % [jour, creneaux]
 	)
 
-	# Huit heures de nuit (22 h → 6 h, entièrement dans la nuit), à 100 % : tous
+	# Huit heures de nuit (22 h → 6 h, entièrement dans la nuit), à 100 % absolus : tous les créneaux
 	seed(7)
 	_egal(
-		Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 22.0)).size(), creneaux,
-		"En pleine nuit (100 %), chaque créneau amène quelque chose"
+		Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 22.0)).size(), creneaux_de_nuit,
+		"En pleine nuit (100 %), chaque créneau de nuit amène quelque chose"
 	)
 
-	# Sans horloge, on retombe sur le réglage de la région : rien n'est cassé pour autant
+	# ⭐ LA CHANCE DE NUIT EST ABSOLUE : à 0 %, la nuit ne tire PLUS rien même si le jour est à 50 % (un
+	# multiplicateur hérité du jour enverrait des jets). On remet ensuite 100 pour la suite.
+	region.chance_evenement_par_heure_nuit = 0
 	seed(7)
-	_egal(Voyage.tirer_evenements(8.0, region).size(), jour, "Sans horloge, la chance du monde s'applique telle quelle")
+	_egal(
+		Voyage.tirer_evenements(cadence_nuit, region, TempsJeu.new(1, 23.0)).size(), 0,
+		"Chance de nuit à 0 : la nuit ne tire pas, quoi que vaille la chance du jour"
+	)
+	region.chance_evenement_par_heure_nuit = 100
+
+	# Sans horloge, c'est la règle du JOUR (même cadence, même chance) : rien n'est cassé pour autant
+	seed(7)
+	_egal(Voyage.tirer_evenements(8.0, region).size(), jour, "Sans horloge, la cadence et la chance du jour s'appliquent")
 
 	# Le cas intéressant : un trajet qui commence avant la nuit et la traverse
 	var crepuscule := TempsJeu.new(1, 20.5)
 	seed(7)
 	var melange := Voyage.tirer_evenements(3.0, region, crepuscule).size()
-	# ⚠️ Trois heures ne font QU'UN créneau (HEURES_PAR_CRENEAU) : l'essai attendait « au moins deux »
-	# événements du temps où le compte se faisait en heures (voir plus haut).
-	var creneaux_du_crepuscule := maxi(1, int(round(3.0 / GameConstants.HEURES_PAR_CRENEAU)))
+	# Une borne haute déduite des cadences : au plus un jet par créneau, même avec la cadence la plus courte.
+	var creneaux_du_crepuscule := int(ceil(3.0 / minf(cadence_jour, cadence_nuit)))
 	_verifier(
 		melange <= creneaux_du_crepuscule,
-		"20 h 30 → 23 h 30 : au plus un événement par étape (%d sur %d) — la nuit n'en fait pas sortir plus" % [melange, creneaux_du_crepuscule]
+		"20 h 30 → 23 h 30 : au plus un événement par créneau (%d sur %d)" % [melange, creneaux_du_crepuscule]
 	)
 	_proche(Voyage.get_heures_de_nuit(3.0, crepuscule), 2.0, 0.01, "…et le journal sait combien de temps on a marché de nuit")
 
 	_rendre_les_sauvegardes()
-	_fin("La nuit multiplie les rencontres, heure par heure")
+	_fin("La nuit a sa propre cadence et sa propre chance")
 
 
 ## ==============================================================================
@@ -282,7 +294,10 @@ func test_pas_et_camp() -> void:
 
 	# Le groupe a exploré toute la journée : le camp devient plus risqué le soir venu
 	GameState.temps = TempsJeu.new(1, 22.0)
-	_proche(GameState.get_facteur_risque_nuit(), 2.0, 0.001, "La nuit double le risque (multiplicateur du monde)")
+	# ⭐⭐⭐ Le risque du CAMP la nuit ne vient plus de la région (son ancien `multiplicateur_nuit`, qui servait
+	# aussi aux événements de route, a disparu le 8 jan. 2027) : il vit dans `Repos` et l'essai le LIT.
+	_proche(GameState.get_facteur_risque_nuit(), Repos.FACTEUR_RISQUE_NUIT, 0.001,
+		"La nuit multiplie le risque du camp par le facteur de Repos")
 	GameState.temps = TempsJeu.new(1, 12.0)
 	_proche(GameState.get_facteur_risque_nuit(), 1.0, 0.001, "En plein jour, aucun supplément")
 
@@ -292,7 +307,9 @@ func test_pas_et_camp() -> void:
 	GameState.temps = TempsJeu.new(1, 12.0)
 	_egal(camp.call("get_chance_rencontre"), Repos.CHANCE_RENCONTRE_CAMP, "De jour, la chance du camp est celle de Repos")
 	GameState.temps = TempsJeu.new(1, 23.0)
-	_egal(camp.call("get_chance_rencontre"), mini(100, Repos.CHANCE_RENCONTRE_CAMP * 2), "De nuit, elle double")
+	var chance_de_nuit := mini(100, int(round(float(Repos.CHANCE_RENCONTRE_CAMP) * Repos.FACTEUR_RISQUE_NUIT)))
+	_egal(camp.call("get_chance_rencontre"), chance_de_nuit,
+		"De nuit, elle est multipliée par le facteur de Repos")
 	remove_child(camp)
 	camp.free()
 

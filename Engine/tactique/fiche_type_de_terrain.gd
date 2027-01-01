@@ -1,10 +1,22 @@
 class_name FicheTypeDeTerrain
 extends Resource
 
-## Un type de terrain : ce qu'une case fait à qui marche dessus.
+## Un type de terrain : ce qu'une case fait à qui marche dessus — sur le PLATEAU TACTIQUE comme sur la CARTE
+## DE RÉGION (hexcrawl).
 ##
 ## Un type est une ressource déposée dans `res://Resources/Terrains` : c'est l'`id` qui compte, jamais le nom
 ## du fichier (voir `TypesDeTerrain`, le catalogue qui lit le dossier, montage de `TerrainsDeCombat`).
+##
+## ⭐⭐⭐ UNE SEULE FICHE POUR LES DEUX CARTES (demande de l'auteur, 8 janvier 2027 : « réutiliser les
+## ficheTerrain qu'on a créé pour le tactique également pour la hexmap, en séparant les réglages : une section
+## pour le tactique, une section pour le hexcrawl »). Ses paramètres sont donc rangés en familles :
+##   • HABILLAGE — commun : la `couleur` (teinte sous le terrain tactique, voile sur l'hexagone) et la `tuile`
+##     de l'atlas hexagone ;
+##   • HEXCRAWL — la carte de région seule : `cout_heures` (prix d'entrée d'un hexagone, ≤ 0 = infranchissable) ;
+##   • TACTIQUE — le plateau de combat seul : `prix_d_entree`, `infranchissable`, classes/races autorisées, et
+##     les effets de la case (statique, à chaque tour, événement).
+## Les deux sections sont INDÉPENDANTES : un terrain infranchissable au combat peut être une simple route sur la
+## carte de région, et un marais coûteux en hexcrawl peut être un sol ordinaire au plateau.
 ##
 ## Tous les champs sont muets par défaut : un prix à 0 vaut le prix normal du sol
 ## (`PlateauTactique.COUT_PAR_DEFAUT`), `infranchissable` à faux ne barre rien et des listes vides n'excluent
@@ -18,11 +30,24 @@ extends Resource
 ## Une phrase pour le survol : à quoi sert ce terrain, quand il se déclenche, ce qu'il refuse. Lue par
 ## aucune règle.
 @export_multiline var description: String = ""
-## La teinte que la carte peint sous ce terrain. Elle vit ici et non dans l'écran : c'est le terrain qui sait
-## de quelle couleur il se dessine.
+@export_group("Habillage (les deux cartes)")
+## La teinte qui peint ce terrain sur les DEUX cartes : sous une case du plateau tactique, et en voile sur un
+## hexagone de la carte de région quand aucune tuile n'est posée (voir `tuile`). Elle vit ici et non dans
+## l'écran : c'est le terrain qui sait de quelle couleur il se dessine.
 @export var couleur: Color = GameConstants.COULEUR_DU_TERRAIN_DIFFICILE
+## Case de l'atlas hexagone `res://Assets/Textures/Tilesets/Hex/overworld_hex_atlas.png` (colonne, ligne) pour
+## la carte de région — 176 × 204 pixels par tuile. (-1, -1) = aucune tuile : l'hexagone se dessine en `couleur`.
+@export var tuile: Vector2i = Vector2i(-1, -1)
 
-@export_group("Le décor")
+@export_group("Hexcrawl — carte de région")
+## Heures de marche pour ENTRER dans un hexagone peint de ce terrain sur la carte de région (`FicheRegion`).
+## 0 ou moins = INFRANCHISSABLE (mer, montagne, gouffre) : le chemin le contourne. Défaut 0.5 h, le même prix
+## qu'une case non peinte de la région.
+## C'est le seul réglage de déplacement de la carte de région : `prix_d_entree` et `infranchissable` ci-dessous
+## ne concernent que le plateau tactique.
+@export_range(0.0, 24.0, 0.25) var cout_heures: float = 0.5
+
+@export_group("Tactique — Le décor")
 ## Le fond de la fenêtre d'animation quand on se bat sur cette case.
 ##
 ## Le décor d'un coup est d'abord celui du TYPE DE LA CASE où le coup tombe, avant celui de la mission ou du
@@ -33,7 +58,7 @@ extends Resource
 ## format est rognée (la fenêtre cale le bas du décor et jette le reste).
 @export var fond: Texture2D
 
-@export_group("Le passage")
+@export_group("Tactique — Le passage")
 ## Le prix d'entrer dans une case de ce terrain, en points de mouvement, en flottant (1.5 = une case et
 ## demie).
 ##
@@ -46,7 +71,7 @@ extends Resource
 ## (`obstacles`) : contournée, barrée et dessinée comme eux.
 @export var infranchissable: bool = false
 
-@export_group("Qui peut le franchir")
+@export_group("Tactique — Qui peut le franchir")
 ## Les classes autorisées à entrer dans ce terrain (`GameConstants.Classes`) ; une liste VIDE n'exclut
 ## PERSONNE.
 ##
@@ -57,7 +82,7 @@ extends Resource
 ## tout le monde.
 @export var races_autorisees: Array[GameConstants.Races] = []
 
-@export_group("Ce que la case fait à qui s'y tient")
+@export_group("Tactique — Ce que la case fait à qui s'y tient")
 ## Les trois moments d'un terrain : effet statique, à chaque tour, et événement. C'est l'endroit qui dit la
 ## répétition, d'où l'absence de champ « répétable » : trois listes, trois moments.
 ##
@@ -93,6 +118,13 @@ extends Resource
 ## (`PlateauTactique.COUT_PAR_DEFAUT`) quand il n'a rien à dire ou annonce moins d'une case.
 func prix() -> float:
 	return maxf(PlateauTactique.COUT_PAR_DEFAUT, prix_d_entree)
+
+
+## Ce terrain laisse-t-il passer sur la CARTE DE RÉGION ? C'est la règle du HEXCRAWL (sa section Hexcrawl) : un
+## coût d'entrée nul ou négatif ferme l'hexagone. L'`infranchissable` du plateau tactique est une autre règle,
+## qui ne dit rien ici.
+func est_franchissable_en_hexcrawl() -> bool:
+	return cout_heures > 0.0
 
 
 ## Ce terrain laisse-t-il passer ce corps ? Le terrain doit être franchissable, puis la classe et la race

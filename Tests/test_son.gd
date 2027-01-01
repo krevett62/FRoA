@@ -1520,6 +1520,9 @@ func test_l_evenement_mineur_ne_sonne_que_s_il_a_reussi() -> void:
 	var region := FicheRegion.new()
 	region.id = "region_essai"
 	region.chance_evenement_par_heure = 0.0
+	# ⭐ La chance de NUIT est ABSOLUE depuis le 8 jan. 2027 (plus de multiplicateur) : à zéro elle aussi, sinon
+	# un essai lancé de nuit tirerait vraiment un événement et le son partirait pour une autre raison.
+	region.chance_evenement_par_heure_nuit = 0.0
 	GameState.region = region
 	var destination := FicheSite.new()
 	destination.id = "destination_essai"
@@ -1536,7 +1539,7 @@ func test_l_evenement_mineur_ne_sonne_que_s_il_a_reussi() -> void:
 	# ⭐⭐⭐ Le déplacement est FLUIDE depuis le 8 jan. 2027 : ce qui juge les événements d'une portion de marche,
 	# c'est la clôture du créneau (worldmap._clore_le_creneau), sur les heures de marche accumulées
 	# (`_heures_du_creneau`) — l'ancien `_faire_une_etape` n'existe plus.
-	var creneau := minf(GameConstants.HEURES_PAR_CRENEAU, 10.0)
+	var creneau := minf(region.get_heures_par_creneau(false), 10.0)
 
 	# --- 1. LE JET RATE (DD 999) : la route reste calme, et le son d'un événement mineur ne DOIT PAS jouer.
 	Son.tout_arreter()

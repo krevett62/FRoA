@@ -16,9 +16,9 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 ##         (`LiaisonRegion.case_depart`) et son arrivée dans une AUTRE région (`region_cible` + `site_arrivee`).
 ##
 ## LE VOYAGE EST HEXAGONAL : une case = un hexagone (`GrilleHexagonale`, pointy-top odd-r, la même convention
-## que le `TileSet` hexagone du projet). Chaque case peinte d'un biome coûte `FicheBiome.cout_heures` heures à
-## traverser ; une case non peinte coûte `cout_heures_par_case`. Le chemin le moins coûteux se demande à
-## `Voyage.chemin`.
+## que le `TileSet` hexagone du projet). Chaque case peinte d'un TERRAIN (`FicheTypeDeTerrain`, celui du plateau
+## tactique : sa section Hexcrawl porte `cout_heures` et `tuile`) coûte `cout_heures` heures à traverser ; une
+## case non peinte coûte `cout_heures_par_case`. Le chemin le moins coûteux se demande à `Voyage.chemin`.
 ##
 ## Une région sans grille déclarée (`largeur_grille` ou `hauteur_grille` à 0) est une PLAINE OUVERTE : toutes
 ## ses cases existent, aucune n'a de biome, et chacune coûte `cout_heures_par_case` heures. C'est le filet des
@@ -48,10 +48,13 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 @export_range(8.0, 256.0, 1.0) var taille_hex: float = 64.0
 ## Coût d'entrée d'une case SANS biome peint, en heures de marche. 0 ou moins = infranchissable.
 @export_range(0.0, 24.0, 0.25) var cout_heures_par_case: float = 0.5
-## Les biomes de la région (coût de déplacement et habillage). Une case peinte porte l'index de son biome dans
-## `biomes_cases` (`Vector2i` → index dans `biomes`).
-@export var biomes: Array[FicheBiome] = []
-## Le calque PEINT des biomes : `Vector2i` → index dans `biomes`. Une case absente prend
+## Les TERRAINS peints de la région : les `FicheTypeDeTerrain` du catalogue (`res://Resources/Terrains`, les
+## mêmes fiches que le plateau tactique — leur section Hexcrawl porte le coût de déplacement en heures et la
+## tuile du TileSet hexagone). Une case peinte porte l'index de son terrain dans `biomes_cases`
+## (`Vector2i` → index dans `biomes`).
+## Le nom du champ reste « biomes » pour ne pas perdre un calque déjà écrit dans un .tres.
+@export var biomes: Array[FicheTypeDeTerrain] = []
+## Le calque PEINT des terrains : `Vector2i` → index dans `biomes`. Une case absente prend
 ## `cout_heures_par_case` et se dessine en couleur neutre.
 @export var biomes_cases: Dictionary = {}
 
@@ -63,20 +66,20 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 @export var zones_cases: Dictionary = {}
 
 @export_group("Événements de voyage")
-## Chances sur 100 qu'il arrive quelque chose pendant UN CRÉNEAU de marche (un créneau vaut
-## `GameConstants.HEURES_PAR_CRENEAU` heures : le déplacement de la carte est continu, mais les événements ne se
-## tirent qu'à cette cadence).
+## Nombre d'heures de marche avant chaque tirage d'événement, LE JOUR : c'est le « créneau » de la route. Le
+## déplacement est continu, mais les événements ne se tirent qu'à cette cadence (un tirage par créneau, voir
+## `Voyage.tirer_evenements` et worldmap._boucler_le_creneau). Plus il est court, plus la route est bavarde.
+## 0 ou moins rend la main au défaut du jeu (`GameConstants.HEURES_PAR_CRENEAU`).
+@export_range(0.25, 24.0, 0.25) var heures_entre_evenements: float = GameConstants.HEURES_PAR_CRENEAU
+## Le même réglage LA NUIT (21 h → 6 h) : un nombre d'heures, pas un pourcentage. 0 ou moins = comme le jour.
+@export_range(0.0, 24.0, 0.25) var heures_entre_evenements_nuit: float = GameConstants.HEURES_PAR_CRENEAU
+## Chances sur 100 qu'il arrive quelque chose pendant UN CRÉNEAU de marche, LE JOUR.
 ## Le nom du champ reste « par heure » pour ne pas perdre les valeurs des .tres (renommer un @export fait
 ## oublier la clé qui y est écrite, silencieusement) : c'est bien PAR CRÉNEAU que `Voyage.tirer_evenements` le lit.
 ## Plus le trajet est long, plus il y a de créneaux : les longs voyages sont plus risqués.
-@export_range(0, 100) var chance_evenement_par_heure: int = 6
-## Ce que devient cette chance LA NUIT (21 h → 6 h) : 2.0 = deux fois plus de rencontres.
-## C'est le seul réglage à toucher pour rendre une région plus ou moins dangereux de nuit.
-@export_range(0.0, 10.0, 0.1) var multiplicateur_nuit: float = 2.0
-## La chance de la nuit, en pour cent — 0 (le défaut) veut dire « non renseignée » : la chance du jour multipliée
-## par `multiplicateur_nuit` s'applique alors. Renseigner cette valeur donne une chance ABSOLUE : la nuit, c'est
-## elle qui décide et le multiplicateur n'est plus lu. Comme celle du jour, elle se lit PAR CRÉNEAU.
-@export_range(0, 100) var chance_evenement_par_heure_nuit: int = 0
+@export_range(0, 100) var chance_evenement_par_heure: int = 20
+## La chance LA NUIT (21 h → 6 h), en pour cent, ABSOLUE : elle remplace celle du jour, sans multiplicateur.
+@export_range(0, 100) var chance_evenement_par_heure_nuit: int = 30
 ## La table des événements possibles, avec leur poids (fréquence relative).
 ## Poids 0 = jamais tiré (pratique pour désactiver sans supprimer).
 @export var evenements: Array[EvenementVoyage] = []
@@ -145,8 +148,8 @@ func est_dans_la_grille(case_visee: Vector2i) -> bool:
 		and case_visee.x < largeur_grille and case_visee.y < hauteur_grille
 
 
-## Le biome peint sur une case, ou null (case non peinte, ou index qui ne désigne plus rien).
-func get_biome(case_visee: Vector2i) -> FicheBiome:
+## Le TERRAIN peint sur une case, ou null (case non peinte, ou index qui ne désigne plus rien).
+func get_biome(case_visee: Vector2i) -> FicheTypeDeTerrain:
 	if not biomes_cases.has(case_visee):
 		return null
 	var index := int(biomes_cases[case_visee])
@@ -155,8 +158,8 @@ func get_biome(case_visee: Vector2i) -> FicheBiome:
 	return biomes[index]
 
 
-## Heures de marche pour ENTRER dans une case : le coût de son biome, ou `cout_heures_par_case`.
-## 0 ou moins = infranchissable.
+## Heures de marche pour ENTRER dans une case : le coût hexcrawl de son terrain (`cout_heures`), ou
+## `cout_heures_par_case`. 0 ou moins = infranchissable.
 func cout_de_case(case_visee: Vector2i) -> float:
 	var biome := get_biome(case_visee)
 	if biome != null:
@@ -179,20 +182,25 @@ func get_zone(case_visee: Vector2i) -> FicheZoneDeVoyage:
 	return zones[index]
 
 
-## La chance d'un événement PAR ÉTAPE pour cette case et ce moment du jour (0..100) : la chance propre de la
-## zone si elle en déclare une (>= 0), sinon la règle de la région (chance du jour, ou de la nuit : absolue si
-## renseignée, sinon multipliée par `multiplicateur_nuit`). `AUCUNE_CASE` = la règle de la région seule.
+## La chance d'un événement PAR CRÉNEAU pour cette case et ce moment du jour (0..100) : la chance propre de la
+## zone si elle en déclare une (>= 0), sinon la chance de la région — celle du JOUR, ou celle de la NUIT
+## (`chance_evenement_par_heure_nuit`), qui est absolue et ne se multiplie plus par rien.
+## `AUCUNE_CASE` = la règle de la région seule.
 func get_chance_evenement_a(case_visee: Vector2i, la_nuit: bool) -> float:
 	var zone := get_zone(case_visee)
 	if zone != null and zone.chance_evenement_par_heure >= 0:
 		return float(zone.chance_evenement_par_heure)
-	var chance := float(chance_evenement_par_heure)
-	if la_nuit:
-		if chance_evenement_par_heure_nuit > 0:
-			chance = float(chance_evenement_par_heure_nuit)
-		else:
-			chance *= maxf(0.0, multiplicateur_nuit)
-	return chance
+	return float(chance_evenement_par_heure_nuit if la_nuit else chance_evenement_par_heure)
+
+
+## Le nombre d'heures de marche avant un tirage d'événement pour ce moment du jour (le créneau) :
+## `heures_entre_evenements_nuit` la nuit si elle est réglée, sinon `heures_entre_evenements`. Un réglage nul ou
+## négatif rend le défaut du jeu (`GameConstants.HEURES_PAR_CRENEAU`).
+func get_heures_par_creneau(la_nuit: bool) -> float:
+	var jour := heures_entre_evenements if heures_entre_evenements > 0.0 else GameConstants.HEURES_PAR_CRENEAU
+	if la_nuit and heures_entre_evenements_nuit > 0.0:
+		return heures_entre_evenements_nuit
+	return jour
 
 
 ## L'ÉVÉNEMENT qui porte la rencontre utilisée quand quelque chose vous tombe dessus sur la route (un camp

@@ -1,6 +1,6 @@
 extends Node
 
-## LE VOYAGE HEXAGONAL (Engine/region/voyage.gd, FicheRegion, FicheBiome, FicheZoneDeVoyage).
+## LE VOYAGE HEXAGONAL (Engine/region/voyage.gd, FicheRegion, FicheTypeDeTerrain, FicheZoneDeVoyage).
 ##
 ## ⚠️ AUCUNE VALEUR DU CATALOGUE N'EST RECOPIÉE : les régions d'essai sont montées ici, avec leur grille,
 ## leur coût de base et leurs biomes prêtés par le test. Les attentes se DÉDUISENT des règles :
@@ -55,8 +55,8 @@ func _region(largeur: int, hauteur: int, cout: float) -> FicheRegion:
 	return region
 
 
-func _biome(id: String, cout: float) -> FicheBiome:
-	var biome := FicheBiome.new()
+func _terrain(id: String, cout: float) -> FicheTypeDeTerrain:
+	var biome := FicheTypeDeTerrain.new()
 	biome.id = id
 	biome.nom = id
 	biome.cout_heures = cout
@@ -90,9 +90,9 @@ func test_le_chemin_evite_ce_qui_coute_cher_et_contourne_l_infranchissable() -> 
 
 	var cout := 1.0
 	var region := _region(6, 4, cout)
-	var marecage := _biome("marais", cout * 6.0)
-	var montagne := _biome("montagne", 0.0)
-	region.biomes = [marecage, montagne] as Array[FicheBiome]
+	var marecage := _terrain("marais", cout * 6.0)
+	var montagne := _terrain("montagne", 0.0)
+	region.biomes = [marecage, montagne] as Array[FicheTypeDeTerrain]
 
 	# Un massif de marais (cher) en travers de la ligne droite entre (0,1) et (5,1).
 	var traversee: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1)]
@@ -133,7 +133,7 @@ func test_le_chemin_evite_ce_qui_coute_cher_et_contourne_l_infranchissable() -> 
 
 	# Un massif de MONTAGNES (coût nul = infranchissable) ferme le passage tant qu'il n'a pas de brèche.
 	var monde_mure := _region(7, 7, 1.0)
-	monde_mure.biomes = [montagne] as Array[FicheBiome]
+	monde_mure.biomes = [montagne] as Array[FicheTypeDeTerrain]
 	var ile := Vector2i(3, 3)
 	for voisine in GrilleHexagonale.voisines(ile):
 		monde_mure.biomes_cases[voisine] = 0
@@ -218,7 +218,8 @@ func test_une_zone_peinte_change_les_evenements_et_la_chance() -> void:
 	)
 
 	# LE TIRAGE RÉEL : à 100 %, chaque créneau d'une étape tire dans la table de la CASE où marche l'équipe.
-	var etape := GameConstants.HEURES_PAR_CRENEAU
+	# La cadence du créneau se LIT sur la région (heures_entre_evenements, défaut 4 h — voir FicheRegion).
+	var etape := region.get_heures_par_creneau(false)
 	var tires_dans_la_zone := Voyage.tirer_evenements(etape, region, null, dans_la_zone)
 	_egal(tires_dans_la_zone.size(), 1, "À 100 %, une étape tire un événement")
 	_egal(tires_dans_la_zone[0], de_la_zone, "…dans la table de la zone peinte")
@@ -235,6 +236,11 @@ func test_une_zone_peinte_change_les_evenements_et_la_chance() -> void:
 	_egal(
 		region.get_chance_evenement_a(hors_zone, false), float(region.chance_evenement_par_heure),
 		"Hors de la zone, la chance de la région s'applique"
+	)
+	# ⭐ La chance de NUIT est ABSOLUE elle aussi (plus de multiplicateur) : c'est le champ de nuit de la région.
+	_egal(
+		region.get_chance_evenement_a(hors_zone, true), float(region.chance_evenement_par_heure_nuit),
+		"La nuit, la chance de la région est sa chance de nuit, sans multiplication"
 	)
 	_egal(
 		Voyage.tirer_evenements(etape, region, null, dans_la_zone).size(), 0,
@@ -576,8 +582,8 @@ func test_le_pion_glisse_en_continu_et_ralentit_sur_un_hex_cher() -> void:
 	var cout_plaine := 2.0
 	var cout_marais := cout_plaine * 4.0
 	var region := _region(5, 1, cout_plaine)
-	var marais := _biome("marais", cout_marais)
-	region.biomes = [marais] as Array[FicheBiome]
+	var marais := _terrain("marais", cout_marais)
+	region.biomes = [marais] as Array[FicheTypeDeTerrain]
 	var case_marais := Vector2i(2, 0)
 	region.biomes_cases[case_marais] = 0
 	var depart := _site("depart_essai", Vector2i(0, 0))
@@ -733,8 +739,8 @@ func test_le_pion_ralentit_sur_un_hex_cher_et_le_clic_droit_l_arrete() -> void:
 	region.hauteur_grille = 1
 	region.cout_heures_par_case = cout_plaine
 	region.chance_evenement_par_heure = 0
-	var marais := _biome("marais", cout_marais)
-	region.biomes = [marais] as Array[FicheBiome]
+	var marais := _terrain("marais", cout_marais)
+	region.biomes = [marais] as Array[FicheTypeDeTerrain]
 	region.biomes_cases[Vector2i(2, 0)] = 0
 	var depart := _site("depart_essai", Vector2i(0, 0))
 	region.sites = [depart] as Array[FicheSite]

@@ -421,14 +421,15 @@ func test_rythme_des_evenements() -> void:
 
 	var toujours: FicheRegion = region.duplicate()
 	toujours.chance_evenement_par_heure = 100
-	# ⭐⭐⭐ LE RYTHME SE COMPTE EN ÉTAPES, PAS EN HEURES (règle de l'auteur, 16 déc. 2026 : « on ne doit avoir
-	# qu'un évènement toutes les HEURES_PAR_CRENEAU maximum »). Les durées sont donc données en étapes, et la
-	# constante est LUE : la régler sur 2 ne doublera pas le nombre d'événements par étape, ça raccourcira
-	# l'étape. C'est cet essai qui gardait l'ancien compte (une heure = un jet), d'où les deux rouges du 19 déc.
-	var une_etape := GameConstants.HEURES_PAR_CRENEAU
-	_egal(Voyage.tirer_evenements(une_etape, toujours).size(), 1, "À 100 %, une étape amène un événement")
-	_egal(Voyage.tirer_evenements(une_etape * 2.0, toujours).size(), 2, "Deux étapes, deux événements")
-	_egal(Voyage.tirer_evenements(0.4, toujours).size(), 1, "Même un trajet d'une demi-heure se jette une fois")
+	# ⭐⭐⭐ LE RYTHME SE COMPTE EN CRÉNEAUX, PAS EN HEURES (« on ne doit avoir qu'un évènement toutes les X
+	# heures maximum ») — et depuis le 8 jan. 2027, X est la CADENCE DE LA RÉGION (heures_entre_evenements le
+	# jour, heures_entre_evenements_nuit la nuit), lue sur sa fiche et jamais recopiée : la régler sur 2 ne
+	# doublera pas le nombre d'événements par créneau, ça raccourcira le créneau.
+	var une_etape := toujours.get_heures_par_creneau(false)
+	_egal(Voyage.tirer_evenements(une_etape, toujours).size(), 1, "À 100 %, un créneau amène un événement")
+	_egal(Voyage.tirer_evenements(une_etape * 2.0, toujours).size(), 2, "Deux créneaux, deux événements")
+	_egal(Voyage.tirer_evenements(une_etape * 0.5, toujours).size(), 1,
+		"Même un trajet plus court qu'un créneau se jette une fois")
 
 	_fin("Plus la route est longue, plus on croise de choses")
 
@@ -944,7 +945,8 @@ func test_le_deplacement_est_fluide_et_le_clic_droit_l_arrete() -> void:
 
 	_isoler_sauvegardes()
 	GameState.region = DefinitionsRegions.get_region_par_defaut().duplicate()
-	GameState.region.chance_evenement_par_heure = 0 # un trajet de test doit être calme
+	GameState.region.chance_evenement_par_heure = 0 # un trajet de test doit être calme…
+	GameState.region.chance_evenement_par_heure_nuit = 0 # …de jour comme de nuit (la chance de nuit est absolue)
 
 	var equipe := GameState.creer_equipe("Les Flâneurs")
 	for perso in _deux_guerriers():
@@ -955,10 +957,12 @@ func test_le_deplacement_est_fluide_et_le_clic_droit_l_arrete() -> void:
 
 	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
 	var duree := Voyage.duree_heures(GameState.region, GameState.site_actuel.case_carte, donjon.case_carte)
+	# La longueur d'un créneau se LIT sur la région (FicheRegion.get_heures_par_creneau), pas sur une constante.
+	var creneau_du_jour := GameState.region.get_heures_par_creneau(false)
 	_verifier(
-		duree > GameConstants.HEURES_PAR_CRENEAU,
+		duree > creneau_du_jour,
 		"Le trajet de test tient en plusieurs créneaux (%.1f h, créneaux de %.1f h)" % [
-			duree, GameConstants.HEURES_PAR_CRENEAU
+			duree, creneau_du_jour
 		]
 	)
 
@@ -1012,8 +1016,8 @@ func test_le_deplacement_est_fluide_et_le_clic_droit_l_arrete() -> void:
 			% position_glissee.distance_to(position_apres)
 	)
 
-	# --- 3. UN CRÉNEAU COMPLET (HEURES_PAR_CRENEAU heures) : le journal raconte la route. ---
-	carte.call("avancer_le_deplacement", cadence * GameConstants.HEURES_PAR_CRENEAU)
+	# --- 3. UN CRÉNEAU COMPLET (la cadence de la région) : le journal raconte la route. ---
+	carte.call("avancer_le_deplacement", cadence * creneau_du_jour)
 	_verifier(
 		journal != null and journal.text.contains("marche"),
 		"Un créneau bouclé raconte la marche au journal : %s" % (journal.text if journal != null else "-")
@@ -1523,18 +1527,22 @@ func test_la_table_de_la_nuit() -> void:
 	var region := FicheRegion.new()
 	region.id = "region_d_essai"
 	region.chance_evenement_par_heure = 100
+	# ⭐⭐⭐ La chance de nuit est ABSOLUE depuis le 8 jan. 2027 (plus de multiplicateur) : pour que la NUIT tire
+	# à coup sûr comme le jour, on règle SA chance à 100 — sinon c'est son défaut (30 %) qui déciderait.
+	region.chance_evenement_par_heure_nuit = 100
 	region.evenements = [du_jour] as Array[EvenementVoyage]
 
 	var trois_heures := 3.0
-	# ⚠️ Le nombre d'événements se compte en CRÉNEAUX d'une étape, jamais en heures (« un évènement toutes les
-	# HEURES_PAR_CRENEAU maximum », règle de l'auteur du 16 déc. 2026) — et la constante est LUE, pas recopiée.
-	var creneaux := int(round(trois_heures / GameConstants.HEURES_PAR_CRENEAU))
+	# ⚠️ Le nombre d'événements se compte en CRÉNEAUX, jamais en heures — et la cadence est LUE sur la région
+	# (jour et nuit : deux réglages distincts depuis le 8 jan. 2027).
+	var creneaux := maxi(1, int(round(trois_heures / region.get_heures_par_creneau(false))))
+	var creneaux_nuit := maxi(1, int(round(trois_heures / region.get_heures_par_creneau(true))))
 	var midi := TempsJeu.new(1, 12.0)
 	var minuit := TempsJeu.new(1, 23.0)
 
 	# ⚠️ LA PRÉMISSE : sans table de nuit, la nuit se comporte EXACTEMENT comme le jour.
 	var veille := Voyage.tirer_evenements(trois_heures, region, minuit)
-	_egal(veille.size(), creneaux, "La chance est à 100 : chaque créneau a son événement")
+	_egal(veille.size(), creneaux_nuit, "La chance est à 100 : chaque créneau a son événement")
 	for evenement in veille:
 		_egal(evenement.id, "du_jour", "Sans table de nuit, la nuit tire la table du jour")
 
@@ -1547,35 +1555,38 @@ func test_la_table_de_la_nuit() -> void:
 	_egal(le_jour.size(), 1, "Le jour, la table du jour est intacte")
 	_egal(le_jour[0].id, "du_jour", "…et c'est toujours la sienne")
 
-	region.chance_evenement_par_heure_nuit = 100
 	for evenement in Voyage.tirer_evenements(trois_heures, region, minuit):
 		_egal(evenement.id, "de_nuit", "Le trajet de nuit tire vraiment la table de nuit")
 	for evenement in Voyage.tirer_evenements(trois_heures, region, midi):
 		_egal(evenement.id, "du_jour", "…et le trajet de jour garde la sienne")
 
-	# ⭐ LA CHANCE DE NUIT ABSOLUE : 0 = non renseignée (c'est le multiplicateur qui parle), une valeur = elle
-	# seule décide. C'est la « chance différente » que l'auteur demandait, en plus de la table.
-	region.chance_evenement_par_heure = 0
-	region.multiplicateur_nuit = 1.0
-	region.chance_evenement_par_heure_nuit = 100
-	# ⚠️ Le NOMBRE d'événements n'est pas le sujet ici : c'est la TABLE et la CHANCE de nuit (le compte vit
-	# plus haut, dans `creneaux`).
-	_egal(Voyage.tirer_evenements(trois_heures, region, minuit).size(), creneaux, "La chance de nuit est ABSOLUE")
-	_egal(Voyage.tirer_evenements(trois_heures, region, midi).size(), 0, "…et elle ne touche pas au jour")
+	# ⭐ LA CHANCE DE NUIT EST ABSOLUE (8 jan. 2027 : le multiplicateur de nuit a disparu) : c'est
+	# `chance_evenement_par_heure_nuit` seule qui décide la nuit, quoi que vaille la chance du jour ; et
+	# inversement le jour ne dépend plus d'elle.
+	region.chance_evenement_par_heure = 100
 	region.chance_evenement_par_heure_nuit = 0
 	_egal(
 		Voyage.tirer_evenements(trois_heures, region, minuit).size(), 0,
-		"À 0 (non renseignée), la nuit retombe sur la chance du jour × le multiplicateur"
+		"Chance de nuit à 0 : la nuit ne tire rien, même avec un jour à 100"
 	)
+	_egal(Voyage.tirer_evenements(trois_heures, region, midi).size(), creneaux, "…et le jour garde la sienne")
+	region.chance_evenement_par_heure = 0
+	region.chance_evenement_par_heure_nuit = 100
+	_egal(
+		Voyage.tirer_evenements(trois_heures, region, minuit).size(), creneaux_nuit,
+		"Chance de nuit à 100 : la nuit tire à coup sûr, même avec un jour à 0"
+	)
+	_egal(Voyage.tirer_evenements(trois_heures, region, midi).size(), 0, "…et elle ne touche pas au jour")
 
 	# ⚠️⚠️ ET UNE RÉGION QUI N'A QUE DES ÉVÉNEMENTS DE NUIT LES TIRE QUAND MÊME : un trajet de nuit ne doit pas
 	# être muet parce que la table du jour est vide. C'est ce que la garde « table vide » du jour empêchait.
 	var nocturne := FicheRegion.new()
 	nocturne.id = "region_nocturne"
 	nocturne.chance_evenement_par_heure = 100
+	nocturne.chance_evenement_par_heure_nuit = 100
 	nocturne.evenements_nuit = [de_nuit] as Array[EvenementVoyage]
 	_egal(
-		Voyage.tirer_evenements(trois_heures, nocturne, minuit).size(), creneaux,
+		Voyage.tirer_evenements(trois_heures, nocturne, minuit).size(), creneaux_nuit,
 		"Une région qui n'a que des événements de nuit les tire la nuit"
 	)
 	_egal(Voyage.tirer_evenements(trois_heures, nocturne, midi).size(), 0, "…et n'a rien le jour")
