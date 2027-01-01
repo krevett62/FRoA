@@ -2,7 +2,8 @@ class_name CanevasDeRegion
 extends Control
 
 ## LE CANEVAS DE L'ÉDITEUR DE CARTE RÉGIONALE : le dessin de la carte d'une région — son image `fond_carte`
-## étirée sous sa grille hexagonale, et les biomes peints en voile de leur couleur — et les gestes de la souris.
+## étirée sous sa grille hexagonale, les biomes peints en voile de leur couleur, et les LIEUX de la région
+## posés à leur case (`FicheSite.case_carte`) — et les gestes de la souris.
 ##
 ## Le pendant de `GrilleDeCarte` (l'éditeur de cartes de donjon) pour les régions. Il ne connaît que
 ## `FicheRegion` et n'écrit rien : il lit les biomes par le même lecteur que le jeu (`FicheRegion.get_biome`) et
@@ -13,6 +14,9 @@ extends Control
 ## `GrilleHexagonale`) — un clic sur la montagne de l'illustration tombe pile sur la case de la montagne, sans
 ## taper de coordonnées. Les cases peintes se posent par-dessus, semi-transparentes pour que le relief reste
 ## lisible dessous.
+##
+## Les LIEUX se dessinent en pastilles (l'icône du lieu s'il en a une, sinon un rond) avec leur nom, pour voir
+## d'un coup d'œil où ils tombent ; le lieu en cours de placement (`lieu_choisi`) porte un anneau doré.
 
 ## Case cliquée (ou traversée en maintenant le bouton) : coordonnée de la grille et bouton de la souris.
 signal case_cliquee(coord: Vector2i, bouton: int)
@@ -26,9 +30,16 @@ const OPACITE_TERRAIN: float = 0.5
 const COULEUR_CONTOUR := Color(0.86, 0.89, 0.96, 0.30)
 const COULEUR_SURVOL: Color = Color(0.96, 0.80, 0.34, 0.30)
 const COULEUR_BORD_SURVOL: Color = Color(0.96, 0.80, 0.34, 0.95)
+const COULEUR_LIEU := Color(0.10, 0.11, 0.15, 0.92)
+const COULEUR_BORD_LIEU := Color(0.90, 0.93, 1.0, 0.95)
+const COULEUR_LIEU_CHOISI := Color(1.0, 0.78, 0.28, 0.98)
+## Le rayon du rond d'un lieu, en fraction de la largeur d'un hexagone à l'écran.
+const RAYON_LIEU: float = 0.30
 
 ## La région à peindre (null = rien à montrer).
 var region: FicheRegion = null
+## Le lieu que l'éditeur est en train de placer (anneau doré), ou null.
+var lieu_choisi: FicheSite = null
 ## La case sous la souris — (-1, -1) quand aucune.
 var coord_survolee: Vector2i = Vector2i(-1, -1)
 
@@ -46,6 +57,13 @@ func _ready() -> void:
 ## Demande un redessin — appelé quand la région change ou qu'une case est peinte.
 func rafraichir() -> void:
 	queue_redraw()
+
+
+## Arrête le glissement en cours sans attendre que le bouton se relâche : quand un clic droit a servi à annuler
+## un placement de lieu, la suite du glissement ne doit pas effacer de terrain.
+func arreter_le_glissement() -> void:
+	_bouton_appui = MOUSE_BUTTON_NONE
+	_derniere_case = Vector2i(-1, -1)
 
 
 ## ==============================================================================
@@ -177,6 +195,51 @@ func _draw() -> void:
 			draw_colored_polygon(points_survol, COULEUR_SURVOL)
 			draw_polyline(_ferme(points_survol), COULEUR_BORD_SURVOL, 2.0, true)
 
+	# 4. LES LIEUX : par-dessus tout, pour lire où ils tombent ; celui qu'on place porte un anneau doré.
+	_dessiner_les_lieux(rect, echelle)
+
+
+## Un lieu par pastille : un rond sombre bordé, l'icône du lieu dedans quand il en a une, et son nom au-dessous.
+## Seuls les lieux dont la case est dans la grille sont dessinés — un lieu tombé hors grille est signalé dans les
+## avertissements de la fiche.
+func _dessiner_les_lieux(rect: Rect2, echelle: float) -> void:
+	if region == null or ThemeDB.fallback_font == null:
+		return
+	var largeur_hex := region.taille_hex * echelle
+	var rayon := maxf(7.0, largeur_hex * RAYON_LIEU)
+	for site in region.sites:
+		if site == null or not region.est_dans_la_grille(site.case_carte):
+			continue
+		var centre := coord_vers_centre(site.case_carte)
+		var choisi := site == lieu_choisi
+		if choisi:
+			draw_arc(centre, rayon + 4.0, 0.0, TAU, 24, COULEUR_LIEU_CHOISI, 2.5, true)
+		draw_circle(centre, rayon, COULEUR_LIEU)
+		draw_arc(centre, rayon, 0.0, TAU, 24, COULEUR_LIEU_CHOISI if choisi else COULEUR_BORD_LIEU, 2.0, true)
+		if site.icone != null:
+			var cote_icone := rayon * 1.3
+			draw_texture_rect(
+				site.icone,
+				Rect2(centre - Vector2(cote_icone, cote_icone) * 0.5, Vector2(cote_icone, cote_icone)),
+				false
+			)
+		var nom := _nom_du_lieu(site)
+		if nom.is_empty():
+			continue
+		var largeur_texte := largeur_hex * 2.2
+		var position_du_texte := Vector2(
+			centre.x - largeur_texte * 0.5,
+			minf(centre.y + rayon + 14.0, rect.end.y - 2.0)
+		)
+		draw_string_outline(
+			ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 12, 4,
+			Color(0.0, 0.0, 0.0, 0.85)
+		)
+		draw_string(
+			ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 12,
+			Color(1.0, 1.0, 1.0, 0.95)
+		)
+
 
 ## Le polygone d'une case à l'ÉCRAN : les sommets de `GrilleHexagonale.polygone` (repère de la carte) passés par
 ## la transformation du canevas.
@@ -195,3 +258,15 @@ static func _ferme(points: PackedVector2Array) -> PackedVector2Array:
 	if not points.is_empty():
 		ferme.append(points[0])
 	return ferme
+
+
+## Le nom d'un lieu tel qu'il se lit sur la carte : `nom_affiche`, à défaut `nom`, à défaut l'identifiant.
+static func _nom_du_lieu(site: FicheSite) -> String:
+	if site == null:
+		return ""
+	var nom := str(site.nom_affiche).strip_edges()
+	if nom.is_empty():
+		nom = str(site.nom).strip_edges()
+	if nom.is_empty():
+		return site.id
+	return nom

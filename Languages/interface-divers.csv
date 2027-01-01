@@ -1208,7 +1208,7 @@ EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE,Le jet de détection de la 
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE,Seuil du check passif du butin caché (défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE,Indice passif du butin caché
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE,Texte de découverte du butin caché
-EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain choisi. Clic droit (ou glisser) : effacer une case. La carte affichée est l'image de la région (fond_carte), la même que sur l'écran de carte. Les variables principales de la fiche se règlent à droite."
+EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain choisi. Clic droit (ou glisser) : effacer une case. Un lieu choisi dans la liste se place au clic gauche (clic droit ou Échap : annuler). La carte affichée est l'image de la région (fond_carte), la même que sur l'écran de carte ; les variables principales de la fiche se règlent à droite."
 EDITEUR_REGION_AJOUTER_TERRAIN_TEXT,Ajouter un terrain…
 EDITEUR_REGION_AUCUNE_PALETTE_TEXT,"Cette région ne déclare aucun terrain dans biomes : ajoute-lui un terrain ci-dessous."
 EDITEUR_REGION_AUCUNE_REGION_TEXT,Aucune région trouvée dans le dossier.
@@ -1264,3 +1264,9 @@ EDITEUR_REGION_AVERTISSEMENT_ID_TEXT,L'identifiant de la région est vide.
 EDITEUR_REGION_AVERTISSEMENT_LIEU_TEXT,"Lieu hors grille : %s (%d, %d)"
 EDITEUR_REGION_AVERTISSEMENT_PORTE_TEXT,"Porte hors grille : %s (%d, %d)"
 EDITEUR_REGION_AVERTISSEMENT_TERRAIN_TEXT,Terrain de combat inconnu : %s
+EDITEUR_REGION_LIEUX_TEXT,Lieux de la région
+EDITEUR_REGION_AJOUTER_LIEU_TEXT,Ajouter un lieu…
+EDITEUR_REGION_AUCUNE_LIEU_TEXT,"Cette région ne déclare aucun lieu : ajoute-lui un lieu ci-dessous."
+EDITEUR_REGION_LIEU_CHOISIR_TEXT,"Choisis un lieu ci-dessus, puis clique sur la carte pour le placer."
+EDITEUR_REGION_LIEU_PLACER_TEXT,"Clic gauche : placer « %s » (%d, %d) sur la carte — clic droit ou Échap : annuler."
+EDITEUR_REGION_LIEU_BOUTON_TIP_TEXT,Cliquez pour placer ce lieu sur la carte.

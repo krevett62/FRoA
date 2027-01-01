@@ -548,3 +548,132 @@ func _contient_avertissement(liste: Array[String], extrait: String) -> bool:
 		if message.contains(extrait):
 			return true
 	return false
+
+
+## ==============================================================================
+## 9. PLACER UN LIEU SUR LA CARTE
+## ==============================================================================
+
+func test_placer_un_lieu_sur_la_carte() -> void:
+	_debut("Placer un lieu sur la carte et l'enregistrer")
+
+	# Deux lieux d'essai : l'un dans son propre .tres (comme Resources/Sites/<id>.tres), l'autre intégré à la région.
+	var chemin_lieu := DOSSIER_DES_ESSAIS.path_join("lieu_externe.tres")
+	var chemin_lieu_ajoute := DOSSIER_DES_ESSAIS.path_join("lieu_ajoute.tres")
+	var region := _region_d_essai()
+	var lieu_externe := _un_lieu("lieu_externe", "Lieu externe", Vector2i(4, 3), chemin_lieu)
+	var lieu_integre := _un_lieu("lieu_integre", "Lieu intégré", Vector2i(0, 0))
+	var lieux: Array[FicheSite] = [lieu_externe, lieu_integre]
+	region.sites = lieux
+
+	var ecran := _monter_l_ecran(region)
+	region = ecran.region()
+	var canevas := ecran.canevas()
+	lieu_externe = region.get_site("lieu_externe")
+	_verifier(lieu_externe != null, "Le lieu externe est dans la région relue")
+	if lieu_externe != null:
+		_egal(lieu_externe.resource_path, chemin_lieu, "…et il pointe sur son propre .tres")
+		_egal(lieu_externe.case_carte, Vector2i(4, 3), "Le lieu externe part de sa case")
+	else:
+		ecran.free()
+		_fin("Placer un lieu sur la carte et l'enregistrer")
+		return
+
+	# La section des lieux est montée.
+	for nom in ["ListeLieux", "MenuAjouterLieu", "AideLieu", "Lieu_0", "Lieu_1"]:
+		_verifier(ecran.find_child(nom, true, false) != null, "La section des lieux montre %s" % nom)
+
+	# Choisir un lieu n'écrit rien tant qu'on ne clique pas sur la carte.
+	_verifier(ecran.choisir_lieu(lieu_externe), "On choisit le lieu externe")
+	_egal(ecran.lieu_choisi(), lieu_externe, "…il est le lieu choisi")
+	_egal(canevas.lieu_choisi, lieu_externe, "…le canevas le sait (anneau doré)")
+	_verifier(not ecran.est_modifie(), "Choisir un lieu ne modifie pas la fiche")
+	_verifier(not ecran.choisir_lieu(FicheSite.new()), "Un lieu étranger à la région n'est pas choisi")
+
+	# Un clic gauche sur le canevas pose le lieu sur la case — et ne peint PAS de terrain au passage.
+	_verifier(not region.biomes_cases.has(Vector2i(2, 2)), "La case (2, 2) n'a pas de biome avant le clic")
+	canevas.case_cliquee.emit(Vector2i(2, 2), MOUSE_BUTTON_LEFT)
+	_egal(lieu_externe.case_carte, Vector2i(2, 2), "Le clic gauche pose le lieu choisi sur la case")
+	_verifier(region.get_site("lieu_externe").case_carte == Vector2i(2, 2), "…ce que lit FicheRegion.get_site")
+	_verifier(ecran.est_modifie(), "Poser un lieu marque la fiche comme modifiée")
+	_verifier(not region.biomes_cases.has(Vector2i(2, 2)),
+		"…et la case n'a pas reçu de biome : le clic place le lieu, il ne peint pas")
+	_verifier(not ecran.placer_le_lieu(Vector2i(9, 9)), "Hors grille, le lieu ne bouge pas")
+	_egal(lieu_externe.case_carte, Vector2i(2, 2), "…il reste sur sa case")
+	_verifier(not ecran.placer_le_lieu(Vector2i(2, 2)), "Re-poser le lieu sur sa case ne change rien")
+
+	# Le clic droit annule le placement sans gommer le terrain de la case cliquée.
+	_verifier(region.biomes_cases.has(Vector2i(1, 1)), "La case (1, 1) porte un biome avant le clic droit")
+	canevas.case_cliquee.emit(Vector2i(1, 1), MOUSE_BUTTON_RIGHT)
+	_egal(ecran.lieu_choisi(), null, "Le clic droit annule le placement du lieu")
+	_egal(canevas.lieu_choisi, null, "…le canevas n'encadre plus personne")
+	_verifier(region.biomes_cases.has(Vector2i(1, 1)), "…et le terrain de la case (1, 1) n'a pas été effacé")
+	_egal(lieu_externe.case_carte, Vector2i(2, 2), "Le lieu annulé reste sur sa case")
+
+	# Hors mode lieu, le clic gauche repeint normalement.
+	ecran.choisir_brosse(0)
+	canevas.case_cliquee.emit(Vector2i(2, 2), MOUSE_BUTTON_LEFT)
+	_egal(region.biomes_cases.get(Vector2i(2, 2), -1), 0, "Sans lieu choisi, le clic gauche peint le biome")
+	_egal(lieu_externe.case_carte, Vector2i(2, 2), "…et ne déplace plus le lieu")
+
+	# Choisir un lieu met la brosse de côté ; choisir un terrain annule le placement.
+	_verifier(ecran.choisir_lieu(lieu_externe), "On choisit de nouveau le lieu")
+	ecran.choisir_brosse(1)
+	_egal(ecran.lieu_choisi(), null, "Choisir un terrain annule le placement du lieu")
+	_egal(ecran.brosse(), 1, "…et la brosse est le terrain choisi")
+
+	# Poser le lieu intégré, et en ajouter un du catalogue d'essai.
+	var lieu_integre_lu := region.get_site("lieu_integre")
+	_verifier(lieu_integre_lu != null, "Le lieu intégré est dans la région")
+	if lieu_integre_lu != null:
+		_verifier(ecran.placer_le_lieu(Vector2i(3, 2), lieu_integre_lu), "On pose le lieu intégré par placer_le_lieu")
+		_egal(lieu_integre_lu.case_carte, Vector2i(3, 2), "…à sa nouvelle case")
+	var lieu_ajoute := _un_lieu("lieu_ajoute", "Lieu ajouté", Vector2i(1, 3), chemin_lieu_ajoute)
+	_verifier(ecran.ajouter_un_lieu(lieu_ajoute), "Ajouter un lieu à la région rend vrai")
+	_verifier(region.sites.has(lieu_ajoute), "…et il est déclaré par la région")
+	_verifier(not ecran.ajouter_un_lieu(lieu_ajoute), "Ajouter deux fois le même lieu ne le duplique pas")
+	_verifier(ecran.find_child("Lieu_2", true, false) != null, "La liste montre le lieu ajouté")
+	_verifier(ecran.choisir_lieu(lieu_ajoute), "On choisit le lieu ajouté pour le placer")
+	_verifier(ecran.placer_le_lieu(Vector2i(4, 1)), "…et on le pose sur la carte")
+
+	# RIEN N'EST ENCORE ÉCRIT SUR LE DISQUE (ni la région, ni le .tres du lieu déplacé).
+	var lieu_avant := ResourceLoader.load(chemin_lieu, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheSite
+	_verifier(lieu_avant != null, "Le lieu externe se relit avant l'enregistrement")
+	if lieu_avant != null:
+		_egal(lieu_avant.case_carte, Vector2i(4, 3), "Sans « Enregistrer », le .tres du lieu garde son ancienne case")
+
+	# « Enregistrer » écrit la région ET le .tres de chaque lieu déplacé.
+	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la région et ses lieux déplacés")
+	_verifier(not ecran.est_modifie(), "…et la fiche n'est plus modifiée")
+	var lieu_relu := ResourceLoader.load(chemin_lieu, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheSite
+	_verifier(lieu_relu != null, "Le .tres du lieu déplacé se relit")
+	if lieu_relu != null:
+		_egal(lieu_relu.case_carte, Vector2i(2, 2), "Le fichier du lieu porte sa nouvelle case")
+	var region_relue := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
+	_verifier(region_relue != null, "La région enregistrée se relit")
+	if region_relue != null:
+		_egal(region_relue.sites.size(), 3, "La région relue déclare les trois lieux")
+		var ajoute_relu := region_relue.get_site("lieu_ajoute")
+		_verifier(ajoute_relu != null, "…dont le lieu ajouté")
+		if ajoute_relu != null:
+			_egal(ajoute_relu.case_carte, Vector2i(4, 1), "…à la case où on l'a posé")
+		var integre_relu := region_relue.get_site("lieu_integre")
+		_verifier(integre_relu != null, "…et le lieu intégré (enregistré avec la région)")
+		if integre_relu != null:
+			_egal(integre_relu.case_carte, Vector2i(3, 2), "…à sa nouvelle case")
+
+	ecran.free()
+	_fin("Placer un lieu sur la carte et l'enregistrer")
+
+
+## Un lieu d'essai ; avec un chemin, il vit dans son propre .tres (comme un lieu du catalogue), sinon il reste
+## intégré à la région d'essai.
+func _un_lieu(id: String, nom: String, case_carte: Vector2i, chemin: String = "") -> FicheSite:
+	var site := FicheSite.new()
+	site.id = id
+	site.nom = nom
+	site.case_carte = case_carte
+	if chemin.is_empty():
+		return site
+	_egal(ResourceSaver.save(site, chemin), OK, "Le lieu d'essai s'écrit dans le dossier d'essai")
+	return load(chemin) as FicheSite

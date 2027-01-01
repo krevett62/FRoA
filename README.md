@@ -69,7 +69,7 @@ besoin d'exister en deux exemplaires.
   écrits en `.tres` — donc modifiables depuis l'éditeur, sans toucher au code.
 - **L'éditeur** (`Scenes/Editor/`) : un atelier de cartes (`map_creator.tscn`), un éditeur de carte
   régionale (`editeur_de_region.tscn`, les biomes d'une région peints à la souris sur son image
-  `fond_carte` et les variables principales de sa fiche) et des données (`editeur_de_donnees.tscn`,
+  `fond_carte`, les variables principales et les lieux de sa fiche) et des données (`editeur_de_donnees.tscn`,
   `editeur_de_table.tscn`) pour peindre donjons, terrains de combat, zones de terrain et de déploiement,
   et retoucher les `.tres` sans quitter Godot.
 - **Les tests** : **228 suites** dans `Tests/` (**1 655 essais**) qui vérifient les règles, y compris en
@@ -449,7 +449,11 @@ le même journal. Ce qui lui est propre :
   « La fiche de la région » règle aussi les **variables principales** de la fiche — identité (`id`, `nom`,
   `description`), grille hexagonale (`largeur_grille`, `hauteur_grille`, `taille_hex`,
   `cout_heures_par_case`), événements de voyage (créneaux et chances jour/nuit) et `terrain_combat` — par
-  `modifier_le_champ()` / `redimensionner()` ; les listes (lieux, portes, événements, zones) restent dans la fiche.
+  `modifier_le_champ()` / `redimensionner()`. Les **lieux** (`FicheRegion.sites`) se placent à la souris :
+  on choisit un lieu dans la liste, le clic gauche écrit sa `FicheSite.case_carte` (clic droit ou Échap pour
+  annuler), le canevas dessine chaque lieu à sa case, et « Enregistrer » réécrit aussi le `.tres` propre du lieu
+  déplacé (`Resources/Sites/<id>.tres`) — un lieu resté à sa place n'est jamais réécrit. Les listes portes,
+  événements et zones restent dans la fiche.
 - `CarteRegionale` — le pont d'une **carte régionale peinte** (`Scenes/Maps/Regions/*.tscn`) : la scène n'est
   QUE le dessin (`TileMapLayer` hexagones, affichés à la place de l'image `fond_carte` quand la région la
   déclare dans `FicheRegion.carte_peinte`) ; les terrains, eux, restent toujours `biomes` + `biomes_cases`.
@@ -999,8 +1003,9 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   scènes du projet vivent dans `Scenes/Maps/Regions/`.
 - `Scenes/Editor/editeur_de_region.gd`, `canevas_de_region.gd` — `EditeurDeRegion` et `CanevasDeRegion` :
   `charger()`, `peindre()`, `effacer_case()`, `remplir_tout()`, `effacer_tout()`, `ajouter_un_terrain()`,
-  `modifier_le_champ()`, `redimensionner()`, `avertissements()`, `enregistrer()` ; le canevas convertit le
-  clic en case hexagonale (`position_vers_coord`).
+  `modifier_le_champ()`, `redimensionner()`, `avertissements()`, `choisir_lieu()`, `placer_le_lieu()`,
+  `ajouter_un_lieu()`, `deselectionner_lieu()`, `enregistrer()` ; le canevas convertit le clic en case hexagonale
+  (`position_vers_coord`) et dessine les lieux (`lieu_choisi`).
 - `liaison_region.gd`, `point_interet.gd` — ce qui relie deux régions ; un lieu remarquable de la carte.
 - `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
   `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.

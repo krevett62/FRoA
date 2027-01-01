@@ -18,6 +18,13 @@ extends Control
 ## zones) ne sont jamais touchées par l'éditeur : elles restent dans la fiche, à l'inspecteur ou à l'éditeur de
 ## données (F10).
 ##
+## ⭐ LES LIEUX SE PLACENT À LA SOURIS : la section « Lieux de la région » liste les `sites` de la fiche ; on
+## choisit un lieu, puis un clic sur la carte écrit sa case (`FicheSite.case_carte`) — le canevas dessine chaque
+## lieu à sa case. « Ajouter un lieu… » prend un lieu du catalogue (`DefinitionsSites`, absent de la région) et
+## l'ajoute à la fin de `sites`. ⚠️ UN LIEU VIT DANS SON PROPRE `.tres` (`Resources/Sites/<id>.tres`) : les lieux
+## déplacés sont enregistrés eux aussi par « Enregistrer » (sur leur propre `resource_path`), en plus de la région ;
+## un lieu resté à sa place n'est jamais réécrit.
+##
 ## ⚠️ RÉDUIRE LA GRILLE (`redimensionner`) GARDE CE QUI RENTRE ET ABANDONNE CE QUI DÉPASSE, comme le
 ## « Redimensionner » de l'éditeur de cartes : les cases de `biomes_cases` et `zones_cases` hors de la nouvelle
 ## grille sont effacées ; les lieux et les portes hors grille, eux, ne sont PAS supprimés — ils sont signalés dans
@@ -54,8 +61,13 @@ var _region: FicheRegion = null
 var _chemin: String = ""
 ## Y a-t-il des modifications non enregistrées ?
 var _modifie: bool = false
-## L'index du terrain choisi dans `region.biomes` (-1 = aucune brosse : clic gauche sans effet).
+## L'index du terrain choisi dans `region.biomes` (-1 = aucune brosse : clic gauche sans effet). C'est la brosse
+## MÉMORISÉE : tant qu'un lieu est choisi (`_lieu_choisi`), le clic gauche place ce lieu au lieu de peindre.
 var _brosse: int = -1
+## Le lieu que le prochain clic gauche va poser sur la carte (null = mode peinture : on peint les biomes).
+var _lieu_choisi: FicheSite = null
+## Les lieux dont la case a été changée depuis l'ouverture : eux seuls sont réécrits par « Enregistrer ».
+var _sites_deplaces: Array[FicheSite] = []
 ## Les chemins des régions du dossier, dans l'ordre du menu (même index que lui).
 var _chemins: Array[String] = []
 ## Pendant un rafraîchissement des champs, leurs signaux ne doivent pas réécrire la fiche.
@@ -71,6 +83,11 @@ var _menu_ajout: OptionButton = null
 var _types_ajoutables: Array[FicheTypeDeTerrain] = []
 var _compte: Label = null
 var _info_case: Label = null
+var _liste_lieux: VBoxContainer = null
+var _boutons_lieux: Array[Button] = []
+var _menu_ajouter_lieu: OptionButton = null
+var _sites_proposes: Array[FicheSite] = []
+var _aide_lieu: Label = null
 
 # Le panneau « La fiche de la région » : ses champs, et les ids proposés par le menu du terrain de combat (même
 # index que ses items ; l'item 0 est « aucun »).
@@ -129,6 +146,11 @@ func brosse() -> int:
 	return _brosse
 
 
+## Le lieu que le prochain clic gauche pose sur la carte, ou null (mode peinture des biomes).
+func lieu_choisi() -> FicheSite:
+	return _lieu_choisi
+
+
 ## Les régions d'un dossier : les `.tres` qui sont bien des `FicheRegion` (le dossier peut contenir autre chose).
 static func fichiers_de_regions(dossier: String = DefinitionsRegions.DOSSIER_REGIONS) -> Array[String]:
 	var trouves: Array[String] = []
@@ -151,17 +173,23 @@ func charger(chemin: String) -> bool:
 	_chemin = chemin
 	_modifie = false
 	_brosse = 0 if not _region.biomes.is_empty() else -1
+	_lieu_choisi = null
+	_sites_deplaces.clear()
 	_selectionner_la_region_courante()
 	_rafraichir_tout()
 	return true
 
 
 ## Choisir une brosse : l'index d'un terrain de `region.biomes`. Un index invalide n'est pas pris (la brosse
-## reste où elle était).
+## reste où elle était). Choisir un terrain quitte le placement de lieu : le clic gauche repeint.
 func choisir_brosse(index: int) -> void:
 	if _region == null or index < 0 or index >= _region.biomes.size():
 		return
 	_brosse = index
+	if _lieu_choisi != null:
+		_lieu_choisi = null
+		_rafraichir_le_choix_de_lieu()
+		_rafraichir_le_dessin()
 	_rafraichir_le_choix_de_brosse()
 
 
@@ -241,6 +269,62 @@ func ajouter_un_terrain(type_de_terrain: FicheTypeDeTerrain) -> int:
 	_marquer_modifie()
 	_rafraichir_la_palette()
 	return _region.biomes.size() - 1
+
+
+## CHOISIR UN LIEU À PLACER : le prochain clic gauche sur la carte écrit sa case (`FicheSite.case_carte`). Le lieu
+## doit être déclaré par la région ouverte (`region.sites`). Choisir un lieu laisse la brosse de terrain de côté
+## (le mode peinture reprend dès qu'on choisit un terrain ou qu'on annule). Rend faux si le lieu est étranger à la
+## région ou si aucune région n'est ouverte.
+func choisir_lieu(site: FicheSite) -> bool:
+	if _region == null or site == null or not _region.sites.has(site):
+		return false
+	_lieu_choisi = site
+	_rafraichir_le_choix_de_brosse()
+	_rafraichir_le_choix_de_lieu()
+	_rafraichir_le_dessin()
+	_rafraichir_l_info_case()
+	return true
+
+
+## ANNULER LE PLACEMENT DE LIEU : le clic gauche redevient la brosse de terrain (celle qui était choisie).
+func deselectionner_lieu() -> void:
+	if _lieu_choisi == null:
+		return
+	_lieu_choisi = null
+	_rafraichir_le_choix_de_brosse()
+	_rafraichir_le_choix_de_lieu()
+	_rafraichir_le_dessin()
+	_rafraichir_l_info_case()
+
+
+## POSER UN LIEU SUR UNE CASE de la grille : écrit `FicheSite.case_carte` et retient le lieu pour qu'« Enregistrer »
+## réécrive son propre `.tres` s'il en a un. `site` par défaut = le lieu choisi. Rend vrai si la case a changé :
+## hors grille, région sans grille, lieu étranger à la région ou case déjà occupée par ce lieu rendent faux.
+func placer_le_lieu(coord: Vector2i, site: FicheSite = null) -> bool:
+	if _region == null or not _region.est_bornee():
+		return false
+	var lieu := site if site != null else _lieu_choisi
+	if lieu == null or not _region.sites.has(lieu):
+		return false
+	if not _region.est_dans_la_grille(coord) or lieu.case_carte == coord:
+		return false
+	lieu.case_carte = coord
+	if not _sites_deplaces.has(lieu):
+		_sites_deplaces.append(lieu)
+	_marquer_modifie()
+	_rafraichir_le_choix_de_lieu()
+	return true
+
+
+## Ajouter un lieu à `region.sites` (s'il n'y est pas déjà) — un lieu du catalogue (`DefinitionsSites`), à placer
+## ensuite avec `choisir_lieu`/`placer_le_lieu`. Le lieu neuf va à la FIN de la liste. Rend vrai s'il a été ajouté.
+func ajouter_un_lieu(site: FicheSite) -> bool:
+	if _region == null or site == null or _region.sites.has(site):
+		return false
+	_region.sites.append(site)
+	_marquer_modifie()
+	_rafraichir_les_lieux()
+	return true
 
 
 ## ÉCRIRE UNE VARIABLE PRINCIPALE DE LA FICHE (`CHAMPS_EDITABLES`) — la porte unique des champs du panneau, et
@@ -337,6 +421,19 @@ func enregistrer(chemin: String = "") -> int:
 	if erreur != OK:
 		_ecrire_etat(Traduction.texte("EDITEUR_REGION_ECHEC_TEXT") % str(erreur))
 		return erreur
+	# LES LIEUX DÉPLACÉS : `case_carte` vit dans le `.tres` du lieu (`Resources/Sites/<id>.tres`), pas dans la
+	# région — chaque lieu déplacé est donc réécrit sur SON chemin. Un lieu sans chemin (intégré à la région) est
+	# déjà enregistré avec elle ; un lieu resté à sa place n'est jamais réécrit.
+	for site in _sites_deplaces:
+		# Un lieu intégré à la région a un chemin « ...tres::Resource_xxx » : il part avec la région, pas tout seul.
+		if site == null or site.resource_path.is_empty() or site.resource_path.contains("::"):
+			continue
+		var erreur_du_lieu := ResourceSaver.save(site, site.resource_path)
+		if erreur_du_lieu != OK:
+			_ecrire_etat(Traduction.texte("EDITEUR_REGION_ECHEC_TEXT")
+				% ("%s : %s" % [site.resource_path, str(erreur_du_lieu)]))
+			return erreur_du_lieu
+	_sites_deplaces.clear()
 	if _chemin != cible:
 		_region.take_over_path(cible)
 	_chemin = cible
@@ -351,6 +448,16 @@ func enregistrer(chemin: String = "") -> int:
 ## ==============================================================================
 
 func _sur_clic_de_case(coord: Vector2i, bouton: int) -> void:
+	# MODE PLACEMENT DE LIEU : le clic gauche pose le lieu choisi, le clic droit annule le placement (et n'efface
+	# pas le terrain : le glissement est arrêté pour que la suite du geste ne gomme rien).
+	if _lieu_choisi != null:
+		if bouton == MOUSE_BUTTON_RIGHT:
+			deselectionner_lieu()
+			if _canevas != null:
+				_canevas.arreter_le_glissement()
+		elif bouton == MOUSE_BUTTON_LEFT:
+			placer_le_lieu(coord)
+		return
 	if bouton == MOUSE_BUTTON_RIGHT:
 		effacer_case(coord)
 	elif bouton == MOUSE_BUTTON_LEFT:
@@ -374,6 +481,23 @@ func _sur_ajout_de_terrain(index: int) -> void:
 	var nouvel_index := ajouter_un_terrain(type_du_sol)
 	choisir_brosse(nouvel_index)
 	_rafraichir_le_menu_d_ajout()
+
+
+func _sur_bouton_de_lieu(site: FicheSite) -> void:
+	if _lieu_choisi == site:
+		deselectionner_lieu()
+	else:
+		choisir_lieu(site)
+
+
+func _sur_ajout_de_lieu(index: int) -> void:
+	# L'item 0 est le titre du menu : les lieux ajoutables commencent à 1.
+	var rang := index - 1
+	if rang < 0 or rang >= _sites_proposes.size():
+		return
+	var site := _sites_proposes[rang]
+	if ajouter_un_lieu(site):
+		choisir_lieu(site)
 
 
 func _sur_terrain_combat_choisi(index: int) -> void:
@@ -411,8 +535,13 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 		return
 	if evenement is InputEventKey:
 		var touche := evenement as InputEventKey
-		if touche.pressed and touche.keycode == KEY_S and (touche.ctrl_pressed or touche.meta_pressed):
+		if not touche.pressed:
+			return
+		if touche.keycode == KEY_S and (touche.ctrl_pressed or touche.meta_pressed):
 			enregistrer()
+			get_viewport().set_input_as_handled()
+		elif touche.keycode == KEY_ESCAPE and _lieu_choisi != null:
+			deselectionner_lieu()
 			get_viewport().set_input_as_handled()
 
 
@@ -531,6 +660,21 @@ func _construire_l_interface() -> void:
 	_info_case = UiDEdition.texte_d_aide("")
 	_info_case.name = "InfoCase"
 	panneau_colonne.add_child(_info_case)
+
+	# LES LIEUX : ce que la souris POSE sur la carte, à côté des terrains. Un lieu choisi prend le clic gauche.
+	panneau_colonne.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_LIEUX_TEXT")))
+	_liste_lieux = VBoxContainer.new()
+	_liste_lieux.name = "ListeLieux"
+	_liste_lieux.add_theme_constant_override("separation", 4)
+	panneau_colonne.add_child(_liste_lieux)
+	_menu_ajouter_lieu = OptionButton.new()
+	_menu_ajouter_lieu.name = "MenuAjouterLieu"
+	_menu_ajouter_lieu.focus_mode = Control.FOCUS_NONE
+	_menu_ajouter_lieu.item_selected.connect(_sur_ajout_de_lieu)
+	panneau_colonne.add_child(_menu_ajouter_lieu)
+	_aide_lieu = UiDEdition.texte_d_aide("")
+	_aide_lieu.name = "AideLieu"
+	panneau_colonne.add_child(_aide_lieu)
 
 	corps.add_child(_construire_le_panneau_de_la_fiche())
 
@@ -803,8 +947,9 @@ func _ligne_de_palette(index: int, terrain: FicheTypeDeTerrain) -> HBoxContainer
 
 
 func _rafraichir_le_choix_de_brosse() -> void:
+	# Tant qu'un lieu est choisi, aucun terrain ne se montre armé : le clic gauche pose le lieu, pas la brosse.
 	for index in range(_boutons_palette.size()):
-		_boutons_palette[index].set_pressed_no_signal(index == _brosse)
+		_boutons_palette[index].set_pressed_no_signal(index == _brosse and _lieu_choisi == null)
 
 
 func _rafraichir_le_menu_d_ajout() -> void:
@@ -824,6 +969,80 @@ func _rafraichir_le_menu_d_ajout() -> void:
 	for type_du_sol in _types_ajoutables:
 		_menu_ajout.add_item(_nom_du_terrain(type_du_sol))
 	_menu_ajout.select(0)
+
+
+## Reconstruit la liste des lieux de la région (un bouton bascule par `FicheSite`) et le menu « Ajouter un lieu… »
+## avec les lieux du catalogue (`DefinitionsSites`) absents de la région.
+func _rafraichir_les_lieux() -> void:
+	if _liste_lieux == null:
+		return
+	for enfant in _liste_lieux.get_children():
+		_liste_lieux.remove_child(enfant)
+		enfant.queue_free()
+	_boutons_lieux.clear()
+	if _region != null:
+		if _region.sites.is_empty():
+			_liste_lieux.add_child(UiDEdition.texte_d_aide(
+				Traduction.texte("EDITEUR_REGION_AUCUNE_LIEU_TEXT")
+			))
+		for site in _region.sites:
+			if site != null:
+				_liste_lieux.add_child(_bouton_de_lieu(site))
+	_rafraichir_le_menu_d_ajout_de_lieu()
+	_rafraichir_le_choix_de_lieu()
+
+
+func _bouton_de_lieu(site: FicheSite) -> Button:
+	var bouton := Button.new()
+	bouton.name = "Lieu_%d" % _boutons_lieux.size()
+	bouton.text = _nom_du_lieu(site)
+	bouton.toggle_mode = true
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var description := str(site.description).strip_edges()
+	bouton.tooltip_text = description if not description.is_empty() \
+		else Traduction.texte("EDITEUR_REGION_LIEU_BOUTON_TIP_TEXT")
+	bouton.set_meta("site", site)
+	bouton.pressed.connect(_sur_bouton_de_lieu.bind(site))
+	_boutons_lieux.append(bouton)
+	return bouton
+
+
+## Met l'anneau du bouton sur le lieu choisi et explique le geste en cours sous la liste.
+func _rafraichir_le_choix_de_lieu() -> void:
+	for bouton in _boutons_lieux:
+		bouton.set_pressed_no_signal(bouton.get_meta("site") == _lieu_choisi)
+	if _aide_lieu == null:
+		return
+	if _region == null:
+		_aide_lieu.text = ""
+	elif _lieu_choisi != null:
+		_aide_lieu.text = Traduction.texte("EDITEUR_REGION_LIEU_PLACER_TEXT") % [
+			_nom_du_lieu(_lieu_choisi), _lieu_choisi.case_carte.x, _lieu_choisi.case_carte.y
+		]
+	else:
+		_aide_lieu.text = Traduction.texte("EDITEUR_REGION_LIEU_CHOISIR_TEXT")
+
+
+func _rafraichir_le_menu_d_ajout_de_lieu() -> void:
+	if _menu_ajouter_lieu == null:
+		return
+	_menu_ajouter_lieu.clear()
+	_sites_proposes.clear()
+	if _region == null:
+		_menu_ajouter_lieu.visible = false
+		return
+	for site_catalogue in DefinitionsSites.get_tous():
+		if site_catalogue != null and not _region.sites.has(site_catalogue):
+			_sites_proposes.append(site_catalogue)
+	_menu_ajouter_lieu.visible = true
+	_menu_ajouter_lieu.add_item(Traduction.texte("EDITEUR_REGION_AJOUTER_LIEU_TEXT"))
+	_menu_ajouter_lieu.set_item_disabled(0, true)
+	for site_catalogue in _sites_proposes:
+		_menu_ajouter_lieu.add_item(_nom_du_lieu(site_catalogue))
+	_menu_ajouter_lieu.disabled = _sites_proposes.is_empty()
+	_menu_ajouter_lieu.select(0)
 
 
 ## Le menu du terrain de combat : « Aucun (arène par défaut) », puis le catalogue `TerrainsDeCombat` ; un
@@ -933,12 +1152,14 @@ func _rafraichir_le_dessin() -> void:
 	if _canevas == null:
 		return
 	_canevas.region = _region
+	_canevas.lieu_choisi = _lieu_choisi
 	_canevas.rafraichir()
 
 
 func _rafraichir_tout() -> void:
 	_rafraichir_le_dessin()
 	_rafraichir_la_palette()
+	_rafraichir_les_lieux()
 	_rafraichir_les_champs()
 	_rafraichir_l_etat()
 	_rafraichir_le_compte()
