@@ -931,7 +931,9 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
 - `plateau_tactique.gd` — `PlateauTactique` : les cases, les distances, les chemins, les zones.
 - `fiche_terrain_combat.gd`, `terrains_de_combat.gd` — un terrain de combat, et où le trouver.
 - `fiche_type_de_terrain.gd`, `types_de_terrain.gd` — `FicheTypeDeTerrain` (ce qu'une case fait à qui
-  marche dessus : `prix()`, `laisse_passer()`) et son catalogue (`TypesDeTerrain.get_par_id()`).
+  marche dessus : `prix()`, `laisse_passer()` ; et sa section Hexcrawl pour la carte de région :
+  `est_franchissable_en_hexcrawl()`, `cout_heures`, `get_tuile_pour(case)`, `get_fonds_combat_hexcrawl(nuit)`)
+  et son catalogue (`TypesDeTerrain.get_par_id()`).
 - `zone_de_terrain.gd`, `effets_du_terrain.gd` — la zone peinte sur une carte, et ses effets pendant le
   combat : `effets_du_tour()`, `appliquer_l_evenement()`, `marquer_declenchee()`.
 - `deploiement_tactique.gd`, `zone_de_deploiement.gd`, `equipe_de_niveau.gd` — qui commence où, la zone

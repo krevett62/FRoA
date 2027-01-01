@@ -6,7 +6,11 @@ extends Control
 ## Cet écran ne calcule rien : les distances et les durées viennent de Voyage, les lieux de
 ## DefinitionsSites, l'échelle et la table d'événements de la région (FicheRegion).
 
+## Un marqueur TEXTUEL sur la carte (une porte sans icône, par exemple) : une largeur de bouton.
 const TAILLE_MARQUEUR := Vector2(170, 32)
+## Un marqueur-ICÔNE posé sur le terrain : un carré, assez grand pour se lire sur un hexagone sans le couvrir.
+## Son nom se lit au survol (infobulle) — il n'y a plus de bouton avec le nom du lieu sur la carte.
+const TAILLE_ICONE_MARQUEUR := Vector2(64, 64)
 
 ## Le pas d'horloge pendant la marche : 15 minutes de jeu (0,25 h) — 0,75 s réelle à la cadence de
 ## SECONDES_PAR_HEURE_DE_MARCHE, et 15 tours pile (1 tour = MINUTES_PAR_ROUND = 1 minute), sans arrondi.
@@ -389,35 +393,27 @@ func _creer_marqueurs() -> void:
 		var site := lieux[rang]
 		var bouton := Button.new()
 		bouton.name = "Marqueur_%s" % site.id
-		bouton.text = "%d. %s" % [rang + 1, site.nom] # le chiffre est aussi un raccourci clavier
-		bouton.custom_minimum_size = TAILLE_MARQUEUR
-		bouton.size = TAILLE_MARQUEUR
 		bouton.tooltip_text = "%s — %s" % [site.nom, site.get_type_texte()]
+		# ⭐⭐⭐ LES SITES POSENT LEUR ICÔNE SUR LE TERRAIN (demande de l'auteur, 8 jan. 2027) : plus de bouton
+		# avec le nom du lieu — l'icône seule, et le nom se lit au survol (infobulle). Le bouton d'action
+		# « Entrer dans … » s'active de toute façon dès qu'on se tient sur la case du lieu.
 		# L'icône du lieu : celle de sa fiche, sinon celle de son type (voir FicheSite.get_icone_carte) — une
 		# ville, un donjon et un point d'intérêt se distinguent sans rien assigner à la main.
-		# `expand_icon` est indispensable : sans lui, l'image s'affiche à sa taille réelle (256 px) et dévore
-		# le marqueur, qui en fait 32 de haut.
-		bouton.icon = site.get_icone_carte()
-		bouton.expand_icon = true
-		# Lissé : les icônes sont peintes comme la carte et le pion (voir _creer_le_pion), le filtre Nearest
-		# du projet hacherait leurs bords.
-		bouton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_habiller_le_marqueur(bouton, site.get_icone_carte(), "%d. %s" % [rang + 1, site.nom])
 		bouton.pressed.connect(_on_marqueur_presse.bind(site))
 		marqueurs.add_child(bouton)
 	# Les portes vers les autres régions (voir LiaisonRegion, et DefinitionsRegions.get_liaisons_utilisables
-	# qui écarte celles dont la zone n'existe pas encore). Elles se dessinent comme des lieux, avec le signe
-	# qui les distingue. Pas de numéro : celui des lieux est celui des raccourcis clavier.
+	# qui écarte celles dont la zone n'existe pas encore). Une porte qui a une icône dans sa fiche se pose
+	# comme un lieu ; sans icône, elle garde son bouton texte « ⇢ La route du nord ».
 	for liaison in DefinitionsRegions.get_liaisons_utilisables(region):
 		var cible := DefinitionsRegions.get_region(liaison.region_cible)
 		var bouton_porte := Button.new()
 		bouton_porte.name = "Liaison_%s" % liaison.region_cible
-		bouton_porte.text = "⇢ %s" % liaison.nom
-		bouton_porte.custom_minimum_size = TAILLE_MARQUEUR
-		bouton_porte.size = TAILLE_MARQUEUR
 		bouton_porte.tooltip_text = Traduction.texte("CARTE_MARQUEURS_TIP") % [
 			cible.nom if cible != null else liaison.region_cible,
 			"\n" + liaison.description.strip_edges() if not liaison.description.strip_edges().is_empty() else ""
 		]
+		_habiller_le_marqueur(bouton_porte, liaison.icone, "⇢ %s" % liaison.nom)
 		# La CASE de la porte voyage avec le bouton : une porte n'est pas un lieu, et aller la rechercher par
 		# son nom serait une seconde convention à tenir (voir _placer_marqueurs).
 		bouton_porte.set_meta("case_carte", liaison.case_depart)
@@ -427,6 +423,41 @@ func _creer_marqueurs() -> void:
 		marqueurs.add_child(bouton_porte)
 	_creer_le_pion()
 	_placer_marqueurs()
+
+
+## L'habit d'un marqueur de la carte : une ICÔNE SEULE quand il en a une — son nom est alors dans son infobulle,
+## affichée au survol de la souris (`tooltip_text`, posé par l'appelant) —, sinon le bouton texte `texte`.
+##
+## Les deux tailles se rangent dans la méta « taille_marqueur » : c'est elle que `_placer_marqueurs` lit pour
+## centrer le marqueur sur sa case (une icône carrée n'a pas la largeur d'un bouton texte).
+func _habiller_le_marqueur(bouton: Button, icone: Texture2D, texte: String) -> void:
+	bouton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	bouton.focus_mode = Control.FOCUS_NONE
+	if icone != null:
+		# L'icône est un TextureRect enfant, PAS `Button.icon` : l'icône de bouton (`expand_icon`) ne remplit
+		# pas la case comme on veut et se réduit à un point dans notre thème. Un TextureRect se pose et se
+		# redimensionne exactement comme le pion de l'équipe (voir _creer_le_pion), et le bouton reste la zone
+		# cliquable (infobulle + clic).
+		bouton.text = ""
+		for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
+			bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+		bouton.custom_minimum_size = TAILLE_ICONE_MARQUEUR
+		bouton.size = TAILLE_ICONE_MARQUEUR
+		bouton.set_meta("taille_marqueur", TAILLE_ICONE_MARQUEUR)
+		var image := TextureRect.new()
+		image.name = "Image"
+		image.texture = icone
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bouton.add_child(image)
+		image.size = TAILLE_ICONE_MARQUEUR
+		return
+	bouton.text = texte
+	bouton.custom_minimum_size = TAILLE_MARQUEUR
+	bouton.size = TAILLE_MARQUEUR
+	bouton.set_meta("taille_marqueur", TAILLE_MARQUEUR)
 
 
 ## Le pion de l'équipe : créé comme les marqueurs et reconstruit avec eux (voir _creer_marqueurs).
@@ -539,7 +570,10 @@ func _placer_marqueurs() -> void:
 	_afficher_le_fond()
 	for enfant in marqueurs.get_children():
 		if enfant is Button:
-			enfant.size = TAILLE_MARQUEUR
+			# Une icône carrée ou un bouton texte : la taille que l'habit du marqueur a posée (voir
+			# _habiller_le_marqueur) sert à le centrer.
+			var taille: Vector2 = enfant.get_meta("taille_marqueur", TAILLE_MARQUEUR)
+			enfant.size = taille
 			# Un lieu se retrouve par son nom (Marqueur_<id>), une porte porte sa case avec elle (voir
 			# _creer_marqueurs). Les deux finissent au même endroit, get_position_ecran.
 			var case_marqueur := Vector2i.ZERO
@@ -550,7 +584,9 @@ func _placer_marqueurs() -> void:
 				if site == null:
 					continue
 				case_marqueur = site.case_carte
-			enfant.position = get_position_ecran(_pixels_de_case(case_marqueur)) - TAILLE_MARQUEUR * 0.5
+			# Le centre du marqueur tombe sur le centre de la case : on lit sa taille RÉELLE après l'avoir
+			# posée, un bouton texte pouvant grandir pour son libellé.
+			enfant.position = get_position_ecran(_pixels_de_case(case_marqueur)) - enfant.size * 0.5
 	# Le pion se replace avec eux : un redimensionnement de la fenêtre bouge la carte, donc la route.
 	_placer_le_pion()
 	_rafraichir_la_grille()
@@ -1359,11 +1395,14 @@ func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true, fuite
 					# Les états d'une embuscade sont subis, donc ils se résistent : `true` en dernier argument
 					# (voir FicheEntite.appliquer_statut) — une amulette qui protège des états vaut aussi contre eux.
 					membre.appliquer_statut(str(id_etat), -1, "", null, false, 0, true)
-	# Les fonds de combat de la région (FicheRegion.backgrounds_combat), comme un étage de donjon a les siens.
-	# La capture de l'écran ne sert que de repli : sur une embuscade en pleine carte, elle ne donne aucun fond.
+	# Les fonds de combat : d'abord ceux du TERRAIN peint sous l'équipe pour le moment du jour (jour ou nuit,
+	# voir _fonds_de_combat_de_la_case), sinon les fonds génériques de la RÉGION (FicheRegion.backgrounds_combat),
+	# comme un étage de donjon a les siens. La capture de l'écran ne sert que de repli : sur une embuscade en
+	# pleine carte, elle ne donne aucun fond.
+	var fonds_de_combat := _fonds_de_combat_de_la_case()
 	GameState.fonds_combat_niveau = []
-	if region != null and not region.backgrounds_combat.is_empty():
-		GameState.fonds_combat_niveau.assign(region.backgrounds_combat)
+	if not fonds_de_combat.is_empty():
+		GameState.fonds_combat_niveau.assign(fonds_de_combat)
 	else:
 		await RenderingServer.frame_post_draw
 		var image := get_viewport().get_texture().get_image()
@@ -1371,6 +1410,22 @@ func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true, fuite
 			GameState.fond_combat_texture = ImageTexture.create_from_image(image)
 	GameState.sauvegarder_partie()
 	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, ButinDuCombat.d_une_rencontre(table), surprise_possible, fuite_possible)
+
+
+## Les décors de combat de la CASE où l'équipe se tient sur la carte : les fonds hexcrawl du TERRAIN qui la peint
+## (jour ou nuit selon l'heure — voir FicheTypeDeTerrain.get_fonds_combat_hexcrawl), sinon les fonds génériques de
+## la RÉGION (`backgrounds_combat`). Liste VIDE = l'appelant se rabat sur la capture de l'écran.
+func _fonds_de_combat_de_la_case() -> Array[Texture2D]:
+	var fonds: Array[Texture2D] = []
+	if region == null:
+		return fonds
+	var biome := region.get_biome(_case_de_l_equipe())
+	if biome != null:
+		var la_nuit := GameState.temps != null and GameState.temps.est_nuit()
+		fonds.assign(biome.get_fonds_combat_hexcrawl(la_nuit))
+	if fonds.is_empty() and not region.backgrounds_combat.is_empty():
+		fonds.assign(region.backgrounds_combat)
+	return fonds
 
 
 ## Le voyage d'une TRAITE, hors temps réel : tout le trajet est consommé d'un coup, créneau par créneau

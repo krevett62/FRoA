@@ -49,6 +49,15 @@ extends Resource
 ## C'est le seul réglage de déplacement de la carte de région : `prix_d_entree` et `infranchissable` ci-dessous
 ## ne concernent que le plateau tactique.
 @export_range(0.0, 24.0, 0.25) var cout_heures: float = 0.5
+## Les DÉCORS DE COMBAT de ce terrain sur la carte de région, LE JOUR : un combat qui éclate sur un hexagone
+## peint de ce terrain prend l'une de ces images (tirée au hasard) au lieu des fonds génériques de la région
+## (`FicheRegion.backgrounds_combat`). C'est le pendant hexcrawl de `fond` (section Tactique — Le décor), avec
+## plusieurs images par biome et un moment du jour.
+## Liste VIDE = ce terrain ne se prononce pas : la région, puis la capture de l'écran, répondent.
+@export var fonds_combat_jour: Array[Texture2D] = []
+## Les mêmes décors, LA NUIT : dès que le combat commence de nuit, c'est cette liste qui parle. Vide, la nuit
+## retombe sur les décors de JOUR du même biome (jamais sur ceux d'un autre biome).
+@export var fonds_combat_nuit: Array[Texture2D] = []
 
 @export_group("Tactique — Le décor")
 ## Le fond de la fenêtre d'animation quand on se bat sur cette case.
@@ -141,6 +150,15 @@ func get_tuile_pour(case_visee: Vector2i) -> Vector2i:
 		return Vector2i(-1, -1)
 	var melange := absi(case_visee.x * 73856093 ^ case_visee.y * 19349663)
 	return tuiles[melange % tuiles.size()]
+
+
+## Les décors de combat de ce terrain sur la carte de région pour ce moment du jour : sa liste de NUIT quand
+## elle existe, sinon sa liste de JOUR. Liste vide = ce terrain ne se prononce pas (la région répond, puis la
+## capture de l'écran).
+func get_fonds_combat_hexcrawl(la_nuit: bool) -> Array[Texture2D]:
+	if la_nuit and not fonds_combat_nuit.is_empty():
+		return fonds_combat_nuit
+	return fonds_combat_jour
 
 
 ## Ce terrain laisse-t-il passer ce corps ? Le terrain doit être franchissable, puis la classe et la race

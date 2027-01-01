@@ -860,12 +860,21 @@ func test_carte_du_region() -> void:
 		"Sans équipe active à déplacer, le bouton d'action reste grisé"
 	)
 
-	# Le numéro affiché sur le marqueur sélectionne le même lieu au clavier
+	# ⭐⭐⭐ LE MARQUEUR D'UN LIEU EST UNE ICÔNE POSÉE SUR LE TERRAIN (8 jan. 2027) : plus de bouton avec le nom
+	# du lieu — son nom se lit au survol (infobulle). Le raccourci clavier reste celui du rang dans la liste.
 	var lieux: Array[FicheSite] = GameState.region.get_sites()
-	_verifier(not lieux.is_empty(), "La région a des lieux à numéroter")
+	_verifier(not lieux.is_empty(), "La région a des lieux à sélectionner")
 	if not lieux.is_empty():
 		var premier: Button = carte.find_child("Marqueur_%s" % lieux[0].id, true, false)
-		_verifier(premier != null and premier.text.begins_with("1."), "Le premier lieu porte le numéro 1 (%s)" % (premier.text if premier != null else "-"))
+		_verifier(premier != null and premier.text.is_empty(),
+			"Le marqueur d'un lieu est une icône sans texte (%s)" % (premier.text if premier != null else "-"))
+		var image: TextureRect = null
+		if premier != null:
+			image = premier.find_child("Image", true, false) as TextureRect
+		_verifier(image != null and image.texture != null,
+			"…son icône est posée sur le terrain (FicheSite.get_icone_carte)")
+		_verifier(premier != null and premier.tooltip_text.contains(lieux[0].nom),
+			"…et son nom se lit au survol : « %s »" % (premier.tooltip_text if premier != null else "-"))
 		# Le premier lieu de la liste est la ville où l'on se trouve déjà : on tape le
 		# numéro du donjon, qui est relié. On cherche son rang PAR IDENTIFIANT, car
 		# get_tous() rend des instances neuves à chaque appel (l'identité ne suffit pas).

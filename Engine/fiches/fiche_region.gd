@@ -88,9 +88,11 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 @export var evenements_nuit: Array[EvenementVoyage] = []
 
 @export_group("Combats de la route")
-## Les fonds de combat de la route, comme un étage de donjon a les siens (DonjonEtage.battle_backgrounds). Une
-## embuscade sur la carte les tire au hasard ; si la liste est VIDE, l'écran retombe sur la capture de son
-## propre écran (voir Worldmap._lancer_combat).
+## Les fonds de combat GÉNÉRIQUES de la route, comme un étage de donjon a les siens
+## (DonjonEtage.battle_backgrounds). Une embuscade sur la carte les tire au hasard — mais seulement quand le
+## TERRAIN peint sous l'équipe n'a rien déclaré pour ce moment du jour (voir FicheTypeDeTerrain.fonds_combat_jour
+## / fonds_combat_nuit et Worldmap._fonds_de_combat_de_la_case). Si cette liste est VIDE elle aussi, l'écran
+## retombe sur la capture de son propre écran.
 @export var backgrounds_combat: Array[Texture2D] = []
 ## Le terrain du combat tactique de cette région : l'identifiant d'une `FicheTerrainCombat` du catalogue
 ## (`res://Resources/TerrainsCombat`) — le fond ET la grille du combat.

@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="FicheTypeDeTerrain" format=3]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_a3nhv"]
+[ext_resource type="Texture2D" uid="uid://carbumothlgwb" path="res://Assets/Backgrounds/Battle/Worldmap/route_montagnes.png" id="3_montagnes"]
+[ext_resource type="Texture2D" uid="uid://cumyt6y8100xs" path="res://Assets/Backgrounds/Battle/Worldmap/route_nuit.png" id="4_nuit"]
 [ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="2_g5gd2"]
 
 [resource]
@@ -11,4 +13,6 @@ description = "Relief escarpé : la traversée est longue."
 couleur = Color(0.45, 0.38, 0.32, 0.5)
 tuiles = Array[Vector2i]([Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2)])
 cout_heures = 2.5
+fonds_combat_jour = Array[Texture2D]([ExtResource("3_montagnes")])
+fonds_combat_nuit = Array[Texture2D]([ExtResource("4_nuit")])
 metadata/_custom_type_script = "uid://ck0ggud2msgn0"

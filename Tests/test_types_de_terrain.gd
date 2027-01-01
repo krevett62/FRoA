@@ -772,3 +772,29 @@ func test_la_section_hexcrawl_est_independante_du_tactique() -> void:
 	_egal(terrain.couleur, Color(0.1, 0.2, 0.3, 1.0), "La couleur d'habillage est commune aux deux cartes")
 
 	_fin("La section Hexcrawl d'un terrain est indépendante du tactique")
+
+
+## ⭐⭐⭐ LES DÉCORS DE COMBAT HEXCRAWL (8 jan. 2027, demande de l'auteur : « Dans tactique on a "décor" pour le
+## fond d'écran de combat (sur le popup animation). On peut ajouter le même pour le hexcrawl en 2 arrays de
+## texture2D ... plusieurs fonds jour/nuit en fonction du biome ») : même mécanisme que le `fond` tactique —
+## liste vide = le terrain ne se prononce pas, la nuit vide retombe sur le jour du MÊME terrain.
+func test_les_decors_de_combat_hexcrawl_jour_et_nuit() -> void:
+	_debut("Les décors de combat hexcrawl se déclinent jour et nuit")
+	var terrain := _un_type("essai_decors")
+	_verifier(terrain.fonds_combat_jour.is_empty() and terrain.fonds_combat_nuit.is_empty(),
+		"Par défaut, un terrain ne déclare aucun décor hexcrawl")
+	_verifier(terrain.get_fonds_combat_hexcrawl(false).is_empty(), "Sans décor, le jour ne se prononce pas")
+	_verifier(terrain.get_fonds_combat_hexcrawl(true).is_empty(), "Sans décor, la nuit ne se prononce pas")
+
+	# Des textures factices suffisent : on éprouve le choix et la retombée, pas le contenu des images.
+	var jour: Array[Texture2D] = [GradientTexture2D.new()]
+	var nuit: Array[Texture2D] = [GradientTexture2D.new(), GradientTexture2D.new()]
+	terrain.fonds_combat_jour = jour
+	_verifier(terrain.get_fonds_combat_hexcrawl(false) == jour, "Le jour rend ses décors de jour")
+	_verifier(terrain.get_fonds_combat_hexcrawl(true) == jour,
+		"Une nuit sans décor propre retombe sur les décors de JOUR du même terrain")
+	terrain.fonds_combat_nuit = nuit
+	_verifier(terrain.get_fonds_combat_hexcrawl(true) == nuit, "La nuit, ses décors de nuit parlent")
+	_verifier(terrain.get_fonds_combat_hexcrawl(false) == jour, "…et le jour garde les siens")
+
+	_fin("Les décors de combat hexcrawl se déclinent jour et nuit")
