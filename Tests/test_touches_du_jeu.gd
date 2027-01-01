@@ -395,13 +395,21 @@ func test_la_carte_du_monde_repond_aux_touches() -> void:
 	_debut(titre)
 	_isoler()
 	var depart := DefinitionsSites.get_site_de_depart()
-	var voisins := DefinitionsSites.get_voisins(depart) if depart != null else [] as Array[FicheSite]
-	_verifier(depart != null and not voisins.is_empty(), "Le lieu de départ a un voisin où voyager")
-	if depart == null or voisins.is_empty():
+	# Le lieu où aller : un autre lieu de la région, relié au départ par le chemin hexagonal (l'ancien graphe de
+	# liens `DefinitionsSites.get_voisins` n'existe plus).
+	var ailleurs: FicheSite = null
+	if depart != null and GameState.region != null:
+		for site in GameState.region.get_sites():
+			if site == null or site.id == depart.id:
+				continue
+			if Voyage.est_joignable(GameState.region, depart.case_carte, site.case_carte):
+				ailleurs = site
+				break
+	_verifier(depart != null and ailleurs != null, "Le lieu de départ a un autre lieu joignable où voyager")
+	if depart == null or ailleurs == null:
 		_nettoyer()
 		_fin(titre)
 		return
-	var ailleurs: FicheSite = voisins[0]
 
 	var equipe := _une_equipe()
 	GameState.site_actuel = depart
@@ -409,14 +417,34 @@ func test_la_carte_du_monde_repond_aux_touches() -> void:
 	add_child(carte)
 	carte.call("_rafraichir")
 
-	# --- 1. E : le bouton d'action de la carte (ici, « Voyager vers … ») ---
-	carte.set("site_selectionne", ailleurs)
-	carte.call("_rafraichir")
+	# --- 1. E : le bouton d'action de la carte ---
+	# ⭐⭐⭐ Le déplacement est FLUIDE (8 jan. 2027 : plus d'étape à presser) : en marche, le bouton d'action
+	# SUSPEND le trajet sur place (« S'arrêter ici », halte exacte), puis propose « Reprendre la marche ». La
+	# touche ENTRER (E) fait le geste du bouton d'action dans les deux sens.
+	carte.call("_on_marqueur_presse", ailleurs)
 	var bouton_action := _bouton(carte, "BtnAction")
-	_verifier(bouton_action != null and not bouton_action.disabled, "Un lieu relié est sélectionné : le bouton d'action est actif")
-	carte.call("_unhandled_input", _touche(Touches.touche_de(Touches.ENTRER)))
-	var en_route := equipe.est_en_chemin() or GameState.site_actuel == ailleurs
-	_verifier(en_route, "La touche ENTRER (E) fait le geste du bouton d'action (ici, se mettre en route)")
+	if equipe.marche_en_cours() and carte.get("_combat_en_attente") == null:
+		_verifier(
+			bouton_action != null and not bouton_action.disabled,
+			"En route vers un lieu, le bouton d'action est actif (il dit : « %s »)"
+				% (bouton_action.text if bouton_action != null else "-")
+		)
+		var position_avant: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+		carte.call("_unhandled_input", _touche(Touches.touche_de(Touches.ENTRER)))
+		_verifier(equipe.est_en_halte(), "La touche ENTRER (E) suspend la marche (halte exacte)")
+		var position_halte: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+		_verifier(
+			position_halte.distance_to(position_avant) < 0.01,
+			"…sans déplacer le pion d'un pixel (%.2f px)" % position_halte.distance_to(position_avant)
+		)
+		carte.call("_unhandled_input", _touche(Touches.touche_de(Touches.ENTRER)))
+		_verifier(equipe.marche_en_cours(), "Un second appui sur ENTRER reprend la marche là où elle s'était arrêtée")
+	else:
+		_verifier(
+			(GameState.site_actuel != null and GameState.site_actuel == ailleurs)
+				or carte.get("_combat_en_attente") != null,
+			"Le clic sur le lieu met l'équipe en route (ou l'y amène, ou un combat l'attend)"
+		)
 
 	# --- 2. 1 à 6 : la fiche du membre, Échap la referme ---
 	var popup_fiche := carte.get("popup_fiche") as PopupFichePerso

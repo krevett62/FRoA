@@ -58,24 +58,3 @@ static func get_donjons() -> Array[FicheSite]:
 		if site.est_un_donjon():
 			donjons.append(site)
 	return donjons
-
-
-## Lieux que l'on peut rejoindre depuis ce site, dans l'ordre déclaré. Les identifiants
-## inconnus sont ignorés : un lien vers un site supprimé ne doit pas bloquer un voyage.
-static func get_voisins(site: FicheSite) -> Array[FicheSite]:
-	var voisins: Array[FicheSite] = []
-	if site == null:
-		return voisins
-	for id in site.voisins:
-		var voisin := get_site(id)
-		if voisin != null:
-			voisins.append(voisin)
-	return voisins
-
-
-## Peut-on aller d'un site à l'autre ? (les voyages sont orientés : pour revenir, le site
-## d'en face doit aussi vous lister)
-static func peut_aller(origine: FicheSite, destination: FicheSite) -> bool:
-	if origine == null or destination == null:
-		return false
-	return get_voisins(origine).has(destination)

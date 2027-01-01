@@ -382,7 +382,11 @@ func test_marche_et_fatigue() -> void:
 
 	# La grande traversée de la carte : ce que la route coûte EN PLUS de ce qu'on a déjà marché.
 	var avant_la_route := marcheur.fatigue
-	var heures := Voyage.duree_heures(DefinitionsSites.get_site("cendregarde"), DefinitionsSites.get_site("cryptes_cendregarde"), GameState.region)
+	var heures := Voyage.duree_heures(
+		GameState.region,
+		DefinitionsSites.get_site("cendregarde").case_carte,
+		DefinitionsSites.get_site("cryptes_cendregarde").case_carte
+	)
 	GameState.avancer_le_temps(heures, Fatigue.PAR_HEURE_ROUTE)
 	# ⭐ La fatigue ne s'arrondit pas : le rythme de la route s'ajoute au point près (voir
 	# test_un_pas_ne_perd_rien), donc l'attendu se calcule SANS roundi — et depuis la fatigue D'AVANT.

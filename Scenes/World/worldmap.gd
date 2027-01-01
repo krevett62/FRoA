@@ -8,6 +8,10 @@ extends Control
 
 const TAILLE_MARQUEUR := Vector2(170, 32)
 
+## Le pas d'horloge pendant la marche : 15 minutes de jeu (0,25 h) — 0,75 s réelle à la cadence de
+## SECONDES_PAR_HEURE_DE_MARCHE, et 15 tours pile (1 tour = MINUTES_PAR_ROUND = 1 minute), sans arrondi.
+const PAS_DE_TEMPS_DE_ROUTE: float = 0.25
+
 ## Le pion de l'équipe active : il n'apparaît que pendant un trajet — à l'arrêt, c'est le marqueur du lieu
 ## qui dit où l'on est.
 ## La carte est peinte, pas du pixel art : l'icône se redimensionne donc en lissé (voir _creer_le_pion),
@@ -25,6 +29,9 @@ var pion: TextureRect = null
 
 @onready var zone_carte: Control = $ZoneCarte
 @onready var carte: TextureRect = $ZoneCarte/Carte
+## Le calque hexagonale dessiné par-dessus l'image peinte : les contours des cases, la couleur de leur biome,
+## la case survolée et le chemin prévisualisé (voir GrilleDeCarte). Il ne prend aucun clic.
+@onready var grille: GrilleDeCarteRegionale = $ZoneCarte/Grille as GrilleDeCarteRegionale
 @onready var marqueurs: Control = $ZoneCarte/Marqueurs
 @onready var label_lieu: Label = $Panneau/Marge/Colonne/LabelLieu
 @onready var label_temps: Label = $Panneau/Marge/Colonne/LabelTemps
@@ -36,8 +43,9 @@ var pion: TextureRect = null
 @onready var panneau_ressources: PanneauDeLaPartie = $Panneau/Marge/Colonne/PanneauRessources as PanneauDeLaPartie
 @onready var label_selection: Label = $Panneau/Marge/Colonne/LabelSelection
 @onready var label_trajet: Label = $Panneau/Marge/Colonne/LabelTrajet
-## Le bouton d'action, un seul bouton pour deux gestes : « Voyager vers … » quand la cible est ailleurs,
-## « Entrer dans … » quand l'équipe est dessus, grisé « Aucun lieu sélectionné » quand il n'y a rien à faire.
+## Le bouton d'action : le déplacement se fait AU CLIC sur un hexagone (`_aller_a_la_case`), donc ce bouton ne
+## sert plus à « Voyager vers » personne. Il ne fait que ce qui se fait SUR PLACE : entrer dans le lieu où
+## l'équipe se tient, franchir la porte où elle se tient, ou, sur la route, faire l'étape suivante.
 ## Son état se lit dans `_etat_du_bouton_d_action`, son geste dans `_on_bouton_action_presse`.
 @onready var bouton_action: Button = $Panneau/Marge/Colonne/BtnAction
 @onready var bouton_camper: Button = $Panneau/Marge/Colonne/BtnCamper
@@ -50,20 +58,24 @@ var pion: TextureRect = null
 
 var region: FicheRegion = null
 var site_selectionne: FicheSite = null
-## La porte sélectionnée (voir LiaisonRegion) : une porte se choisit comme un lieu, elle ne se franchit pas
-## d'un clic. C'est « Voyager » qui fait le reste — d'abord marcher jusqu'à elle, puis la franchir (voir
-## _demander_le_passage).
+## La porte sélectionnée : debout dessus, elle est la cible du bouton (« Franchir la porte vers … ») ; un
+## clic sur une porte d'ailleurs met en route vers elle (`_aller_a_la_case`), comme sur n'importe quel hexagone.
 var porte_selectionnee: LiaisonRegion = null
 ## Le trajet qui mène à une porte, gardé côté écran : `_voyage_destination` (un FicheSite) ne peut pas le
 ## porter. Confort d'affichage seulement — la vérité vit sur l'équipe (`PartyData.voyage_porte_id`), ce qui
 ## permet de reprendre la route après un combat, un camp ou une partie fermée.
 var _voyage_porte: LiaisonRegion = null
+## Le trajet qui mène à un HEXAGONE NU (ni lieu ni porte), gardé côté écran comme le précédent — la vérité vit
+## sur l'équipe (`PartyData.voyage_case_cible`). `Voyage.SANS_CASE` quand le trajet vise un lieu ou une porte.
+var _voyage_case: Vector2i = Voyage.SANS_CASE
+## La CASE sous la souris (survol de la carte) : mise en valeur par la grille, avec le chemin prévisualisé.
+var _case_survolee: Vector2i = Voyage.SANS_CASE
 ## La question du passage — « Voulez-vous voyager vers … ? » avec son temps de route
 ## (`LiaisonRegion.heures`) —, construite en code pour ne pas avoir à toucher la scène.
 var dialogue_passage: ConfirmationDialog = null
 ## L'avertissement de la route — « Si vous continuez la route, Poison (3 tours restants) prendra fin et
 ## infligera ses effets totaux à … » —, construit en code comme les autres questions. Il s'ouvre quand une
-## étape ferait s'achever un effet néfaste compté en tours (voir _demander_l_avertissement_des_effets).
+## créneau ferait s'achever un effet néfaste compté en tours (voir _verifier_l_avertissement_du_creneau).
 var dialogue_avertissement: ConfirmationDialog = null
 ## La question d'un point d'intérêt — « L'eau est glacée. Y puiser ? » —, construite en code comme celle du
 ## passage : la carte n'a pas à porter un dialogue de plus dans sa scène.
@@ -78,11 +90,28 @@ var dialogue_epreuve: AcceptDialog = null
 var menu_entrees: PopupMenu = null
 ## Lignes du journal du dernier voyage.
 var journal_voyage: Array[String] = []
-## Le voyage en cours (voir GameConstants.HEURES_PAR_ETAPE et _faire_une_etape) : où l'on va et combien
-## d'heures il reste — c'est ce qui permet de camper au milieu du trajet et de reprendre ensuite.
+## Le voyage en cours : où l'on va, et combien d'heures de marche il reste. Le déplacement est FLUIDE (voir
+## `_avancer_le_deplacement` et `GameConstants.SECONDES_PAR_HEURE_DE_MARCHE`) : `_process` fait glisser le pion
+## le long du chemin hexagonal pendant que le temps de jeu coule ; un clic droit (ou le bouton « S'arrêter ici »)
+## l'interrompt là où il est arrivé.
 var _voyage_destination: FicheSite = null
 var _voyage_heures_restantes: float = 0.0
+## Les lignes du journal du voyage, depuis le départ : chaque créneau bouclé y ajoute son bloc.
 var _voyage_lignes: Array[String] = []
+## Le CRÉNEAU d'événements en cours (GameConstants.HEURES_PAR_CRENEAU heures) : les heures de marche écoulées
+## depuis le dernier tirage. Le déplacement est continu, mais les événements de route ne se tirent qu'à cette
+## cadence (voir _clore_le_creneau) — c'est ce qui garde « un événement toutes les 4 h maximum ».
+var _heures_du_creneau: float = 0.0
+## Le temps de jeu déjà gagné par la marche et pas encore appliqué à l'horloge : l'horloge avance par pas de
+## PAS_DE_TEMPS_DE_ROUTE, pour que le temps coule à l'écran pendant que le pion glisse.
+var _heures_en_attente: float = 0.0
+## Les lignes du journal du créneau en cours (effets en tours, fatigue, aubes, nuit comptée) : elles rejoignent
+## le journal du voyage quand le créneau se boucle (voir _clore_le_creneau).
+var _lignes_du_creneau: Array[String] = []
+var _heures_de_nuit_du_creneau: float = 0.0
+var _aubes_du_creneau: int = 0
+## L'avertissement des effets en tours a-t-il déjà été posé pour le créneau en cours ?
+var _avertissement_du_creneau: bool = false
 ## Le combat de route en attente : il attend qu'on ait lu le journal, et il est proposé, jamais imposé.
 var _combat_en_attente: FicheRencontre = null
 ## L'embuscade que ce combat a le droit de faire : elle vient de l'ENDROIT qui a déclenché la rencontre — le
@@ -163,18 +192,20 @@ func _ready() -> void:
 	dialogue_passage.cancel_button_text = Traduction.texte("CARTE_PASSAGE_TEXT_RESTER_ICI")
 	dialogue_passage.confirmed.connect(_on_passage_confirme)
 	add_child(dialogue_passage)
-	# L'avertissement de la route, construit de la même façon : il prévient avant de consommer une étape qui
-	# ferait s'achever un effet néfaste compté en tours (voir continuer_la_route).
+	# L'avertissement de la route, construit de la même façon : il prévient, une fois par créneau, avant des
+	# heures de marche qui feraient s'achever un effet néfaste compté en tours (voir _verifier_l_avertissement_du_creneau).
 	dialogue_avertissement = ConfirmationDialog.new()
 	dialogue_avertissement.name = "DialogueAvertissementRoute"
 	dialogue_avertissement.title = Traduction.texte("CARTE_AVERTISSEMENT_EFFETS_TITRE")
 	dialogue_avertissement.ok_button_text = Traduction.texte("CARTE_AVERTISSEMENT_EFFETS_CONTINUER")
 	dialogue_avertissement.cancel_button_text = Traduction.texte("COMMON_RENONCER_TEXT")
 	dialogue_avertissement.confirmed.connect(_on_avertissement_de_route_confirme)
+	# « Renoncer » n'annule pas seulement le créneau : la marche s'arrête là où le pion est arrivé, comme un clic droit.
+	dialogue_avertissement.canceled.connect(_on_avertissement_de_route_annule)
 	add_child(dialogue_avertissement)
 	zone_carte.resized.connect(_placer_marqueurs)
 	# Le lecteur de coordonnées (outil de développement, voir _creer_le_lecteur) vit dans la zone de carte :
-	# ses nombres sont exactement ceux de `FicheSite.position_carte`.
+	# ses nombres sont exactement ceux de `FicheSite.case_carte` (colonne, rangée hexagonale).
 	_creer_le_lecteur()
 	zone_carte.gui_input.connect(_on_zone_carte_clic)
 	set_process(true)
@@ -203,13 +234,24 @@ func get_rect_carte(taille_zone := Vector2.ZERO) -> Rect2:
 	return Rect2((taille - image * echelle) * 0.5, image * echelle)
 
 
-## Position à l'écran du marqueur d'un lieu, depuis FicheSite.position_carte.
+## Le centre, en PIXELS DE CARTE (le repère de `FicheRegion.get_taille_carte`), d'une case de la grille
+## hexagonale de la région affichée. Seul endroit de l'écran qui traduit une case en pixels : marqueurs,
+## pion et lecteur de coordonnées s'en servent tous.
+func _pixels_de_case(case_visee: Vector2i) -> Vector2:
+	if region == null:
+		return Vector2.ZERO
+	return GrilleHexagonale.centre_en_pixels(case_visee, region.taille_hex)
+
+
+## Position à l'écran du marqueur d'un lieu, depuis FicheSite.case_carte.
 func get_position_marqueur(site: FicheSite, taille_zone := Vector2.ZERO) -> Vector2:
-	return get_position_ecran(site.position_carte, taille_zone)
+	if site == null:
+		return Vector2.ZERO
+	return get_position_ecran(_pixels_de_case(site.case_carte), taille_zone)
 
 
 ## La conversion carte → écran, une seule fois pour tout le monde : les marqueurs de lieu et le pion de
-## l'équipe, qui n'est pas un lieu mais un point de la carte (voir Voyage.get_position).
+## l'équipe, qui n'est pas un lieu mais le centre d'une case (voir Voyage.get_case_du_trajet).
 func get_position_ecran(sur_la_carte: Vector2, taille_zone := Vector2.ZERO) -> Vector2:
 	var rect := get_rect_carte(taille_zone)
 	var image := region.get_taille_carte() if region != null else Vector2.ONE
@@ -221,8 +263,8 @@ func get_position_ecran(sur_la_carte: Vector2, taille_zone := Vector2.ZERO) -> V
 	)
 
 
-## L'inverse de la conversion — écran → carte : l'outil pour régler une position
-## (`FicheSite.position_carte`, `LiaisonRegion.depart`).
+## L'inverse de la conversion — écran → carte : le lecteur de coordonnées s'en sert pour retrouver la
+## case sous la souris (`GrilleHexagonale.case_de_pixels`).
 ##
 ## C'est l'exact inverse de get_position_ecran, et il vit juste à côté de lui : deux calculs séparés
 ## finiraient par diverger.
@@ -244,9 +286,31 @@ func get_position_sur_carte(position_ecran: Vector2, taille_zone := Vector2.ZERO
 func _appliquer_la_region() -> void:
 	if region != null:
 		carte.texture = region.fond_carte
+	else:
+		carte.texture = null
 	# LA MUSIQUE DE LA CARTE : celle de la région (voir `FicheRegion.musique`). Le portier `Son` ne redémarre pas
 	# un flux déjà en cours ; sans musique déclarée, il fait silence.
 	Son.jouer_musique(region.musique if region != null else null)
+	# La grille hexagonale se redessine pour la nouvelle région (elle lit `region` et la carte, voir GrilleDeCarte).
+	_afficher_le_fond()
+	if grille != null:
+		grille.region = region
+		grille.carte = self
+		grille.rafraichir()
+
+
+## L'image de fond est un DÉCOR : elle se pose exactement sur le rectangle de la grille (voir get_rect_carte),
+## sans garder ses propres proportions, pour que ses cases peintes soient sous les mêmes hexagones que la
+## grille, les marqueurs et le pion. Sans cela, l'image (16/9) et la grille (largeur/hauteur des cases)
+## glissaient l'une par rapport à l'autre.
+func _afficher_le_fond() -> void:
+	if carte == null:
+		return
+	carte.stretch_mode = TextureRect.STRETCH_SCALE
+	var rect := get_rect_carte()
+	carte.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	carte.position = rect.position
+	carte.size = rect.size
 
 
 ## Franchir une porte vers une autre région (voir LiaisonRegion ; `GameState.changer_de_region` décide).
@@ -351,9 +415,9 @@ func _creer_marqueurs() -> void:
 			cible.nom if cible != null else liaison.region_cible,
 			"\n" + liaison.description.strip_edges() if not liaison.description.strip_edges().is_empty() else ""
 		]
-		# La position voyage avec le bouton : une porte n'est pas un lieu, et aller la rechercher par son nom
-		# serait une seconde convention à tenir (voir _placer_marqueurs).
-		bouton_porte.set_meta("sur_la_carte", liaison.depart)
+		# La CASE de la porte voyage avec le bouton : une porte n'est pas un lieu, et aller la rechercher par
+		# son nom serait une seconde convention à tenir (voir _placer_marqueurs).
+		bouton_porte.set_meta("case_carte", liaison.case_depart)
 		# On sélectionne, on ne traverse pas : cliquer une porte la choisit comme un lieu, et c'est « Voyager »
 		# qui fait le reste (voir _on_porte_pressee et _demander_le_passage).
 		bouton_porte.pressed.connect(_on_porte_pressee.bind(liaison))
@@ -407,9 +471,10 @@ func _placer_le_pion() -> void:
 	if pion == null or cerne == null:
 		return
 	var equipe := GameState.equipe_active
-	# Le pion se montre aussi quand on se tient sur une porte (voir GameState.est_sur_une_porte) : l'équipe
-	# n'est alors à aucun lieu, et le marqueur du lieu qu'elle a quitté est dans une autre région.
-	if equipe == null or (not equipe.est_en_chemin() and not GameState.est_sur_une_porte(equipe)):
+	# Le pion se montre aussi quand on se tient sur une porte ou sur un hexagone nu (voir
+	# PartyData.est_sur_la_route) : l'équipe n'est alors à aucun lieu, et le marqueur du lieu qu'elle a quitté
+	# est loin d'elle — ou dans une autre région.
+	if equipe == null or not equipe.est_sur_la_route():
 		pion.visible = false
 		cerne.visible = false
 		return
@@ -421,23 +486,44 @@ func _placer_le_pion() -> void:
 	pion.position = sur_la_carte - Vector2(TAILLE_PION * 0.5, TAILLE_PION)
 
 
-## L'ancre de l'équipe, en pixels de carte : la porte sur laquelle elle se tient (voir PartyData.porte_id),
-## ou le lieu d'où elle vient.
-## Elle n'est que le repli de la position : un trajet connaît son propre point de départ
-## (`PartyData.voyage_depart_point`, posé par Voyage et réécrit quand la destination change), ce qui fait
-## que le pion repart du milieu de la route après un demi-tour. Elle dit aussi où se tient une équipe qui ne
-## voyage pas.
-func _ancre_de_l_equipe(equipe: PartyData) -> Vector2:
+## L'ancre de l'équipe, EN CASE de la grille : la porte sur laquelle elle se tient (voir PartyData.porte_id),
+## ou le lieu d'où elle vient ; `Voyage.SANS_CASE` quand elle n'est nulle part de connu.
+## Elle n'est que le repli de la position : un trajet connaît sa propre case de départ
+## (`PartyData.voyage_depart_case`, posé par Voyage et réécrit quand la destination change), ce qui fait
+## que le pion repart de la case où il se tenait après un demi-tour. Elle dit aussi où se tient une équipe
+## qui ne voyage pas.
+func _ancre_de_l_equipe(equipe: PartyData) -> Vector2i:
+	# ⭐ EN HALTE, la route garde sa propre case de départ (`voyage_depart_case`, relue par Voyage) ; l'ancre
+	# n'est qu'un repli, et c'est la case où le pion s'est arrêté (`case_position`, écrite par la halte).
+	if equipe.est_en_halte() and equipe.case_position != Voyage.SANS_CASE:
+		return equipe.case_position
 	var porte := GameState.get_porte_equipe(equipe)
 	if porte != null:
-		return porte.depart
+		return porte.case_depart
+	# Une équipe arrêtée sur un hexagone nu (voir PartyData.case_position) : c'est cette case, pas le dernier
+	# lieu quitté (que `site_id` garde pourtant encore).
+	if not equipe.est_en_chemin() and equipe.case_position != Voyage.SANS_CASE:
+		return equipe.case_position
 	var site := GameState.get_site_equipe(equipe)
-	return site.position_carte if site != null else Vector2.ZERO
+	return site.case_carte if site != null else Voyage.SANS_CASE
 
 
-## Où le pion se dessine, en pixels de carte : l'ancre, ou le point courant du trajet.
-## Le calcul est dans le moteur (`Voyage.get_position_du_trajet`), parce qu'il couvre les trois sortes de
-## trajet — vers un lieu, vers une porte, et depuis une porte.
+## La CASE où l'équipe se tient sur la carte : son ancre, ou la case courante de son trajet.
+## Sans équipe active (carte consultée sans équipe, essais d'écran), c'est le lieu sous les pieds
+## (`GameState.site_actuel`) qui dit où l'on est.
+func _case_de_l_equipe() -> Vector2i:
+	if region == null:
+		return Voyage.SANS_CASE
+	var equipe := GameState.equipe_active
+	if equipe != null:
+		return Voyage.get_case_du_trajet(equipe, region, _ancre_de_l_equipe(equipe))
+	if GameState.site_actuel != null:
+		return GameState.site_actuel.case_carte
+	return Voyage.SANS_CASE
+
+
+## Où le pion se dessine, en pixels de carte : le centre de la case courante (voir `Voyage.get_case_du_trajet`
+## pour les trois sortes de trajet — vers un lieu, vers une porte, et depuis une porte).
 func _position_de_l_equipe() -> Vector2:
 	var equipe := GameState.equipe_active
 	if equipe == null:
@@ -446,22 +532,48 @@ func _position_de_l_equipe() -> Vector2:
 
 
 func _placer_marqueurs() -> void:
+	# Le fond et la grille suivent la taille de la zone de carte : on les repose avant les marqueurs.
+	_afficher_le_fond()
 	for enfant in marqueurs.get_children():
 		if enfant is Button:
 			enfant.size = TAILLE_MARQUEUR
-			# Un lieu se retrouve par son nom (Marqueur_<id>), une porte porte sa position avec elle (voir
+			# Un lieu se retrouve par son nom (Marqueur_<id>), une porte porte sa case avec elle (voir
 			# _creer_marqueurs). Les deux finissent au même endroit, get_position_ecran.
-			var sur_la_carte: Vector2 = Vector2.ZERO
-			if enfant.has_meta("sur_la_carte"):
-				sur_la_carte = enfant.get_meta("sur_la_carte")
+			var case_marqueur := Vector2i.ZERO
+			if enfant.has_meta("case_carte"):
+				case_marqueur = enfant.get_meta("case_carte")
 			else:
 				var site := _site_du_marqueur(enfant.name)
 				if site == null:
 					continue
-				sur_la_carte = site.position_carte
-			enfant.position = get_position_ecran(sur_la_carte) - TAILLE_MARQUEUR * 0.5
+				case_marqueur = site.case_carte
+			enfant.position = get_position_ecran(_pixels_de_case(case_marqueur)) - TAILLE_MARQUEUR * 0.5
 	# Le pion se replace avec eux : un redimensionnement de la fenêtre bouge la carte, donc la route.
 	_placer_le_pion()
+	_rafraichir_la_grille()
+
+
+## Met à jour le calque hexagonal : la case survolée, le chemin prévisualisé depuis l'équipe (hors route
+## seulement — en chemin, c'est le pion qui la suit), et le redessin.
+##
+## Le survol ne met rien en route : il montre où l'on irait (GrilleDeCarte dessine le chemin et la case).
+func _rafraichir_la_grille() -> void:
+	if grille == null:
+		return
+	grille.region = region
+	grille.carte = self
+	grille.case_survolee = _case_survolee
+	grille.chemin_survole = []
+	if region != null and region.est_bornee() and region.est_dans_la_grille(_case_survolee):
+		var equipe := GameState.equipe_active
+		# Une HALTE ne cache pas la prévisualisation : le pion ne bouge plus, le joueur peut choisir une autre
+		# destination du regard avant de cliquer.
+		var occupe := equipe != null and equipe.marche_en_cours()
+		if not occupe:
+			var depuis := _case_de_l_equipe()
+			if region.est_dans_la_grille(depuis) and depuis != _case_survolee:
+				grille.chemin_survole = Voyage.chemin(region, depuis, _case_survolee)
+	grille.rafraichir()
 
 
 func _site_du_marqueur(nom: String) -> FicheSite:
@@ -480,9 +592,10 @@ func _site_du_marqueur(nom: String) -> FicheSite:
 ## LE LECTEUR DE COORDONNÉES (outil de développement)
 ## ==============================================================================
 
-## Le lecteur de coordonnées, pour placer une ville (`FicheSite.position_carte`) ou une porte
-## (`LiaisonRegion.depart`) sur sa carte : il suit la souris, affiche le couple en pixels de la carte, et un
-## clic le met dans le presse-papier — à coller dans l'inspecteur.
+## Le lecteur de coordonnées, pour placer une ville (`FicheSite.case_carte`) ou une porte
+## (`LiaisonRegion.case_depart`) sur sa carte : il suit la souris, affiche la CASE de la grille hexagonale
+## (colonne, rangée — la convention odd-r de `GrilleHexagonale`), et un clic la met dans le presse-papier — à
+## coller dans l'inspecteur.
 ##
 ## Il n'existe que si l'interrupteur est ouvert dans le menu de debug (F10, voir
 ## MenuDebug.montrer_les_coordonnees).
@@ -520,10 +633,12 @@ func _creer_le_lecteur() -> void:
 	zone_carte.add_child(lecteur)
 
 
-## Le couple affiché, en clair : c'est ce texte-là qu'on colle dans la fiche.
+## La case affichée, en clair : c'est ce couple (colonne, rangée) qu'on colle dans la fiche.
 func get_texte_coordonnees() -> String:
 	var sur_la_carte := get_position_sur_carte(zone_carte.get_local_mouse_position())
-	return "%d, %d" % [roundi(sur_la_carte.x), roundi(sur_la_carte.y)]
+	var largeur_hex: float = region.taille_hex if region != null else 64.0
+	var case_visee := GrilleHexagonale.case_de_pixels(sur_la_carte, largeur_hex)
+	return "%d, %d" % [case_visee.x, case_visee.y]
 
 
 func _rafraichir_le_lecteur() -> void:
@@ -548,23 +663,134 @@ func _rafraichir_le_lecteur() -> void:
 	lecteur.position = coin
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_rafraichir_le_lecteur()
+	_rafraichir_le_survol()
+	# Le déplacement fluide : chaque image fait marcher l'équipe sur son chemin (voir _avancer_le_deplacement).
+	_avancer_le_deplacement(delta)
 
 
-## Un clic sur la carte (pas sur un marqueur : eux gardent leur clic pour eux) met le couple dans le
-## presse-papier, à coller dans l'inspecteur. On ne l'écrit pas dans le journal du voyage : il raconte la
-## route, pas les outils.
+## La CASE sous un point de la zone de carte (la souris par défaut), en coordonnées de la grille. `SANS_CASE`
+## si la région n'a pas de grille ou si le point tombe hors de la carte.
+func get_case_sous(point_zone: Vector2 = Vector2.INF) -> Vector2i:
+	if region == null or not region.est_bornee():
+		return Voyage.SANS_CASE
+	if point_zone == Vector2.INF:
+		point_zone = zone_carte.get_local_mouse_position()
+	var sur_la_carte := get_position_sur_carte(point_zone)
+	var case_visee := GrilleHexagonale.case_de_pixels(sur_la_carte, region.taille_hex)
+	if not region.est_dans_la_grille(case_visee):
+		return Voyage.SANS_CASE
+	return case_visee
+
+
+## Le SURVOL de la carte : la case sous la souris est mise en valeur et, hors route, le chemin qui y mène est
+## tracé en doré (GrilleDeCarte). Rien n'est déplacé par le survol : c'est le clic qui marche.
+func _rafraichir_le_survol() -> void:
+	var nouvelle := Voyage.SANS_CASE
+	if region != null and zone_carte.is_visible_in_tree() and zone_carte.size.x > 0.0:
+		var souris := zone_carte.get_local_mouse_position()
+		if Rect2(Vector2.ZERO, zone_carte.size).has_point(souris):
+			nouvelle = get_case_sous(souris)
+	if nouvelle != _case_survolee:
+		_case_survolee = nouvelle
+		_rafraichir_la_grille()
+
+
+## Un clic sur la carte : sur un HEXAGONE, l'équipe s'y met en route — c'est tout le geste de la carte
+## (voir `_aller_a_la_case`). Les marqueurs de lieu et de porte sont des boutons : leur clic passe par
+## `_on_marqueur_presse` / `_on_porte_pressee`, qui finissent au même endroit.
+##
+## L'outil de développement (MenuDebug.montrer_les_coordonnees) prend le clic pour lui : il copie le couple
+## (colonne, rangée) dans le presse-papier, à coller dans l'inspecteur, et ne déplace personne.
 func _on_zone_carte_clic(evenement: InputEvent) -> void:
-	if not MenuDebug.montrer_les_coordonnees:
-		return
 	var clic := evenement as InputEventMouseButton
-	if clic == null or not clic.pressed or clic.button_index != MOUSE_BUTTON_LEFT:
+	if clic == null or not clic.pressed:
 		return
-	var texte := get_texte_coordonnees()
-	DisplayServer.clipboard_set(texte)
-	_copie_recente = true
-	print("Coordonnées de carte copiées : ", texte)
+	# ⭐⭐⭐ LE CLIC DROIT SUSPEND LA MARCHE SUR PLACE (halte exacte : le pion reste où il est, entre deux cases s'il
+	# y est) — pour camper ou changer d'avis à tout moment (voir arreter_le_deplacement). Il passe avant tout le
+	# reste : même l'outil de coordonnées le laisse.
+	if clic.button_index == MOUSE_BUTTON_RIGHT:
+		arreter_le_deplacement()
+		return
+	if clic.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if MenuDebug.montrer_les_coordonnees:
+		var texte := get_texte_coordonnees()
+		DisplayServer.clipboard_set(texte)
+		_copie_recente = true
+		print("Coordonnées de carte copiées : ", texte)
+		return
+	var case_visee := get_case_sous()
+	if case_visee != Voyage.SANS_CASE:
+		_aller_a_la_case(case_visee)
+
+
+## Le LIEU posé sur une case de la région (null s'il n'y en a pas).
+func _site_a_la_case(case_visee: Vector2i) -> FicheSite:
+	if region == null:
+		return null
+	for site in region.get_sites():
+		if site != null and site.case_carte == case_visee:
+			return site
+	return null
+
+
+## La PORTE posée sur une case de la région (parmi celles qui mènent quelque part), ou null.
+func _porte_a_la_case(case_visee: Vector2i) -> LiaisonRegion:
+	if region == null:
+		return null
+	for liaison in DefinitionsRegions.get_liaisons_utilisables(region):
+		if liaison != null and liaison.case_depart == case_visee:
+			return liaison
+	return null
+
+
+## LE GESTE DE LA CARTE : cliquer un hexagone y amène l'équipe.
+##   • Pendant une route, le clic RÉÉCRIT la route vers la nouvelle case (voir Voyage.viser_*).
+##   • Debout sur la case cliquée : un lieu s'y sélectionne, une porte s'y franchit (la question du passage
+##     s'ouvre) — on y est déjà, il n'y a rien à marcher.
+##   • Sinon : l'équipe se met en route, sur-le-champ. Un lieu se marche (`commencer_le_voyage`, qui y entre
+##     ensuite au bouton), une porte aussi (`commencer_le_voyage_vers_la_porte`), un hexagone nu de même
+##     (`commencer_le_voyage_vers_case`).
+func _aller_a_la_case(case_visee: Vector2i) -> void:
+	# Une région sans grille bornée (plaine ouverte) reste cliquable sur ses lieux et ses portes : c'est le
+	# clic sur un HEXAGONE NU qui a besoin d'une grille pour dire quelle case a été cliquée.
+	if region == null or not region.est_dans_la_grille(case_visee):
+		return
+	var site := _site_a_la_case(case_visee)
+	var porte := _porte_a_la_case(case_visee)
+	var equipe := GameState.equipe_active
+	# ⭐ EN HALTE, le pion peut se tenir ENTRE deux cases : cliquer la case où il est PILE (au centre) ne réécrit
+	# pas la route — on sélectionne ce qui s'y trouve, comme en arrivant. Partout ailleurs, le clic repart de ce
+	# point exact (voir Voyage._viser) et la marche reprend.
+	if equipe != null and equipe.est_en_halte():
+		var point := Voyage.get_position_exacte(equipe, region, _ancre_de_l_equipe(equipe))
+		var sur_le_centre := float(point["fraction"]) <= 0.0 and case_visee == _case_de_l_equipe()
+		if not sur_le_centre:
+			site_selectionne = site
+			porte_selectionnee = porte
+			_reviser_la_route_si_l_on_marche(site, porte, case_visee)
+			_rafraichir()
+			return
+	if equipe != null and equipe.est_en_chemin():
+		site_selectionne = site
+		porte_selectionnee = porte
+		_reviser_la_route_si_l_on_marche(site, porte, case_visee)
+		_rafraichir()
+		return
+	if case_visee == _case_de_l_equipe():
+		if site != null:
+			_on_marqueur_presse(site)
+		elif porte != null:
+			_on_porte_pressee(porte)
+		return
+	if site != null:
+		commencer_le_voyage(site)
+	elif porte != null:
+		commencer_le_voyage_vers_la_porte(porte)
+	else:
+		commencer_le_voyage_vers_case(case_visee)
 
 
 ## ==============================================================================
@@ -575,12 +801,15 @@ func _on_zone_carte_clic(evenement: InputEvent) -> void:
 ## surclasse toutes — un combat en attente, qui ne laisse que « Combattre ».
 func _rafraichir() -> void:
 	_rafraichir_les_commandes()
-	# Le pion suit chaque étape : _rafraichir est appelé après chacune (voir continuer_la_route).
+	# Le pion suit le trajet : _rafraichir est appelé après chaque changement d'état (voir _rafraichir_le_deplacement).
 	_placer_le_pion()
+	# La grille suit aussi : le chemin prévisualisé s'efface pendant une route, et la case de départ du survol
+	# devient la nouvelle case de l'équipe.
+	_rafraichir_la_grille()
 	if _combat_en_attente == null:
 		return
 	# Un combat en attente ne laisse qu'un geste : lire le journal, et le lancer. Les autres commandes sont
-	# bloquées, sinon on entrait dans la ville ou on campait en pleine embuscade (voir continuer_la_route).
+	# bloquées, sinon on entrait dans la ville ou on campait en pleine embuscade (voir _proposer_le_combat).
 	var boutons: Array[Button] = [bouton_action, bouton_camper]
 	for bouton in boutons:
 		if bouton == null:
@@ -608,37 +837,43 @@ func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route
 		return
 	var combat := _combat_en_attente != null
 
-	# ── 1. EN CHEMIN : le bouton fait l'étape suivante, et on entre en arrivant (c'est dit au survol). ──
-	if en_route:
-		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % _nom_de_la_destination()
+	# ── 1. EN HALTE : le trajet est suspendu sur place ; le bouton reprend la marche exactement là où le pion
+	# s'est arrêté (même geste que la touche ENTRER, voir _on_bouton_action_presse). ──
+	if en_route and _en_halte():
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_REPRENDRE")
 		bouton_action.disabled = combat
 		bouton_action.tooltip_text = (
 			Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_COMBAT_ATTEND")
 			if combat
-			else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_ETAPE_VERS") % _nom_de_la_destination()
+			else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_REPRENDRE") % _nom_de_la_destination()
 		)
 		return
 
-	# ── 2. UNE PORTE : la choisie passe avant celle où l'on se tient (voir _on_bouton_voyager_presse). ──
-	if porte_selectionnee != null:
-		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % _nom_de_region(porte_selectionnee.region_cible)
+	# ── 1 bis. EN CHEMIN : le déplacement est fluide, le bouton l'interrompt sur place (même geste que le clic
+	# droit sur la carte) : le pion reste à sa position exacte et pourra repartir de là. ──
+	if en_route:
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_ARRETER")
 		bouton_action.disabled = combat
 		bouton_action.tooltip_text = (
-			Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_3") % porte_selectionnee.nom
-			if porte_ici != null and porte_selectionnee.id == porte_ici.id
-			else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_MARCHER_JUSQU")
+			Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_COMBAT_ATTEND")
+			if combat
+			else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_ARRETER") % _nom_de_la_destination()
 		)
 		return
+
+	# ── 2. UNE PORTE OÙ L'ON SE TIENT : le bouton la franchit, après la question du passage. ──
 	if porte_ici != null and site_selectionne == null:
-		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % _nom_de_region(porte_ici.region_cible)
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_FRANCHIR") % _nom_de_region(porte_ici.region_cible)
 		bouton_action.disabled = combat
 		bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_3") % porte_ici.nom
 		return
 
 	# ── 3. LA CIBLE : ce qui est choisi, sinon le lieu SOUS LES PIEDS (voir la note plus haut). ──
 	var cible: FicheSite = site_selectionne if site_selectionne != null else ici
-	if cible == null:
-		bouton_action.text = Traduction.texte("COMMON_AUCUN_LIEU_SELECTIONNE_TEXT")
+	if cible == null or cible != ici:
+		# Rien sous les pieds (hexagone nu), ou un lieu qui n'est pas le nôtre : y aller n'est plus l'affaire du
+		# bouton, c'est le clic sur l'hexagone (voir _aller_a_la_case). Le bouton le dit et reste grisé.
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_CLIQUEZ_HEX")
 		bouton_action.disabled = true
 		bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_CLIQUEZ_LIEU")
 		return
@@ -675,26 +910,22 @@ func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route
 			)
 		return
 
-	# ── 5. LA CIBLE EST AILLEURS : ON Y VA. ──
-	bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % cible.nom
-	bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_MARCHER_JUSQU") % cible.nom
-	# Depuis une porte, on rejoint n'importe quel lieu de la région : le graphe des routes relie des lieux
-	# entre eux (DefinitionsSites.peut_aller), et une porte n'en est pas un — la marche se compte alors depuis
-	# la porte (voir _rafraichir_les_commandes).
-	var joignable := (
-		(porte_ici != null and ici == null) or (ici != null and DefinitionsSites.peut_aller(ici, cible))
-	)
-	if not joignable:
-		bouton_action.disabled = true
-		bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_AUCUNE_ROUTE")
-		return
-	bouton_action.disabled = combat
 
-
-## Un trajet est en cours, vers un LIEU ou vers une PORTE (voir _voyage_porte) : les deux comptent comme
-## « en route », sinon le panneau offrirait « Voyager » au milieu d'une marche vers une porte.
+## Un trajet est en cours, vers un LIEU (`_voyage_destination`), une PORTE (`_voyage_porte`) ou un HEXAGONE NU
+## (`_voyage_case`) : les trois comptent comme « en route », sinon le panneau offrirait « Entrer » au milieu
+## d'une marche. Reste vrai pendant une HALTE (voir `_en_halte`) : le trajet est conservé sur l'équipe pour
+## reprendre exactement là où le pion s'est arrêté.
 func _en_route() -> bool:
-	return _voyage_destination != null or _voyage_porte != null
+	return _voyage_destination != null or _voyage_porte != null or _voyage_case != Voyage.SANS_CASE
+
+
+## ⭐⭐⭐ LA HALTE : la marche est suspendue sur place (clic droit ou « S'arrêter ici », voir
+## `arreter_le_deplacement`). L'écran garde la destination et le temps restant pour le panneau, mais le pion ne
+## bouge plus, l'horloge s'arrête, et le bouton d'action propose de reprendre la marche — exactement là où le
+## pion s'est arrêté (aucun saut de case, donc aucun temps de marche volé au trajet).
+func _en_halte() -> bool:
+	var equipe := GameState.equipe_active
+	return _en_route() and equipe != null and equipe.est_en_halte()
 
 
 func _rafraichir_les_commandes() -> void:
@@ -742,22 +973,32 @@ func _rafraichir_les_commandes() -> void:
 		elif site == ici:
 			bouton.modulate = Color(1.0, 0.92, 0.6) # le lieu où l'on se trouve
 			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_ETES_ICI") % site.nom
-		elif DefinitionsSites.peut_aller(ici, site):
+		elif region != null and Voyage.est_joignable(region, ici.case_carte, site.case_carte):
 			bouton.modulate = Color.WHITE
-			var heures_route := Voyage.duree_heures(ici, site, region)
+			var heures_route := Voyage.duree_heures(region, ici.case_carte, site.case_carte)
 			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_MARCHE") % [site.nom, Voyage.get_texte_duree(heures_route)]
 		else:
 			bouton.modulate = Color(0.65, 0.65, 0.65)
 			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_SINON") % site.nom
 
 	if en_chemin:
-		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT") % (vers.nom if vers != null else Traduction.texte("CARTE_COMMANDES_TEXT_DESTINATION_PERDUE"))
+		# En halte, l'en-tête le dit : la route n'avance plus, elle attend qu'on la reprenne.
+		var cle_lieu := "CARTE_COMMANDES_TEXT_EN_HALTE" if _en_halte() else "CARTE_COMMANDES_TEXT"
+		label_lieu.text = Traduction.texte(cle_lieu) % (vers.nom if vers != null else _nom_de_la_destination())
 	elif porte_ici != null and ici == null:
 		# Se tenir sur une porte se dit comme un lieu : l'équipe n'est à aucun LIEU (aucun service ne s'ouvre),
 		# mais elle est quelque part, et la carte doit le dire.
 		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT_4") % porte_ici.nom
 	elif ici != null:
 		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT_ETES") % ici.nom
+	elif (
+		GameState.equipe_active != null
+		and GameState.equipe_active.case_position != Voyage.SANS_CASE
+	):
+		# Arrêtée sur un hexagone nu : elle n'est à aucun lieu, mais elle est sur la carte.
+		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT_SUR_UNE_CASE") % _nom_de_case(
+			GameState.equipe_active.case_position
+		)
 	else:
 		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT_SINON")
 
@@ -780,18 +1021,20 @@ func _rafraichir_les_commandes() -> void:
 
 	if en_route:
 		var vers_texte := _nom_de_la_destination()
-		label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT") % vers_texte
-		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_ENCORE_MARCHE") % [
-			Voyage.get_texte_duree(_voyage_heures_restantes),
-			Voyage.get_texte_duree(GameConstants.HEURES_PAR_ETAPE)
-		]
+		if _en_halte():
+			# ⭐ HALTE : le trajet attend, à la position exacte du pion (voir arreter_le_deplacement).
+			label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT_EN_HALTE") % vers_texte
+			label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_HALTE_DETAIL") % Voyage.get_texte_duree(_voyage_heures_restantes)
+		else:
+			label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT") % vers_texte
+			label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_ENCORE_MARCHE_FLUIDE") % Voyage.get_texte_duree(_voyage_heures_restantes)
 		# On change de destination en cliquant la nouvelle (voir _reviser_la_route_si_l_on_marche) : la route
 		# est réécrite à l'instant du clic, donc tout ce qui précède dit déjà où l'on va.
 		return
 
 	# Se tenir sur une porte (voir GameState.est_sur_une_porte) : l'équipe est arrivée de l'autre côté, sur la
-	# route et à aucun lieu. « Voyager », ici, c'est franchir la porte — la même question repose pour le joueur
-	# qui a répondu « Rester ici » (voir _demander_le_passage).
+	# route et à aucun lieu. Le bouton, ici, franchit la porte — la même question repose pour le joueur qui a
+	# répondu « Rester ici » (voir _demander_le_passage).
 	if porte_ici != null and site_selectionne == null and porte_selectionnee == null:
 		label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT_7") % [
 			porte_ici.nom,
@@ -813,30 +1056,34 @@ func _rafraichir_les_commandes() -> void:
 			porte_selectionnee.description.strip_edges() if not porte_selectionnee.description.strip_edges().is_empty() else Traduction.texte("CARTE_COMMANDES_TEXT_PASSAGE_VERS")
 		]
 		# Une porte sur laquelle on se tient déjà (voir GameState.est_sur_une_porte) : il n'y a aucune marche à
-		# annoncer, et « Voyager » la franchit (voir commencer_le_voyage_vers_la_porte).
+		# annoncer, et le bouton la franchit (voir _demander_le_passage).
 		if porte_ici != null and porte_selectionnee.id == porte_ici.id:
 			label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_12") % [
 				Voyage.get_texte_duree(porte_selectionnee.heures), vers_region
 			]
 			return
-		var marche := _position_de_l_equipe().distance_to(porte_selectionnee.depart)
-		var heures_marche := region.get_heures(marche) if region != null else 0.0
-		# La distance ne s'affiche pas : elle sert au calcul des heures de marche, et le nombre de pixels de la
-		# carte n'est pas une information de jeu. Ne pas remettre `roundi(marche)` dans la phrase.
+		var heures_marche := (
+			Voyage.duree_heures(region, _case_de_l_equipe(), porte_selectionnee.case_depart)
+			if region != null else 0.0
+		)
+		# La distance (ici, le coût du chemin hexagonal en heures) ne s'affiche pas : seule la durée de la
+		# marche est une information de jeu. Ne pas remettre le nombre de cases dans la phrase.
 		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_MARCHE_JUSQU") % [
 			Voyage.get_texte_duree(heures_marche), Voyage.get_texte_duree(porte_selectionnee.heures), vers_region
 		]
 		return
 
-	# Depuis une porte, on rejoint n'importe quel lieu de la région : le graphe des routes relie des lieux
-	# entre eux (DefinitionsSites.peut_aller), et une porte n'en est pas un. `site_actuel` étant vide, la
-	# distance se compte depuis la porte.
+	# Depuis une porte, on rejoint n'importe quel lieu de la région : le chemin hexagonal part de la case de
+	# la porte (`_case_de_l_equipe()`), qui n'est aucun lieu. `site_actuel` étant vide, la marche se compte
+	# depuis elle.
 	if porte_ici != null and ici == null and site_selectionne != null:
 		label_selection.text = "%s — %s\n%s" % [
 			site_selectionne.nom, site_selectionne.get_type_texte(), site_selectionne.description
 		]
-		var pixels := _position_de_l_equipe().distance_to(site_selectionne.position_carte)
-		var heures := region.get_heures(pixels) if region != null else 0.0
+		var heures := (
+			Voyage.duree_heures(region, _case_de_l_equipe(), site_selectionne.case_carte)
+			if region != null else 0.0
+		)
 		# La distance sert au calcul des heures, elle ne s'affiche pas (voir plus haut).
 		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_14") % Voyage.get_texte_duree(heures)
 		return
@@ -858,12 +1105,11 @@ func _rafraichir_les_commandes() -> void:
 		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_16")
 		return
 
-	if not DefinitionsSites.peut_aller(ici, site_selectionne):
+	if region == null or not Voyage.est_joignable(region, ici.case_carte, site_selectionne.case_carte):
 		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_AUCUNE_ROUTE") % [ici.nom, site_selectionne.nom]
 		return
 
-	var pixels := Voyage.distance(ici, site_selectionne)
-	var heures := Voyage.duree_heures(ici, site_selectionne, region)
+	var heures := Voyage.duree_heures(region, ici.case_carte, site_selectionne.case_carte)
 	# La distance sert au calcul des heures, elle ne s'affiche pas (voir plus haut).
 	label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_14") % Voyage.get_texte_duree(heures)
 
@@ -883,12 +1129,22 @@ func _mettre_le_journal_en_bas() -> void:
 		defilement_journal.scroll_vertical = int(defilement_journal.get_v_scroll_bar().max_value)
 
 
-## Le nom de ce que l'on va atteindre : un lieu, ou une porte (voir _voyage_porte). C'est ce que le panneau
-## annonce, et le sujet de ses survols — une seule formulation pour les deux.
+## Le nom de ce que l'on va atteindre : un lieu, une porte (voir _voyage_porte) ou un hexagone nu (voir
+## _voyage_case). C'est ce que le panneau annonce, et le sujet de ses survols — une seule formulation.
 func _nom_de_la_destination() -> String:
 	if _voyage_porte != null:
 		return Traduction.texte("CARTE_NOM_DE_LA_DESTINATION_TEXT_PORTE") % _voyage_porte.nom
-	return _voyage_destination.nom if _voyage_destination != null else Traduction.texte("CARTE_COMMANDES_TEXT_DESTINATION_PERDUE")
+	if _voyage_destination != null:
+		return _voyage_destination.nom
+	if _voyage_case != Voyage.SANS_CASE:
+		return _nom_de_case(_voyage_case)
+	return Traduction.texte("CARTE_COMMANDES_TEXT_DESTINATION_PERDUE")
+
+
+## Le nom d'une CASE de la carte en clair : « la case (colonne, rangée) », la même coordonnée que le lecteur
+## de coordonnées de développement.
+func _nom_de_case(case_visee: Vector2i) -> String:
+	return Traduction.texte("CARTE_NOM_DE_CASE_TEXT") % [case_visee.x, case_visee.y]
 
 
 ## Le nom d'une région par son identifiant, ou l'identifiant lui-même si elle n'existe pas encore : une
@@ -902,60 +1158,88 @@ func _nom_de_region(region_id: String) -> String:
 ## VOYAGER
 ## ==============================================================================
 
+## Le clic sur le marqueur d'un lieu : c'est le geste de la carte, vers la case du lieu (voir
+## `_aller_a_la_case`). Debout sur ce lieu, il se sélectionne simplement — le bouton propose alors d'y entrer.
+## Pendant une route, il réécrit la route vers ce lieu.
 func _on_marqueur_presse(site: FicheSite) -> void:
+	if site == null:
+		site_selectionne = null
+		porte_selectionnee = null
+		_rafraichir()
+		return
 	site_selectionne = site
 	porte_selectionnee = null
-	# Le clic est le geste du changement de destination (voir _reviser_la_route_si_l_on_marche) : pendant une
-	# route, il la réécrit sur-le-champ vers ce lieu ; le reste du temps, il ne fait que choisir.
-	_reviser_la_route_si_l_on_marche(site, null)
-	_rafraichir()
+	# Sans équipe active (carte consultée sans équipe, essais d'écran), il n'y a personne à déplacer : le clic
+	# se contente de choisir le lieu pour le lire, et le bouton d'action reste grisé.
+	if GameState.equipe_active == null:
+		_rafraichir()
+		return
+	if GameState.equipe_active.est_en_chemin():
+		_reviser_la_route_si_l_on_marche(site, null)
+		_rafraichir()
+		return
+	if _case_de_l_equipe() == site.case_carte:
+		_rafraichir()
+		return
+	_aller_a_la_case(site.case_carte)
 
 
-## Choisir une porte (voir _creer_marqueurs) : elle se sélectionne comme un lieu. Le voyage vers un lieu et
-## celui vers une porte s'excluent : cliquer l'un vide l'autre.
+## Le clic sur le marqueur d'une porte (voir _creer_marqueurs) : comme un lieu, il met en route vers sa case.
+## Debout sur la porte, le geste est de la franchir — et cela se demande (voir `_demander_le_passage`).
 func _on_porte_pressee(liaison: LiaisonRegion) -> void:
+	if liaison == null:
+		porte_selectionnee = null
+		_rafraichir()
+		return
 	porte_selectionnee = liaison
 	site_selectionne = null
-	# Une porte est une destination comme une autre : le clic la vise pendant une route ; le reste du temps,
-	# il la choisit, et « Voyager » la marche puis la franchit.
-	_reviser_la_route_si_l_on_marche(null, liaison)
-	_rafraichir()
+	# Sans équipe active, personne à déplacer ni à faire passer : la porte se choisit pour être lue.
+	if GameState.equipe_active == null:
+		_rafraichir()
+		return
+	if GameState.equipe_active.est_en_chemin():
+		_reviser_la_route_si_l_on_marche(null, liaison)
+		_rafraichir()
+		return
+	if _case_de_l_equipe() == liaison.case_depart:
+		_rafraichir()
+		_demander_le_passage()
+		return
+	_aller_a_la_case(liaison.case_depart)
 
 
-## Le geste du bouton d'action : « Entrer dans … » quand la cible (ce qui est choisi, ou le lieu sous les
-## pieds — voir `_etat_du_bouton_d_action`) est le lieu où l'équipe se tient. Le lieu s'ouvre alors comme le
-## faisait son bouton.
-##
-## Ni porte choisie ni trajet en cours : une porte choisie et une route qui marche ont leurs propres chemins,
-## juste en dessous, et ce sont eux qui doivent gagner.
+## Le geste du bouton d'action — ce qui se fait SUR PLACE, puisque le déplacement se fait au clic sur un
+## hexagone (voir `_etat_du_bouton_d_action` pour ce que le bouton annonce) :
+##   • une halte est en cours : reprendre la marche exactement là où le pion s'est arrêté (`reprendre_la_marche`) ;
+##   • un trajet est en cours : le suspendre sur place (`arreter_le_deplacement`, comme le clic droit sur la
+##     carte) — pour camper, changer d'avis ou repartir ailleurs ;
+##   • l'équipe est sur une porte : la franchir, après la question du passage ;
+##   • l'équipe est dans un lieu : y entrer (`_on_bouton_entrer_presse`).
+## Il n'y a plus de « Voyager vers » : le clic sur la carte a repris ce geste.
 func _on_bouton_action_presse() -> void:
-	var ici := GameState.site_actuel
-	var cible: FicheSite = site_selectionne if site_selectionne != null else ici
-	if not _en_route() and porte_selectionnee == null and cible != null and cible == ici:
+	if _en_halte():
+		reprendre_la_marche()
+		return
+	if _en_route():
+		arreter_le_deplacement()
+		return
+	if site_selectionne != null and site_selectionne == GameState.site_actuel:
 		_on_bouton_entrer_presse()
 		return
-	_on_bouton_voyager_presse()
-
-
-## Un seul bouton, deux sens : « Voyager » commence le trajet (première étape) et, pendant un voyage, fait
-## l'étape suivante. « Camper », juste à côté, permet de s'arrêter en chemin.
-func _on_bouton_voyager_presse() -> void:
-	if _voyage_destination != null or _voyage_porte != null:
-		continuer_la_route()
-		return
-	# Ce qui est choisi passe avant la porte où l'on se tient : debout sur une porte, la question du passage est
-	# la réponse à « rien n'est choisi » — jamais à un lieu choisi, qui se marche. L'ordre inverse avalait le
-	# geste, et le joueur ne pouvait plus quitter la porte qu'en la franchissant.
-	if porte_selectionnee != null:
-		commencer_le_voyage_vers_la_porte(porte_selectionnee)
-		return
-	if site_selectionne != null:
-		commencer_le_voyage(site_selectionne)
-		return
-	# Rien n'est choisi et l'on se tient sur une porte : « Voyager », c'est alors la franchir, après la question
-	# (voir _demander_le_passage). Sans cette branche, le bouton ne faisait rien du tout sur une porte.
 	if GameState.est_sur_une_porte(GameState.equipe_active):
 		_demander_le_passage()
+		return
+	var ici := GameState.site_actuel
+	if ici != null and (site_selectionne == null or site_selectionne == ici):
+		_on_bouton_entrer_presse()
+		return
+	if porte_selectionnee != null and GameState.get_porte_equipe(GameState.equipe_active) == porte_selectionnee:
+		_demander_le_passage()
+
+
+## Ancien nom du même geste, gardé pour les appels directs : le bouton n'a plus qu'un seul chemin.
+func _on_bouton_voyager_presse() -> void:
+	_on_bouton_action_presse()
 
 
 ## Le combat de route est proposé, jamais imposé : le journal reste affiché et le bouton « Combattre »
@@ -994,9 +1278,19 @@ func _on_bouton_combattre_presse() -> void:
 ##
 ## Hors trajet, le clic ne fait que choisir, et c'est « Voyager » qui fait partir ; un clic sur l'endroit où
 ## l'on se tient déjà n'écrit rien.
-func _reviser_la_route_si_l_on_marche(lieu: FicheSite, porte: LiaisonRegion) -> void:
+func _reviser_la_route_si_l_on_marche(
+		lieu: FicheSite, porte: LiaisonRegion, case_cible: Vector2i = Voyage.SANS_CASE) -> void:
 	var equipe := GameState.equipe_active
 	if equipe == null or not equipe.est_en_chemin():
+		return
+	# ⭐ EN HALTE, cliquer la destination qu'on visait déjà REPREND la marche là où elle s'était arrêtée : la
+	# route est la même, au temps près qu'il restait exactement (voir reprendre_la_marche).
+	if equipe.est_en_halte() and (
+		(lieu != null and lieu == _voyage_destination)
+		or (porte != null and porte == _voyage_porte)
+		or (lieu == null and porte == null and case_cible != Voyage.SANS_CASE and case_cible == _voyage_case)
+	):
+		reprendre_la_marche()
 		return
 	var ancre := _ancre_de_l_equipe(equipe)
 	var vise := false
@@ -1004,14 +1298,17 @@ func _reviser_la_route_si_l_on_marche(lieu: FicheSite, porte: LiaisonRegion) -> 
 		vise = Voyage.viser_un_lieu(equipe, ancre, lieu, region)
 	elif porte != null:
 		vise = Voyage.viser_une_porte(equipe, ancre, porte, region)
+	elif case_cible != Voyage.SANS_CASE:
+		vise = Voyage.viser_une_case(equipe, ancre, case_cible, region)
 	if not vise:
 		return
-	# Le but précédent s'efface : un lieu et une porte ne vont jamais ensemble (voir Voyage._viser). Les laisser
-	# tous les deux levés ferait dire au panneau « En route vers la porte … » alors que la route mène ailleurs.
+	# ⭐⭐⭐ LA ROUTE PART DU POINT EXACT DU PION (voir Voyage._viser) : ni saut de case, ni temps volé. Si l'on
+	# était en halte, changer de destination repart aussitôt — `Voyage._viser` a levé la halte.
 	_voyage_destination = lieu
 	_voyage_porte = porte
+	_voyage_case = case_cible if lieu == null and porte == null else Voyage.SANS_CASE
 	_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
-	# La ligne va au journal, mais le journal ne s'affiche qu'à l'étape suivante (voir continuer_la_route) : un
+	# La ligne va au journal, mais le journal ne s'affiche qu'à la clôture du créneau (voir _boucler_le_creneau) : un
 	# clic ne doit pas réécrire le panneau de récit.
 	_voyage_lignes.append(Traduction.texte("CARTE_REVISER_LA_ROUTE_SI_L_ON_MARCHE_TEXT") % [
 		_nom_de_la_destination(), Voyage.get_texte_duree(_voyage_heures_restantes)
@@ -1073,17 +1370,15 @@ func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true, fuite
 	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, ButinDuCombat.d_une_rencontre(table), surprise_possible, fuite_possible)
 
 
-## Le voyage se fait par étapes : chacune fait avancer l'horloge et la fatigue de ses propres heures, puis
-## tire ses événements à cette heure-là — le combat a donc lieu en chemin et non à l'arrivée. Entre deux
-## étapes, on peut camper : le voyage reprend où il en était.
-##
-## Deux portes, un seul chemin : `voyager_vers` fait le trajet d'une traite, `commencer_le_voyage` /
-## `continuer_la_route` le font étape par étape pour l'écran. Les deux passent par `_faire_une_etape`.
+## Le voyage d'une TRAITE, hors temps réel : tout le trajet est consommé d'un coup, créneau par créneau
+## (horloge, fatigue, effets, événements de route), jusqu'à l'arrivée ou au premier combat. C'est le contrat des
+## appels directs (hub, essais) ; l'écran, lui, fait marcher le pion en continu, image par image (voir
+## `_avancer_le_deplacement`).
 func voyager_vers(destination: FicheSite) -> Dictionary:
 	var depart := GameState.site_actuel
 	if depart == null or destination == null or depart == destination:
 		return {}
-	if not DefinitionsSites.peut_aller(depart, destination):
+	if region == null or not Voyage.est_joignable(region, depart.case_carte, destination.case_carte):
 		return {}
 	var blocage := _blocage_de_charge()
 	if not blocage.is_empty():
@@ -1093,19 +1388,24 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 	var lignes: Array[String] = []
 	var or_gagne := 0
 	var combat: FicheRencontre = null
-	# L'embuscade et la fuite du combat qui va partir, lues sur l'étape qui l'a déclenché (voir _faire_une_etape).
+	# L'embuscade et la fuite du combat qui va partir, lues sur le créneau qui l'a déclenché (voir _clore_le_creneau).
 	var surprise_possible := true
 	var fuite_possible := true
 	_commencer_le_voyage(destination)
-	while combat == null:
-		var etape := _faire_une_etape()
-		lignes.append_array(etape["logs"])
-		or_gagne += int(etape["or"])
-		combat = etape["combat"]
-		surprise_possible = bool(etape.get("surprise_possible", true))
-		fuite_possible = bool(etape.get("fuite_possible", true))
-		if etape["arrive"] or combat != null:
-			break
+	_reinitialiser_le_creneau()
+	lignes.append_array(_voyage_lignes)
+	var tours := 0
+	while combat == null and _voyage_heures_restantes > 0.0 and tours < 1000:
+		tours += 1
+		var heures := minf(GameConstants.HEURES_PAR_CRENEAU - _heures_du_creneau, _voyage_heures_restantes)
+		_avancer_le_trajet_de(heures)
+		_appliquer_du_temps_de_route(heures)
+		var creneau := _clore_le_creneau(true)
+		lignes.append_array(creneau["logs"])
+		or_gagne += int(creneau["or"])
+		combat = creneau["combat"]
+		surprise_possible = bool(creneau.get("surprise_possible", true))
+		fuite_possible = bool(creneau.get("fuite_possible", true))
 
 	if combat == null:
 		_arriver_a_destination(lignes)
@@ -1129,6 +1429,14 @@ func _reprendre_le_trajet_en_cours() -> void:
 	var equipe := GameState.equipe_active
 	if equipe == null or not equipe.est_en_chemin():
 		return
+	# La marche reprend d'elle-même à l'image suivante (voir _avancer_le_deplacement) : le créneau repart à zéro.
+	# ⚠️ SAUF EN HALTE : une équipe garée en halte reste arrêtée, au même point exact, et c'est le bouton
+	# « Reprendre la marche » (ou un clic) qui la relance — le journal dit qu'elle est en halte.
+	_reinitialiser_le_creneau()
+	var texte_route := (
+		"CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_HALTE" if equipe.est_en_halte()
+		else "CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_ROUTE_VERS"
+	)
 	# Un trajet vers une porte se reprend comme un autre : la porte est citée par son identifiant sur l'équipe
 	# (`voyage_porte_id`) ; si la fiche a changé entre deux parties, on lâche le trajet.
 	if not equipe.voyage_porte_id.is_empty():
@@ -1138,9 +1446,23 @@ func _reprendre_le_trajet_en_cours() -> void:
 			return
 		_voyage_porte = porte
 		_voyage_destination = null
+		_voyage_case = Voyage.SANS_CASE
 		_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
-		_voyage_lignes = [Traduction.texte("CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_EMPTY") % [
+		_voyage_lignes = [Traduction.texte(
+			"CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_EMPTY" if not equipe.est_en_halte() else texte_route
+		) % [
 			porte.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
+		]]
+		return
+	# Un trajet vers un HEXAGONE NU (ni lieu ni porte) se reprend comme les autres : la case est écrite sur
+	# l'équipe (`voyage_case_cible`), l'écran n'a qu'à la relire.
+	if equipe.voyage_arrivee.is_empty() and equipe.voyage_case_cible != Voyage.SANS_CASE:
+		_voyage_destination = null
+		_voyage_porte = null
+		_voyage_case = equipe.voyage_case_cible
+		_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
+		_voyage_lignes = [Traduction.texte(texte_route) % [
+			_nom_de_case(equipe.voyage_case_cible), Voyage.get_texte_duree(_voyage_heures_restantes)
 		]]
 		return
 	var destination := DefinitionsSites.get_site(equipe.voyage_arrivee)
@@ -1149,7 +1471,7 @@ func _reprendre_le_trajet_en_cours() -> void:
 		return
 	_voyage_destination = destination
 	_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
-	_voyage_lignes = [Traduction.texte("CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_ROUTE_VERS") % [
+	_voyage_lignes = [Traduction.texte(texte_route) % [
 		destination.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
 	]]
 
@@ -1167,28 +1489,53 @@ func commencer_le_voyage(destination: FicheSite) -> void:
 		if not blocage_porte.is_empty():
 			_afficher_journal([blocage_porte])
 			return
+		if not Voyage.commencer_depuis_un_point(
+			GameState.equipe_active, region, porte.case_depart, destination
+		):
+			return
 		_voyage_destination = destination
 		_voyage_porte = null
-		_voyage_heures_restantes = (
-			region.get_heures(porte.depart.distance_to(destination.position_carte)) if region != null else 0.0
-		)
-		Voyage.commencer_depuis_un_point(GameState.equipe_active, porte.depart, destination)
+		_voyage_case = Voyage.SANS_CASE
+		_voyage_heures_restantes = Voyage.get_heures_restantes(GameState.equipe_active, region)
 		_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_TEXT_DEPART_DEPUIS") % [
 			porte.nom, destination.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
 		]]
 		site_selectionne = null
-		continuer_la_route()
+		_demarrer_le_deplacement()
+		return
+	# Depuis un HEXAGONE NU (voir PartyData.case_position) : la marche part de cette case, sans lieu de départ.
+	if depart == null and (
+		not GameState.equipe_active.est_en_chemin()
+		and GameState.equipe_active.case_position != Voyage.SANS_CASE
+	):
+		var blocage_case := _blocage_de_charge()
+		if not blocage_case.is_empty():
+			_afficher_journal([blocage_case])
+			return
+		if not Voyage.commencer_depuis_un_point(
+			GameState.equipe_active, region, GameState.equipe_active.case_position, destination
+		):
+			return
+		_voyage_destination = destination
+		_voyage_porte = null
+		_voyage_case = Voyage.SANS_CASE
+		_voyage_heures_restantes = Voyage.get_heures_restantes(GameState.equipe_active, region)
+		_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_TEXT_DEPART_VERS") % [
+			destination.nom, GameState.temps.get_heure_texte(), Voyage.get_texte_duree(_voyage_heures_restantes)
+		]]
+		site_selectionne = null
+		_demarrer_le_deplacement()
 		return
 	if depart == null or depart == destination:
 		return
-	if not DefinitionsSites.peut_aller(depart, destination):
+	if region == null or not Voyage.est_joignable(region, depart.case_carte, destination.case_carte):
 		return
 	var blocage := _blocage_de_charge()
 	if not blocage.is_empty():
 		_afficher_journal([blocage])
 		return
 	_commencer_le_voyage(destination)
-	continuer_la_route()
+	_demarrer_le_deplacement()
 
 
 ## Marcher jusqu'à une porte : le même voyage que vers un lieu (mêmes étapes, même fatigue, mêmes événements
@@ -1209,101 +1556,322 @@ func commencer_le_voyage_vers_la_porte(liaison: LiaisonRegion) -> void:
 		return
 	# On part de LÀ OÙ L'ON EST : le lieu où l'on se tient, ou la porte sur laquelle on est déjà posé.
 	var depuis := _ancre_de_l_equipe(GameState.equipe_active)
-	# Le moteur refuse une route de zéro pixel (voir Voyage.commencer_vers_porte) : si l'on est déjà sur la
+	# Le moteur refuse une route de zéro pas (voir Voyage.commencer_vers_porte) : si l'on est déjà sur la
 	# porte, le geste juste est de la franchir. L'écran ne modifie rien avant de savoir que le trajet a
 	# commencé, sinon il garderait un drapeau pour une route qui n'existe pas.
-	if not Voyage.commencer_vers_porte(GameState.equipe_active, depuis, liaison):
+	if not Voyage.commencer_vers_porte(GameState.equipe_active, region, depuis, liaison):
 		_demander_le_passage()
 		return
 	_voyage_porte = liaison
 	_voyage_destination = null
-	_voyage_heures_restantes = region.get_heures(depuis.distance_to(liaison.depart)) if region != null else 0.0
+	_voyage_case = Voyage.SANS_CASE
+	_voyage_heures_restantes = Voyage.get_heures_restantes(GameState.equipe_active, region)
 	_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_VERS_LA_PORTE_TEXT") % [
 		liaison.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
 	]]
 	porte_selectionnee = null
-	continuer_la_route()
+	_demarrer_le_deplacement()
 
 
-## Continuer la route : une étape de plus (c'est ce que fait le bouton « Voyager » pendant un voyage).
-## « Camper » reste à côté, et le voyage attend là où il en est.
+## Marcher jusqu'à un HEXAGONE de la carte — le geste du clic sur la carte quand la case ne porte ni lieu ni
+## porte (voir `_aller_a_la_case`). Même trajet que vers un lieu : même première étape, mêmes événements de
+## route, même fatigue, même bouton pour la suite. La case visée s'inscrit sur l'équipe
+## (`PartyData.voyage_case_cible`), ce qui permet de reprendre la route après un combat, un camp ou une
+## partie fermée.
+func commencer_le_voyage_vers_case(case_cible: Vector2i) -> void:
+	if region == null or not region.est_bornee() or not region.est_dans_la_grille(case_cible):
+		return
+	var equipe := GameState.equipe_active
+	if equipe == null:
+		return
+	var depuis := _case_de_l_equipe()
+	if depuis == case_cible or depuis == Voyage.SANS_CASE:
+		return
+	if not Voyage.est_joignable(region, depuis, case_cible):
+		_afficher_journal([Traduction.texte("CARTE_COMMANDES_TEXT_AUCUNE_ROUTE_CASE") % _nom_de_case(case_cible)])
+		return
+	var blocage := _blocage_de_charge()
+	if not blocage.is_empty():
+		_afficher_journal([blocage])
+		return
+	if not Voyage.commencer_vers_case(equipe, region, depuis, case_cible):
+		return
+	_voyage_case = case_cible
+	_voyage_destination = null
+	_voyage_porte = null
+	_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
+	_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_TEXT_DEPART_CASE") % [
+		_nom_de_case(case_cible), GameState.temps.get_heure_texte(), Voyage.get_texte_duree(_voyage_heures_restantes)
+	]]
+	site_selectionne = null
+	porte_selectionnee = null
+	_demarrer_le_deplacement()
+
+
+## ==============================================================================
+## LE DÉPLACEMENT FLUIDE
+## ==============================================================================
+
+## Remet le créneau d'événements et le temps en attente à zéro : au départ d'un trajet, à une reprise, à la
+## fin du trajet.
+func _reinitialiser_le_creneau() -> void:
+	_heures_du_creneau = 0.0
+	_heures_en_attente = 0.0
+	_lignes_du_creneau.clear()
+	_heures_de_nuit_du_creneau = 0.0
+	_aubes_du_creneau = 0
+	_avertissement_du_creneau = false
+
+
+## Le DÉPART EFFECTIF d'un trajet que l'écran vient d'inscrire sur l'équipe : remet le créneau à zéro, montre la
+## ligne de départ au journal, et pose tout de suite la question des effets en tours s'il y a lieu (voir
+## _verifier_l_avertissement_du_creneau). C'est ensuite `_process` qui fait glisser le pion, image par image.
+func _demarrer_le_deplacement() -> void:
+	if not _en_route():
+		return
+	_reinitialiser_le_creneau()
+	_afficher_journal(_voyage_lignes)
+	if _voyage_heures_restantes <= 0.0:
+		_arriver_au_bout_du_trajet()
+		return
+	_verifier_l_avertissement_du_creneau()
+	_rafraichir()
+
+
+## Fait avancer le déplacement de `secondes` secondes RÉELLES — c'est ce que fait `_process` à chaque image, et
+## c'est aussi le geste des essais (aucun essai n'attend vraiment trois secondes par heure de marche).
+func avancer_le_deplacement(secondes: float) -> void:
+	_avancer_le_deplacement(secondes)
+
+
+## LE DÉPLACEMENT FLUIDE DE L'ÉQUIPE (demande de l'auteur, 8 janvier 2027 : « fluidifier le déplacement (dans le
+## style du plateau tactique, on clique, l'icône se déplace progressivement », « le déplacement du pion ralentit
+## sur un hex plus difficile à traverser, commence par 3 s/heure »).
 ##
-## ⚠️ AVANT de consommer l'étape : si des effets NÉFASTES comptés en tours vont s'achever pendant ces heures
-## de marche — une étape vaut 60 × heures / MINUTES_PAR_ROUND tours, soit 240 pour quatre heures — et frapper
-## leurs porteurs, le joueur en est prévenu, effet par effet et tour restant par tour restant. Rien n'avance
-## tant qu'il n'a pas confirmé (voir _on_avertissement_de_route_confirme).
-func continuer_la_route() -> void:
-	# Un trajet vers une porte n'a pas de `_voyage_destination` (une porte n'est pas un FicheSite) : s'arrêter à
-	# lui seul ferait qu'on ne marcherait jamais vers une porte.
-	if _voyage_destination == null and _voyage_porte == null:
+## Chaque image, le temps réel écoulé depuis la dernière est converti en heures de jeu à la cadence de
+## `GameConstants.SECONDES_PAR_HEURE_DE_MARCHE` (3 s réelles par heure) : le trajet avance d'autant, donc le pion
+## glisse le long de son chemin hexagonal à la vitesse du terrain (une case à 2 h se traverse en 6 s, un marais à
+## 6 h en 18 s). L'horloge de la partie et tout ce qu'elle entraîne (fatigue, effets en tours, nuit, aubes)
+## suivent en même temps, par pas de PAS_DE_TEMPS_DE_ROUTE ; les événements de route se tirent à la clôture de
+## chaque créneau (GameConstants.HEURES_PAR_CRENEAU heures), et l'équipe arrive d'elle-même au bout du trajet.
+##
+## Le temps s'arrête (sans effacer le trajet) pendant tout ce qui demande une réponse : un combat proposé, le camp,
+## une fiche, la question du passage ou l'avertissement de la route (voir _deplacement_est_en_pause). Un clic droit
+## ou le bouton « S'arrêter ici » interrompt définitivement le trajet là où le pion est arrivé
+## (voir arreter_le_deplacement).
+func _avancer_le_deplacement(delta_secondes: float) -> void:
+	# Une HALTE arrête tout : le pion reste à sa position exacte et l'horloge ne coule plus (voir
+	# arreter_le_deplacement / reprendre_la_marche).
+	if not _en_route() or _en_halte() or delta_secondes <= 0.0 or _deplacement_est_en_pause():
 		return
-	var heures_prochaine := minf(GameConstants.HEURES_PAR_ETAPE, _voyage_heures_restantes)
-	if heures_prochaine > 0.0 and dialogue_avertissement != null:
-		var avertissements := GameState.get_avertissement_des_effets_en_tours(heures_prochaine)
-		if not avertissements.is_empty():
-			_demander_l_avertissement_des_effets(avertissements)
-			return
-	_continuer_la_route_confirmee()
+	if _verifier_l_avertissement_du_creneau():
+		return
+	if _voyage_heures_restantes <= 0.0:
+		_arriver_au_bout_du_trajet()
+		return
+	var heures := delta_secondes / maxf(0.001, GameConstants.SECONDES_PAR_HEURE_DE_MARCHE)
+	heures = minf(heures, _voyage_heures_restantes)
+	_avancer_le_trajet_de(heures)
+	_consommer_du_temps_de_marche(heures)
+	if _heures_du_creneau >= GameConstants.HEURES_PAR_CRENEAU - 0.0001:
+		_boucler_le_creneau()
+	if _voyage_heures_restantes <= 0.0001:
+		# L'ARRIVÉE : le temps restant en attente est versé, le créneau entamé est bouclé (la dernière portion
+		# d'un trajet juge quand même ses événements), puis l'équipe est posée.
+		_verser_le_temps_en_attente()
+		if _heures_du_creneau > 0.0001 or not _lignes_du_creneau.is_empty():
+			_boucler_le_creneau()
+		_arriver_au_bout_du_trajet()
+		return
+	_rafraichir_le_deplacement()
 
 
-## La question des effets qui vont s'achever en route : une phrase par (effet, personnage), et « Continuer la
-## route » pour acquiescer (le bouton d'annulation rend la main sans avoir marché).
-func _demander_l_avertissement_des_effets(lignes: Array[String]) -> void:
-	if dialogue_avertissement == null:
-		return
-	dialogue_avertissement.dialog_text = "\n".join(PackedStringArray(lignes))
+## Ce qui bouge à chaque image de la marche : l'horloge du panneau, le temps de marche restant, et le pion.
+func _rafraichir_le_deplacement() -> void:
+	if label_temps != null and GameState.temps != null:
+		label_temps.text = GameState.temps.get_texte()
+	if label_trajet != null and _en_route():
+		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_ENCORE_MARCHE_FLUIDE") % Voyage.get_texte_duree(_voyage_heures_restantes)
+	_placer_le_pion()
+
+
+## La marche attend-elle une réponse ou un écran ? Un combat proposé qui attend d'être déclenché, le camp, la
+## fiche d'un personnage, la question du passage ou d'un point d'intérêt, l'avertissement de la route : le pion
+## s'arrête pendant ce temps-là, et repart quand la fenêtre se referme.
+func _deplacement_est_en_pause() -> bool:
+	if _combat_en_attente != null:
+		return true
+	if menu_camp != null and menu_camp.visible:
+		return true
+	if popup_fiche != null and popup_fiche.visible:
+		return true
+	for fenetre in [dialogue_avertissement, dialogue_passage, dialogue_point, dialogue_epreuve, menu_entrees]:
+		if fenetre != null and fenetre is Window and (fenetre as Window).visible:
+			return true
+	return false
+
+
+## L'AVERTISSEMENT DE LA ROUTE : une fois par créneau, avant d'entamer les heures suivantes, si des effets
+## NÉFASTES comptés en tours vont s'achever pendant ces heures et frapper leurs porteurs, la question s'ouvre et
+## la marche attend la réponse (un créneau vaut 60 × heures / MINUTES_PAR_ROUND tours, soit 240 pour quatre
+## heures). Rend VRAI quand la question attend : la marche ne fait pas un pas de plus pour cette image.
+func _verifier_l_avertissement_du_creneau() -> bool:
+	if _avertissement_du_creneau or dialogue_avertissement == null or _combat_en_attente != null:
+		return false
+	if _voyage_heures_restantes <= 0.0:
+		return false
+	var heures := minf(GameConstants.HEURES_PAR_CRENEAU, _voyage_heures_restantes)
+	var avertissements := GameState.get_avertissement_des_effets_en_tours(heures)
+	if avertissements.is_empty():
+		_avertissement_du_creneau = true
+		return false
+	dialogue_avertissement.dialog_text = "\n".join(PackedStringArray(avertissements))
 	dialogue_avertissement.popup_centered()
+	return true
 
 
+## Le joueur accepte le créneau annoncé : la marche reprend à l'image suivante (voir _process).
 func _on_avertissement_de_route_confirme() -> void:
-	_continuer_la_route_confirmee()
+	_avertissement_du_creneau = true
 
 
-## L'étape elle-même, une fois le joueur d'accord.
-func _continuer_la_route_confirmee() -> void:
-	if _voyage_destination == null and _voyage_porte == null:
+## Le joueur renonce au créneau annoncé : la marche s'arrête là où le pion est arrivé (même geste que le clic
+## droit), et il pourra camper ou repartir ailleurs.
+func _on_avertissement_de_route_annule() -> void:
+	arreter_le_deplacement()
+
+
+## Avance le TRAJET lui-même de `heures` heures de jeu : le parcouru de l'équipe (le pion en dépend), ou le
+## décompte de l'écran quand il n'y a pas d'équipe active (carte consultée sans équipe, essais d'écran).
+func _avancer_le_trajet_de(heures: float) -> void:
+	if heures <= 0.0:
 		return
-	var etape := _faire_une_etape()
-	var lignes: Array[String] = _voyage_lignes.duplicate()
-	lignes.append_array(etape["logs"])
-	if etape["arrive"]:
-		# Deux arrivées, deux règles : sur un lieu, l'équipe s'y pose (le moteur le fait) ; sur une porte, elle
-		# se tient dessus et l'on demande si l'on franchit.
-		if not _arriver_a_la_porte(lignes):
-			_arriver_a_destination(lignes)
-	_afficher_journal(lignes)
-	_voyage_lignes = lignes
+	if GameState.equipe_active != null:
+		_voyage_heures_restantes = Voyage.avancer(GameState.equipe_active, heures, region)
+	else:
+		_voyage_heures_restantes = maxf(0.0, _voyage_heures_restantes - heures)
+	_heures_du_creneau += heures
 
-	if etape["combat"] != null:
-		# Un combat en chemin : on s'arrête là et il attend qu'on ait lu le journal, l'équipe restant en route.
-		# Seule l'arrivée efface une route (voir Voyage.terminer et _arriver_a_destination).
-		if etape["arrive"]:
-			# On arrive quand même : si le trajet menait à une porte, l'équipe s'y tient, le combat est proposé
-			# par-dessus et le journal raconte les deux. Sinon, c'est la fin du trajet ordinaire.
-			if not _arriver_a_la_porte(lignes):
-				_fin_du_voyage()
-			else:
-				_afficher_journal(lignes)
-		_proposer_le_combat(
-			etape["combat"],
-			bool(etape.get("surprise_possible", true)),
-			bool(etape.get("fuite_possible", true))
+
+## Le temps de jeu écoulé pendant la marche : la fraction `heures` s'ajoute à ce qui attend, et chaque pas complet
+## de PAS_DE_TEMPS_DE_ROUTE fait avancer l'horloge (voir _appliquer_du_temps_de_route). Les tours sont comptés
+## par pas de 15 minutes (15 tours pile) pour ne jamais arrondir un effet en tours au hasard des images.
+func _consommer_du_temps_de_marche(heures: float) -> void:
+	_heures_en_attente += heures
+	while _heures_en_attente >= PAS_DE_TEMPS_DE_ROUTE:
+		_heures_en_attente -= PAS_DE_TEMPS_DE_ROUTE
+		_appliquer_du_temps_de_route(PAS_DE_TEMPS_DE_ROUTE)
+
+
+## Verse le reste de temps en attente (moins d'un pas) : à l'arrivée et à l'arrêt, pour que l'horloge soit
+## toujours exactement à l'heure du trajet parcouru.
+func _verser_le_temps_en_attente() -> void:
+	if _heures_en_attente > 0.0001:
+		var reste := _heures_en_attente
+		_heures_en_attente = 0.0
+		_appliquer_du_temps_de_route(reste)
+	_heures_en_attente = 0.0
+
+
+## Un pas d'horloge de route : l'horloge et la fatigue avancent de `pas` heures, les effets en tours écoulent
+## `FicheEntite.tours_de_duree(pas)` tours, et leurs lignes (tics, dissipations, aubes, palier de fatigue) et la
+## nuit comptée s'ajoutent au créneau en cours. Les événements, eux, attendent la clôture du créneau.
+func _appliquer_du_temps_de_route(pas: float) -> void:
+	if pas <= 0.0:
+		return
+	var heures_de_nuit := Voyage.get_heures_de_nuit(pas, GameState.temps)
+	var fatigue_avant := GameState.get_nom_fatigue_equipe()
+	var aubes := GameState.avancer_le_temps(pas, Fatigue.PAR_HEURE_ROUTE, FicheEntite.tours_de_duree(pas))
+	for ligne_du_temps in GameState.journal_du_temps:
+		if not str(ligne_du_temps).strip_edges().is_empty():
+			_lignes_du_creneau.append(str(ligne_du_temps))
+	_heures_de_nuit_du_creneau += heures_de_nuit
+	_aubes_du_creneau += aubes
+	if GameState.get_nom_fatigue_equipe() != fatigue_avant:
+		var palier := GameState.get_palier_fatigue_equipe()
+		_lignes_du_creneau.append(
+			Traduction.texte("PARTIE_REGION_TEXT_FATIGUE") % [palier.nom, palier.description]
 		)
+
+
+## ⭐⭐⭐ LE CLIC DROIT (et le bouton « S'arrêter ici ») : SUSPEND LA MARCHE SUR PLACE (demande de l'auteur,
+## 8 janvier 2027 : « quand on arrête la marche ce n'est pas possible de garder la position exacte ? Car le
+## pion se "décale" sur un hex si on l'arrête entre deux zones ... il ne doit pas diminuer à cause d'un saut
+## soudain lors d'un arrêt »).
+##
+## Le trajet et sa progression restent inscrits sur l'équipe (`PartyData.halte`) : le pion reste À LA POSITION
+## EXACTE où il se trouve — entre deux cases s'il y est —, l'horloge s'arrête (le temps en attente est versé,
+## la fatigue et les effets sont comptés), et le créneau d'événements en cours est CONSERVÉ : il continuera de
+## se remplir à la reprise, jusqu'à ses HEURES_PAR_CRENEAU heures. Reprendre la marche repart de ce point précis
+## (`reprendre_la_marche`) ; cliquer ailleurs réécrit la route depuis ce point (`Voyage._viser`). Dans les deux
+## cas, le temps de marche total d'un trajet A→B est exactement le même, arrêts ou non.
+func arreter_le_deplacement() -> void:
+	if not _en_route() or _en_halte():
 		return
-	if etape["arrive"]:
+	var equipe := GameState.equipe_active
+	_verser_le_temps_en_attente()
+	var lignes: Array[String] = _voyage_lignes.duplicate()
+	lignes.append(Traduction.texte("CARTE_ARRETER_LE_DEPLACEMENT_TEXT") % GameState.temps.get_texte())
+	if equipe != null:
+		equipe.halte = true
+		# La case d'ancrage est le dernier centre atteint (le pion, lui, reste dessiné à sa position exacte sur la
+		# route conservée) : c'est elle qui dit où l'on se tient sur la carte (voir PartyData.case_position).
+		equipe.case_position = Voyage.get_case_du_trajet(equipe, region, _ancre_de_l_equipe(equipe))
+		equipe.sur_la_carte = true
+		lignes.append(Traduction.texte("CARTE_ARRETER_LE_DEPLACEMENT_TEXT_HALTE") % [
+			Voyage.get_texte_duree(_voyage_heures_restantes), _nom_de_la_destination()
+		])
+		_voyage_lignes = lignes
+	else:
+		# Sans équipe active (carte consultée sans équipe, essais d'écran), il n'y a nulle part où garder la
+		# halte : le trajet de l'écran s'achève comme avant.
 		_fin_du_voyage()
-		GameState.sauvegarder_partie()
+	_afficher_journal(lignes)
+	GameState.sauvegarder_partie()
 	site_selectionne = null
 	_rafraichir()
 
 
+## ⭐⭐ REPRENDRE LA MARCHE APRÈS UNE HALTE : la route conservée sur l'équipe (`PartyData.halte`) repart du point
+## EXACT où le pion s'est arrêté — rien n'est recalculé, rien n'est perdu ni gagné : le temps restant est celui
+## qui restait. C'est le geste du bouton « Reprendre la marche », de la touche ENTRER, ou d'un clic sur la
+## destination que l'on visait déjà.
+func reprendre_la_marche() -> void:
+	if not _en_route() or not _en_halte():
+		return
+	var equipe := GameState.equipe_active
+	if equipe == null:
+		return
+	equipe.halte = false
+	# Le créneau d'événements interrompu par la halte reprend où il en était (voir arreter_le_deplacement) :
+	# aucune remise à zéro, sinon s'arrêter souvent repousserait indéfiniment les rencontres.
+	_afficher_journal(_voyage_lignes)
+	GameState.sauvegarder_partie()
+	_rafraichir()
+
+
 func _commencer_le_voyage(destination: FicheSite) -> void:
-	_voyage_destination = destination
-	_voyage_heures_restantes = Voyage.duree_heures(GameState.site_actuel, destination, region)
 	# Le trajet s'inscrit sur l'équipe (PartyData), pas sur l'écran, ce qui permet de le reprendre (voir
-	# _reprendre_le_trajet_en_cours). La distance en pixels de carte est la source ; le temps s'en déduit
-	# (Voyage.get_heures_restantes).
-	Voyage.commencer(GameState.equipe_active, GameState.site_actuel, destination)
+	# _reprendre_le_trajet_en_cours). Le coût du chemin hexagonal, en heures, EST la durée du trajet
+	# (Voyage.commencer → Voyage.cout_du_chemin).
+	var equipe := GameState.equipe_active
+	var depart := GameState.site_actuel
+	if equipe != null:
+		Voyage.commencer(equipe, region, depart, destination)
+	_voyage_destination = destination
+	_voyage_porte = null
+	_voyage_case = Voyage.SANS_CASE
+	# Sans équipe active (carte consultée sans équipe, essais d'écran), il n'y a personne à inscrire : le
+	# décompte d'heures de l'écran suffit au trajet, et la durée est celle du chemin calculée par le moteur.
+	_voyage_heures_restantes = (
+		Voyage.get_heures_restantes(equipe, region)
+		if equipe != null
+		else Voyage.duree_heures(
+			region,
+			depart.case_carte if depart != null else Voyage.SANS_CASE,
+			destination.case_carte
+		)
+	)
 	_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_TEXT_DEPART_VERS") % [
 		destination.nom, GameState.temps.get_heure_texte(), Voyage.get_texte_duree(_voyage_heures_restantes)
 	]]
@@ -1313,10 +1881,12 @@ func _fin_du_voyage() -> void:
 	_voyage_destination = null
 	# Le trajet vers une porte compte aussi : sans ce nettoyage, le drapeau restait levé après l'arrivée et
 	# l'écran croyait encore une route en cours — panneau sur « En route vers la porte… », bouton sur
-	# « Continuer la route », et cliquer un lieu ne changeait plus rien.
+	# « S'arrêter ici », et cliquer un lieu ne changeait plus rien.
 	_voyage_porte = null
+	_voyage_case = Voyage.SANS_CASE
 	_voyage_heures_restantes = 0.0
 	_voyage_lignes = []
+	_reinitialiser_le_creneau()
 	# Et les états d'une embuscade ne survivent pas au trajet qu'ils accompagnaient.
 	_statuts_du_combat.clear()
 
@@ -1330,63 +1900,50 @@ func _ranger_un_objet_trouve(objet: FicheItem, membres: Array[FicheEntite], logs
 		logs.append(ligne)
 
 
-## Une étape : le temps passe, la fatigue monte, les événements sont jugés à cette heure-là, et l'or et les
-## objets sont rangés ici (la bourse de la guilde).
-## Rend `{ "logs", "or", "combat", "arrive" }`.
-func _faire_une_etape() -> Dictionary:
+## LA CLÔTURE D'UN CRÉNEAU de route (GameConstants.HEURES_PAR_CRENEAU heures, ou ce qu'il en reste à l'arrivée) :
+## les événements de la route sont tirés à la case où marche l'équipe, avec la table et la chance de sa zone
+## peinte, et le bloc raconte la marche au journal. L'horloge, la fatigue et les effets, eux, ont déjà avancé
+## pendant la marche (voir _appliquer_du_temps_de_route) : leur récit attend ici, dans `_lignes_du_creneau`.
+##
+## `juger_les_evenements` à faux : le temps écoulé est dû et raconté, mais on ne tire rien (la halte, elle,
+## n'appelle même pas cette clôture : elle conserve le créneau en cours — voir arreter_le_deplacement).
+## Rend `{ "logs", "or", "combat", "surprise_possible", "fuite_possible" }`.
+func _clore_le_creneau(juger_les_evenements: bool = true) -> Dictionary:
 	var logs: Array[String] = []
-	var resultat := {"logs": logs, "or": 0, "combat": null, "arrive": false, "surprise_possible": true, "fuite_possible": true}
-	# Un trajet vers une porte n'a pas de `_voyage_destination` : c'est `_voyage_porte` qui le porte (et après
-	# une reprise, l'équipe — voir _reprendre_le_trajet_en_cours). Sans les deux, on croirait le voyage terminé
-	# avant d'avoir fait un pas.
-	if (_voyage_destination == null and _voyage_porte == null) or _voyage_heures_restantes <= 0.0:
-		resultat["arrive"] = true
+	var resultat := {"logs": logs, "or": 0, "combat": null, "surprise_possible": true, "fuite_possible": true}
+	var heures := _heures_du_creneau
+	if heures > 0.0:
+		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_MARCHE") % [
+			Voyage.get_texte_duree(heures),
+			"" if _voyage_heures_restantes <= 0.0 else Traduction.texte("CARTE_ETAPE_TEXT_ENCORE") % Voyage.get_texte_duree(_voyage_heures_restantes)
+		])
+	logs.append_array(_lignes_du_creneau)
+	if _heures_de_nuit_du_creneau > 0.0:
+		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_HEURES_DE_NUIT") % Voyage.get_texte_duree(_heures_de_nuit_du_creneau))
+	if _aubes_du_creneau > 0:
+		logs.append(Traduction.texte("PARTIE_REGION_TEXT_AUBES"))
+	_lignes_du_creneau.clear()
+	_heures_de_nuit_du_creneau = 0.0
+	_aubes_du_creneau = 0
+	_heures_du_creneau = 0.0
+	_avertissement_du_creneau = false
+	if not juger_les_evenements or heures <= 0.0:
+		resultat["logs"] = logs
 		return resultat
-
-	var heures := minf(GameConstants.HEURES_PAR_ETAPE, _voyage_heures_restantes)
-	# L'étape s'inscrit sur l'équipe, en pixels de carte : le temps restant s'en déduit (la distance est la
-	# source, voir PartyData), ce qui rend une route reprenable. Sans équipe active, on retombe sur le décompte
-	# d'heures, qui suffit à finir le trajet.
-	if GameState.equipe_active != null:
-		_voyage_heures_restantes = Voyage.avancer(GameState.equipe_active, heures, region)
-	else:
-		_voyage_heures_restantes = maxf(0.0, _voyage_heures_restantes - heures)
-	logs.append(Traduction.texte("CARTE_ETAPE_TEXT_MARCHE") % [
-		Voyage.get_texte_duree(heures),
-		"" if _voyage_heures_restantes <= 0.0 else Traduction.texte("CARTE_ETAPE_TEXT_ENCORE") % Voyage.get_texte_duree(_voyage_heures_restantes)
-	])
 
 	var membres: Array[FicheEntite] = []
 	if GameState.equipe_active != null:
 		membres = GameState.equipe_active.membres
 
-	# Le voyage fait avancer l'horloge — et la nuit tombe peut-être en route. Marcher fatigue
-	# aussi : le rythme de la route est une donnée (Fatigue.PAR_HEURE_ROUTE).
-	var heures_de_nuit := Voyage.get_heures_de_nuit(heures, GameState.temps)
-	var fatigue_avant := GameState.get_nom_fatigue_equipe()
-	# La marche USE ses heures comme des tours de jeu (60 par heure, voir FicheEntite.tours_de_duree) : les
-	# effets à durée en tours s'achèvent en chemin et leurs tics tombent — leurs lignes vont au journal.
-	var aubes := GameState.avancer_le_temps(
-		heures, Fatigue.PAR_HEURE_ROUTE, FicheEntite.tours_de_duree(heures)
-	)
-	for ligne_du_temps in GameState.journal_du_temps:
-		if not str(ligne_du_temps).strip_edges().is_empty():
-			logs.append(str(ligne_du_temps))
-	if heures_de_nuit > 0.0:
-		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_HEURES_DE_NUIT") % Voyage.get_texte_duree(heures_de_nuit))
-	if aubes > 0:
-		logs.append(Traduction.texte("PARTIE_REGION_TEXT_AUBES"))
-	if GameState.get_nom_fatigue_equipe() != fatigue_avant:
-		var palier := GameState.get_palier_fatigue_equipe()
-		logs.append(Traduction.texte("PARTIE_REGION_TEXT_FATIGUE") % [palier.nom, palier.description])
-
-	# Les événements de cette étape, jugés à l'heure qu'il est sur la route : c'est ce qui donne son sens au
-	# combat en chemin, et la nuit compte pour de bon.
+	# La CASE de l'équipe AU MOMENT DU TIRAGE : c'est elle qui choisit la zone peinte (ses rencontres, sa chance).
+	var case_de_l_etape := _case_de_l_equipe()
+	# Les événements du créneau, jugés à l'heure qu'il est sur la route : c'est ce qui donne son sens au combat
+	# en chemin, et la nuit compte pour de bon.
 	var table_rencontree: FicheRencontre = null
 	var or_gagne := 0
-	# Les événements programmés de cette étape : s'il n'en vient aucun, la table des événements automatiques
-	# s'en mêle (voir « LA ROUTE CALME » plus bas).
-	var evenements_vecus := Voyage.tirer_evenements(heures, region, GameState.temps)
+	# Les événements du créneau : s'il n'en vient aucun, la table des événements automatiques s'en mêle
+	# (voir « LA ROUTE CALME » plus bas).
+	var evenements_vecus := Voyage.tirer_evenements(heures, region, GameState.temps, case_de_l_etape)
 	for evenement in evenements_vecus:
 		# La musique COURTE de l'événement majeur (voir `EvenementVoyage.musique`), sinon le générique de repli des
 		# événements majeurs : le portier la joue en fondu-remplacement-reprise de la musique de la carte.
@@ -1410,8 +1967,8 @@ func _faire_une_etape() -> Dictionary:
 			_statuts_du_combat.assign(_lire_les_statuts_du_combat(compte_rendu))
 
 	if evenements_vecus.is_empty():
-		# La route calme : il ne s'est rien passé sur cette étape, alors la table des événements automatiques
-		# s'en mêle — une cueillette, une chasse, une récolte… Un seul jet pour l'étape, le meilleur du groupe
+		# La route calme : il ne s'est rien passé sur ce créneau, alors la table des événements automatiques
+		# s'en mêle — une cueillette, une chasse, une récolte… Un seul jet pour le créneau, le meilleur du groupe
 		# s'y colle, et un échec ne dit rien : la ligne « La route est calme. » plus bas est alors tout ce que
 		# le joueur lit (voir Voyage.tirer_evenement_de_route_calme).
 		var calme := Voyage.tirer_evenement_de_route_calme(
@@ -1434,7 +1991,7 @@ func _faire_une_etape() -> Dictionary:
 		GameState.gold = maxi(0, GameState.gold + or_gagne)
 		logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 	if table_rencontree == null:
-		# « Rien ne se passe » est une réponse en soi : chaque étape doit pouvoir se lire.
+		# « Rien ne se passe » est une réponse en soi : chaque créneau doit pouvoir se lire.
 		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_ROUTE_CALME"))
 	else:
 		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_SINON"))
@@ -1442,13 +1999,45 @@ func _faire_une_etape() -> Dictionary:
 	resultat["logs"] = logs
 	resultat["or"] = or_gagne
 	resultat["combat"] = table_rencontree
-	resultat["arrive"] = _voyage_heures_restantes <= 0.0
 	return resultat
 
 
-## L'arrivée sur une porte : l'équipe se tient désormais sur elle (voir PartyData.porte_id), plus à aucun
-## lieu, et l'on demande si l'on franchit. C'est le pendant de `_arriver_a_destination` pour un trajet vers un
-## lieu.
+## Un créneau bouclé pendant la marche : ses lignes rejoignent le journal du voyage, et un combat éventuel met la
+## marche en pause — le pion s'arrête là, et le combat attend d'être déclenché (voir _proposer_le_combat).
+func _boucler_le_creneau(juger_les_evenements: bool = true) -> void:
+	var resultat := _clore_le_creneau(juger_les_evenements)
+	_voyage_lignes.append_array(resultat["logs"])
+	_afficher_journal(_voyage_lignes)
+	if resultat["combat"] != null:
+		_proposer_le_combat(
+			resultat["combat"],
+			bool(resultat.get("surprise_possible", true)),
+			bool(resultat.get("fuite_possible", true))
+		)
+
+
+## L'ARRIVÉE au bout du trajet : l'équipe est posée au lieu, sur la porte ou sur la case visée, le journal raconte
+## l'arrivée, et la route s'efface. Un combat proposé pendant la dernière portion reste proposé par-dessus.
+func _arriver_au_bout_du_trajet() -> void:
+	if not _en_route():
+		return
+	var lignes: Array[String] = _voyage_lignes.duplicate()
+	# Deux arrivées, deux règles : sur un lieu (ou une case), l'équipe s'y pose ; sur une porte, elle se tient
+	# dessus et l'on demande si l'on franchit.
+	if not _arriver_a_la_porte(lignes):
+		_arriver_a_destination(lignes)
+	_fin_du_voyage()
+	_afficher_journal(lignes)
+	GameState.sauvegarder_partie()
+	if _combat_en_attente != null:
+		_rafraichir()
+		return
+	site_selectionne = null
+	_rafraichir()
+
+
+## L'arrivée sur une porte : l'équipe se tient désormais sur elle (voir PartyData.porte_id), plus à aucun lieu,
+## et l'on demande si l'on franchit. C'est le pendant de `_arriver_a_destination` pour un trajet vers un lieu.
 ##
 ## Rend FAUX quand ce trajet ne menait pas à une porte : l'appelant fait alors l'arrivée ordinaire.
 func _arriver_a_la_porte(lignes: Array[String]) -> bool:
@@ -1456,32 +2045,53 @@ func _arriver_a_la_porte(lignes: Array[String]) -> bool:
 	if equipe == null or equipe.voyage_porte_id.is_empty():
 		return false
 	var porte := DefinitionsRegions.get_liaison(region, equipe.voyage_porte_id)
-	# On se pose sur la porte et plus à aucun lieu : `site_actuel` reste vide, donc « Entrer » n'a rien à
-	# proposer et aucun service ne s'ouvre.
-	equipe.porte_id = equipe.voyage_porte_id
-	Voyage.terminer(equipe)
-	# Se tenir sur une porte, c'est être sur la carte (voir PartyData.sur_la_carte) : la position de l'équipe
-	# n'est plus un lieu mais un point de la région, et une sauvegarde faite ici doit y ramener.
-	equipe.sur_la_carte = true
-	GameState.site_actuel = null
 	_fin_du_voyage()
 	if porte != null:
-		lignes.append(Traduction.texte("CARTE_ARRIVER_A_LA_PORTE_TEXT") % [porte.nom, GameState.temps.get_texte()])
-		_demander_le_passage()
+		_poser_sur_la_porte(porte, lignes)
 	return true
 
 
-## L'ARRIVÉE : l'équipe ET l'écran sont au lieu voulu, et on le dit.
+## Pose l'équipe sur une PORTE : plus à aucun lieu, `case_position` relevé, et la question du passage s'ouvre.
+## `_fin_du_voyage` est déjà passé (voir _arriver_a_la_porte).
+func _poser_sur_la_porte(porte: LiaisonRegion, lignes: Array[String]) -> void:
+	var equipe := GameState.equipe_active
+	if equipe != null:
+		equipe.porte_id = porte.id
+		# Sur une porte, on quitte l'hexagone nu où l'on pouvait se tenir (voir PartyData.case_position) : une
+		# porte est un autre endroit.
+		equipe.case_position = Voyage.SANS_CASE
+		Voyage.terminer(equipe)
+		# Se tenir sur une porte, c'est être sur la carte (voir PartyData.sur_la_carte) : la position de l'équipe
+		# n'est plus un lieu mais un point de la région, et une sauvegarde faite ici doit y ramener.
+		equipe.sur_la_carte = true
+	GameState.site_actuel = null
+	lignes.append(Traduction.texte("CARTE_ARRIVER_A_LA_PORTE_TEXT") % [porte.nom, GameState.temps.get_texte()])
+	_demander_le_passage()
+
+
+## L'ARRIVÉE : l'équipe ET l'écran sont à la destination du trajet, et on le dit.
 func _arriver_a_destination(logs: Array[String]) -> void:
 	var destination := _voyage_destination
-	if destination == null:
+	# LA DESTINATION ÉTAIT UNE CASE (l'hexagone cliqué, voir commencer_le_voyage_vers_case) : si un lieu s'y
+	# trouve, c'est lui que l'on atteint, comme si on l'avait cliqué.
+	if destination == null and _voyage_case != Voyage.SANS_CASE:
+		destination = _site_a_la_case(_voyage_case)
+	if destination != null:
+		_arriver_au_lieu(destination, logs)
 		return
+	if _voyage_case != Voyage.SANS_CASE:
+		_arriver_sur_une_case(_voyage_case, logs)
+
+
+## L'arrivée à un LIEU : l'équipe s'y pose, la musique du lieu joue, les autres équipes présentes sont nommées.
+func _arriver_au_lieu(destination: FicheSite, logs: Array[String]) -> void:
 	GameState.site_actuel = destination
 	GameState.definir_site_equipe(GameState.equipe_active, destination)
-	# Arriver à un lieu, c'est ne plus être sur une porte : on relève l'ancre de l'équipe (voir
-	# PartyData.porte_id), sinon elle serait dessinée sur la porte qu'elle a quittée.
+	# Arriver à un lieu, c'est ne plus être sur une porte ni sur un hexagone nu : on relève l'ancre de l'équipe
+	# (voir PartyData.porte_id et PartyData.case_position), sinon elle serait dessinée là où elle était avant.
 	if GameState.equipe_active != null:
 		GameState.equipe_active.porte_id = ""
+		GameState.equipe_active.case_position = Voyage.SANS_CASE
 		# On est sur la carte, devant ce lieu — pas dedans (voir PartyData.sur_la_carte) : c'est ce qu'une
 		# sauvegarde faite ici doit dire, sinon le jeu renvoie l'équipe au hub d'une ville où elle n'est jamais
 		# entrée.
@@ -1502,6 +2112,22 @@ func _arriver_a_destination(logs: Array[String]) -> void:
 		logs.append(Traduction.texte("CARTE_ARRIVER_A_DESTINATION_TEXT_ICI_AUSSI") % [
 			autre.nom_equipe, autre.membres.size()
 		])
+
+
+## Pose l'équipe sur un HEXAGONE NU : ni à un lieu (`site_actuel` reste vide) ni sur une porte (`porte_id`
+## relevé) ; `site_id` garde le dernier lieu quitté, et `case_position` dit où elle se tient (voir
+## PartyData.case_position et PartyData.est_sur_la_route).
+func _arriver_sur_une_case(case_arrivee: Vector2i, logs: Array[String]) -> void:
+	var equipe := GameState.equipe_active
+	if equipe != null:
+		equipe.porte_id = ""
+		equipe.case_position = case_arrivee
+		equipe.sur_la_carte = true
+	GameState.site_actuel = null
+	Voyage.terminer(equipe)
+	logs.append(Traduction.texte("CARTE_ARRIVER_A_LA_CASE_TEXT") % [
+		_nom_de_case(case_arrivee), GameState.temps.get_texte()
+	])
 
 
 ## Le blocage par la charge, en clair — ou "" si l'on peut partir. Une seule question, posée deux fois
@@ -1546,12 +2172,24 @@ func _texte_de_l_invite() -> String:
 
 
 ## Dans l'esprit du donjon : 1 à 6 ouvrent la fiche d'un membre de l'équipe, C le camp, E le bouton d'action
-## (« Entrer dans … » sur le lieu où l'on se tient, « Voyager vers … » ailleurs), J le journal des quêtes,
-## Échap revient au hub. Toutes ces touches viennent de `Touches` — aucune n'est écrite en dur ici.
+## (« Entrer dans … » sur le lieu où l'on se tient, « Franchir la porte » sur une porte, « S'arrêter ici » en
+## marche), J le journal des quêtes, Échap revient au hub. Toutes ces touches viennent de `Touches`.
+##
+## Le CLIC DROIT, où qu'il tombe (et pas seulement sur la carte, voir _on_zone_carte_clic), arrête aussi la
+## marche en cours — sauf pendant un combat en attente ou un menu modal, qui ont la main.
 func _unhandled_input(evenement: InputEvent) -> void:
 	# Un combat en attente ne laisse rien passer : ni les fiches, ni E, ni C, ni J, ni Échap — le pendant
 	# clavier de _rafraichir.
 	if _combat_en_attente != null:
+		return
+	# Le clic droit interrompt la marche là où l'équipe est arrivée, même si le clic tombe sur un marqueur ou
+	# sur le panneau : le geste ne dépend pas de l'endroit cliqué.
+	if evenement is InputEventMouseButton:
+		var clic := evenement as InputEventMouseButton
+		if clic.pressed and clic.button_index == MOUSE_BUTTON_RIGHT and _en_route():
+			arreter_le_deplacement()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
 		return
 	# Le camp est modal : tant qu'il est ouvert, il a la main (comme dans le donjon), et c'est lui qui porte le
 	# geste d'équipe (MenuCamp._on_gerer). Échap le referme de son côté (MenuCamp._unhandled_input).
@@ -1577,8 +2215,8 @@ func _unhandled_input(evenement: InputEvent) -> void:
 	elif Touches.est(evenement, Touches.JOURNAL):
 		_ouvrir_le_journal()
 	elif Touches.est(evenement, Touches.ENTRER):
-		# La touche suit le bouton d'action, et non `voyager_vers` : elle fait une étape, propose le combat comme
-		# la souris, et entre aussi quand on se tient sur le lieu visé (voir _on_bouton_action_presse).
+		# La touche suit le bouton d'action, et non `voyager_vers` : elle arrête la marche en cours comme la
+		# souris, entre quand on se tient sur le lieu, franchit la porte (voir _on_bouton_action_presse).
 		# `voyager_vers` garde son contrat — le trajet d'une traite — pour les appels directs. Un bouton grisé
 		# (« Aucune équipe à faire entrer », combat en attente…) ne répond pas non plus au clavier.
 		if bouton_action != null and not bouton_action.disabled:
@@ -2013,6 +2651,10 @@ func _sur_entree_choisie(id: int) -> void:
 func _on_bouton_camper_presse() -> void:
 	if menu_camp == null:
 		return
+	# Camper suspend d'abord la marche sur place (même geste que le clic droit : halte exacte, le pion reste où il
+	# est) : on ne dort pas en marchant, et l'équipe repart ensuite de ce point précis.
+	if _en_route() and not _en_halte():
+		arreter_le_deplacement()
 	var lieu := GameState.site_actuel.nom if GameState.site_actuel != null else Traduction.texte("CARTE_BOUTON_CAMPER_PRESSE_TEXT_LIEU_NOM")
 	var heure := GameState.temps.get_texte() if GameState.temps != null else ""
 	menu_camp.ouvrir(Traduction.texte("CARTE_BOUTON_CAMPER_PRESSE_TEXT_ROUTE") % [lieu, heure])

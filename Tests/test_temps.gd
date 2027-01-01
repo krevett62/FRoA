@@ -212,10 +212,10 @@ func test_nuit_sur_la_route() -> void:
 	seed(7)
 
 	# ⚠️⚠️ UN JET PAR CRÉNEAU D'ÉTAPE, PLUS UN PAR HEURE (règle de l'auteur, 16 déc. 2026 : « un évènement
-	# toutes les HEURES_PAR_ETAPE maximum »). Un trajet de huit heures ne juge donc PAS huit fois, et cet
+	# toutes les HEURES_PAR_CRENEAU maximum »). Un trajet de huit heures ne juge donc PAS huit fois, et cet
 	# essai est tombé le jour de cette correction parce qu'il attendait « huit événements ». Le nombre de
 	# jets se DÉDUIT maintenant de la constante, il ne s'écrit pas.
-	var creneaux := maxi(1, int(round(8.0 / GameConstants.HEURES_PAR_ETAPE)))
+	var creneaux := maxi(1, int(round(8.0 / GameConstants.HEURES_PAR_CRENEAU)))
 
 	# Huit heures de jour (8 h → 16 h), à 50 % : au plus un événement par créneau
 	var jour := Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 8.0)).size()
@@ -239,9 +239,9 @@ func test_nuit_sur_la_route() -> void:
 	var crepuscule := TempsJeu.new(1, 20.5)
 	seed(7)
 	var melange := Voyage.tirer_evenements(3.0, region, crepuscule).size()
-	# ⚠️ Trois heures ne font QU'UN créneau (HEURES_PAR_ETAPE) : l'essai attendait « au moins deux »
+	# ⚠️ Trois heures ne font QU'UN créneau (HEURES_PAR_CRENEAU) : l'essai attendait « au moins deux »
 	# événements du temps où le compte se faisait en heures (voir plus haut).
-	var creneaux_du_crepuscule := maxi(1, int(round(3.0 / GameConstants.HEURES_PAR_ETAPE)))
+	var creneaux_du_crepuscule := maxi(1, int(round(3.0 / GameConstants.HEURES_PAR_CRENEAU)))
 	_verifier(
 		melange <= creneaux_du_crepuscule,
 		"20 h 30 → 23 h 30 : au plus un événement par étape (%d sur %d) — la nuit n'en fait pas sortir plus" % [melange, creneaux_du_crepuscule]
@@ -372,21 +372,33 @@ func test_affichage_du_temps() -> void:
 	GameState.ajouter_membre(equipe, membre)
 	GameState.definir_equipe_active(equipe)
 
-	# 20 h : le trajet de 16 h 13 traverse la nuit ET franchit l'aube en chemin
-	GameState.temps = TempsJeu.new(3, 20.0)
+	# La carte : la marche fait avancer l'horloge d'autant d'heures que SON CHEMIN en coûte (voir
+	# Voyage.duree_heures), et le journal raconte la nuit et les aubes éventuellement franchies.
+	# ⚠️ La durée n'est pas recopiée : on part au crépuscule passé (22 h, en pleine nuit), et les attentes se
+	# déduisent de cette heure de départ et de la durée calculée par le moteur.
+	var heure_de_depart := TempsJeu.CREPUSCULE + 1.0
+	GameState.temps = TempsJeu.new(3, heure_de_depart)
 	var carte := (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
 	add_child(carte)
 	var label_carte: Label = carte.find_child("LabelTemps", true, false)
 	_verifier(label_carte != null and label_carte.text.contains("Jour 3"), "La carte affiche aussi l'heure : %s" % (label_carte.text if label_carte != null else "-"))
 
 	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
+	var duree := Voyage.duree_heures(GameState.region, GameState.site_actuel.case_carte, donjon.case_carte)
+	var minutes_avant := GameState.temps.get_minutes_totales()
+	var aubes_attendues := TempsJeu.nb_aubes_entre(heure_de_depart, heure_de_depart + duree)
+	var heures_de_nuit := Voyage.get_heures_de_nuit(duree, GameState.temps)
 	var compte_rendu: Dictionary = carte.call("voyager_vers", donjon)
-	_egal(GameState.temps.jour, 4, "Le voyage a fait passer la journée")
-	_proche(GameState.temps.heure, 12.209, 0.01, "…et il est midi passé à l'arrivée")
+	_proche(
+		GameState.temps.get_minutes_totales(), minutes_avant + duree * 60.0, 0.5,
+		"Le voyage fait avancer l'horloge de la durée de son chemin (%.2f h)" % duree
+	)
 	var journal: Label = carte.find_child("JournalVoyage", true, false)
 	_verifier(journal != null and journal.text.contains("arrivez"), "Le journal annonce l'arrivée")
-	_verifier(journal != null and journal.text.contains("aube"), "…en signalant l'aube franchie en chemin")
-	_verifier(journal != null and journal.text.contains("nuit"), "…et la marche de nuit")
+	if aubes_attendues > 0:
+		_verifier(journal != null and journal.text.contains("aube"), "…en signalant l'aube franchie en chemin")
+	if heures_de_nuit > 0.0:
+		_verifier(journal != null and journal.text.contains("nuit"), "…et la marche de nuit (%.2f h)" % heures_de_nuit)
 	var lignes: Array = compte_rendu.get("logs", [])
 	_verifier(lignes.size() >= 4, "Le récit est complet (%d lignes)" % lignes.size())
 

@@ -24,9 +24,10 @@ extends Resource
 @export var icone: Texture2D
 
 @export_group("Par où l'on passe")
-## Position de la porte sur la carte de la région de départ, en PIXELS de son image (comme
-## `FicheSite.position_carte` : 0,0 = le coin haut-gauche).
-@export var depart: Vector2 = Vector2.ZERO
+## CASE de la porte sur la grille hexagonale de la région de départ (comme `FicheSite.case_carte` :
+## (colonne, rangée), convention odd-r de `GrilleHexagonale`). On marche jusqu'à cette case, et c'est en
+## s'y tenant qu'on peut la franchir.
+@export var case_depart: Vector2i = Vector2i.ZERO
 
 ## La région vers où l'on débouche, par son identifiant (voir DefinitionsRegions.get_region).
 @export var region_cible: String = ""

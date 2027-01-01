@@ -1,17 +1,17 @@
 extends Node
 
 ## LES EFFETS À DURÉE EN TOURS SUR LA CARTE : UNE ÉTAPE DE ROUTE = 60 × HEURES TOURS.
-## (voir worldmap.continuer_la_route, FicheEntite.avancer_le_temps et GameState.get_avertissement_des_effets_en_tours)
+## (voir worldmap.avancer_le_deplacement, FicheEntite.avancer_le_temps et GameState.get_avertissement_des_effets_en_tours)
 ##
 ## Ce que ce fichier verrouille :
-##  • une étape de route compte ses tours (`FicheEntite.tours_de_duree`) : un effet néfaste à durée en tours
-##    qui tient dans l'étape s'achève en chemin et ses tics tombent (les dégâts poison/continus s'appliquent) ;
-##  • un effet plus long que l'étape survit, avec ses tours restants diminués d'autant ;
+##  • la marche compte ses tours (`FicheEntite.tours_de_duree`) : un effet néfaste à durée en tours qui tient
+##    dans le créneau annoncé s'achève en chemin et ses tics tombent (les dégâts poison/continus s'appliquent) ;
+##  • un effet plus long que le créneau survit, avec ses tours restants diminués d'autant ;
 ##  • un état converti en minutes à la fin d'un combat ne mord que ses minutes restantes — jamais 240 fois ;
 ##  • `GameState.get_avertissement_des_effets_en_tours` annonce les effets NÉFASTES qui vont s'achever (et
 ##    rien des longs ni des positifs) ;
-##  • sur la carte, `continuer_la_route` ouvre l'avertissement SANS faire marcher tant qu'il n'est pas
-##    confirmé, puis l'étape se consomme réellement et son journal raconte les effets.
+##  • sur la carte, le départ de la marche ouvre l'avertissement SANS faire marcher tant qu'il n'est pas
+##    confirmé ; une fois confirmé, la marche fluide consomme le temps réel et son journal raconte les effets.
 ##
 ## ⚠️ AUCUNE VALEUR DU CATALOGUE N'EST RECOPIÉE : l'état est trouvé PAR SA PROPRIÉTÉ et la source est montée ici.
 ## ⚠️ SAUVEGARDES ET OPTIONS DÉTOURNÉES vers user://sauvegardes_test (slot 8).
@@ -145,7 +145,7 @@ func test_une_etape_de_route_compte_ses_tours() -> void:
 		_fin(titre)
 		return
 
-	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_ETAPE)
+	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_CRENEAU)
 	_verifier(tours_etape > 1, "Une étape de route vaut plusieurs tours (%d)" % tours_etape)
 	var duree := maxi(1, tours_etape / 2)
 	var degats := 4
@@ -157,7 +157,7 @@ func test_une_etape_de_route_compte_ses_tours() -> void:
 	_egal(int(marcheur.etats_actifs[0].get("tours_restants", 0)), duree,
 		"L'effet part avec sa durée en tours")
 	var pv_avant := marcheur.pv_actuels
-	var logs := marcheur.avancer_le_temps(GameConstants.HEURES_PAR_ETAPE, tours_etape)
+	var logs := marcheur.avancer_le_temps(GameConstants.HEURES_PAR_CRENEAU, tours_etape)
 	_egal(marcheur.pv_actuels, pv_avant - degats * duree,
 		"L'étape décompte la durée en tours : %d tic·s de %d dégâts" % [duree, degats])
 	_verifier(not marcheur.a_le_statut(rongeant.id), "L'effet s'achève pendant l'étape")
@@ -184,7 +184,7 @@ func test_une_etape_de_route_compte_ses_tours() -> void:
 		rongeant.id, -1, "Plaie d'essai", _source_d_etat(rongeant, duree_longue, str(degats)), false, 0, true
 	)
 	var pv_long := endurant.pv_actuels
-	endurant.avancer_le_temps(GameConstants.HEURES_PAR_ETAPE, tours_etape)
+	endurant.avancer_le_temps(GameConstants.HEURES_PAR_CRENEAU, tours_etape)
 	_egal(endurant.pv_actuels, pv_long - degats * tours_etape,
 		"Un effet plus long que l'étape mord à chaque tour de l'étape")
 	_verifier(endurant.a_le_statut(rongeant.id), "…et il survit à l'étape")
@@ -205,7 +205,7 @@ func test_un_etat_converti_ne_mord_pas_au_dela_de_ses_minutes() -> void:
 	if rongeant == null:
 		_fin(titre)
 		return
-	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_ETAPE)
+	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_CRENEAU)
 	_verifier(tours_etape > 1, "Une étape de route vaut plusieurs tours (%d)" % tours_etape)
 	var duree := maxi(1, tours_etape / 3)
 	var degats := 4
@@ -218,7 +218,7 @@ func test_un_etat_converti_ne_mord_pas_au_dela_de_ses_minutes() -> void:
 	_verifier(minutes_restantes > 0.0, "L'état converti porte une durée en minutes")
 
 	var pv_avant := membre.pv_actuels
-	membre.avancer_le_temps(GameConstants.HEURES_PAR_ETAPE, tours_etape)
+	membre.avancer_le_temps(GameConstants.HEURES_PAR_CRENEAU, tours_etape)
 	_egal(membre.pv_actuels, pv_avant - degats * duree,
 		"Seules ses minutes restantes mordent : %d tic·s, pas %d (une étape = %d tours)"
 		% [duree, tours_etape, tours_etape])
@@ -240,18 +240,18 @@ func test_l_avertissement_annonce_les_effets_nefastes_qui_vont_s_achever() -> vo
 		_rendre_les_sauvegardes()
 		_fin(titre)
 		return
-	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_ETAPE)
+	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_CRENEAU)
 	var duree := maxi(1, tours_etape / 2)
 
 	# Aucun effet : aucune phrase.
 	GameState.guilde_personnages.clear()
-	_verifier(GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_ETAPE).is_empty(),
+	_verifier(GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_CRENEAU).is_empty(),
 		"Sans effet en cours, la route ne demande rien")
 
 	var membre := _un_membre("Cible")
 	GameState.guilde_personnages.append(membre)
 	membre.appliquer_statut(rongeant.id, -1, "Plaie d'essai", _source_d_etat(rongeant, duree, "4"), false, 0, true)
-	var lignes := GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_ETAPE)
+	var lignes := GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_CRENEAU)
 	_egal(lignes.size(), 1, "Un effet néfaste qui s'achèvera : une phrase (%s)" % str(lignes))
 	if not lignes.is_empty():
 		var pluriel := "" if duree <= 1 else Traduction.texte("COMMON_PLURIEL_TEXT")
@@ -270,7 +270,7 @@ func test_l_avertissement_annonce_les_effets_nefastes_qui_vont_s_achever() -> vo
 	long.appliquer_statut(
 		rongeant.id, -1, "Plaie longue", _source_d_etat(rongeant, tours_etape + 10, "4"), false, 0, true
 	)
-	_verifier(GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_ETAPE).is_empty(),
+	_verifier(GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_CRENEAU).is_empty(),
 		"Un effet plus long que l'étape ne prévient pas (il ne s'achève pas en chemin)")
 
 	# Un état POSITIF ne prévient pas non plus, même s'il s'achève pendant l'étape.
@@ -280,7 +280,7 @@ func test_l_avertissement_annonce_les_effets_nefastes_qui_vont_s_achever() -> vo
 		GameState.guilde_personnages.clear()
 		GameState.guilde_personnages.append(beni)
 		beni.appliquer_statut(positif.id, -1, "Bénédiction d'essai", _source_d_etat(positif, duree), false, 0, true)
-		_verifier(GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_ETAPE).is_empty(),
+		_verifier(GameState.get_avertissement_des_effets_en_tours(GameConstants.HEURES_PAR_CRENEAU).is_empty(),
 			"Un état positif qui s'achève ne prévient pas")
 
 	_rendre_les_sauvegardes()
@@ -292,7 +292,7 @@ func test_l_avertissement_annonce_les_effets_nefastes_qui_vont_s_achever() -> vo
 ## ==============================================================================
 
 func test_la_carte_previent_avant_l_etape_et_attend_la_confirmation() -> void:
-	var titre := "La carte ouvre l'avertissement avant l'étape, n'avance rien tant qu'on n'a pas confirmé, puis l'étape mord"
+	var titre := "La carte ouvre l'avertissement avant la marche, gèle le temps tant qu'on n'a pas confirmé, puis la marche fluide mord"
 	_debut(titre)
 	_isoler()
 	GameState.temps = TempsJeu.new(1, 8.0)
@@ -312,10 +312,10 @@ func test_la_carte_previent_avant_l_etape_et_attend_la_confirmation() -> void:
 	monde.chance_evenement_par_heure = 0
 	GameState.region = monde
 	GameState.site_actuel = depart
-	_verifier(DefinitionsSites.peut_aller(depart, destination),
-		"Une route relie les deux lieux d'essai")
+	_verifier(Voyage.est_joignable(monde, depart.case_carte, destination.case_carte),
+		"Une route relie les deux lieux d'essai sur la grille hexagonale")
 
-	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_ETAPE)
+	var tours_etape := FicheEntite.tours_de_duree(GameConstants.HEURES_PAR_CRENEAU)
 	var duree := maxi(1, tours_etape / 2)
 	var degats := 4
 	var membre := _un_membre("Marcheur")
@@ -343,16 +343,30 @@ func test_la_carte_previent_avant_l_etape_et_attend_la_confirmation() -> void:
 			"⚠️ Tant que le joueur n'a pas confirmé, la route n'avance PAS")
 		_egal(membre.pv_actuels, pv_avant, "…et l'effet n'a encore fait aucun tic")
 		_verifier(GameState.equipe_active.est_en_chemin(), "…l'équipe reste en route, pas encore avancée")
+		# ⭐⭐⭐ DÉPLACEMENT FLUIDE (8 jan. 2027) : le dialogue ouvert GÈLE la marche. Même avec des secondes
+		# réelles écoulées, rien ne bouge tant que le joueur n'a pas répondu.
+		carte.call("avancer_le_deplacement", GameConstants.SECONDES_PAR_HEURE_DE_MARCHE * GameConstants.HEURES_PAR_CRENEAU)
+		_egal(GameState.temps.get_minutes_totales(), minutes_avant,
+			"Le dialogue ouvert gèle la marche : le temps ne coule pas")
+		_egal(membre.pv_actuels, pv_avant, "…ni les tics de l'effet")
 		dialogue.hide()
 
-	# 2. La confirmation consomme l'étape : le temps avance, les tics tombent, l'effet s'achève, le journal le dit.
-	var heures_etape := minf(GameConstants.HEURES_PAR_ETAPE, float(carte.get("_voyage_heures_restantes")))
+	# 2. La confirmation libère la marche : c'est le TEMPS RÉEL qui consomme les heures annoncées (plus d'étape
+	#    d'un bloc), les tics tombent en chemin, l'effet s'achève et le journal le raconte.
+	var heures_etape := minf(GameConstants.HEURES_PAR_CRENEAU, float(carte.get("_voyage_heures_restantes")))
 	carte.call("_on_avertissement_de_route_confirme")
-	_egal(GameState.temps.get_minutes_totales() - minutes_avant, heures_etape * 60.0,
-		"La confirmation fait l'étape : l'horloge avance des heures de marche")
+	_egal(GameState.temps.get_minutes_totales(), minutes_avant,
+		"Confirmer ne consomme plus rien d'un coup : le déplacement est continu")
+	carte.call("avancer_le_deplacement", heures_etape * GameConstants.SECONDES_PAR_HEURE_DE_MARCHE)
+	var heures_avancees := (GameState.temps.get_minutes_totales() - minutes_avant) / 60.0
+	_verifier(
+		heures_avancees >= heures_etape - 0.26 and heures_avancees <= heures_etape + 0.001,
+		"Le temps réel de la marche fait avancer l'horloge (%.2f h pour %.2f h annoncées)"
+			% [heures_avancees, heures_etape]
+	)
 	_egal(membre.pv_actuels, pv_avant - degats * duree,
-		"L'effet mordu pendant l'étape a fait tous ses tics (%d)" % duree)
-	_verifier(not membre.a_le_statut(rongeant.id), "…et il s'est achevé pendant l'étape")
+		"L'effet mordu pendant la marche a fait tous ses tics (%d)" % duree)
+	_verifier(not membre.a_le_statut(rongeant.id), "…et il s'est achevé pendant la marche")
 	var journal: Label = carte.find_child("JournalVoyage", true, false)
 	_verifier(journal != null, "Le journal de voyage est là")
 	if journal != null:

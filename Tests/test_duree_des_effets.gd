@@ -7,7 +7,7 @@ extends Node
 ##     durées il faut qu'on applique cette règle pour tous les effets :
 ##     -> INSTANT: effet instantané (dégâts, soins, dispel, etc…) aucune durée prise en compte
 ##     -> ROUNDS: durée en rounds de combat (hors combat, on convertit cette durée en MINUTES pour faire simple
-##        -> on a les constantes MINUTES_PAR_PAS, MINUTES_FOUILLE, MINUTES_GESTE, HEURES_PAR_ETAPE)
+##        -> on a les constantes MINUTES_PAR_PAS, MINUTES_FOUILLE, MINUTES_GESTE, HEURES_PAR_CRENEAU)
 ##     -> HOURS: durée en heures (on peut considérer 15.0 minutes de combat ; quand le combat se termine on
 ##        incrémente l'horloge — du coup on ne calcule pas la durée en combat, on considère l'effet comme
 ##        PERMANENT sur ce genre de sort, on ajoute 15' à l'horloge à la fin de chaque combat)

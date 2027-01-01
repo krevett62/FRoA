@@ -106,49 +106,99 @@ func _evenement_qui_perd_de_l_or(evenement: EvenementVoyage) -> EvenementVoyage:
 ## ==============================================================================
 
 func test_echelle_et_distances() -> void:
-	_debut("La carte a une échelle et les trajets en découlent")
+	var titre := "La carte hexagonale : chaque case coûte des heures, et le trajet en découle"
+	_debut(titre)
 
 	var region := DefinitionsRegions.get_region_par_defaut()
-	_verifier(region != null, "Le projet a un monde")
+	_verifier(region != null, "Le projet a une région par défaut")
 	if region == null:
-		_fin("La carte a une échelle et les trajets en découlent")
+		_fin(titre)
 		return
 
-	_verifier(region.pixels_par_heure > 0.0, "L'échelle du monde est positive (%.1f px/h)" % region.pixels_par_heure)
-	_verifier(region.fond_carte != null, "Le monde a une image de carte")
-	_egal(region.get_taille_carte(), Vector2(1280, 720), "La taille de la carte suit l'image")
+	_verifier(
+		region.est_bornee(),
+		"La région par défaut a une grille bornée (%d × %d)" % [region.largeur_grille, region.hauteur_grille]
+	)
+	_verifier(region.taille_hex > 0.0, "La largeur d'un hexagone est réglée (%.0f px)" % region.taille_hex)
+	_verifier(
+		region.cout_heures_par_case > 0.0,
+		"Entrer dans une case non peinte coûte des heures (%.2f h)" % region.cout_heures_par_case
+	)
+	_egal(
+		region.get_taille_carte(),
+		GrilleHexagonale.taille_en_pixels(region.largeur_grille, region.hauteur_grille, region.taille_hex),
+		"La taille de la carte est celle de la grille hexagonale"
+	)
 
-	var ville := DefinitionsSites.get_site("cendregarde")
-	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
-	_verifier(ville != null and donjon != null, "Les deux lieux du projet existent")
+	var ville := region.get_site("cendregarde")
+	var donjon := region.get_site("cryptes_cendregarde")
+	if (ville == null or donjon == null) and region.get_sites().size() >= 2:
+		ville = region.get_sites()[0]
+		donjon = region.get_sites()[1]
+	_verifier(ville != null and donjon != null, "La région déclare au moins deux lieux")
 	if ville == null or donjon == null:
-		_fin("La carte a une échelle et les trajets en découlent")
+		_fin(titre)
 		return
 
-	# Les lieux ont une position distincte, sinon la distance ne veut rien dire
-	_verifier(ville.position_carte != Vector2.ZERO, "Cendregarde a une position sur la carte : %s" % ville.position_carte)
-	_verifier(donjon.position_carte != Vector2.ZERO, "Le donjon a une position sur la carte : %s" % donjon.position_carte)
+	# Les lieux ont des cases distinctes, sinon le trajet ne veut rien dire
+	_verifier(
+		ville.case_carte != donjon.case_carte,
+		"Les deux lieux ont des cases distinctes (%s, %s)" % [ville.case_carte, donjon.case_carte]
+	)
+	_verifier(
+		region.est_dans_la_grille(ville.case_carte) and region.est_dans_la_grille(donjon.case_carte),
+		"Leurs cases sont dans la grille de la région"
+	)
 
-	var distance := Voyage.distance(ville, donjon)
-	_verifier(absf(distance - 972.5) < 1.0, "La distance correspond aux positions (%.1f pixels)" % distance)
-	_verifier(Voyage.distance(donjon, ville) == distance, "La distance est la même dans les deux sens")
-	_egal(Voyage.distance(ville, ville), 0.0, "Un lieu est à distance nulle de lui-même")
-	_egal(Voyage.distance(ville, null), 0.0, "Sans destination, pas de distance")
+	# LE CHEMIN : une suite de cases voisines, du départ à l'arrivée
+	var chemin := Voyage.chemin(region, ville.case_carte, donjon.case_carte)
+	_verifier(chemin.size() >= 2, "Un chemin relie les deux lieux (%d cases)" % chemin.size())
+	if chemin.size() >= 2:
+		_egal(chemin[0], ville.case_carte, "Le chemin part de la case du premier lieu")
+		_egal(chemin[chemin.size() - 1], donjon.case_carte, "…et finit sur celle du second")
+		var distance := Voyage.distance(ville.case_carte, donjon.case_carte)
+		_egal(chemin.size() - 1, distance, "Le chemin traverse la distance en hexagones (une case par pas)")
+		_egal(
+			Voyage.distance(donjon.case_carte, ville.case_carte), distance,
+			"La distance hexagonale est la même dans les deux sens"
+		)
+		_egal(Voyage.distance(ville.case_carte, ville.case_carte), 0, "Une case est à distance nulle d'elle-même")
 
-	# LA règle de l'échelle : la durée EST la distance divisée par l'échelle
-	var heures := Voyage.duree_heures(ville, donjon, region)
-	_verifier(absf(heures - distance / region.pixels_par_heure) < 0.001, "La durée suit l'échelle du monde")
-	_verifier(heures > 16.0 and heures < 16.5, "Le trajet dure un peu plus de 16 heures (%.2f h)" % heures)
+		# LA DURÉE EST LE COÛT DU CHEMIN : la somme des coûts d'entrée des cases traversées
+		var heures := Voyage.duree_heures(region, ville.case_carte, donjon.case_carte)
+		var cout_attendu := 0.0
+		for rang in range(1, chemin.size()):
+			cout_attendu += region.cout_de_case(chemin[rang])
+		_verifier(heures > 0.0, "Le trajet coûte des heures (%.2f h)" % heures)
+		_verifier(
+			absf(heures - cout_attendu) < 0.001,
+			"La durée est la somme des coûts des cases traversées (%.3f h pour %.3f h)" % [heures, cout_attendu]
+		)
 
-	# Diviser l'échelle par deux double le temps de marche
-	var monde_lent: FicheRegion = region.duplicate()
-	monde_lent.pixels_par_heure = region.pixels_par_heure * 0.5
-	var heures_lentes := Voyage.duree_heures(ville, donjon, monde_lent)
-	_verifier(absf(heures_lentes - heures * 2.0) < 0.01, "Une carte deux fois plus grande double le trajet (%.2f h)" % heures_lentes)
+	# Sur place, ou sans région, la marche ne coûte rien
+	_egal(
+		Voyage.duree_heures(region, ville.case_carte, ville.case_carte), 0.0,
+		"Sur place, la marche est nulle"
+	)
+	_egal(
+		Voyage.duree_heures(null, ville.case_carte, donjon.case_carte), 0.0,
+		"Sans région, pas de grille donc pas de durée"
+	)
 
-	_egal(Voyage.duree_heures(ville, donjon, null), 0.0, "Sans monde, pas d'échelle donc pas de durée")
+	# Doubler le coût d'entrée d'une case double le temps de marche (une plaine uniforme : le coût des cases
+	# ne dépend plus que de `cout_heures_par_case`).
+	var monde_lent: FicheRegion = region.duplicate(true)
+	monde_lent.biomes = []
+	monde_lent.biomes_cases = {}
+	monde_lent.cout_heures_par_case = region.cout_heures_par_case * 2.0
+	var chemin_uniforme := Voyage.chemin(monde_lent, ville.case_carte, donjon.case_carte)
+	var heures_lentes := Voyage.duree_heures(monde_lent, ville.case_carte, donjon.case_carte)
+	_verifier(
+		absf(heures_lentes - float(maxi(0, chemin_uniforme.size() - 1)) * monde_lent.cout_heures_par_case) < 0.001,
+		"Chaque case traversée paie son coût d'entrée (%.2f h)" % heures_lentes
+	)
 
-	_fin("La carte a une échelle et les trajets en découlent")
+	_fin(titre)
 
 
 func test_texte_de_duree() -> void:
@@ -168,26 +218,42 @@ func test_texte_de_duree() -> void:
 ## ==============================================================================
 
 func test_liaisons_des_lieux() -> void:
-	_debut("Les routes relient les lieux dans les deux sens")
+	var titre := "Les routes relient les lieux dans les deux sens"
+	_debut(titre)
 
-	var ville := DefinitionsSites.get_site("cendregarde")
-	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
-	_verifier(DefinitionsSites.peut_aller(ville, donjon), "On peut aller de Cendregarde au donjon")
-	_verifier(DefinitionsSites.peut_aller(donjon, ville), "Et revenir")
-	_verifier(not DefinitionsSites.peut_aller(ville, ville), "On ne voyage pas vers soi-même")
+	var region := DefinitionsRegions.get_region_par_defaut()
+	if region == null or region.get_sites().is_empty():
+		_fin(titre)
+		return
+	var ville := region.get_site("cendregarde")
+	var donjon := region.get_site("cryptes_cendregarde")
+	if (ville == null or donjon == null) and region.get_sites().size() >= 2:
+		ville = region.get_sites()[0]
+		donjon = region.get_sites()[1]
+	_verifier(ville != null and donjon != null, "Deux lieux existent dans la région")
+	if ville == null or donjon == null:
+		_fin(titre)
+		return
+	# La route est une propriété du TERRAIN (le chemin hexagonal), plus une liste de voisins orientée :
+	# l'aller existe si le retour existe.
+	_verifier(Voyage.est_joignable(region, ville.case_carte, donjon.case_carte), "On peut aller du premier lieu au second")
+	_verifier(Voyage.est_joignable(region, donjon.case_carte, ville.case_carte), "Et revenir : le chemin n'a pas de sens")
+	_egal(
+		Voyage.duree_heures(region, ville.case_carte, ville.case_carte), 0.0,
+		"On ne marche pas vers soi-même"
+	)
 
-	var inconnu := FicheSite.new()
-	inconnu.id = "lieu_qui_n_existe_pas"
-	_verifier(not DefinitionsSites.peut_aller(ville, inconnu), "Un lieu étranger n'est pas à portée")
+	# Un lieu hors de la grille n'est à portée de rien : c'est le décor qui borne le monde.
+	_verifier(
+		not Voyage.est_joignable(region, ville.case_carte, Vector2i(-40, -40)),
+		"Un lieu hors grille n'est pas à portée"
+	)
+	_verifier(
+		not Voyage.est_joignable(region, Vector2i(-40, -40), donjon.case_carte),
+		"…et on ne part pas d'une case qui n'existe pas"
+	)
 
-	# Un identifiant inconnu dans les voisins est ignoré plutôt que de planter
-	var ville_bis: FicheSite = ville.duplicate()
-	ville_bis.voisins = ["cryptes_cendregarde", "lieu_qui_n_existe_pas"]
-	var voisins := DefinitionsSites.get_voisins(ville_bis)
-	_egal(voisins.size(), 1, "Un voisin inconnu est écarté")
-	_egal(voisins[0].id if voisins.size() > 0 else "", "cryptes_cendregarde", "Le voisin valide reste")
-
-	_fin("Les routes relient les lieux dans les deux sens")
+	_fin(titre)
 
 
 ## ==============================================================================
@@ -356,10 +422,10 @@ func test_rythme_des_evenements() -> void:
 	var toujours: FicheRegion = region.duplicate()
 	toujours.chance_evenement_par_heure = 100
 	# ⭐⭐⭐ LE RYTHME SE COMPTE EN ÉTAPES, PAS EN HEURES (règle de l'auteur, 16 déc. 2026 : « on ne doit avoir
-	# qu'un évènement toutes les HEURES_PAR_ETAPE maximum »). Les durées sont donc données en étapes, et la
+	# qu'un évènement toutes les HEURES_PAR_CRENEAU maximum »). Les durées sont donc données en étapes, et la
 	# constante est LUE : la régler sur 2 ne doublera pas le nombre d'événements par étape, ça raccourcira
 	# l'étape. C'est cet essai qui gardait l'ancien compte (une heure = un jet), d'où les deux rouges du 19 déc.
-	var une_etape := GameConstants.HEURES_PAR_ETAPE
+	var une_etape := GameConstants.HEURES_PAR_CRENEAU
 	_egal(Voyage.tirer_evenements(une_etape, toujours).size(), 1, "À 100 %, une étape amène un événement")
 	_egal(Voyage.tirer_evenements(une_etape * 2.0, toujours).size(), 2, "Deux étapes, deux événements")
 	_egal(Voyage.tirer_evenements(0.4, toujours).size(), 1, "Même un trajet d'une demi-heure se jette une fois")
@@ -721,20 +787,42 @@ func test_carte_du_region() -> void:
 	_egal(trouves, attendus, "Chaque lieu de la région a son marqueur")
 	_verifier(attendus >= 2, "La région a au moins deux lieux à relier")
 
-	# La conversion pixels de carte -> position à l'écran garde les proportions. On donne la
-	# taille de la zone en paramètre : pas besoin d'un affichage réel pour la vérifier.
-	var ville := DefinitionsSites.get_site("cendregarde")
-	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
+	# La conversion carte -> écran place chaque marqueur au CENTRE DE SA CASE HEXAGONALE et garde les
+	# proportions de la grille. On donne la taille de la zone en paramètre : pas besoin d'un affichage réel.
+	var ville := GameState.region.get_site("cendregarde")
+	var donjon := GameState.region.get_site("cryptes_cendregarde")
+	if (ville == null or donjon == null) and GameState.region.get_sites().size() >= 2:
+		ville = GameState.region.get_sites()[0]
+		donjon = GameState.region.get_sites()[1]
 	if ville != null and donjon != null:
-		var taille := Vector2(640, 360) # une carte affichée à moitié (l'image fait 1280x720)
+		var taille := Vector2(640, 360) # une zone d'affichage plus basse que la carte : le ratio doit être gardé
 		var rect: Rect2 = carte.call("get_rect_carte", taille)
-		_verifier(absf(rect.size.x - 640.0) < 1.0 and absf(rect.size.y - 360.0) < 1.0, "La carte affichée garde ses proportions (%s)" % rect.size)
+		var image := GameState.region.get_taille_carte()
+		var echelle := minf(taille.x / image.x, taille.y / image.y)
+		_verifier(
+			absf(rect.size.x - image.x * echelle) < 0.5 and absf(rect.size.y - image.y * echelle) < 0.5,
+			"La carte affichée garde les proportions de la grille (%s pour %s)" % [rect.size, image]
+		)
 		var position_ville: Vector2 = carte.call("get_position_marqueur", ville, taille)
-		var attendue := ville.position_carte * 0.5
-		_verifier(position_ville.distance_to(attendue) < 1.0, "Cendregarde est placée au bon endroit (%s, attendu %s)" % [position_ville, attendue])
+		var attendue: Vector2 = (
+			rect.position
+			+ GrilleHexagonale.centre_en_pixels(ville.case_carte, GameState.region.taille_hex) * echelle
+		)
+		_verifier(
+			position_ville.distance_to(attendue) < 0.5,
+			"Le premier lieu est placé au centre de sa case (%s, attendu %s)" % [position_ville, attendue]
+		)
 		var position_donjon: Vector2 = carte.call("get_position_marqueur", donjon, taille)
-		_verifier(position_donjon.distance_to(donjon.position_carte * 0.5) < 1.0, "Le donjon aussi")
-		_verifier(position_ville.x < position_donjon.x and position_ville.y > position_donjon.y, "La ville est au sud-ouest du donjon, comme sur la carte")
+		var attendue_donjon := (
+			rect.position
+			+ GrilleHexagonale.centre_en_pixels(donjon.case_carte, GameState.region.taille_hex) * echelle
+		)
+		_verifier(position_donjon.distance_to(attendue_donjon) < 0.5, "Le second lieu aussi")
+		# Les deux lieux de la carte réelle : la ville est au sud-ouest du donjon, comme sur la grille
+		_verifier(
+			position_ville.x < position_donjon.x and position_ville.y > position_donjon.y,
+			"La ville est au sud-ouest du donjon, comme sur la carte"
+		)
 
 	# On sélectionne le donjon : les distances s'affichent et le voyage devient possible
 	var marqueur: Button = carte.find_child("Marqueur_cryptes_cendregarde", true, false)
@@ -751,8 +839,25 @@ func test_carte_du_region() -> void:
 
 	marqueur.pressed.emit()
 	var trajet: Label = carte.find_child("LabelTrajet", true, false)
-	_verifier(trajet != null and trajet.text.contains("16 h"), "Le trajet annonce sa durée : %s" % (trajet.text if trajet != null else "-"))
-	_verifier(not bouton_action.disabled, "On peut partir vers un lieu relié")
+	# ⚠️ La durée attendue se CALCULE depuis la grille (aucune valeur recopiée).
+	var duree_attendue := Voyage.get_texte_duree(
+		Voyage.duree_heures(GameState.region, ville.case_carte, donjon.case_carte)
+	)
+	_verifier(
+		trajet != null and trajet.text.contains(duree_attendue),
+		"Le lieu choisi annonce sa durée « %s » : %s" % [duree_attendue, trajet.text if trajet != null else "-"]
+	)
+	# ⭐⭐⭐ Depuis le 7 jan. 2027, cliquer un lieu le met EN ROUTE (le déplacement se fait au clic sur la carte) :
+	# le bouton d'action ne propose plus « Voyager vers ». Ici, sans équipe active, il n'y a personne à
+	# déplacer : le lieu se choisit pour être lu, et le bouton reste grisé.
+	_verifier(
+		bouton_action.text.find("Voyager") == -1,
+		"Le bouton d'action ne propose plus « Voyager vers » (il dit : « %s »)" % bouton_action.text
+	)
+	_verifier(
+		bouton_action.disabled,
+		"Sans équipe active à déplacer, le bouton d'action reste grisé"
+	)
 
 	# Le numéro affiché sur le marqueur sélectionne le même lieu au clavier
 	var lieux: Array[FicheSite] = GameState.region.get_sites()
@@ -768,7 +873,14 @@ func test_carte_du_region() -> void:
 			if lieux[i].id == donjon.id:
 				rang = i
 		carte.call("selectionner_par_numero", rang + 1)
-		_verifier(not bouton_action.disabled, "Taper le numéro d'un lieu relié arme le bouton d'action")
+		_egal(
+			carte.get("site_selectionne"), donjon,
+			"Taper le numéro d'un lieu relié le choisit (le panneau le décrit)"
+		)
+		_egal(
+			trajet.text, Traduction.texte("CARTE_COMMANDES_TEXT_14") % duree_attendue,
+			"…et annonce la même durée que le clic sur son marqueur"
+		)
 
 	# Et l'on voyage pour de vrai (sans événement : la région du test est calme)
 	var or_avant := GameState.gold
@@ -806,22 +918,35 @@ func test_carte_du_region() -> void:
 
 
 ## ==============================================================================
-## 6. LE VOYAGE PAR ÉTAPES
+## 6. LE DÉPLACEMENT FLUIDE
 ## ==============================================================================
 
-## ⭐⭐ Demande de l'auteur : « remanier les tirages d'évènements sur les trajets : 1 tous les X heures,
-## message à chaque fois, puis on arrive à destination (rien ne se passe est aussi une possibilité et
-## ainsi on a le choix d'ouvrir le menu au fur et à mesure et de choisir de camper sans avoir terminé
-## tout le trajet d'une traite) ». Et : « pour la fatigue, le combat ne doit pas être considéré à
-## l'arrivée mais plutôt en cours de chemin ».
-func test_le_voyage_par_etapes() -> void:
-	_debut("Un trajet se fait par étapes, et l'on peut s'arrêter en chemin")
+## ⭐⭐⭐ Demande de l'auteur (8 janvier 2027) : « retirer ce système d'étape de 4 heures et fluidifier le
+## déplacement (dans le style du plateau tactique, on clique, l'icône se déplace progressivement ... le
+## déplacement du pion ralentit sur un hex plus difficile à traverser, commence par 3 s/heure pour voir) » et
+## « un clic droit stoppe le déplacement actuel de l'équipe là où elle est arrivée (afin de pouvoir camper
+## changer d'avis à tout moment?) ».
+##
+## Ce que ce test verrouille :
+##   • au départ, PLUS RIEN n'est consommé d'un coup : le trajet démarre et attend l'horloge réelle ;
+##   • SECONDES_PAR_HEURE_DE_MARCHE secondes réelles = 1 heure de jeu : le pion glisse sur la carte, l'horloge,
+##     la fatigue et le journal suivent ;
+##   • ⭐⭐⭐ un CLIC DROIT SUSPEND la marche SUR PLACE (halte exacte, 8 janvier 2027 : « quand on arrête la marche
+##     ce n'est pas possible de garder la position exacte ? ... il ne doit pas diminuer à cause d'un saut
+##     soudain lors d'un arrêt ») : le pion ne bouge pas d'un pixel, l'horloge s'arrête, la route reste sur
+##     l'équipe, et le bouton d'action propose « Reprendre la marche » ;
+##   • ⭐⭐⭐ L'INVARIANT : quel que soit le nombre d'arrêts/reprises, le temps total à l'arrivée est EXACTEMENT la
+##     durée du chemin — aucun saut de case ne vole ni n'ajoute de temps de marche ;
+##   • la fatigue, le journal et le lieu d'arrivée suivent, et le bouton propose alors d'entrer dans le lieu.
+func test_le_deplacement_est_fluide_et_le_clic_droit_l_arrete() -> void:
+	var titre := "Déplacement fluide : le clic droit met en halte exacte, reprend sans saut, et le temps total ne bouge pas"
+	_debut(titre)
 
 	_isoler_sauvegardes()
 	GameState.region = DefinitionsRegions.get_region_par_defaut().duplicate()
 	GameState.region.chance_evenement_par_heure = 0 # un trajet de test doit être calme
 
-	var equipe := GameState.creer_equipe("Les Étapes")
+	var equipe := GameState.creer_equipe("Les Flâneurs")
 	for perso in _deux_guerriers():
 		GameState.guilde_personnages.append(perso)
 		GameState.ajouter_membre(equipe, perso)
@@ -829,74 +954,182 @@ func test_le_voyage_par_etapes() -> void:
 	GameState.definir_site_equipe(equipe, GameState.site_actuel)
 
 	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
-	var duree := Voyage.duree_heures(GameState.site_actuel, donjon, GameState.region)
+	var duree := Voyage.duree_heures(GameState.region, GameState.site_actuel.case_carte, donjon.case_carte)
 	_verifier(
-		duree > GameConstants.HEURES_PAR_ETAPE,
-		"Le trajet de test tient en plusieurs étapes (%.1f h, étapes de %.1f h)" % [
-			duree, GameConstants.HEURES_PAR_ETAPE
+		duree > GameConstants.HEURES_PAR_CRENEAU,
+		"Le trajet de test tient en plusieurs créneaux (%.1f h, créneaux de %.1f h)" % [
+			duree, GameConstants.HEURES_PAR_CRENEAU
 		]
 	)
 
 	var carte := (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
 	add_child(carte)
-
-	# --- 1. LA PREMIÈRE ÉTAPE : on part, mais on n'est PAS arrivé (c'est tout le défaut signalé). ---
-	var heure_avant := GameState.temps.heure
-	var fatigue_avant := equipe.membres[0].fatigue
-	carte.call("commencer_le_voyage", donjon)
-	_egal(GameState.site_actuel.id, "cendregarde", "Après UNE étape, on n'est pas encore arrivé")
-	_verifier(
-		absf(GameState.temps.heure - heure_avant - GameConstants.HEURES_PAR_ETAPE) < 0.001,
-		"…mais l'horloge a bien avancé d'une étape (%.1f h)" % GameConstants.HEURES_PAR_ETAPE
-	)
-	_verifier(
-		equipe.membres[0].fatigue > fatigue_avant,
-		"…la fatigue est celle du chemin parcouru"
-	)
-	_verifier(
-		equipe.membres[0].fatigue <= GameConstants.HEURES_PAR_ETAPE * Fatigue.PAR_HEURE_ROUTE + 1.0,
-		"…celle d'UNE étape, pas du trajet entier (%.2f pour %.1f h de marche)" % [
-			equipe.membres[0].fatigue, GameConstants.HEURES_PAR_ETAPE
-		]
-	)
-
-	# Le journal raconte l'étape — et « rien ne se passe » est une réponse en soi.
 	var journal: Label = carte.find_child("JournalVoyage", true, false)
 	var bouton_action: Button = carte.find_child("BtnAction", true, false)
+	var cadence := GameConstants.SECONDES_PAR_HEURE_DE_MARCHE
+
+	# --- 1. LE DÉPART : plus d'étape consommée d'un coup, le pion attend l'horloge réelle. ---
+	var minutes_depart := GameState.temps.get_minutes_totales()
+	var heure_avant := GameState.temps.heure
+	var fatigue_avant := equipe.membres[0].fatigue
+	var position_depart: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+	carte.call("commencer_le_voyage", donjon)
+	_verifier(equipe.est_en_chemin(), "Le trajet démarre")
+	_egal(GameState.temps.heure, heure_avant, "Rien n'est consommé au départ : le déplacement est continu")
+	_egal(equipe.voyage_distance_parcourue, 0.0, "…et le pion n'a pas encore fait un pas")
+	_verifier(
+		bouton_action != null and bouton_action.text.begins_with("S'arrêter ici"),
+		"En marche, le bouton d'action propose de s'arrêter (« %s »)"
+			% (bouton_action.text if bouton_action != null else "-")
+	)
+
+	# --- 2. LA CADENCE : SECONDES_PAR_HEURE_DE_MARCHE secondes réelles valent 1 heure de jeu. ---
+	carte.call("avancer_le_deplacement", cadence)
+	_verifier(
+		absf(GameState.temps.heure - heure_avant - 1.0) < 0.01,
+		"%.1f s réelles = 1 h de jeu (l'horloge a avancé de %.2f h)" % [
+			cadence, GameState.temps.heure - heure_avant
+		]
+	)
+	var parcourue := equipe.voyage_distance_parcourue
+	_verifier(
+		parcourue > 0.0 and parcourue < duree,
+		"Une heure de marche avance sans finir le trajet (%.2f h sur %.2f)" % [parcourue, duree]
+	)
+	var position_apres: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+	_verifier(
+		position_apres.distance_to(position_depart) > 0.5,
+		"Le pion s'est déplacé sur la carte (%.1f px)" % position_apres.distance_to(position_depart)
+	)
+	_verifier(equipe.membres[0].fatigue > fatigue_avant, "Marcher fatigue (%.2f)" % equipe.membres[0].fatigue)
+
+	# Le pion GLISSE en continu : un dixième d'heure plus tard, il n'est pas au centre de la même case.
+	carte.call("avancer_le_deplacement", cadence * 0.1)
+	var position_glissee: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+	_verifier(
+		position_glissee.distance_to(position_apres) > 0.01,
+		"Le pion glisse en continu entre deux images de marche (%.2f px)"
+			% position_glissee.distance_to(position_apres)
+	)
+
+	# --- 3. UN CRÉNEAU COMPLET (HEURES_PAR_CRENEAU heures) : le journal raconte la route. ---
+	carte.call("avancer_le_deplacement", cadence * GameConstants.HEURES_PAR_CRENEAU)
 	_verifier(
 		journal != null and journal.text.contains("marche"),
-		"Le journal raconte l'étape : %s" % (journal.text if journal != null else "-")
+		"Un créneau bouclé raconte la marche au journal : %s" % (journal.text if journal != null else "-")
 	)
 	_verifier(
 		journal != null and journal.text.contains("calme"),
 		"…et dit quand la route est calme (pouvoir lire, c'est le but)"
 	)
+
+	# --- 4. ⭐⭐⭐ LA HALTE : le clic droit SUSPEND la marche SUR PLACE, à la position EXACTE du pion. ---
+	var clic_droit := InputEventMouseButton.new()
+	clic_droit.button_index = MOUSE_BUTTON_RIGHT
+	clic_droit.pressed = true
+	var position_avant_halte: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+	var restant_avant_halte := Voyage.get_heures_restantes(equipe)
+	carte.call("_on_zone_carte_clic", clic_droit)
+	_verifier(equipe.est_en_halte(), "Le clic droit met la marche en halte")
+	_verifier(equipe.est_en_chemin(), "…sans effacer la route : elle reste inscrite sur l'équipe")
+	_verifier(not equipe.marche_en_cours(), "…mais la marche n'avance plus")
+	_verifier(equipe.est_sur_la_route(), "L'équipe reste sur la carte, là où le pion s'est arrêté")
 	_verifier(
-		bouton_action != null and bouton_action.text.begins_with("Voyager vers"),
-		"En route, le bouton d'action dit où l'on va : « %s »" % (bouton_action.text if bouton_action != null else "-")
+		equipe.case_position != Vector2i(-1, -1),
+		"…sa case d'ancrage est la dernière case atteinte (case_position)"
+	)
+	_egal(GameState.get_lieu_de_jeu(equipe), null, "…et à aucun lieu, puisqu'elle n'est pas arrivée")
+	_verifier(
+		journal != null and journal.text.contains("interrompez"),
+		"Le journal dit l'arrêt : %s" % (journal.text if journal != null else "-")
+	)
+	_verifier(
+		journal != null and journal.text.contains("Halte sur place"),
+		"…et qu'elle garde la position exacte : %s" % (journal.text if journal != null else "-")
+	)
+	var position_halte: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+	_verifier(
+		position_halte.distance_to(position_avant_halte) < 0.01,
+		"Le pion n'a pas sauté sur une case : il est resté exactement où il était (%.2f px)"
+			% position_halte.distance_to(position_avant_halte)
+	)
+	_verifier(
+		absf(float(carte.get("_voyage_heures_restantes")) - restant_avant_halte) < 0.001,
+		"Le temps restant est celui qui restait (%.2f h)" % float(carte.get("_voyage_heures_restantes"))
+	)
+	# En halte, ni le temps ni le pion ne bougent, même si des secondes réelles s'écoulent.
+	var minutes_halte := GameState.temps.get_minutes_totales()
+	carte.call("avancer_le_deplacement", cadence * 4.0)
+	_egal(GameState.temps.get_minutes_totales(), minutes_halte, "En halte, le temps ne coule plus")
+	var position_toujours: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+	_verifier(position_toujours.distance_to(position_halte) < 0.01, "…et le pion ne bouge plus")
+	_egal(
+		bouton_action.text, Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_REPRENDRE"),
+		"Le bouton d'action propose de reprendre la marche (« %s »)" % bouton_action.text
 	)
 
-	# ⭐⭐ ON PEUT S'ARRÊTER LÀ POUR CAMPER : le voyage ATTEND, il ne se termine pas tout seul.
-	var etat_avant_camp := GameState.temps.heure
-	var camp: MenuCamp = carte.find_child("MenuCamp", true, false)
-	_verifier(camp != null, "La carte a son menu de camp")
-	if camp != null:
-		camp.call("ouvrir", "en chemin")
-		_verifier(camp.visible, "On peut ouvrir le camp au milieu du trajet")
-		camp.call("fermer")
-	_egal(GameState.temps.heure, etat_avant_camp, "Ouvrir le camp ne fait pas avancer le voyage")
-	_egal(GameState.site_actuel.id, "cendregarde", "…et le voyage attend toujours au même point")
-
-	# --- 2. LES ÉTAPES SUIVANTES, JUSQU'À L'ARRIVÉE. ---
-	var etapes_faites := 1
-	while GameState.site_actuel.id != donjon.id and etapes_faites < 50:
-		carte.call("continuer_la_route")
-		etapes_faites += 1
-	_egal(GameState.site_actuel.id, "cryptes_cendregarde", "À force d'étapes, on arrive")
-	_verifier(etapes_faites >= 3, "Il a fallu plusieurs étapes (%d), pas une seule" % etapes_faites)
+	# --- 5. REPRENDRE LA MARCHE, S'ARRÊTER ENCORE, ET ARRIVER : LE TEMPS TOTAL NE BOUGE PAS. ---
+	bouton_action.pressed.emit()
+	_verifier(
+		not equipe.est_en_halte() and equipe.marche_en_cours(),
+		"Le bouton « Reprendre la marche » relance le trajet"
+	)
+	_verifier(
+		absf(Voyage.get_heures_restantes(equipe) - restant_avant_halte) < 0.001,
+		"…avec exactement le temps qui restait (%.2f h)" % Voyage.get_heures_restantes(equipe)
+	)
+	# ⭐⭐⭐ L'INVARIANT DEMANDÉ : quel que soit le nombre d'arrêts, le temps de marche total à l'arrivée est
+	# exactement la durée du chemin. On s'arrête et on reprend tous les trois pas de temps réel.
+	var pas := cadence / 4.0
+	var tours := 0
+	var arrets := 0
+	while equipe.est_en_chemin() and tours < 4000:
+		if tours % 3 == 2 and equipe.marche_en_cours():
+			var position_avant_arret: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+			carte.call("_on_zone_carte_clic", clic_droit)
+			_verifier(
+				equipe.est_en_halte(),
+				"Arrêt n°%d en cours de route : la marche est suspendue" % (arrets + 1)
+			)
+			var position_apres_arret: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+			_verifier(
+				position_apres_arret.distance_to(position_avant_arret) < 0.01,
+				"…sans déplacer le pion d'un pixel (%.2f px)"
+					% position_apres_arret.distance_to(position_avant_arret)
+			)
+			var minutes_pause := GameState.temps.get_minutes_totales()
+			carte.call("avancer_le_deplacement", pas * 2.0)
+			_egal(GameState.temps.get_minutes_totales(), minutes_pause, "…et sans faire couler le temps")
+			bouton_action.pressed.emit()
+			_verifier(
+				not equipe.est_en_halte() and equipe.marche_en_cours(),
+				"Un appui sur « Reprendre la marche » relance le trajet"
+			)
+			arrets += 1
+		carte.call("avancer_le_deplacement", pas)
+		tours += 1
+		if carte.get("_combat_en_attente") != null:
+			break
+	_verifier(
+		not equipe.est_en_chemin(),
+		"La marche finit par arriver (%d pas de temps réel, %d arrêts)" % [tours, arrets]
+	)
+	_verifier(arrets >= 2, "Le trajet a connu plusieurs arrêts et reprises (%d)" % arrets)
+	var heures_horloge := (GameState.temps.get_minutes_totales() - minutes_depart) / 60.0
+	_verifier(
+		absf(heures_horloge - duree) < 0.01,
+		"Le temps total à l'arrivée est exactement la durée du chemin (%.3f h pour %.3f h) : les arrêts n'ont rien volé ni ajouté"
+			% [heures_horloge, duree]
+	)
+	_egal(equipe.halte, false, "Arrivée : la halte est effacée")
+	_egal(equipe.case_position, Vector2i(-1, -1), "…et l'ancrage de case aussi")
+	_egal(
+		GameState.site_actuel.id if GameState.site_actuel != null else "", donjon.id,
+		"On est arrivé au lieu visé"
+	)
 	_verifier(
 		equipe.membres[0].fatigue > duree * Fatigue.PAR_HEURE_ROUTE * 0.5,
-		"Au bout du trajet, la fatigue est bien celle de toute la route (%.2f)" % equipe.membres[0].fatigue
+		"Au bout du trajet, la fatigue est bien celle de la route (%.2f)" % equipe.membres[0].fatigue
 	)
 	_verifier(
 		journal != null and journal.text.contains("arrivez"),
@@ -930,7 +1163,92 @@ func test_le_voyage_par_etapes() -> void:
 	carte.free()
 	_rendre_les_sauvegardes()
 
-	_fin("Un trajet se fait par étapes, et l'on peut s'arrêter en chemin")
+	_fin(titre)
+
+
+## ⭐⭐ LA HALTE SE RETROUVE TELLE QUELLE QUAND ON ROUVRE LA CARTE (ou une partie sauvegardée en halte) :
+## l'équipe reste arrêtée au même point exact, avec le même temps restant et sa route, et le bouton propose
+## « Reprendre la marche ». Rien ne repart tout seul — c'est le joueur qui décide.
+func test_la_halte_survit_a_la_reouverture_de_la_carte() -> void:
+	var titre := "Une halte se retrouve en rouvrant la carte : même point exact, même temps restant, aucun départ tout seul"
+	_debut(titre)
+
+	_isoler_sauvegardes()
+	GameState.region = DefinitionsRegions.get_region_par_defaut().duplicate()
+	GameState.region.chance_evenement_par_heure = 0
+
+	var equipe := GameState.creer_equipe("Les Halteurs")
+	for perso in _deux_guerriers():
+		GameState.guilde_personnages.append(perso)
+		GameState.ajouter_membre(equipe, perso)
+	GameState.definir_equipe_active(equipe)
+	GameState.definir_site_equipe(equipe, GameState.site_actuel)
+
+	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
+	var cadence := GameConstants.SECONDES_PAR_HEURE_DE_MARCHE
+	var carte := (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte)
+	carte.call("commencer_le_voyage", donjon)
+	carte.call("avancer_le_deplacement", cadence * 1.5)
+	_verifier(equipe.marche_en_cours(), "L'équipe marche avant la halte")
+
+	var clic_droit := InputEventMouseButton.new()
+	clic_droit.button_index = MOUSE_BUTTON_RIGHT
+	clic_droit.pressed = true
+	carte.call("_on_zone_carte_clic", clic_droit)
+	_verifier(equipe.est_en_halte(), "Le clic droit met la marche en halte")
+	var position_halte: Vector2 = carte.call("_position_de_l_equipe") as Vector2
+	var restant := Voyage.get_heures_restantes(equipe)
+	var minutes := GameState.temps.get_minutes_totales()
+
+	remove_child(carte)
+	carte.free()
+
+	# ON ROUVRE LA CARTE (même geste que charger une partie sauvegardée en halte).
+	var reprise := (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(reprise)
+	var journal: Label = reprise.find_child("JournalVoyage", true, false)
+	var bouton_action: Button = reprise.find_child("BtnAction", true, false)
+	_verifier(equipe.est_en_halte(), "En rouvrant la carte, l'équipe est toujours en halte")
+	_verifier(
+		journal != null and journal.text.contains("Halte sur la route"),
+		"…et le journal dit la halte : %s" % (journal.text if journal != null else "-")
+	)
+	_verifier(
+		bouton_action != null
+			and bouton_action.text == Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_REPRENDRE"),
+		"…le bouton propose de reprendre la marche (« %s »)"
+			% (bouton_action.text if bouton_action != null else "-")
+	)
+	var position_reouverte: Vector2 = reprise.call("_position_de_l_equipe") as Vector2
+	_verifier(
+		position_reouverte.distance_to(position_halte) < 0.01,
+		"Le pion est au même point exact (%.2f px d'écart)" % position_reouverte.distance_to(position_halte)
+	)
+	_verifier(
+		absf(Voyage.get_heures_restantes(equipe) - restant) < 0.001,
+		"…avec exactement le même temps restant (%.2f h)" % Voyage.get_heures_restantes(equipe)
+	)
+	# La marche ne repart PAS toute seule : même avec du temps réel écoulé, rien ne bouge.
+	reprise.call("avancer_le_deplacement", cadence * 2.0)
+	_egal(GameState.temps.get_minutes_totales(), minutes, "Rouvrir la carte en halte ne fait pas couler le temps")
+	var position_immobile: Vector2 = reprise.call("_position_de_l_equipe") as Vector2
+	_verifier(position_immobile.distance_to(position_halte) < 0.01, "…et le pion ne bouge pas d'un pixel")
+	# Sur ordre, la reprise repart exactement d'ici.
+	if bouton_action != null:
+		bouton_action.pressed.emit()
+		_verifier(equipe.marche_en_cours(), "Un appui sur « Reprendre la marche » relance le trajet")
+		reprise.call("avancer_le_deplacement", cadence * 0.5)
+		var position_apres: Vector2 = reprise.call("_position_de_l_equipe") as Vector2
+		_verifier(
+			position_apres.distance_to(position_halte) > 0.01,
+			"…et le pion repart de la position exacte de la halte"
+		)
+
+	remove_child(reprise)
+	reprise.free()
+	_rendre_les_sauvegardes()
+	_fin(titre)
 
 
 ## ==============================================================================
@@ -970,22 +1288,27 @@ func test_on_reprend_la_route_ou_on_l_a_laissee() -> void:
 	_verifier(equipe.est_en_chemin(), "L'équipe est donc en chemin")
 	_verifier(
 		equipe.voyage_distance_totale > 0.0,
-		"La distance totale est mesurée (%s px)" % equipe.voyage_distance_totale
+		"Le coût total du trajet est mesuré (%s h)" % equipe.voyage_distance_totale
 	)
+	_verifier(
+		equipe.voyage_distance_parcourue == 0.0,
+		"Le trajet démarre sans rien consommer d'un coup (déplacement fluide)"
+	)
+	# ⭐⭐⭐ Depuis le 8 jan. 2027 le déplacement est FLUIDE (plus d'étape) : c'est le temps réel qui fait marcher.
+	# Une heure de jeu de marche = GameConstants.SECONDES_PAR_HEURE_DE_MARCHE secondes réelles.
+	carte.call("avancer_le_deplacement", GameConstants.SECONDES_PAR_HEURE_DE_MARCHE)
 	_verifier(
 		equipe.voyage_distance_parcourue > 0.0
 			and equipe.voyage_distance_parcourue < equipe.voyage_distance_totale,
-		"Une première étape en a déjà parcouru une part (%s px)" % equipe.voyage_distance_parcourue
+		"Une heure de marche en a consommé une part (%s h)" % equipe.voyage_distance_parcourue
 	)
 
-	# 2. LA DISTANCE EST LA SOURCE : le temps restant se déduit de l'échelle de la région, pas d'un compteur.
+	# 2. LA DURÉE EST LE COÛT DU CHEMIN : le temps restant est ce qui n'a pas encore été parcouru.
 	var restantes := Voyage.get_heures_restantes(equipe, GameState.region)
-	var attendues := GameState.region.get_heures(
-		equipe.voyage_distance_totale - equipe.voyage_distance_parcourue
-	)
+	var attendues := equipe.voyage_distance_totale - equipe.voyage_distance_parcourue
 	_verifier(
 		absf(restantes - attendues) < 0.001,
-		"Le temps restant se lit dans la distance (%s h)" % restantes
+		"Le temps restant est bien ce qui n'a pas été parcouru (%s h)" % restantes
 	)
 
 	# 3. ON REFERME LA CARTE — ce que fait un combat de route : le trajet reste inscrit sur l'équipe.
@@ -1007,16 +1330,18 @@ func test_on_reprend_la_route_ou_on_l_a_laissee() -> void:
 	)
 	var bouton_action: Button = reprise.find_child("BtnAction", true, false)
 	_verifier(
-		bouton_action != null and bouton_action.text.begins_with("Voyager vers"),
-		"…et le bouton redit où l'on va (« %s »)" % (bouton_action.text if bouton_action != null else "-")
+		bouton_action != null and bouton_action.text.begins_with("S'arrêter ici"),
+		"…et le bouton propose d'interrompre la marche (« %s »)" % (bouton_action.text if bouton_action != null else "-")
 	)
 
 	# 5. ON VA JUSQU'AU BOUT : l'arrivée efface le trajet, et la distance ne dépasse jamais la totale.
+	# Le déplacement étant fluide, on avance l'horloge de l'écran (temps réel simulé) jusqu'à l'arrivée.
 	var tours := 0
-	while equipe.est_en_chemin() and tours < 50:
-		reprise.call("continuer_la_route")
+	var pas := GameConstants.SECONDES_PAR_HEURE_DE_MARCHE / 4.0
+	while equipe.est_en_chemin() and tours < 4000:
+		reprise.call("avancer_le_deplacement", pas)
 		tours += 1
-	_egal(GameState.site_actuel.id, donjon.id, "On finit par arriver (%d étapes)" % tours)
+	_egal(GameState.site_actuel.id, donjon.id, "On finit par arriver (%d pas de temps réel)" % tours)
 	_verifier(not equipe.est_en_chemin(), "…et l'équipe n'est plus en chemin")
 	_egal(equipe.voyage_distance_parcourue, 0.0, "Le trajet est effacé (distance parcourue)")
 	_egal(equipe.voyage_arrivee, "", "…et l'arrivée prévue avec lui")
@@ -1100,7 +1425,7 @@ func test_une_equipe_en_route_est_reprise_sur_la_route() -> void:
 
 	# --- 3. LA ROUTE N'EST PAS LA VILLE : pas de lit, de temple ni de coffre pendant le trajet. ---
 	GameState.definir_site_equipe(equipe, DefinitionsSites.get_site("cendregarde"))
-	Voyage.commencer(equipe, DefinitionsSites.get_site("cendregarde"), donjon)
+	Voyage.commencer(equipe, GameState.region, DefinitionsSites.get_site("cendregarde"), donjon)
 	_verifier(GameState.reprendre_equipe(equipe), "On la reprend en main pour la jouer (le geste du hub)")
 	_verifier(
 		not GameState.equipe_active_est_en_ville(),
@@ -1202,8 +1527,8 @@ func test_la_table_de_la_nuit() -> void:
 
 	var trois_heures := 3.0
 	# ⚠️ Le nombre d'événements se compte en CRÉNEAUX d'une étape, jamais en heures (« un évènement toutes les
-	# HEURES_PAR_ETAPE maximum », règle de l'auteur du 16 déc. 2026) — et la constante est LUE, pas recopiée.
-	var creneaux := int(round(trois_heures / GameConstants.HEURES_PAR_ETAPE))
+	# HEURES_PAR_CRENEAU maximum », règle de l'auteur du 16 déc. 2026) — et la constante est LUE, pas recopiée.
+	var creneaux := int(round(trois_heures / GameConstants.HEURES_PAR_CRENEAU))
 	var midi := TempsJeu.new(1, 12.0)
 	var minuit := TempsJeu.new(1, 23.0)
 

@@ -460,9 +460,10 @@ func test_la_rm_se_regle_comme_la_dissimulation() -> void:
 ## alors qu'il place ses villes et ses portes sur sa carte. L'outil est un RÉGLAGE du menu de debug
 ## (MenuDebug.montrer_les_coordonnees) et un LECTEUR sur la carte (worldmap).
 ##
-## ⚠️ Ce qui compte ici, c'est la CONVERSION : le nombre affiché doit être celui du même espace que
-## `FicheSite.position_carte` et `LiaisonRegion.depart`. On le vérifie donc par l'ALLER-RETOUR — écran →
-## carte → écran — sur des points pris dans toute l'image, et sans recopier aucune coordonnée du jeu.
+## ⚠️ Ce qui compte ici, c'est la CONVERSION : le lecteur affiche la CASE hexagonale sous la souris (le même
+## espace que `FicheSite.case_carte` et `LiaisonRegion.case_depart`), et la conversion écran → carte →
+## écran fait l'aller-retour. On le vérifie sur des points pris dans toute l'image, sans recopier aucune
+## coordonnée du jeu.
 func test_le_lecteur_de_coordonnees_de_la_carte() -> void:
 	_debut("Le menu de debug donne les coordonnées de la carte")
 

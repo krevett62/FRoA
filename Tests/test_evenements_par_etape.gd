@@ -8,8 +8,8 @@ extends Node
 ##
 ## ⚠️⚠️ LA CAUSE ÉTAIT DANS `Voyage.tirer_evenements` : il comptait les JETS EN HEURES (`ceil(heures)`), donc
 ## une étape de 4 h jugeait QUATRE fois — et deux dés peuvent sortir. Le nombre de jets est le nombre de
-## CRÉNEAUX (`heures / GameConstants.HEURES_PAR_ETAPE`), ce qui vaut 1 pour l'étape que `worldmap.gd`
-## demande (il passe `minf(HEURES_PAR_ETAPE, restant)`).
+## CRÉNEAUX (`heures / GameConstants.HEURES_PAR_CRENEAU`), ce qui vaut 1 pour l'étape que `worldmap.gd`
+## demande (il passe `minf(HEURES_PAR_CRENEAU, restant)`).
 ##
 ## ⚠️⚠️ LA CONSTANTE EST LUE, JAMAIS RECOPIÉE : l'auteur la règle entre deux essais. Et ⭐ l'essai MONTE ses
 ## propres objets (une région et son événement) : il ne lit aucun .tres de l'auteur.
@@ -61,14 +61,14 @@ func _region_qui_declenche_toujours() -> FicheRegion:
 ## LES ESSAIS
 ## ==============================================================================
 
-## ⭐⭐⭐ LE CŒUR DU BUG : une étape de HEURES_PAR_ETAPE heures ne juge QU'UNE fois. C'est ce que l'auteur a
+## ⭐⭐⭐ LE CŒUR DU BUG : une étape de HEURES_PAR_CRENEAU heures ne juge QU'UNE fois. C'est ce que l'auteur a
 ## demandé, et c'est ce que le jeu ne faisait pas (quatre jets pour quatre heures).
 func test_une_etape_ne_rend_qu_un_evenement() -> void:
 	_debut("une étape ne rend qu'un événement")
 	var region := _region_qui_declenche_toujours()
-	var venus := Voyage.tirer_evenements(GameConstants.HEURES_PAR_ETAPE, region)
+	var venus := Voyage.tirer_evenements(GameConstants.HEURES_PAR_CRENEAU, region)
 	_egal(venus.size(), 1,
-		"une étape de %s h juge une seule fois" % str(GameConstants.HEURES_PAR_ETAPE))
+		"une étape de %s h juge une seule fois" % str(GameConstants.HEURES_PAR_CRENEAU))
 	_fin("une étape ne rend qu'un événement")
 
 
@@ -76,9 +76,9 @@ func test_une_etape_ne_rend_qu_un_evenement() -> void:
 func test_chaque_creneau_juge_une_fois() -> void:
 	_debut("chaque créneau juge une fois")
 	var region := _region_qui_declenche_toujours()
-	var deux_etapes := GameConstants.HEURES_PAR_ETAPE * 2.0
+	var deux_etapes := GameConstants.HEURES_PAR_CRENEAU * 2.0
 	var venus := Voyage.tirer_evenements(deux_etapes, region)
-	_egal(venus.size(), 2, "deux créneaux de %s h jugent deux fois" % str(GameConstants.HEURES_PAR_ETAPE))
+	_egal(venus.size(), 2, "deux créneaux de %s h jugent deux fois" % str(GameConstants.HEURES_PAR_CRENEAU))
 	_fin("chaque créneau juge une fois")
 
 
@@ -87,7 +87,7 @@ func test_chaque_creneau_juge_une_fois() -> void:
 func test_une_etape_courte_juge_quand_meme() -> void:
 	_debut("une étape courte juge quand même")
 	var region := _region_qui_declenche_toujours()
-	var courte := Voyage.tirer_evenements(GameConstants.HEURES_PAR_ETAPE / 2.0, region)
+	var courte := Voyage.tirer_evenements(GameConstants.HEURES_PAR_CRENEAU / 2.0, region)
 	_egal(courte.size(), 1, "une demi-étape juge une fois")
 	var nulle := Voyage.tirer_evenements(0.0, region)
 	_egal(nulle.size(), 0, "un trajet de zéro heure ne juge pas")

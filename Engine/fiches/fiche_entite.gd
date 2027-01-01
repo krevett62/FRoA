@@ -5883,7 +5883,7 @@ static func horloges_d_une_duree(duree_type: int, valeur: int, hors_combat: bool
 
 
 ## Le nombre de TOURS que valent des heures d'horloge : une heure = 60 minutes, et un tour vaut
-## MINUTES_PAR_ROUND minutes (une étape de route de quatre heures en fait donc 240). C'est ce qui ramène
+## MINUTES_PAR_ROUND minutes (un créneau de route de quatre heures en fait donc 240). C'est ce qui ramène
 ## une durée écrite en tours sur l'horloge de la carte, sans changer l'unité : voir avancer_le_temps.
 static func tours_de_duree(heures: float) -> int:
 	if heures <= 0.0:
@@ -6500,7 +6500,7 @@ func appliquer_statut_pour_heures(id: String, heures: float, nom_source: String 
 ##
 ## `tours_ecoules` est le nombre de TOURS DE COMBAT que ce temps représente hors combat : un pas de donjon
 ## (ou une fouille, un geste) en vaut UN (`GameState.avancer_de_minutes(..., 1)`), et une ÉTAPE DE ROUTE
-## vaut 60 × heures / MINUTES_PAR_ROUND tours (voir `tours_de_duree` et worldmap._faire_une_etape — quatre
+## vaut 60 × heures / MINUTES_PAR_ROUND tours (voir `tours_de_duree` et worldmap._clore_le_creneau — quatre
 ## heures de marche font 240 tours). Chaque tour rejoue alors `traiter_debut_tour` : les états qui MORDENT à
 ## chaque tour (poison, dégâts continus, régénération) font leur tic et perdent un tour, exactement comme en
 ## combat ; les états passés à l'horloge en minutes à la fin d'un combat mordent aussi, chacun autant de fois
@@ -6579,7 +6579,7 @@ func _tic_des_etats_en_heures(tours_ecoules: int, logs: Array[String]) -> void:
 
 
 ## Les EFFETS NÉFASTES portés par cette fiche dont la durée restante se compte EN TOURS et qui vont S'ACHEVER
-## dans les `tours` prochains tours : de quoi PRÉVENIR le joueur avant une étape de route (voir
+## dans les `tours` prochains tours : de quoi PRÉVENIR le joueur avant un créneau de route (voir
 ## `GameState.get_avertissement_des_effets_en_tours`). Une entrée par effet : `{ "nom", "tours_restants" }`,
 ## les doublons d'un même effet fondus à la durée la plus longue.
 ##

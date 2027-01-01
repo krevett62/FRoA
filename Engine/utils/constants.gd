@@ -1026,16 +1026,23 @@ const FATIGUE_EFFET_SEUIL_1: int = 1
 const FATIGUE_EFFET_SEUIL_2: int = 2
 const FATIGUE_EFFET_SEUIL_3: int = 4
 const MINUTES_PAR_PAS: float = 1.0        # la durée d'un pas de donjon (l'étage peut en décider autrement)
-## La longueur d'une étape de voyage, en heures : un trajet de la carte se découpe en étapes de cette durée, et
-## chacune raconte ce qui lui arrive — c'est ce qui fait qu'un combat a lieu EN CHEMIN et non à l'arrivée, et ce qui
-## laisse le temps de camper entre deux. Baisser cette valeur rend la route plus bavarde.
-const HEURES_PAR_ETAPE: float = 4.0
+## LE DÉPLACEMENT SUR LA CARTE EST FLUIDE : le pion glisse le long de son chemin hexagonal en temps réel. Cette
+## constante est la cadence de ce temps réel — le nombre de SECONDES RÉELLES que coûte UNE HEURE DE JEU de marche.
+## Une case qui coûte 2 h à traverser prend donc 6 s, une case à 6 h (marais) en prend 18 : le pion ralentit sur
+## les terrains difficiles. La baisser accélère toute la carte, la monter la ralentit.
+const SECONDES_PAR_HEURE_DE_MARCHE: float = 3.0
+## La cadence des ÉVÉNEMENTS DE ROUTE : un tirage d'événement au plus toutes ces heures de marche. C'est
+## l'ancienne « étape » de 4 h, qui ne pilote plus le déplacement (celui-ci est continu, voir
+## SECONDES_PAR_HEURE_DE_MARCHE) : elle ne cadence plus que ce que la route raconte. Un trajet plus long que ça
+## juge donc plusieurs fois, et la dernière portion d'un trajet juge quand même une fois (voir
+## Voyage.tirer_evenements). Baisser cette valeur rend la route plus bavarde.
+const HEURES_PAR_CRENEAU: float = 4.0
 const MINUTES_FOUILLE: float = 10.0       # une inspection de case
 const MINUTES_GESTE: float = 10.0         # forcer une serrure, désamorcer, enfoncer une porte
 ## Ce que vaut un ROUND hors combat, en MINUTES : une durée écrite en rounds doit s'éteindre aussi dans un donjon,
 ## et c'est alors l'horloge de la partie qui la compte, comme un pas (MINUTES_PAR_PAS), une fouille
-## (MINUTES_FOUILLE), un geste (MINUTES_GESTE) et une étape de voyage (HEURES_PAR_ETAPE). Elle vaut la durée d'un
-## PAS : une bénédiction de dix rounds tient dix minutes de marche.
+## (MINUTES_FOUILLE), un geste (MINUTES_GESTE) et un créneau d'événements de route (HEURES_PAR_CRENEAU). Elle vaut
+## la durée d'un PAS : une bénédiction de dix rounds tient dix minutes de marche.
 const MINUTES_PAR_ROUND: float = MINUTES_PAR_PAS
 ## Ce qu'un combat coûte à l'horloge, en MINUTES : les deux écrans l'ajoutent en terminant (voir
 ## FinDeCombat.clore_la_rencontre), une protection de huit heures en survit donc trente-deux rencontres.
@@ -1085,11 +1092,6 @@ const PRIX_AUBERGE_SUITE: int = 50
 
 # Les prix des sacrements du temple vivent dans leurs fiches (`Resources/Sacrements`) : la résurrection, le
 # miracle et la réparation du drain se paient par niveau, et `ServicesDuTemple.cout_pour` multiplie leur `cout`.
-
-## L'échelle de la région : les PIXELS de la carte parcourus en une heure de marche. `Voyage.duree_heures` =
-## distance (en pixels) / cette valeur, donc une valeur plus petite = une région plus vaste. Une région peut en
-## décider autrement (FicheRegion.pixels_par_heure) ; c'est celle-ci qui sert quand elle ne dit rien.
-const REGION_PIXELS_PAR_HEURE: float = 60.0
 
 # Le DD des sorts et des capacités : la difficulté qu'une cible doit ATTEINDRE pour échapper à un effet
 ## (« DD 15, sauvegarde de Vigueur »). Sa formule s'écrit une seule fois, dans EffetCapacite.get_dd() :

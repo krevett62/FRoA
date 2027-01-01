@@ -648,6 +648,33 @@ func redimensionner(largeur: int, hauteur: int) -> bool:
 	return true
 
 
+## GÉNÉRER LA CARTE DE L'ÉTAGE OUVERT : un donjon ou une caverne tirés par `GenerateurDeDonjon`, posés
+## dans `carte_grille`, avec l'arrivée et le sens d'arrivée que le générateur a choisis. Les événements,
+## rencontres fixes, zones et liaisons par case de l'ancienne grille sont EFFACÉS (leurs coordonnées ne
+## désignent plus rien) ; les liaisons inter-étages (chemins d'escalier) et la fiche de l'étage restent.
+## Rend faux s'il n'y a pas d'étage ouvert ou si la génération n'a rien produit. Rien n'est enregistré :
+## c'est « Enregistrer » qui écrit, comme pour toute peinture.
+func generer(algorithme: int, largeur: int, hauteur: int, graine: int = 0) -> bool:
+	if _etage == null:
+		return false
+	var resultat := GenerateurDeDonjon.generer(algorithme, largeur, hauteur, graine)
+	if resultat.is_empty():
+		return false
+	_etage.carte_grille.assign(resultat["grille"])
+	_etage.position_arrivee_defaut = resultat["arrivee"]
+	_etage.direction_arrivee_defaut = int(resultat["direction"])
+	_etage.evenements_cases.clear()
+	_etage.rencontres_fixes.clear()
+	_etage.zones_rencontres.clear()
+	_etage.connexions_cases.clear()
+	_case_selectionnee = Vector2i(-1, -1)
+	_marquer_modifie()
+	_rafraichir_tout()
+	if _etat != null:
+		_etat.text = Traduction.texte_formate("EDITEUR_CARTE_GENERATION_TEXT_OK", [int(resultat["graine"])])
+	return true
+
+
 ## AJOUTER UN PLACEABLE À LA PALETTE DE L'ÉTAGE. Un étage qui empruntait la palette de son site la
 ## reçoit d'abord ENTIÈRE : sinon sa première entrée aurait masqué celle du site, et ses placeables
 ## auraient disparu de la palette sans qu'on ait rien retiré.
@@ -1403,6 +1430,10 @@ func _construire_l_interface() -> void:
 	barre.add_child(_bouton(
 		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_NOUVEAU"), _demander_un_niveau_neuf,
 		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CREER_NIVEAU")
+	))
+	barre.add_child(_bouton(
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_GENERER"), _demander_une_generation,
+		Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_TIP")
 	))
 	barre.add_child(_bouton(
 		Traduction.texte("COMMON_ENREGISTRER_TEXT"), func() -> void: enregistrer(),
@@ -2247,6 +2278,66 @@ func _demander_un_niveau_neuf() -> void:
 			_etat.text = Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_ERR_ALREADY_EXISTS")
 		elif erreur != OK:
 			_etat.text = Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_OK") % erreur
+		fenetre.queue_free()
+	)
+	fenetre.canceled.connect(fenetre.queue_free)
+	add_child(fenetre)
+	fenetre.popup_centered()
+
+
+## LA FENÊTRE « GÉNÉRER » : le menu des algorithmes de `GenerateurDeDonjon`, la taille et la graine
+## (0 = au hasard). Le résultat remplace la grille de l'étage ouvert (voir `generer`).
+func _demander_une_generation() -> void:
+	if _etage == null:
+		return
+	var fenetre := ConfirmationDialog.new()
+	fenetre.title = Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_TITRE")
+	fenetre.ok_button_text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_GENERER")
+	fenetre.min_size = Vector2i(480, 0)
+	var colonne := VBoxContainer.new()
+	colonne.custom_minimum_size = Vector2(460, 0)
+	colonne.add_theme_constant_override("separation", 6)
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_ALGORITHME")))
+	var choix := OptionButton.new()
+	var algorithmes: Array[int] = []
+	for entree in GenerateurDeDonjon.ALGORITHMES:
+		algorithmes.append(int(entree["id"]))
+		choix.add_item(Traduction.texte(str(entree["nom"])))
+	colonne.add_child(choix)
+	var ligne_taille := HBoxContainer.new()
+	colonne.add_child(ligne_taille)
+	ligne_taille.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_LARGEUR")))
+	var spin_largeur := SpinBox.new()
+	spin_largeur.min_value = GenerateurDeDonjon.LARGEUR_MINIMALE
+	spin_largeur.max_value = GenerateurDeDonjon.LARGEUR_MAXIMALE
+	spin_largeur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin_largeur.value = clampi(
+		_etage.get_largeur(), GenerateurDeDonjon.LARGEUR_MINIMALE, GenerateurDeDonjon.LARGEUR_PROPOSEE
+	)
+	ligne_taille.add_child(spin_largeur)
+	ligne_taille.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_HAUTEUR")))
+	var spin_hauteur := SpinBox.new()
+	spin_hauteur.min_value = GenerateurDeDonjon.HAUTEUR_MINIMALE
+	spin_hauteur.max_value = GenerateurDeDonjon.HAUTEUR_MAXIMALE
+	spin_hauteur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin_hauteur.value = clampi(
+		_etage.get_hauteur(), GenerateurDeDonjon.HAUTEUR_MINIMALE, GenerateurDeDonjon.HAUTEUR_PROPOSEE
+	)
+	ligne_taille.add_child(spin_hauteur)
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_GRAINE")))
+	var spin_graine := SpinBox.new()
+	spin_graine.min_value = 0.0
+	spin_graine.max_value = 999999999.0
+	spin_graine.value = 0.0
+	colonne.add_child(spin_graine)
+	var note := _etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_NOTE"))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 12)
+	colonne.add_child(note)
+	fenetre.add_child(colonne)
+	fenetre.confirmed.connect(func() -> void:
+		var algorithme: int = algorithmes[clampi(choix.selected, 0, algorithmes.size() - 1)]
+		generer(algorithme, int(spin_largeur.value), int(spin_hauteur.value), int(spin_graine.value))
 		fenetre.queue_free()
 	)
 	fenetre.canceled.connect(fenetre.queue_free)

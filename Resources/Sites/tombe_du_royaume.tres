@@ -44,7 +44,7 @@ nom_affiche = "Une tombe isolée"
 description = "Un tertre de pierres plates sur la lande, à l'écart du chemin. Quelqu'un l'a élevé ici, loin des vivants — et la dalle de tête a été descellée par en dessous. Ce qui est enterré là n'a pas l'intention d'y rester."
 type = 2
 icone = ExtResource("2_4j07y")
-position_carte = Vector2(820, 585)
+case_carte = Vector2i(13, 10)
 verbe = "Ouvrir la tombe"
 texte_action = "La dalle ne bouge qu'à peine, et l'on entend gratter dessous. La desceller ?"
 caracteristique = 0
@@ -67,6 +67,5 @@ gain = Array[Dictionary]([{
 "objet": ExtResource("9_cl6fv")
 }])
 usage_unique = true
-voisins = Array[String](["cendregarde", "cryptes_cendregarde"])
 musique = ExtResource("12_fgqd7")
 musique_reussite = ExtResource("13_4ekq1")

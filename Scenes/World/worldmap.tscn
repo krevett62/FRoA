@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Dungeon/menu_camp.tscn" id="3_camp"]
 [ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="4_fiche"]
 [ext_resource type="PackedScene" path="res://Scenes/Commun/panneau_de_la_partie.tscn" id="6_bandeau"]
+[ext_resource type="Script" path="res://Scenes/World/grille_de_carte_regionale.gd" id="7_grille"]
 
 [node name="WorldMap" type="Control"]
 layout_mode = 3
@@ -44,6 +45,16 @@ texture = ExtResource("2_fond")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
+
+[node name="Grille" type="Control" parent="ZoneCarte"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_grille")
 
 [node name="Marqueurs" type="Control" parent="ZoneCarte"]
 layout_mode = 1

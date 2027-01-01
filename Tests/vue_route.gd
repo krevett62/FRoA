@@ -2,10 +2,14 @@ extends Control
 
 ## LE HARNAIS DE LA ROUTE — pour VOIR l'écran de carte PENDANT un trajet.
 ##
-## ⭐⭐ C'est l'écran que l'auteur a signalé, et le correctif se regarde : l'équipe est mise EN CHEMIN
-## (deux étapes faites sur les quatre que compte le trajet jusqu'aux cryptes), donc le journal raconte
-## les étapes, le bouton d'action dit « Voyager vers … », « Camper » est à côté pour
-## s'arrêter sans finir le trajet — et un combat de route attend d'être déclenché (« Combattre »).
+## ⭐⭐ Depuis le 8 janvier 2027 le déplacement est FLUIDE (demande de l'auteur : « retirer ce système d'étape
+## de 4 heures et fluidifier le déplacement ... commence par 3 s/heure ... un clic droit stoppe le déplacement
+## actuel de l'équipe là où elle est arrivée ») : ici l'équipe part vers les cryptes et le PION MARCHE TOUT
+## SEUL à GameConstants.SECONDES_PAR_HEURE_DE_MARCHE secondes par heure de jeu, ralenti sur les hexagones
+## coûteux ; le journal raconte la route toutes les HEURES_PAR_CRENEAU heures, le bouton d'action dit
+## « S'arrêter ici » (comme un clic droit sur la carte — la marche se suspend alors SUR PLACE, à la position
+## exacte du pion, et le bouton devient « Reprendre la marche »), « Camper » est à côté pour s'arrêter et
+## camper — et un combat de route peut attendre d'être déclenché (« Combattre »).
 ##
 ## ⚠️ Rien n'est écrit dans les fiches du projet : le roster est dupliqué, et les sauvegardes vont dans
 ## user://sauvegardes_test.
@@ -46,10 +50,11 @@ func _ready() -> void:
 	add_child(carte)
 	await get_tree().process_frame
 
-	# Deux étapes sur les quatre du trajet : on est en chemin, pas arrivé.
+	# Le trajet démarre : le pion marche tout seul, à SECONDES_PAR_HEURE_DE_MARCHE secondes par heure de jeu.
+	# (Pour sauter les premières heures et voir le journal d'un créneau, décommenter la ligne ci-dessous.)
 	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
 	carte.call("commencer_le_voyage", donjon)
-	carte.call("continuer_la_route")
+	# carte.call("avancer_le_deplacement", GameConstants.HEURES_PAR_CRENEAU * GameConstants.SECONDES_PAR_HEURE_DE_MARCHE)
 
 	# …et un combat de route proposé, qu'on a tout le temps de lire avant de le déclencher.
 	if avec_combat:

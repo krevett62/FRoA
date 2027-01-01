@@ -1,14 +1,28 @@
 class_name FicheRegion
 extends Resource
 
+## La case « aucune » : ce qu'on passe à `get_evenements_du_moment` pour demander les tables de la RÉGION
+## (sans zone). Aucune case réelle n'a jamais ces coordonnées.
+const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
+
 ## Une région — et non un « monde » : le monde est l'ensemble des régions reliées entre elles, il n'a pas de
 ## fiche à lui, il EST le graphe.
 ##
-##   • la région (ce fichier) porte sa carte (`fond_carte`), son échelle (`pixels_par_heure`), ses événements de
-##     voyage et ses fonds de combat, et ce qui la rend modulaire :
-##       – ses lieux (`sites`, des `FicheSite`), chacun avec sa position sur sa carte ;
-##       – ses portes (`liaisons`, des `LiaisonRegion`), chacune avec sa position sur sa carte et son arrivée
-##         dans une AUTRE région (`region_cible` + `site_arrivee`).
+##   • la région (ce fichier) porte sa GRILLE HEXAGONALE (`largeur_grille`, `hauteur_grille`, ses biomes), son
+##     image de fond facultative (`fond_carte`), ses événements de voyage et ses fonds de combat, et ce qui la
+##     rend modulaire :
+##       – ses lieux (`sites`, des `FicheSite`), chacun avec sa CASE sur la grille (`FicheSite.case_carte`) ;
+##       – ses portes (`liaisons`, des `LiaisonRegion`), chacune avec sa CASE sur la grille
+##         (`LiaisonRegion.case_depart`) et son arrivée dans une AUTRE région (`region_cible` + `site_arrivee`).
+##
+## LE VOYAGE EST HEXAGONAL : une case = un hexagone (`GrilleHexagonale`, pointy-top odd-r, la même convention
+## que le `TileSet` hexagone du projet). Chaque case peinte d'un biome coûte `FicheBiome.cout_heures` heures à
+## traverser ; une case non peinte coûte `cout_heures_par_case`. Le chemin le moins coûteux se demande à
+## `Voyage.chemin`.
+##
+## Une région sans grille déclarée (`largeur_grille` ou `hauteur_grille` à 0) est une PLAINE OUVERTE : toutes
+## ses cases existent, aucune n'a de biome, et chacune coûte `cout_heures_par_case` heures. C'est le filet des
+## fiches écrites avant la grille (et des essais qui n'en ont pas besoin).
 ##
 ## Donnée pure : le moteur (Voyage) lit ces valeurs, l'écran de carte les affiche. Une région = un fichier .tres
 ## dans res://Resources/Regions.
@@ -20,22 +34,40 @@ extends Resource
 @export var nom: String = Traduction.texte("REGION_STRING_TEXT")
 ## Une phrase pour l'auteur : ce qu'on trouve ici. Aucune règle ne la lit.
 @export_multiline var description: String = ""
-## Image de fond de la carte. Les positions des sites (FicheSite.position_carte) sont
-## exprimées dans SES pixels : 0,0 = coin haut-gauche de l'image.
+## Image de fond FACULTATIVE de la carte, purement décorative : elle est étirée sur le rectangle de la grille
+## (voir `get_taille_carte`) et ne porte plus aucune coordonnée. Les lieux et les portes vivent sur les cases de
+## la grille hexagonale (`FicheSite.case_carte`, `LiaisonRegion.case_depart`).
 @export var fond_carte: Texture2D
 
-@export_group("Échelle des distances")
-## Nombre de pixels de la carte parcourus en une heure de marche : c'est LE réglage qui change la taille de la
-## région (60 px/h = 600 pixels = 10 heures de route). Une valeur plus petite = une région plus vaste.
-## L'échelle par défaut vit dans `GameConstants.REGION_PIXELS_PAR_HEURE` ; une région qui veut la sienne
-## l'écrit ici, et c'est la sienne qui l'emporte.
-@export_range(1.0, 500.0, 1.0) var pixels_par_heure: float = GameConstants.REGION_PIXELS_PAR_HEURE
+@export_group("Carte hexagonale")
+## Taille de la grille en hexagones. 0 = aucune grille (plaine ouverte : voir l'en-tête du fichier).
+@export_range(0, 80) var largeur_grille: int = 0
+@export_range(0, 80) var hauteur_grille: int = 0
+## Largeur plat-à-plat d'un hexagone en pixels, telle qu'elle est dessinée sur la carte et lue par le lecteur
+## de coordonnées. C'est aussi l'échelle du TileSet hexagone (176 px rescalés) : le monde est en `taille_hex`.
+@export_range(8.0, 256.0, 1.0) var taille_hex: float = 64.0
+## Coût d'entrée d'une case SANS biome peint, en heures de marche. 0 ou moins = infranchissable.
+@export_range(0.0, 24.0, 0.25) var cout_heures_par_case: float = 0.5
+## Les biomes de la région (coût de déplacement et habillage). Une case peinte porte l'index de son biome dans
+## `biomes_cases` (`Vector2i` → index dans `biomes`).
+@export var biomes: Array[FicheBiome] = []
+## Le calque PEINT des biomes : `Vector2i` → index dans `biomes`. Une case absente prend
+## `cout_heures_par_case` et se dessine en couleur neutre.
+@export var biomes_cases: Dictionary = {}
+
+@export_group("Zones de voyage")
+## Les zones peintes sur la carte (les mêmes cases qu'un donjon : une table d'événements par zone).
+@export var zones: Array[FicheZoneDeVoyage] = []
+## Le calque PEINT des zones : `Vector2i` → index dans `zones`. Une case absente tire dans les tables de la
+## région (`evenements` / `evenements_nuit`).
+@export var zones_cases: Dictionary = {}
 
 @export_group("Événements de voyage")
-## Chances sur 100 qu'il arrive quelque chose pendant UNE ÉTAPE de marche (une étape vaut
-## `GameConstants.HEURES_PAR_ETAPE` heures).
+## Chances sur 100 qu'il arrive quelque chose pendant UN CRÉNEAU de marche (un créneau vaut
+## `GameConstants.HEURES_PAR_CRENEAU` heures : le déplacement de la carte est continu, mais les événements ne se
+## tirent qu'à cette cadence).
 ## Le nom du champ reste « par heure » pour ne pas perdre les valeurs des .tres (renommer un @export fait
-## oublier la clé qui y est écrite, silencieusement) : c'est bien PAR ÉTAPE que `Voyage.tirer_evenements` le lit.
+## oublier la clé qui y est écrite, silencieusement) : c'est bien PAR CRÉNEAU que `Voyage.tirer_evenements` le lit.
 ## Plus le trajet est long, plus il y a de créneaux : les longs voyages sont plus risqués.
 @export_range(0, 100) var chance_evenement_par_heure: int = 6
 ## Ce que devient cette chance LA NUIT (21 h → 6 h) : 2.0 = deux fois plus de rencontres.
@@ -43,7 +75,7 @@ extends Resource
 @export_range(0.0, 10.0, 0.1) var multiplicateur_nuit: float = 2.0
 ## La chance de la nuit, en pour cent — 0 (le défaut) veut dire « non renseignée » : la chance du jour multipliée
 ## par `multiplicateur_nuit` s'applique alors. Renseigner cette valeur donne une chance ABSOLUE : la nuit, c'est
-## elle qui décide et le multiplicateur n'est plus lu. Comme celle du jour, elle se lit PAR ÉTAPE.
+## elle qui décide et le multiplicateur n'est plus lu. Comme celle du jour, elle se lit PAR CRÉNEAU.
 @export_range(0, 100) var chance_evenement_par_heure_nuit: int = 0
 ## La table des événements possibles, avec leur poids (fréquence relative).
 ## Poids 0 = jamais tiré (pratique pour désactiver sans supprimer).
@@ -68,8 +100,8 @@ extends Resource
 ## Les lieux de cette région : la carte fait ses boutons d'ICI. Ajouter une ville ou un donjon à une région,
 ## c'est l'ajouter là, et nulle part ailleurs.
 ##
-## Un lieu appartient à UNE SEULE région : sa `position_carte` est exprimée dans les pixels de CE `fond_carte`
-## (voir FicheSite.position_carte) et n'aurait aucun sens sur une autre carte.
+## Un lieu appartient à UNE SEULE région : sa `case_carte` est une case de la grille de CELLE-CI (voir
+## FicheSite.case_carte) et n'aurait aucun sens sur une autre carte.
 ##
 ## LISTE VIDE = AUCUN LIEU : une région montre EXACTEMENT ce qu'elle déclare, sans repli sur un catalogue global.
 @export var sites: Array[FicheSite] = []
@@ -90,25 +122,77 @@ extends Resource
 @export var musique: AudioStream = null
 
 
-## Taille de la carte, en pixels (celle de l'image, ou un format par défaut)
+## Taille de la carte, en pixels : celle de la GRILLE HEXAGONALE (voir `GrilleHexagonale.taille_en_pixels`).
+## Une région sans grille retombe sur son image de fond, puis sur le format de repli.
 func get_taille_carte() -> Vector2:
+	if est_bornee():
+		return GrilleHexagonale.taille_en_pixels(largeur_grille, hauteur_grille, taille_hex)
 	if fond_carte != null:
 		return fond_carte.get_size()
 	return Vector2(1280, 720)
 
 
-## Durée en heures d'un trajet de cette distance sur cette région
-func get_heures(distance_pixels: float) -> float:
-	if pixels_par_heure <= 0.0:
-		return 0.0
-	return distance_pixels / pixels_par_heure
+## Vrai quand la région a une grille BORNÉE (deux dimensions déclarées). Sinon elle est une plaine ouverte.
+func est_bornee() -> bool:
+	return largeur_grille > 0 and hauteur_grille > 0
 
 
-## Distance, en pixels de la carte, parcourue en `heures` heures de marche : l'INVERSE EXACT de get_heures.
-## Les deux conversions vivent ici côte à côte pour que `pixels_par_heure` ne soit lu qu'à un seul endroit du
-## projet : le trajet d'une équipe (PartyData.voyage_distance_parcourue) se compte en pixels.
-func get_distance(heures: float) -> float:
-	return maxf(0.0, heures) * maxf(0.0, pixels_par_heure)
+## Cette case existe-t-elle sur la carte ? Toujours vrai pour une région sans grille (plaine ouverte).
+func est_dans_la_grille(case_visee: Vector2i) -> bool:
+	if not est_bornee():
+		return true
+	return case_visee.x >= 0 and case_visee.y >= 0 \
+		and case_visee.x < largeur_grille and case_visee.y < hauteur_grille
+
+
+## Le biome peint sur une case, ou null (case non peinte, ou index qui ne désigne plus rien).
+func get_biome(case_visee: Vector2i) -> FicheBiome:
+	if not biomes_cases.has(case_visee):
+		return null
+	var index := int(biomes_cases[case_visee])
+	if index < 0 or index >= biomes.size():
+		return null
+	return biomes[index]
+
+
+## Heures de marche pour ENTRER dans une case : le coût de son biome, ou `cout_heures_par_case`.
+## 0 ou moins = infranchissable.
+func cout_de_case(case_visee: Vector2i) -> float:
+	var biome := get_biome(case_visee)
+	if biome != null:
+		return biome.cout_heures
+	return cout_heures_par_case
+
+
+## Une case peut-elle être traversée ? (elle existe et son coût d'entrée est positif)
+func est_franchissable(case_visee: Vector2i) -> bool:
+	return est_dans_la_grille(case_visee) and cout_de_case(case_visee) > 0.0
+
+
+## La zone de voyage peinte sur une case, ou null (la région parle alors).
+func get_zone(case_visee: Vector2i) -> FicheZoneDeVoyage:
+	if not zones_cases.has(case_visee):
+		return null
+	var index := int(zones_cases[case_visee])
+	if index < 0 or index >= zones.size():
+		return null
+	return zones[index]
+
+
+## La chance d'un événement PAR ÉTAPE pour cette case et ce moment du jour (0..100) : la chance propre de la
+## zone si elle en déclare une (>= 0), sinon la règle de la région (chance du jour, ou de la nuit : absolue si
+## renseignée, sinon multipliée par `multiplicateur_nuit`). `AUCUNE_CASE` = la règle de la région seule.
+func get_chance_evenement_a(case_visee: Vector2i, la_nuit: bool) -> float:
+	var zone := get_zone(case_visee)
+	if zone != null and zone.chance_evenement_par_heure >= 0:
+		return float(zone.chance_evenement_par_heure)
+	var chance := float(chance_evenement_par_heure)
+	if la_nuit:
+		if chance_evenement_par_heure_nuit > 0:
+			chance = float(chance_evenement_par_heure_nuit)
+		else:
+			chance *= maxf(0.0, multiplicateur_nuit)
+	return chance
 
 
 ## L'ÉVÉNEMENT qui porte la rencontre utilisée quand quelque chose vous tombe dessus sur la route (un camp
@@ -142,7 +226,15 @@ func _evenement_de_rencontre_dans(table: Array[EvenementVoyage]) -> EvenementVoy
 ## Les événements tirables à ce moment de la journée : ceux de la NUIT si elle en déclare une et qu'il fait
 ## nuit, sinon ceux du JOUR. Seul endroit qui décide laquelle des deux tables sert : `Voyage` et les écrans le
 ## lui demandent.
-func get_evenements_du_moment(la_nuit: bool) -> Array[EvenementVoyage]:
+##
+## `case_visee` (facultatif) : la case où se trouve l'équipe. Si elle est peinte d'une ZONE DE VOYAGE qui a des
+## événements à ce moment-là, ce sont les siens ; sinon (ou sans case) la table de la région s'applique.
+func get_evenements_du_moment(la_nuit: bool, case_visee: Vector2i = AUCUNE_CASE) -> Array[EvenementVoyage]:
+	var zone := get_zone(case_visee)
+	if zone != null:
+		var siens := zone.get_ses_evenements(la_nuit)
+		if not siens.is_empty():
+			return siens
 	var source := evenements
 	if la_nuit and not evenements_nuit.is_empty():
 		source = evenements_nuit

@@ -281,7 +281,7 @@ func test_hub_est_une_ville() -> void:
 
 	# ⭐⭐ ET UNE ÉQUIPE EN ROUTE RETOURNE SUR LA ROUTE : c'est son trajet (PartyData) qui le dit, et la
 	# carte le reprend là où il en était — ce que « Continuer la route » attend.
-	Voyage.commencer(loups, donjon, DefinitionsSites.get_site("cendregarde"))
+	Voyage.commencer(loups, GameState.region, donjon, DefinitionsSites.get_site("cendregarde"))
 	_egal(
 		hub.call("scene_pour_equipe", loups),
 		GameConstants.WORLDMAP,

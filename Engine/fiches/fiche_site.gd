@@ -34,9 +34,10 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var background: Texture2D
 ## Icône sur une carte du monde (facultatif)
 @export var icone: Texture2D
-## Position sur la carte du monde, en PIXELS de l'image de la région (FicheRegion.fond_carte) :
-## 0,0 = coin haut-gauche. C'est de là que Voyage calcule les distances.
-@export var position_carte: Vector2 = Vector2.ZERO
+## CASE du lieu sur la grille hexagonale de sa région : (colonne, rangée), convention odd-r de
+## `GrilleHexagonale` (la même que le `TileSet` hexagone et que le `TileMapLayer`). C'est de là que
+## `Voyage.chemin` calcule les routes et les durées.
+@export var case_carte: Vector2i = Vector2i.ZERO
 
 @export_group("Ce qu'on trouve sur place")
 ## Y a-t-il une GUILDE ici ? C'est elle qui propose ses contrats, et son niveau est ce que les quêtes exigent.
@@ -91,7 +92,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ## Un lieu de type `SITE` est une ICÔNE sur la carte et une ACTION ; ce groupe dit laquelle.
 ##
 ## Les autres groupes restent valides : un point d'intérêt qui déclare `has_inn`, `has_temple` ou
-## `boutiques` ouvre l'écran correspondant, un autre peut avoir des `voisins` et servir de raccourci.
+## `boutiques` ouvre l'écran correspondant.
 ##
 ## L'ÉCRAN À OUVRIR : le chemin d'une scène (les constantes de `GameConstants`, comme `INN_HUB` ou
 ## `MARKET_HUB`). Vide = le point d'intérêt AGIT SUR LA CARTE (texte, question, geste, rencontre) et ne
@@ -227,10 +228,6 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var usage_delai_minutes: float = 0.0
 
 @export_group("Monde")
-## Sites que l'on peut rejoindre DEPUIS CELUI-CI (voyages), par leur identifiant.
-## Ce sont des identifiants et non des références directes : un lieu ne se référence pas lui-même (boucle
-## de ressources), et une sauvegarde peut citer un site qu'on renommera. Voir DefinitionsSites.get_voisins().
-@export var voisins: Array[String] = []
 ## Site de départ de la guilde : c'est là que commence une nouvelle partie
 @export var site_de_depart: bool = false
 

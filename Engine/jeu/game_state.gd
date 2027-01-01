@@ -781,6 +781,8 @@ func teleporter_equipe(equipe: PartyData, site: FicheSite) -> String:
 	if equipe == null or site == null:
 		return ""
 	definir_site_equipe(equipe, site)
+	# Un lieu, ce n'est plus un hexagone nu : la position sur la carte s'efface (voir PartyData.case_position).
+	equipe.case_position = Vector2i(-1, -1)
 	# ET LE LIEU AFFICHÉ SUIT. Le donjon lit `GameState.site_actuel` pour savoir QUEL site ouvre ses étages
 	# (voir Dungeon._charger_l_etage_du_site) : un téléport qui ne l'écrivait pas ouvrait le niveau de
 	# l'ancien lieu, ou aucun.
@@ -861,6 +863,7 @@ func placer_equipe_dans_le_donjon(
 		return ""
 	definir_site_equipe(equipe, site)
 	site_actuel = site
+	equipe.case_position = Vector2i(-1, -1)
 	equipe.dans_donjon = true
 	equipe.map = etage.resource_path
 	equipe.position_donjon = position
@@ -1074,7 +1077,7 @@ func get_minutes_de_jeu() -> float:
 
 ## L'AVERTISSEMENT DE LA ROUTE : les effets NÉFASTES comptés EN TOURS qui vont s'achever pendant les `heures`
 ## prochaines et frapper leurs porteurs — une phrase par (effet, personnage), prête pour le dialogue de la
-## carte (voir worldmap.continuer_la_route). La durée d'une étape de route vaut 60 × heures tours
+## carte (voir worldmap._avancer_le_deplacement et _clore_le_creneau). La durée d'un créneau de route vaut 60 × heures tours
 ## (`FicheEntite.tours_de_duree`) : un poison de trois tours prendra fin, et ses tics tomberont, pendant
 ## l'étape. VIDE quand rien de néfaste ne s'achève — la route se fait alors sans question.
 func get_avertissement_des_effets_en_tours(heures: float) -> Array[String]:
@@ -2059,6 +2062,8 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		# qui laissait une équipe « en chemin » vers une porte qu'elle avait déjà franchie.
 		Voyage.terminer(equipe_active)
 		definir_site_equipe(equipe_active, site)
+		# Changer de région, c'est quitter l'hexagone nu où l'on se tenait (voir PartyData.case_position).
+		equipe_active.case_position = Vector2i(-1, -1)
 		# ON SE POSE SUR LA PORTE DU RETOUR DE LA RÉGION D'ARRIVÉE : on arrive donc sur le bouton de transition
 		# correspondant de l'autre région, et c'est seulement ensuite que l'on peut voyager de nouveau vers un
 		# lieu de la région. L'équipe n'est donc à AUCUN lieu (`site_actuel` reste vide : aucun service ne
@@ -2092,7 +2097,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 			for ligne in compte_rendu["logs"]:
 				logs.append(ligne)
 			# L'OR ET LES OBJETS SONT RANGÉS ICI, PAR LE MOTEUR : une traversée de porte les perdait
-			# silencieusement quand c'était l'écran qui le faisait (voir worldmap._faire_une_etape).
+			# silencieusement quand c'était l'écran qui le faisait (voir worldmap._clore_le_creneau).
 			or_gagne += int(compte_rendu["or"])
 			for objet in compte_rendu["objets"]:
 				var ligne_objet := distribuer_objet_trouve(objet, membres)

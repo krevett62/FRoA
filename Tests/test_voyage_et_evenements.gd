@@ -69,83 +69,93 @@ func _evenement(id: String) -> EvenementVoyage:
 ## ⭐⭐⭐ LE CŒUR DE LA DEMANDE : le trajet REPART DE LÀ OÙ L'ON SE TROUVE, jamais du lieu de départ.
 ## Revenir sur ses pas coûte donc exactement ce qu'on a déjà marché — pas la route entière.
 func test_changer_de_destination_repart_de_la_position() -> void:
-	_debut("Changer de destination repart de la position")
-	var depart := DefinitionsSites.get_site_de_depart()
-	_verifier(depart != null, "Le monde a un lieu de départ")
-	if depart == null:
-		_fin("Changer de destination repart de la position")
+	var titre := "Changer de destination repart de la case où l'on se tient"
+	_debut(titre)
+	var region := DefinitionsRegions.get_region_par_defaut()
+	_verifier(region != null and region.get_sites().size() >= 2, "La région par défaut a au moins deux lieux")
+	if region == null or region.get_sites().size() < 2:
+		_fin(titre)
 		return
-
-	# Une destination ATTEIGNABLE, choisie dans les données (jamais un identifiant en dur).
+	var depart := region.get_site_de_depart()
+	# Une destination ATTEIGNABLE, choisie dans les DONNÉES de la région (jamais un identifiant en dur).
 	var arrivee: FicheSite = null
-	for site in DefinitionsSites.get_tous():
-		if site != null and site != depart and DefinitionsSites.peut_aller(depart, site):
+	for site in region.get_sites():
+		if site != null and site != depart and Voyage.est_joignable(region, depart.case_carte, site.case_carte):
 			arrivee = site
 			break
-	_verifier(arrivee != null, "Une route mène quelque part depuis %s" % depart.nom)
+	_verifier(arrivee != null, "Un chemin mène quelque part depuis %s" % depart.nom)
 	if arrivee == null:
-		_fin("Changer de destination repart de la position")
+		_fin(titre)
 		return
 
 	var equipe := PartyData.new()
-	Voyage.commencer(equipe, depart, arrivee)
+	_verifier(Voyage.commencer(equipe, region, depart, arrivee), "Le trajet commence sur la grille hexagonale")
 	var totale := equipe.voyage_distance_totale
-	_verifier(totale > 0.0, "Le trajet a une distance (%f px)" % totale)
+	_verifier(totale > 0.0, "Le trajet a un coût en heures (%f h)" % totale)
 
-	# À MI-CHEMIN : la moitié de la route est faite.
+	# À MI-CHEMIN : la moitié du coût du chemin est parcourue. La CASE où l'équipe se tient se lit sur le
+	# chemin hexagonal (voir Voyage.get_case_du_trajet).
 	equipe.voyage_distance_parcourue = totale / 2.0
-	var position := Voyage.get_position(equipe, depart)
-	var a_pied := position.distance_to(depart.position_carte)
-	print("à mi-chemin : position ", position, " — déjà marché %.1f px sur %.1f" % [a_pied, totale])
-	_verifier(absf(a_pied - totale / 2.0) < 0.01, "La position est bien à mi-chemin (%.1f px)" % a_pied)
-
-	# ⭐ LE DEMI-TOUR : on revient au lieu de départ. Ce qui reste à marcher est ce qu'on a déjà fait.
-	var demi_tour := Voyage.viser_un_lieu(equipe, depart.position_carte, depart)
-	_verifier(demi_tour, "Le changement de destination est accepté")
-	print("retour vers %s : %.1f px restants (la route entière en faisait %.1f)" % [
-		depart.nom, equipe.voyage_distance_totale, totale
-	])
+	var case_milieu := Voyage.get_case_du_trajet(equipe, region, depart.case_carte)
 	_verifier(
-		absf(equipe.voyage_distance_totale - totale / 2.0) < 0.01,
-		"Rebrousser chemin coûte ce qu'on a marché (%.1f px, attendu %.1f)" % [
-			equipe.voyage_distance_totale, totale / 2.0
+		case_milieu != depart.case_carte and case_milieu != arrivee.case_carte,
+		"À mi-chemin, l'équipe est sur une case intermédiaire (%s)" % case_milieu
+	)
+	var cout_jusqu_ici := Voyage.duree_heures(region, depart.case_carte, case_milieu)
+	_verifier(
+		cout_jusqu_ici <= totale / 2.0 + 0.0001,
+		"Elle a déjà marché le coût de son chemin (%.2f h sur %.2f h)" % [cout_jusqu_ici, totale]
+	)
+
+	# ⭐ LE DEMI-TOUR : on revient au lieu de départ. Ce qui reste à marcher est le chemin depuis sa CASE.
+	var demi_tour := Voyage.viser_un_lieu(equipe, depart.case_carte, depart, region)
+	_verifier(demi_tour, "Le changement de destination est accepté")
+	var attendu := Voyage.duree_heures(region, case_milieu, depart.case_carte)
+	_verifier(
+		absf(equipe.voyage_distance_totale - attendu) < 0.01,
+		"Rebrousser chemin coûte le trajet depuis sa case (%.2f h, attendu %.2f h)" % [
+			equipe.voyage_distance_totale, attendu
 		]
 	)
 	_verifier(
 		equipe.voyage_distance_totale < totale,
-		"…et JAMAIS la route entière (%.1f < %.1f)" % [equipe.voyage_distance_totale, totale]
+		"…et JAMAIS la route entière (%.2f < %.2f)" % [equipe.voyage_distance_totale, totale]
 	)
 	_egal(equipe.voyage_arrivee, depart.id, "L'équipe marche maintenant vers le lieu de départ")
 	_verifier(equipe.est_en_chemin(), "Elle est toujours en chemin")
+	_egal(equipe.voyage_depart_case, case_milieu, "La nouvelle route part de la case où l'équipe se tenait")
 
-	# VERS UN AUTRE LIEU : la distance se mesure depuis la position, pas depuis le départ.
+	# VERS UN AUTRE LIEU : le coût se mesure depuis la case où elle se tient, pas depuis le départ.
 	var autre: FicheSite = null
-	for site in DefinitionsSites.get_tous():
-		if site != null and site != depart and site != arrivee and DefinitionsSites.peut_aller(depart, site):
+	for site in region.get_sites():
+		if site != null and site != depart and site != arrivee \
+				and site.case_carte != case_milieu \
+				and Voyage.est_joignable(region, case_milieu, site.case_carte):
 			autre = site
 			break
 	if autre != null:
-		equipe.voyage_distance_parcourue = totale / 2.0
-		var position2 := Voyage.get_position(equipe, depart)
-		Voyage.viser_un_lieu(equipe, depart.position_carte, autre)
-		print("vers %s : %.1f px (depuis la position %.1f px depuis %s)" % [
-			autre.nom, equipe.voyage_distance_totale, position2.distance_to(autre.position_carte), depart.nom
-		])
+		var attendu_autre := Voyage.duree_heures(region, case_milieu, autre.case_carte)
 		_verifier(
-			absf(equipe.voyage_distance_totale - position2.distance_to(autre.position_carte)) < 0.01,
-			"La nouvelle route part de la position de l'équipe"
+			Voyage.viser_un_lieu(equipe, depart.case_carte, autre, region),
+			"On peut viser un autre lieu depuis la route"
+		)
+		_verifier(
+			absf(equipe.voyage_distance_totale - attendu_autre) < 0.01,
+			"La nouvelle route part de la case de l'équipe (%.2f h, attendu %.2f h)" % [
+				equipe.voyage_distance_totale, attendu_autre
+			]
 		)
 	else:
-		print("(pas de troisième lieu relié : la seconde mesure est sautée)")
+		print("(pas de troisième lieu joignable depuis la mi-chemin : la seconde mesure est sautée)")
 
 	# HORS TRAJET, on ne change rien : il n'y a pas de route à réécrire.
 	var arretee := PartyData.new()
 	_verifier(
-		not Voyage.viser_un_lieu(arretee, depart.position_carte, arrivee),
+		not Voyage.viser_un_lieu(arretee, depart.case_carte, arrivee, region),
 		"Sans trajet en cours, changer de destination ne fait rien"
 	)
 
-	_fin("Changer de destination repart de la position")
+	_fin(titre)
 
 
 ## ==============================================================================

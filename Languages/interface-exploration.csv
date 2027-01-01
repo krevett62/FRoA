@@ -72,6 +72,7 @@ CARTE_COMMANDES_TEXT_7,"Vous êtes à la porte « %s ».
 CARTE_COMMANDES_TEXT_AUCUNE_ROUTE,Aucune route ne relie %s à %s.
 CARTE_COMMANDES_TEXT_DESTINATION_PERDUE,une destination perdue
 CARTE_COMMANDES_TEXT_ENCORE_MARCHE,Encore %s de marche — une étape fait %s. Cliquez une autre destination pour changer de route.
+CARTE_COMMANDES_TEXT_ENCORE_MARCHE_FLUIDE,Encore %s de marche. Clic droit sur la carte pour s'arrêter.
 CARTE_COMMANDES_TEXT_ETES,Vous êtes à %s.
 CARTE_COMMANDES_TEXT_FRANCHIR_PORTE,Franchir la porte : %s de route vers %s. Cliquez un lieu pour vous y rendre.
 CARTE_COMMANDES_TEXT_LA_POUVEZ,"De là, vous pouvez rejoindre les lieux de la région."
@@ -102,7 +103,7 @@ CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_AUCUNE_EQUIPE,Aucune équipe à faire entrer.
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_AUCUNE_ROUTE,Aucune route ne mène là d'ici.
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_CLIQUEZ_LIEU,Cliquez un lieu sur la carte : le bouton dira ce qu'on peut y faire.
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_COMBAT_ATTEND,Un combat attend : la route reprend après.
-CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_ETAPE_VERS,Une étape de plus vers %s — on entre en arrivant.
+CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_ARRETER,Arrête le déplacement là où l'équipe est arrivée (%s) — pour camper, changer d'avis ou repartir ailleurs.
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_MARCHER_JUSQU,"Marcher jusqu'à %s, une étape à la fois."
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_NOTE, · %d entrées connues : le bouton les proposera.
 CARTE_LECTEUR_TEXT_CARTE,📍 Carte : %s%s
@@ -596,3 +597,32 @@ DONJON_CHOIX_ACTEUR_TEXT,Choisissez qui tente le geste :
 PIEGE_REPERE_TEXT,%s repère %s.
 PIEGE_REPERE_NOM_INCONNU_TEXT,un piège
 FOUILLE_INDICE_BUTIN_CACHE_TEXT,quelque chose sonne creux sous la surface...
+GENERATEUR_DONJON_ALGO_SALLES_TEXT,Salles et couloirs
+GENERATEUR_DONJON_ALGO_BSP_TEXT,Subdivision récursive (BSP)
+GENERATEUR_DONJON_ALGO_MARCHE_TEXT,Marche aléatoire
+GENERATEUR_DONJON_ALGO_AUTOMATE_TEXT,Automate cellulaire (caverne)
+GENERATEUR_DONJON_ALGO_BRUIT_TEXT,Bruit + seuil (grotte)
+EDITEUR_CARTE_INTERFACE_TEXT_GENERER,Générer…
+EDITEUR_CARTE_GENERATION_TEXT_TITRE,Générer une carte
+EDITEUR_CARTE_GENERATION_TEXT_ALGORITHME,Algorithme
+EDITEUR_CARTE_GENERATION_TEXT_LARGEUR,Largeur
+EDITEUR_CARTE_GENERATION_TEXT_HAUTEUR,Hauteur
+EDITEUR_CARTE_GENERATION_TEXT_GRAINE,Graine (0 = au hasard)
+EDITEUR_CARTE_GENERATION_TEXT_NOTE,"La carte générée remplace la grille de l'étage ouvert. Les événements, zones et liaisons par case sont effacés ; rien n'est enregistré avant « Enregistrer »."
+EDITEUR_CARTE_GENERATION_TEXT_TIP,Ouvre le générateur de donjon ou de caverne
+EDITEUR_CARTE_GENERATION_TEXT_OK,Carte générée (graine %d)
+CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_ARRETER,S'arrêter ici
+CARTE_ARRETER_LE_DEPLACEMENT_TEXT,Vous interrompez la marche — %s.
+CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_FRANCHIR,Franchir la porte vers %s
+CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_CLIQUEZ_HEX,Cliquez un hexagone
+CARTE_NOM_DE_CASE_TEXT,"la case (%d, %d)"
+CARTE_COMMENCER_LE_VOYAGE_TEXT_DEPART_CASE,Départ vers %s à %s — %s de marche.
+CARTE_ARRIVER_A_LA_CASE_TEXT,Vous arrivez sur %s — %s.
+CARTE_COMMANDES_TEXT_SUR_UNE_CASE,Vous êtes sur %s.
+CARTE_COMMANDES_TEXT_AUCUNE_ROUTE_CASE,Aucune route ne mène jusqu'à %s.
+CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_REPRENDRE,Reprendre la marche
+CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_REPRENDRE,Reprend la marche vers %s — exactement là où le pion s'est arrêté.
+CARTE_COMMANDES_TEXT_EN_HALTE,Halte sur la route vers %s.
+CARTE_COMMANDES_TEXT_HALTE_DETAIL,"Encore %s de marche. Cliquez une autre destination pour changer de route, ou reprenez la marche."
+CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_HALTE,Halte sur la route vers %s — encore %s de marche.
+CARTE_ARRETER_LE_DEPLACEMENT_TEXT_HALTE,Halte sur place : encore %s de marche jusqu'à %s. Reprenez la marche pour continuer.

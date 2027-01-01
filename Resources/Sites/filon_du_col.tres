@@ -15,7 +15,7 @@ nom_affiche = "Un filon affleurant"
 description = "La roche est fendue là où la veine affleure sous la neige. Le col en a vécu des années : on y détache du matériel, et la montagne se referme lentement sur ce qu'on lui prend."
 type = 2
 icone = ExtResource("2_aln0q")
-position_carte = Vector2(300, 250)
+case_carte = Vector2i(4, 3)
 verbe = "Extraire"
 texte_action = "Le filon affleure, à portée de pioche. Y travailler ?"
 gain = Array[Dictionary]([{
@@ -24,4 +24,3 @@ gain = Array[Dictionary]([{
 }])
 usage_delai_minutes = 4320.0
 boutiques = Array[ExtResource("1_gkmvp")]([ExtResource("5_bazar")])
-voisins = Array[String](["le_haut_col"])

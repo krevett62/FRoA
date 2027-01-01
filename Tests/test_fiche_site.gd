@@ -138,38 +138,55 @@ func test_sites_du_projet() -> void:
 ## ==============================================================================
 
 func test_voyages_entre_sites() -> void:
-	_debut("Les voyages entre lieux")
+	var titre := "Les voyages entre lieux : la joignabilité vient du chemin hexagonal"
+	_debut(titre)
 
-	var lieu := DefinitionsSites.get_site("cendregarde")
-	_verifier(lieu != null, "Cendregarde existe")
-	if lieu == null:
-		_fin("Les voyages entre lieux")
+	var region := DefinitionsRegions.get_region_par_defaut()
+	_verifier(region != null and region.get_sites().size() >= 2, "La région par défaut déclare au moins deux lieux")
+	if region == null or region.get_sites().size() < 2:
+		_fin(titre)
 		return
+	var lieu := region.get_sites()[0]
+	var autre := region.get_sites()[1]
 
-	# Les liens sont des IDENTIFIANTS : une ressource ne se référence pas elle-même
-	# (cette boucle gardait le script vivant jusqu'à la sortie du jeu).
-	var bourgade := _creer_site_bidon("Bourgade")
-	bourgade.voisins = ["cendregarde", "site_inexistant"]
+	# Chaque lieu porte une CASE de la grille de sa région (plus de pixels, plus de liste de voisins).
+	for site in region.get_sites():
+		_verifier(
+			region.est_dans_la_grille(site.case_carte),
+			"Le lieu « %s » est sur la grille de la région (%s)" % [site.nom, site.case_carte]
+		)
 
-	var voisins := DefinitionsSites.get_voisins(bourgade)
-	_egal(voisins.size(), 1, "Un lien vers un site inconnu est ignoré")
-	_verifier(not voisins.is_empty() and voisins[0] == lieu, "Le lien mène bien à Cendregarde")
+	# Le chemin hexagonal est une relation de terrain, pas une table de liens orientés : le retour existe dès
+	# que l'aller existe.
+	_verifier(
+		Voyage.est_joignable(region, lieu.case_carte, autre.case_carte),
+		"Un chemin relie les deux premiers lieux de la région"
+	)
+	_verifier(
+		Voyage.est_joignable(region, autre.case_carte, lieu.case_carte),
+		"…et le retour existe aussi : la route n'est plus orientée par une liste"
+	)
+	_verifier(
+		Voyage.duree_heures(region, lieu.case_carte, autre.case_carte) > 0.0,
+		"Le trajet coûte des heures de marche"
+	)
+	_egal(Voyage.duree_heures(region, lieu.case_carte, lieu.case_carte), 0.0, "Sur place, la marche est nulle")
+	var hors_grille := Vector2i(-5, -5)
+	_verifier(
+		not Voyage.est_joignable(region, lieu.case_carte, hors_grille),
+		"Une case hors de la grille n'est joignable depuis rien"
+	)
 
-	# Cendregarde est reliée au donjon : c'est la route de départ du projet. Les autres
-	# liens viendront avec les autres lieux, ce test ne fige donc pas leur nombre.
-	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
-	_verifier(donjon != null, "Le donjon du projet existe")
-	var routes := DefinitionsSites.get_voisins(lieu)
-	_verifier(routes.size() >= 1, "Cendregarde mène quelque part (%d route(s))" % routes.size())
-	_verifier(routes.any(func(site): return site.id == "cryptes_cendregarde"), "Dont au donjon du projet")
-	_verifier(DefinitionsSites.peut_aller(donjon, lieu), "Et la route du retour existe aussi")
-	_egal(DefinitionsSites.get_voisins(null).size(), 0, "Sans site, aucun voisin")
+	# Le graphe de liens déclarés a disparu : ni `voisins` sur la fiche, ni `peut_aller`/`get_voisins` au catalogue.
+	_verifier(FicheSite.new().get("voisins") == null, "FicheSite n'a plus de champ voisins")
+	var catalogue: Object = DefinitionsSites.new()
+	_verifier(
+		not catalogue.has_method("peut_aller"),
+		"DefinitionsSites n'a plus peut_aller : la route se demande à Voyage"
+	)
+	_verifier(not catalogue.has_method("get_voisins"), "…ni get_voisins")
 
-	_verifier(DefinitionsSites.peut_aller(bourgade, lieu), "On peut aller de la bourgade à Cendregarde")
-	_verifier(not DefinitionsSites.peut_aller(lieu, bourgade), "Le voyage est orienté : pas de retour sans lien")
-	_verifier(not DefinitionsSites.peut_aller(null, lieu), "Sans origine, pas de voyage")
-
-	_fin("Les voyages entre lieux")
+	_fin(titre)
 
 
 ## ==============================================================================

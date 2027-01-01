@@ -50,16 +50,13 @@ enum Geometrie {
 	HEXAGONALE,
 }
 
-## Les six directions d'une grille hexagonale, en coordonnées axiales (q, r) — pointy-top,
-## rangées décalées d'une demi-case (odd-r). L'ordre est fixe (droite, haut-droite, haut-gauche,
-## gauche, bas-gauche, bas-droite) : un même plateau donne toujours le même chemin.
-const HEX_DIRECTIONS_AXIAL: Array[Vector2i] = [
-	Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
-	Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1),
-]
+## Les six directions d'une grille hexagonale, en coordonnées axiales (q, r) — voir
+## `GrilleHexagonale.DIRECTIONS_AXIALES`, la seule définition de la géométrie hexagonale du projet.
+## Conservées ici parce que des appelants du combat les citent par ce nom (`ReglesTactiques`).
+const HEX_DIRECTIONS_AXIAL: Array[Vector2i] = GrilleHexagonale.DIRECTIONS_AXIALES
 
-## Racine carrée de 3 : largeur d'un hexagone pointy-top = sqrt(3) × rayon.
-const RACINE_CARREE_DE_3: float = 1.7320508075688772935
+## Racine carrée de 3 : largeur d'un hexagone pointy-top = sqrt(3) × rayon (`GrilleHexagonale`).
+const RACINE_CARREE_DE_3: float = GrilleHexagonale.RACINE_CARREE_DE_3
 
 
 ## La largeur du plateau, en cases.
@@ -444,42 +441,31 @@ func distance(case_a: Vector2i, case_b: Vector2i) -> int:
 
 
 ## La distance entre deux cases d'une grille hexagonale, en hexagones (0 pour la même case, 1
-## pour chacune des six voisines). Formule cubique : (|dq| + |dr| + |dq + dr|) / 2.
+## pour chacune des six voisines) — voir `GrilleHexagonale.distance`.
 static func distance_hexagonale(case_a: Vector2i, case_b: Vector2i) -> int:
-	var a := _axial_de(case_a)
-	var b := _axial_de(case_b)
-	var dq := a.x - b.x
-	var dr := a.y - b.y
-	return (absi(dq) + absi(dr) + absi(dq + dr)) / 2
+	return GrilleHexagonale.distance(case_a, case_b)
 
 
-## Offset (colonne, rangée) → axial (q, r), pour la grille hexagonale odd-r (les rangées impaires
-## sont décalées d'une demi-case vers la droite).
+## Offset (colonne, rangée) → axial (q, r), pour la grille hexagonale odd-r — voir
+## `GrilleHexagonale.axial_de`.
 static func _axial_de(case_visee: Vector2i) -> Vector2i:
-	var impair := posmod(case_visee.y, 2)
-	return Vector2i(case_visee.x - (case_visee.y - impair) / 2, case_visee.y)
+	return GrilleHexagonale.axial_de(case_visee)
 
 
 ## Axial (q, r) → offset (colonne, rangée), l'inverse de `_axial_de`.
 static func _offset_de(axial: Vector2i) -> Vector2i:
-	var impair := posmod(axial.y, 2)
-	return Vector2i(axial.x + (axial.y - impair) / 2, axial.y)
+	return GrilleHexagonale.offset_de(axial)
 
 
 ## La voisine d'une case hexagonale dans une de ses six directions (0..5, voir
-## `HEX_DIRECTIONS_AXIAL`). L'offset alterne selon la parité de la rangée : le calcul passe par
-## l'axial pour que les six voisines soient toujours justes.
+## `HEX_DIRECTIONS_AXIAL`) — voir `GrilleHexagonale.voisine`.
 func hex_voisine(case_visee: Vector2i, direction: int) -> Vector2i:
-	var axiale := _axial_de(case_visee)
-	var pas: Vector2i = HEX_DIRECTIONS_AXIAL[posmod(direction, HEX_DIRECTIONS_AXIAL.size())]
-	return _offset_de(axiale + pas)
+	return GrilleHexagonale.voisine(case_visee, direction)
 
 
 ## Avance de `pas` pas sur la grille hexagonale, dans la direction donnée (0..5).
 func hex_avancer(depart: Vector2i, direction: int, pas: int) -> Vector2i:
-	var axiale := _axial_de(depart)
-	var delta: Vector2i = HEX_DIRECTIONS_AXIAL[posmod(direction, HEX_DIRECTIONS_AXIAL.size())]
-	return _offset_de(axiale + delta * pas)
+	return GrilleHexagonale.avancer(depart, direction, pas)
 
 
 ## La direction hexagonale (0..5) qui va de `lanceur` vers `origine` — ou celle de `direction_imposee`
@@ -492,29 +478,15 @@ func hex_direction_vers(
 		Vector2(direction_imposee) if direction_imposee != Vector2i.ZERO
 		else centre_en_pixels(origine) - centre_en_pixels(lanceur)
 	)
-	if cible == Vector2.ZERO:
-		return 0
-	var meilleure := 0
-	var meilleur_score := -INF
-	for direction in range(HEX_DIRECTIONS_AXIAL.size()):
-		var vecteur := centre_en_pixels(hex_voisine(lanceur, direction)) - centre_en_pixels(lanceur)
-		if vecteur == Vector2.ZERO:
-			continue
-		var score := cible.normalized().dot(vecteur.normalized())
-		if score > meilleur_score:
-			meilleur_score = score
-			meilleure = direction
-	return meilleure
+	return GrilleHexagonale.direction_vers(lanceur, cible, GameConstants.PIXELS_PAR_CASE)
 
 
 ## Les voisines d'une case selon la géométrie : les huit directions carrées, ou les six
 ## directions hexagonales. Ordre fixe et reproductible dans les deux cas.
 func voisines_de(case_visee: Vector2i) -> Array[Vector2i]:
-	var voisines: Array[Vector2i] = []
 	if est_hexagonale():
-		for direction in range(HEX_DIRECTIONS_AXIAL.size()):
-			voisines.append(hex_voisine(case_visee, direction))
-		return voisines
+		return GrilleHexagonale.voisines(case_visee)
+	var voisines: Array[Vector2i] = []
 	for direction in DIRECTIONS:
 		voisines.append(case_visee + direction)
 	return voisines
@@ -762,12 +734,7 @@ func cout_du_chemin(chemin: Array[Vector2i], taille: Vector2i = Vector2i.ONE) ->
 ## de la conversion suivent si elle change.
 func centre_en_pixels(case_visee: Vector2i) -> Vector2:
 	if est_hexagonale():
-		var rayon := _rayon_hexagonal()
-		var impair := posmod(case_visee.y, 2)
-		return Vector2(
-			(float(case_visee.x) + 0.5 + 0.5 * float(impair)) * GameConstants.PIXELS_PAR_CASE,
-			(1.0 + 1.5 * float(case_visee.y)) * rayon
-		)
+		return GrilleHexagonale.centre_en_pixels(case_visee, GameConstants.PIXELS_PAR_CASE)
 	return (Vector2(case_visee) + Vector2(0.5, 0.5)) * GameConstants.PIXELS_PAR_CASE
 
 
@@ -791,61 +758,27 @@ func centre_du_corps_en_pixels(origine: Vector2i, taille: Vector2i = Vector2i.ON
 func case_de_pixels(pixels: Vector2) -> Vector2i:
 	if not est_hexagonale():
 		return Vector2i((pixels / GameConstants.PIXELS_PAR_CASE).floor())
-	# Pointy-top odd-r : on retire le centre de la case (0, 0) — (0.5 * largeur, rayon) — puis on
-	# passe en coordonnées axiales fractionnaires et on arrondit au cube le plus proche.
-	var rayon := _rayon_hexagonal()
-	var largeur_hex := GameConstants.PIXELS_PAR_CASE
-	var local := pixels - Vector2(0.5 * largeur_hex, rayon)
-	var qf := local.x / largeur_hex - local.y / (3.0 * rayon)
-	var rf := local.y / (1.5 * rayon)
-	var x := qf
-	var z := rf
-	var y := -x - z
-	var rx := roundi(x)
-	var ry := roundi(y)
-	var rz := roundi(z)
-	var dx := absf(rx - x)
-	var dy := absf(ry - y)
-	var dz := absf(rz - z)
-	if dx > dy and dx > dz:
-		rx = -ry - rz
-	elif dy > dz:
-		ry = -rx - rz
-	else:
-		rz = -rx - ry
-	return _offset_de(Vector2i(rx, rz))
+	return GrilleHexagonale.case_de_pixels(pixels, GameConstants.PIXELS_PAR_CASE)
 
 
 ## Le polygone (six sommets) d'une case hexagonale, dans le repère de la carte. Vide pour une
 ## grille carrée : l'appelant dessine alors son rectangle habituel.
 func polygone_de_case(case_visee: Vector2i) -> PackedVector2Array:
-	var sommets := PackedVector2Array()
 	if not est_hexagonale():
-		return sommets
-	var centre := centre_en_pixels(case_visee)
-	var rayon := _rayon_hexagonal()
-	for i in range(6):
-		var angle := -PI / 2.0 + float(i) * PI / 3.0
-		sommets.append(centre + Vector2(cos(angle), sin(angle)) * rayon)
-	return sommets
+		return PackedVector2Array()
+	return GrilleHexagonale.polygone(case_visee, GameConstants.PIXELS_PAR_CASE)
 
 
 ## La taille du plateau en pixels, pour centrer la carte et calculer son défilement.
 func taille_en_pixels() -> Vector2:
 	if not est_hexagonale():
 		return Vector2(largeur, hauteur) * GameConstants.PIXELS_PAR_CASE
-	if largeur <= 0 or hauteur <= 0:
-		return Vector2.ZERO
-	var rayon := _rayon_hexagonal()
-	return Vector2(
-		(float(largeur) + 0.5) * GameConstants.PIXELS_PAR_CASE,
-		(float(hauteur - 1) * 1.5 + 2.0) * rayon
-	)
+	return GrilleHexagonale.taille_en_pixels(largeur, hauteur, GameConstants.PIXELS_PAR_CASE)
 
 
 ## Le rayon d'un hexagone pointy-top : sa largeur vaut `PIXELS_PAR_CASE` (sqrt(3) × rayon).
 func _rayon_hexagonal() -> float:
-	return GameConstants.PIXELS_PAR_CASE / RACINE_CARREE_DE_3
+	return GrilleHexagonale.rayon(GameConstants.PIXELS_PAR_CASE)
 
 
 ## ==============================================================================

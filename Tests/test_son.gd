@@ -1520,7 +1520,6 @@ func test_l_evenement_mineur_ne_sonne_que_s_il_a_reussi() -> void:
 	var region := FicheRegion.new()
 	region.id = "region_essai"
 	region.chance_evenement_par_heure = 0.0
-	region.pixels_par_heure = 10.0
 	GameState.region = region
 	var destination := FicheSite.new()
 	destination.id = "destination_essai"
@@ -1534,10 +1533,15 @@ func test_l_evenement_mineur_ne_sonne_que_s_il_a_reussi() -> void:
 	equipe.voyage_distance_parcourue = 0.0
 	carte.set("_voyage_destination", destination)
 	carte.set("_voyage_heures_restantes", 10.0)
+	# ⭐⭐⭐ Le déplacement est FLUIDE depuis le 8 jan. 2027 : ce qui juge les événements d'une portion de marche,
+	# c'est la clôture du créneau (worldmap._clore_le_creneau), sur les heures de marche accumulées
+	# (`_heures_du_creneau`) — l'ancien `_faire_une_etape` n'existe plus.
+	var creneau := minf(GameConstants.HEURES_PAR_CRENEAU, 10.0)
 
 	# --- 1. LE JET RATE (DD 999) : la route reste calme, et le son d'un événement mineur ne DOIT PAS jouer.
 	Son.tout_arreter()
-	carte.call("_faire_une_etape")
+	carte.set("_heures_du_creneau", creneau)
+	carte.call("_clore_le_creneau", true)
 	_verifier(
 		not Son.est_evenement_en_lecture(),
 		"Un événement mineur RATÉ ne joue aucun son (la route est calme)"
@@ -1551,7 +1555,8 @@ func test_l_evenement_mineur_ne_sonne_que_s_il_a_reussi() -> void:
 	Son.tout_arreter()
 	equipe.voyage_distance_parcourue = 0.0
 	carte.set("_voyage_heures_restantes", 10.0)
-	carte.call("_faire_une_etape")
+	carte.set("_heures_du_creneau", creneau)
+	carte.call("_clore_le_creneau", true)
 	_egal(
 		Son.get_evenement_joue(), configuration.son_evenement_mineur_generique,
 		"Un événement mineur RÉUSSI joue la musique des événements mineurs"

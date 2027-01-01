@@ -80,6 +80,19 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
 
 
+## Fait marcher l'équipe EN TEMPS RÉEL SIMULÉ jusqu'à l'arrivée ou au premier combat : le déplacement de la carte
+## est fluide (worldmap.avancer_le_deplacement), il s'agit donc d'avancer l'horloge de l'écran par petits pas au
+## lieu de presser un bouton d'étape. Rend le nombre d'appels faits ; la cadence réelle vient de la constante
+## GameConstants.SECONDES_PAR_HEURE_DE_MARCHE (aucun essai n'attend vraiment des secondes).
+func _faire_marcher_jusqu_au_bout(carte: Control, equipe: PartyData, plafond: int = 4000) -> int:
+	var appels := 0
+	var secondes := maxf(0.05, GameConstants.SECONDES_PAR_HEURE_DE_MARCHE / 4.0)
+	while equipe.est_en_chemin() and carte.get("_combat_en_attente") == null and appels < plafond:
+		carte.call("avancer_le_deplacement", secondes)
+		appels += 1
+	return appels
+
+
 func _nettoyer(dossier_chemin: String) -> void:
 	var dossier := DirAccess.open(dossier_chemin)
 	if dossier == null:
@@ -99,12 +112,12 @@ func _etat_jeu() -> Node:
 	return etat
 
 
-## Un lieu d'essai, posé quelque part sur la carte.
-func _un_lieu(id: String, nom: String, position: Vector2, depart: bool = false) -> FicheSite:
+## Un lieu d'essai, posé sur une CASE de la carte.
+func _un_lieu(id: String, nom: String, case_visee: Vector2i, depart: bool = false) -> FicheSite:
 	var site := FicheSite.new()
 	site.id = id
 	site.nom = nom
-	site.position_carte = position
+	site.case_carte = case_visee
 	site.site_de_depart = depart
 	return site
 
@@ -117,20 +130,23 @@ func _fabriquer_les_zones() -> Array[FicheRegion]:
 	DirAccess.make_dir_recursive_absolute(DOSSIER_REGIONS)
 	DefinitionsRegions.dossier_regions = DOSSIER_REGIONS
 
+	# Les cases des zones d'essai : la ville A est à l'ouest, la porte à PORTEE DE PLUSIEURS ÉTAPES (le coût
+	# d'entrée d'une case non peinte est `cout_heures_par_case`, et une étape vaut HEURES_PAR_CRENEAU) — les
+	# recettes de marche vers une porte supposent un trajet de plus d'une étape.
 	var region_a := FicheRegion.new()
 	region_a.id = ID_A
 	region_a.nom = "Région A"
-	region_a.sites = [_un_lieu(SITE_A, "Ville A", Vector2(100, 100), true)] as Array[FicheSite]
+	region_a.sites = [_un_lieu(SITE_A, "Ville A", Vector2i(1, 1), true)] as Array[FicheSite]
 
 	var region_b := FicheRegion.new()
 	region_b.id = ID_B
 	region_b.nom = "Région B"
-	region_b.sites = [_un_lieu(SITE_B, "Donjon B", Vector2(700, 400))] as Array[FicheSite]
+	region_b.sites = [_un_lieu(SITE_B, "Donjon B", Vector2i(20, 1))] as Array[FicheSite]
 
 	var porte := LiaisonRegion.new()
 	porte.id = PORTE_AB
 	porte.nom = "Le grand passage"
-	porte.depart = Vector2(500, 300)
+	porte.case_depart = Vector2i(10, 1)
 	porte.region_cible = ID_B
 	porte.site_arrivee = SITE_B
 	region_a.liaisons = [porte] as Array[LiaisonRegion]
@@ -215,14 +231,14 @@ func test_la_carte_fait_ses_boutons_depuis_la_fiche() -> void:
 	if porte != null:
 		porte.pressed.emit()
 		_egal((carte.get("region") as FicheRegion).id, ID_A, "Cliquer la porte ne change PAS de région")
-		_verifier(carte.get("porte_selectionnee") != null, "…elle la SÉLECTIONNE")
-		# ⭐ LA MARCHE JUSQU'À ELLE : le même voyage que vers un lieu, une étape à la fois.
-		carte.call("commencer_le_voyage_vers_la_porte", carte.get("porte_selectionnee"))
-		_egal(equipe.voyage_porte_id, PORTE_AB, "Le trajet vise la porte, par son identifiant")
-		var tours := 0
-		while equipe.est_en_chemin() and tours < 60:
-			carte.call("continuer_la_route")
-			tours += 1
+		# ⭐⭐⭐ Depuis le 7 jan. 2027, cliquer la porte met l'équipe EN ROUTE vers elle (le geste de la carte) :
+		# elle ne se franchit qu'à l'arrivée, sur un oui. Le trajet la vise par son identifiant.
+		_verifier(
+			equipe.voyage_porte_id == PORTE_AB or equipe.porte_id == PORTE_AB,
+			"Cliquer la porte met l'équipe en route vers elle (le trajet la vise par son identifiant)"
+		)
+		# ⭐ LA MARCHE JUSQU'À ELLE : le même voyage que vers un lieu, en temps réel simulé jusqu'à l'arrivée.
+		var tours := _faire_marcher_jusqu_au_bout(carte, equipe)
 		_verifier(not equipe.est_en_chemin(), "…et l'on finit par y arriver")
 		_egal(equipe.porte_id, PORTE_AB, "L'équipe se tient SUR la porte")
 		_verifier(_etat_jeu().get("site_actuel") == null, "…et elle n'est à AUCUN lieu (aucun service ne s'ouvre)")
@@ -252,14 +268,28 @@ func test_la_carte_fait_ses_boutons_depuis_la_fiche() -> void:
 		var lieu := _bouton_nomme(marqueurs, "Marqueur_%s" % SITE_A)
 		_verifier(lieu != null, "Le lieu de la région est cliquable après un refus")
 		if lieu != null:
+			# ⭐⭐⭐ Depuis le 7 jan. 2027, cliquer un lieu le met EN ROUTE (le geste de la carte) : le bouton
+			# d'action ne dit plus « Voyager vers » mais porte l'étape suivante — ou l'entrée, si l'on est arrivé.
 			lieu.pressed.emit()
 			var bouton := carte.find_child("BtnAction", true, false) as Button
+			var parti := equipe.est_en_chemin()
 			_verifier(
-				bouton != null and bouton.text.begins_with("Voyager vers"),
-				"Après un refus, le bouton d'action dit de nouveau où l'on va (« %s »)"
+				bouton != null and (
+					bouton.text.begins_with("S'arrêter ici")
+					or bouton.text.begins_with("Entrer dans")
+				),
+				"Après un refus, cliquer un lieu remet en route, et le bouton d'action le dit (« %s »)"
 					% (bouton.text if bouton != null else "-")
 			)
-			_verifier(bouton != null and not bouton.disabled, "…et il est de nouveau actif (on est sur la porte, on peut repartir)")
+			_verifier(
+				bouton != null and (not bouton.disabled or carte.get("_combat_en_attente") != null),
+				"…et il est de nouveau actif (on est sur la porte, on peut repartir)"
+			)
+			_verifier(
+				parti or (GameState.site_actuel != null and GameState.site_actuel.id == SITE_A)
+					or carte.get("_combat_en_attente") != null,
+				"…et l'équipe est de nouveau en chemin vers le lieu (ou arrivée, ou un combat l'attend)"
+			)
 		# ⭐ PUIS ON FRANCHIT, sur un oui (voir _demander_le_passage et _on_passage_confirme).
 		carte.call("_on_passage_confirme")
 		_egal((carte.get("region") as FicheRegion).id, ID_B, "Sur un oui, la carte est celle de l'autre région")
@@ -429,7 +459,7 @@ func test_on_ne_rentre_chez_soi_que_sur_le_lieu_de_depart() -> void:
 	_verifier(jeu.est_la_ville_guilde(maison), "La ville de la guilde est bien la maison")
 
 	# Un lieu d'AILLEURS : ni la maison, ni marqué « départ » — c'est le Haut-Col de l'histoire.
-	var ailleurs := _un_lieu("un_village_du_nord", "Un village du nord", Vector2(300, 200))
+	var ailleurs := _un_lieu("un_village_du_nord", "Un village du nord", Vector2i(3, 3))
 	_verifier(not jeu.est_la_ville_guilde(ailleurs), "Un lieu ordinaire n'est PAS la maison")
 
 	var equipe := _equipe_sur(region_a, maison)
@@ -477,10 +507,7 @@ func test_on_ne_court_circuite_pas_le_chemin_d_une_porte() -> void:
 
 	# 1. On marche jusqu'à la porte — par étapes, comme le joueur.
 	carte.call("commencer_le_voyage_vers_la_porte", porte)
-	var tours := 0
-	while equipe.est_en_chemin() and tours < 80:
-		carte.call("continuer_la_route")
-		tours += 1
+	var tours := _faire_marcher_jusqu_au_bout(carte, equipe)
 	_verifier(not equipe.est_en_chemin(), "On arrive au bout du chemin (%d étape·s)" % tours)
 	_egal(equipe.porte_id, PORTE_AB, "L'équipe se tient sur la porte")
 	(carte.get("dialogue_passage") as ConfirmationDialog).hide() # « Rester ici »
@@ -572,9 +599,12 @@ func test_changer_de_destination_pendant_une_marche_vers_une_porte() -> void:
 		_fin("Changer de destination pendant une marche vers une porte")
 		return
 
+	# Le déplacement est fluide : la marche ne consomme plus d'étape au départ, c'est l'horloge réelle de
+	# l'écran qui la fait avancer (voir worldmap.avancer_le_deplacement). On avance donc UNE HEURE de jeu.
+	carte.call("avancer_le_deplacement", GameConstants.SECONDES_PAR_HEURE_DE_MARCHE)
 	var faite := equipe.voyage_distance_parcourue
 	var ici := carte.call("_position_de_l_equipe") as Vector2
-	_verifier(faite > 0.0, "Une étape a été faite (%d px)" % roundi(faite))
+	_verifier(faite > 0.0, "Un premier temps de marche a été fait (%.1f h)" % faite)
 
 	# 2. ON CLIQUE LE LIEU VISÉ — c'est LE geste de l'auteur : « on clique sur le bouton d'un lieu ->
 	# destination enregistrée devient CE lieu (on ne voyage pas encore) ». Le bouton « changer de destination »
@@ -589,10 +619,14 @@ func test_changer_de_destination_pendant_une_marche_vers_une_porte() -> void:
 	# ⭐⭐ LE CŒUR : la nouvelle route repart de LÀ OÙ L'ON EST, donc elle fait exactement ce qu'on a déjà
 	# marché — c'est rebrousser chemin. Sans la correction de la position, elle faisait ZÉRO pixel et
 	# l'étape suivante « arrivait » aussitôt.
+	# La route repart de la CASE où l'équipe se tient : son coût est celui du chemin depuis cette case jusqu'au
+	# lieu visé (aucune valeur recopiée : on le demande au moteur).
+	var depuis_la_case := Voyage.get_case_du_trajet(equipe, region_a, lieu.case_carte)
+	var attendu := Voyage.duree_heures(region_a, depuis_la_case, lieu.case_carte)
 	_verifier(
-		absf(equipe.voyage_distance_totale - faite) < 1.0,
-		"La route repart de la position de l'équipe : %d px restants pour %d px faits" % [
-			roundi(equipe.voyage_distance_totale), roundi(faite)
+		absf(equipe.voyage_distance_totale - attendu) < 0.01,
+		"La route repart de la case de l'équipe : %.2f h restantes (attendu %.2f h) pour %.2f h faites" % [
+			equipe.voyage_distance_totale, attendu, faite
 		]
 	)
 	_verifier(
@@ -601,10 +635,7 @@ func test_changer_de_destination_pendant_une_marche_vers_une_porte() -> void:
 	)
 
 	# 3. « CONTINUER » JUSQU'AU BOUT : on doit arriver AU LIEU, jamais sur la porte.
-	var tours := 0
-	while equipe.est_en_chemin() and tours < 80:
-		carte.call("continuer_la_route")
-		tours += 1
+	var tours := _faire_marcher_jusqu_au_bout(carte, equipe)
 	_verifier(not equipe.est_en_chemin(), "On finit par arriver (%d étape·s)" % tours)
 	_egal(equipe.porte_id, "", "⚠️ On n'est PAS sur la porte : c'est tout le défaut de l'auteur")
 	# ⚠️ ON LIT LE LIEU SANS SUPPOSER QU'IL EXISTE : avec le défaut, l'équipe « arrive » SUR la porte et
@@ -644,8 +675,8 @@ func test_on_peut_viser_une_porte_en_cours_de_route() -> void:
 
 	# Un trajet qui mène à un LIEU, monté par le moteur, et une étape de faite : c'est « je marche vers le
 	# village, puis je me ravise ». (L'écran n'a pas à le savoir : le geste éprouvé ici est celui du CLIC.)
-	Voyage.commencer_depuis_un_point(equipe, porte.depart, lieu)
-	Voyage.avancer(equipe, GameConstants.HEURES_PAR_ETAPE, region_a)
+	Voyage.commencer_depuis_un_point(equipe, region_a, porte.case_depart, lieu)
+	Voyage.avancer(equipe, GameConstants.HEURES_PAR_CRENEAU, region_a)
 	_egal(equipe.voyage_arrivee, SITE_A, "On marche vers un LIEU (prémisse)")
 	_verifier(equipe.est_en_chemin(), "…et le trajet est en cours (prémisse)")
 	_verifier(
@@ -661,10 +692,7 @@ func test_on_peut_viser_une_porte_en_cours_de_route() -> void:
 	_verifier(carte.get("_voyage_destination") == null, "…et plus à un lieu")
 
 	# Et l'on y arrive vraiment, par le même chemin qu'un trajet né d'un clic sur la porte.
-	var tours := 0
-	while equipe.est_en_chemin() and tours < 80:
-		carte.call("continuer_la_route")
-		tours += 1
+	var tours := _faire_marcher_jusqu_au_bout(carte, equipe)
 	_verifier(not equipe.est_en_chemin(), "On finit par arriver à la porte (%d étape·s)" % tours)
 	_egal(equipe.porte_id, PORTE_AB, "…où l'on se tient, prêt à la franchir")
 
