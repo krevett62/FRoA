@@ -1208,3 +1208,23 @@ EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE,Le jet de détection de la 
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE,Seuil du check passif du butin caché (défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE,Indice passif du butin caché
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE,Texte de découverte du butin caché
+EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain choisi. Clic droit (ou glisser) : effacer une case. La carte affichée est l'image de la région (fond_carte), la même que sur l'écran de carte."
+EDITEUR_REGION_AJOUTER_TERRAIN_TEXT,Ajouter un terrain…
+EDITEUR_REGION_AUCUNE_PALETTE_TEXT,"Cette région ne déclare aucun terrain dans biomes : ajoute-lui un terrain ci-dessous."
+EDITEUR_REGION_AUCUNE_REGION_TEXT,Aucune région trouvée dans le dossier.
+EDITEUR_REGION_CASE_PEINTE_TEXT,"(%d, %d) — %s"
+EDITEUR_REGION_CASE_VIDE_TEXT,"(%d, %d) — aucune case de terrain"
+EDITEUR_REGION_COMPTE_TEXT,%d / %d cases peintes
+EDITEUR_REGION_ECHEC_TEXT,Échec : %s
+EDITEUR_REGION_EFFACER_TOUT_TEXT,Tout effacer
+EDITEUR_REGION_ENREGISTRER_TEXT,Enregistrer
+EDITEUR_REGION_ENREGISTRER_TIP_TEXT,Écrit les biomes peints dans le .tres de la région (Ctrl+S).
+EDITEUR_REGION_ETAT_ENREGISTRE_TEXT,enregistré
+EDITEUR_REGION_ETAT_MODIFIE_TEXT,modifié (non enregistré)
+EDITEUR_REGION_ETAT_TEXT,%s — %s
+EDITEUR_REGION_PALETTE_TEXT,Terrains de la région
+EDITEUR_REGION_SANS_GRILLE_TEXT,"Cette région n'a pas de grille (largeur/hauteur_grille) : rien à peindre."
+EDITEUR_REGION_TITRE_TEXT,Éditeur de carte régionale
+EDITEUR_REGION_TOUT_REMPLIR_TEXT,Tout remplir
+DEBUG_EDITEUR_DE_REGIONS_TEXT,Éditeur de carte régionale
+DEBUG_EDITEUR_DE_REGIONS_SERT_TEXT,"L'éditeur de carte régionale : les biomes d'une région peints à la souris sur son image fond_carte (biomes_cases), puis enregistrés dans son .tres."

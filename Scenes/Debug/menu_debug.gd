@@ -22,6 +22,10 @@ const CHEMIN_EDITEUR := "res://Scenes/Editor/editeur_de_donnees.tscn"
 ## ses placeables et les gestes qui écrivent l'étage. Il écrit dans `res://Resources/`, donc il n'est
 ## proposé que quand `DEBUG_ENABLED` est vrai.
 const CHEMIN_EDITEUR_DE_CARTES := "res://Scenes/Editor/map_creator.tscn"
+## L'éditeur de carte régionale (`Scenes/Editor/editeur_de_region.tscn`) : les biomes d'une région
+## (`FicheRegion.biomes_cases`) peints à la souris sur son image `fond_carte`, puis enregistrés dans son .tres.
+## Il écrit dans `res://Resources/` par `ResourceSaver`, donc il n'est proposé que quand `DEBUG_ENABLED` est vrai.
+const CHEMIN_EDITEUR_DE_REGIONS := "res://Scenes/Editor/editeur_de_region.tscn"
 ## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
 const LARGEUR := 320
 
@@ -36,6 +40,7 @@ var _colonnes: VBoxContainer = null
 var _atelier_ouvert: EditeurCombattant = null
 var _editeur_ouvert: EditeurDeDonnees = null
 var _editeur_de_cartes_ouvert: EditeurDeCarte = null
+var _editeur_de_regions_ouvert: EditeurDeRegion = null
 
 
 func _ready() -> void:
@@ -113,6 +118,8 @@ func _rafraichir() -> void:
 	_bouton(Traduction.texte("DEBUG_RAFRAICHIR_TEXT_EDITEUR_DONNEES"), _ouvrir_l_editeur)
 	_texte(Traduction.texte("DEBUG_RAFRAICHIR_TEXT_9"))
 	_bouton(Traduction.texte("DEBUG_RAFRAICHIR_TEXT_10"), _ouvrir_editeur_de_cartes)
+	_texte(Traduction.texte("DEBUG_EDITEUR_DE_REGIONS_SERT_TEXT"))
+	_bouton(Traduction.texte("DEBUG_EDITEUR_DE_REGIONS_TEXT"), _ouvrir_editeur_de_regions)
 
 	var equipe := GameState.equipe_active
 	if equipe == null or equipe.membres.is_empty():
@@ -332,6 +339,21 @@ func _ouvrir_editeur_de_cartes() -> void:
 	add_child(_editeur_de_cartes_ouvert)
 	_editeur_de_cartes_ouvert.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_editeur_de_cartes_ouvert.z_index = 100
+	_basculer(false)
+
+
+## Ouvre l'éditeur de carte régionale par-dessus tout, comme les deux autres : plein écran, au-dessus du jeu,
+## la souris arrêtée pour ne rien cliquer derrière.
+func _ouvrir_editeur_de_regions() -> void:
+	if _editeur_de_regions_ouvert != null:
+		_editeur_de_regions_ouvert.queue_free()
+		_editeur_de_regions_ouvert = null
+	_editeur_de_regions_ouvert = (
+		load(CHEMIN_EDITEUR_DE_REGIONS) as PackedScene
+	).instantiate() as EditeurDeRegion
+	add_child(_editeur_de_regions_ouvert)
+	_editeur_de_regions_ouvert.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_editeur_de_regions_ouvert.z_index = 100
 	_basculer(false)
 
 

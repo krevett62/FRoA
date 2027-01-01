@@ -88,6 +88,20 @@ func test_les_regions_bornees_peintes_couvrent_leur_grille_et_relient_leurs_lieu
 			for couche in couches:
 				couche.free()
 
+		# 1 ter. LA SCÈNE PEINTE DE DÉPART, SI ELLE EXISTE, N'EST QU'UN DESSIN : au moins une couche de tuiles, et
+		# AUCUNE ZoneDeTerrain — les terrains vivent dans biomes_cases, pas en double dans la scène.
+		var chemin_peint := "%s/%s.tscn" % [CarteRegionale.DOSSIER_DES_CARTES, nom]
+		if ResourceLoader.exists(chemin_peint):
+			var scene_peinte := load(chemin_peint) as PackedScene
+			_verifier(scene_peinte != null, "%s : sa scène peinte de départ se charge" % nom)
+			if scene_peinte != null:
+				var modele := scene_peinte.instantiate()
+				_verifier(not modele.find_children("*", "TileMapLayer", true, false).is_empty(),
+					"%s : sa scène peinte de départ porte une couche de tuiles" % nom)
+				_verifier(modele.find_children("*", "ZoneDeTerrain", true, false).is_empty(),
+					"%s : sa scène peinte ne porte aucun nœud ZoneDeTerrain (les terrains vivent dans la fiche)" % nom)
+				modele.free()
+
 		# 2. LIEUX ET PORTES : dans la grille, sur une case franchissable, et tous joignables entre eux.
 		var points: Array[Vector2i] = []
 		for site in region.get_sites():
@@ -180,20 +194,22 @@ func test_les_decors_de_combat_suivent_le_terrain_et_le_moment() -> void:
 
 
 ## ==============================================================================
-## 3. LA CARTE PEINTE : UN DESSIN DE TUILES, DES ZONES DE TERRAIN QUI NE DESSINENT RIEN
+## 3. LA CARTE PEINTE (LE DESSIN SEUL) ET LA GRILLE INTERNE DES TERRAINS
 ## ==============================================================================
 
-## ⭐⭐⭐ LA CARTE PEINTE (8 jan. 2027, demande de l'auteur : « comme pour le mode stratégique, peindre une carte
-## et peindre dessus des zones de typeTerrain qui ne dessinent rien, elles sont juste là pour représenter les
-## caractéristiques du terrain ») :
-##   • les `TileMapLayer` de la scène sont le DESSIN, détachés de la scène et rendus dans le repère de sa racine ;
-##   • les `ZoneDeTerrain` sont la DONNÉE du terrain : `FicheRegion.get_biome` les lit (coût, franchise, décors
-##     de combat), et une scène sans AUCUNE zone laisse la grille interne (`biomes_cases`) répondre ;
-##   • l'échelle des tuiles les fait tomber pile sur la grille hexagonale de la région (`GrilleHexagonale`).
+## ⭐⭐⭐ LA CARTE PEINTE (8 jan. 2027, demande de l'auteur : « peindre une carte et peindre dessus des zones de
+## typeTerrain qui ne dessinent rien » — puis sa remarque du 9 jan. 2027 : « je ne comprends pas pourquoi dans la
+## scène il y a des nœuds avec les terrains vu qu'ils sont aussi répertoriés dans le tres ») :
+##   • une scène peinte N'EST QUE LE DESSIN : `CarteRegionale.extraire_les_couches()` en sort les `TileMapLayer`,
+##     détachés de la scène et rendus dans le repère de sa racine ;
+##   • LES TERRAINS VIVENT DANS LA FICHE, toujours : `FicheRegion.get_biome` lit `biomes_cases` → `biomes`, que
+##     la région déclare ou non une carte peinte — une `ZoneDeTerrain` posée dans une scène ne change RIEN au jeu ;
+##   • l'échelle des tuiles (`CarteRegionale.echelle_des_tuiles`) les fait tomber pile sur la grille hexagonale
+##     de la région (`GrilleHexagonale`).
 ## ⚠️ La scène d'essai est montée ICI, avec le VRAI TileSet hexagone du projet mais des terrains d'essai : aucune
 ## donnée de l'auteur n'est recopiée.
-func test_une_carte_peinte_donne_son_dessin_et_ses_terrains() -> void:
-	_debut("Une carte peinte donne son dessin et ses terrains")
+func test_une_carte_peinte_est_un_dessin_et_les_terrains_restent_dans_la_fiche() -> void:
+	_debut("Une carte peinte est un dessin ; les terrains restent dans la fiche")
 
 	var tileset: TileSet = load("res://Assets/Textures/Tilesets/Hex/overworld_hex_tileset.tres")
 	_verifier(tileset != null and tileset.tile_shape == TileSet.TILE_SHAPE_HEXAGON,
@@ -207,11 +223,12 @@ func test_une_carte_peinte_donne_son_dessin_et_ses_terrains() -> void:
 	var marais := FicheTypeDeTerrain.new()
 	marais.id = "essai_marais"
 	marais.cout_heures = 2.5
-	var eau := FicheTypeDeTerrain.new()
-	eau.id = "essai_eau"
-	eau.cout_heures = 0.0 # infranchissable en hexcrawl
+	var intrus := FicheTypeDeTerrain.new()
+	intrus.id = "essai_intrus"
+	intrus.cout_heures = 9.0
 
-	# LA SCÈNE, comme l'auteur la peint : une couche de tuiles et des zones posées sur le coin de leurs cases.
+	# LA SCÈNE, comme l'auteur la peint : une couche de tuiles (le dessin), et — pour prouver qu'elle ne décide de
+	# RIEN — une ZoneDeTerrain qui ne doit avoir aucun effet sur la région.
 	var racine := Node2D.new()
 	var couche := TileMapLayer.new()
 	couche.name = "Carte"
@@ -221,77 +238,43 @@ func test_une_carte_peinte_donne_son_dessin_et_ses_terrains() -> void:
 	couche.set_cell(Vector2i(0, 0), source, Vector2i(0, 0))
 	couche.set_cell(Vector2i(3, 0), source, Vector2i(1, 0))
 
-	var zone_marais := ZoneDeTerrain.new()
-	zone_marais.taille_en_cases = Vector2i(1, 2)
-	zone_marais.type_de_terrain = marais
-	zone_marais.position = couche.map_to_local(Vector2i(1, 0)) - cote * 0.5
-	racine.add_child(zone_marais)
-	zone_marais.owner = racine
-
-	# Une seconde zone posée PAR-DESSUS la première : la dernière rencontrée gagne, case par case.
-	var zone_eau := ZoneDeTerrain.new()
-	zone_eau.taille_en_cases = Vector2i(1, 1)
-	zone_eau.type_de_terrain = eau
-	zone_eau.position = couche.map_to_local(Vector2i(1, 1)) - cote * 0.5
-	racine.add_child(zone_eau)
-	zone_eau.owner = racine
-
-	# Une zone SANS TYPE : elle ne peint rien du tout — ni terrain, ni effacement de celui d'en dessous.
-	var pas_finie := ZoneDeTerrain.new()
-	pas_finie.taille_en_cases = Vector2i(1, 1)
-	pas_finie.position = couche.map_to_local(Vector2i(0, 0)) - cote * 0.5
-	racine.add_child(pas_finie)
-	pas_finie.owner = racine
+	var zone_intruse := ZoneDeTerrain.new()
+	zone_intruse.taille_en_cases = Vector2i(1, 1)
+	zone_intruse.type_de_terrain = intrus
+	zone_intruse.position = Vector2(16, 16)
+	racine.add_child(zone_intruse)
+	zone_intruse.owner = racine
 
 	var peinte := PackedScene.new()
 	_egal(peinte.pack(racine), OK, "La carte peinte d'essai s'emballe en scène")
-	var lue := CarteRegionale.lire_les_terrains(peinte)
-	_egal(lue.size(), 2, "Les zones peintes rendent deux cases de terrain (la case sans type ne compte pas)")
-	_egal(lue.get(Vector2i(1, 0), null), marais, "…le marais à sa case")
-	_egal(lue.get(Vector2i(1, 1), null), eau, "…et l'eau par-dessus, là où les deux zones se recouvrent")
-	_verifier(not lue.has(Vector2i(0, 0)), "Une zone sans type ne peint aucune case")
 
-	# LES TERRAINS DE LA RÉGION viennent des zones peintes dès qu'il y en a, et de la grille interne sinon.
+	# LES TERRAINS DE LA RÉGION : toujours la grille interne de la fiche, carte peinte ou non.
 	var region := FicheRegion.new()
 	region.id = "region_peinte_d_essai"
 	region.largeur_grille = 4
 	region.hauteur_grille = 1
-	region.biomes = [plaine] as Array[FicheTypeDeTerrain]
-	var grille_interne := {}
-	for x in range(region.largeur_grille):
-		grille_interne[Vector2i(x, 0)] = 0
-	region.biomes_cases = grille_interne
-	_egal(region.get_biome(Vector2i(0, 0)), plaine, "Sans carte peinte, la grille interne répond")
+	region.biomes = [plaine, marais] as Array[FicheTypeDeTerrain]
+	region.biomes_cases = {Vector2i(0, 0): 0, Vector2i(1, 0): 1}
+	_egal(region.get_biome(Vector2i(1, 0)), marais, "Sans carte peinte, la grille interne répond")
 	region.carte_peinte = peinte
-	_egal(region.get_biome(Vector2i(1, 0)), marais, "Avec une carte peinte, ce sont ses zones qui répondent")
-	_egal(region.get_biome(Vector2i(1, 1)), eau, "…même hors de la ligne peinte de la grille interne")
-	_egal(region.get_biome(Vector2i(0, 0)), null, "Une case que les zones ne couvrent pas n'a pas de terrain")
-	_egal(region.cout_de_case(Vector2i(1, 0)), marais.cout_heures, "…et le coût vient du terrain de la zone")
-	_verifier(not region.est_franchissable(Vector2i(1, 1)), "Une zone de terrain infranchissable ferme la case")
-	_egal(region.cout_de_case(Vector2i(0, 0)), region.cout_heures_par_case,
-		"Une case sans terrain garde le coût neutre de la région")
+	_egal(region.get_biome(Vector2i(1, 0)), marais,
+		"Avec une carte peinte, les terrains viennent TOUJOURS de biomes_cases")
+	_egal(region.get_biome(Vector2i(2, 0)), null,
+		"Une case non peinte de la grille reste sans terrain")
+	_egal(region.get_biome(Vector2i(1, 1)), null,
+		"Une ZoneDeTerrain posée dans la scène peinte ne peint rien dans la fiche")
+	_egal(region.cout_de_case(Vector2i(1, 0)), marais.cout_heures, "…et le coût vient du terrain de la grille")
+	_egal(region.cout_de_case(Vector2i(2, 0)), region.cout_heures_par_case,
+		"Une case non peinte garde le coût neutre de la région")
 
-	# LE DESSIN : les calques de tuiles sortent de la scène, détachés et vivants, sans ses zones.
+	# LE DESSIN : les calques de tuiles sortent de la scène, détachés et vivants.
 	var couches := CarteRegionale.extraire_les_couches(peinte)
-	_egal(couches.size(), 1, "La scène rend une couche de tuiles, et rien d'autre")
+	_egal(couches.size(), 1, "La scène rend une seule couche de tuiles, et rien d'autre")
 	if couches.size() == 1:
 		_verifier(couches[0].get_parent() == null, "La couche rendue est détachée de sa scène")
 		_verifier(couches[0].get_cell_source_id(Vector2i(0, 0)) != -1, "…et garde ses tuiles peintes")
 		_verifier(couches[0].get_cell_source_id(Vector2i(3, 0)) != -1, "…jusqu'à la dernière")
 		couches[0].free()
-
-	# UNE SCÈNE SANS AUCUNE ZONE laisse la grille interne répondre : on peut peindre le dessin d'abord, les zones
-	# ensuite — ou jamais.
-	var racine_nue := Node2D.new()
-	var couche_nue := TileMapLayer.new()
-	couche_nue.tile_set = tileset
-	racine_nue.add_child(couche_nue)
-	couche_nue.owner = racine_nue
-	var peinte_nue := PackedScene.new()
-	peinte_nue.pack(racine_nue)
-	region.carte_peinte = peinte_nue
-	_egal(region.get_biome(Vector2i(2, 0)), plaine,
-		"Une carte peinte sans aucune zone laisse la grille interne répondre")
 
 	# L'ÉCHELLE : une tuile peinte, mise à l'échelle, tombe pile sur le centre de l'hexagone de la grille.
 	var echelle := CarteRegionale.echelle_des_tuiles(region, cote)
@@ -302,10 +285,8 @@ func test_une_carte_peinte_donne_son_dessin_et_ses_terrains() -> void:
 			"La case %s peinte tombe sur l'hexagone de la grille (%s vs %s)"
 			% [str(case_visee), str(peinte_au_centre), str(grille_au_centre)])
 
-	# Aucune carte, aucune couche, aucun terrain : le pont se tait sans erreur.
-	_verifier(CarteRegionale.lire_les_terrains(null).is_empty(), "Sans scène, aucun terrain peint")
+	# Aucune carte, aucune couche : le pont se tait sans erreur.
 	_verifier(CarteRegionale.extraire_les_couches(null).is_empty(), "Sans scène, aucune couche")
 
-	racine_nue.free()
 	racine.free()
-	_fin("Une carte peinte donne son dessin et ses terrains")
+	_fin("Une carte peinte est un dessin ; les terrains restent dans la fiche")

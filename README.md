@@ -67,9 +67,10 @@ besoin d'exister en deux exemplaires.
   aléatoires, et les parchemins, qu'on peut lancer ou recopier.
 - **Les données** : plus d'un millier d'objets et plusieurs centaines de monstres, sorts et pouvoirs,
   écrits en `.tres` — donc modifiables depuis l'éditeur, sans toucher au code.
-- **L'éditeur** (`Scenes/Editor/`) : un atelier de cartes (`map_creator.tscn`) et des données
-  (`editeur_de_donnees.tscn`, `editeur_de_table.tscn`) pour peindre donjons, terrains de combat, zones
-  de terrain et de déploiement, et retoucher les `.tres` sans quitter Godot.
+- **L'éditeur** (`Scenes/Editor/`) : un atelier de cartes (`map_creator.tscn`), un éditeur de carte
+  régionale (`editeur_de_region.tscn`, les biomes d'une région peints à la souris sur son image
+  `fond_carte`) et des données (`editeur_de_donnees.tscn`, `editeur_de_table.tscn`) pour peindre donjons,
+  terrains de combat, zones de terrain et de déploiement, et retoucher les `.tres` sans quitter Godot.
 - **Les tests** : **228 suites** dans `Tests/` (**1 655 essais**) qui vérifient les règles, y compris en
   retournant les réglages pour éprouver les deux cas.
 
@@ -441,10 +442,12 @@ le même journal. Ce qui lui est propre :
 ### 7.14 Les régions et les voyages (`region/`)
 
 - `FicheRegion` — la carte d'une région, son échelle et sa table d'événements de route : une donnée pure.
-- `CarteRegionale` — le pont d'une **carte régionale peinte** (`Scenes/Maps/Regions/*.tscn`) : ses
-  `TileMapLayer` hexagones sont le DESSIN de la carte, ses `ZoneDeTerrain` sont la DONNÉE des terrains (elles
-  ne dessinent rien en jeu) ; sans carte peinte, l'image `fond_carte` reste le fond d'affichage et les
-  valeurs viennent de la grille interne (`biomes_cases`).
+- `EditeurDeRegion` (`Scenes/Editor/editeur_de_region.gd`, avec `canevas_de_region.gd`) — peindre les
+  **biomes** d'une `FicheRegion` à la souris sur son image `fond_carte` : la donnée écrite est `biomes_cases`
+  (la même que lit `FicheRegion.get_biome`), rien d'autre. Le canevas convertit le clic en case hexagonale.
+- `CarteRegionale` — le pont d'une **carte régionale peinte** (`Scenes/Maps/Regions/*.tscn`) : la scène n'est
+  QUE le dessin (`TileMapLayer` hexagones, affichés à la place de l'image `fond_carte` quand la région la
+  déclare dans `FicheRegion.carte_peinte`) ; les terrains, eux, restent toujours `biomes` + `biomes_cases`.
 - `DefinitionsRegions` et `DefinitionsSites` — les régions et les lieux, listés depuis leurs dossiers.
 - `LiaisonRegion` — ce qui relie deux régions (une route, un passage).
 - `PointInteret` — un lieu remarquable de la carte, avec ce qu'on y trouve.
@@ -588,7 +591,7 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
 | `Commun/` | `panneau_de_la_partie.gd`, `gestion_equipe.gd`, journal des quêtes, listes de préparation |
 | `Menu/` | menu principal, options, emplacements de sauvegarde |
 | `Debug/` | l'arène de préparation (`combat_debug.gd`), l'éditeur de combattant, le menu de débogage |
-| `Editor/` | l'atelier de cartes (`map_creator.gd`, `grille_de_carte.gd`) et l'éditeur de données |
+| `Editor/` | l'atelier de cartes (`map_creator.gd`, `grille_de_carte.gd`), l'éditeur de carte régionale (`editeur_de_region.gd`, `canevas_de_region.gd`) et l'éditeur de données |
 | `Maps/`, `Units/` | les scènes de carte et d'unité, sans script à elles |
 
 - **Le journal de la carte défile jusqu'à sa dernière ligne** : `worldmap.gd::_afficher_journal` appelle
@@ -939,9 +942,11 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `est_franchissable_en_hexcrawl()`, `cout_heures`, `get_fonds_combat_hexcrawl(nuit)`)
   et son catalogue (`TypesDeTerrain.get_par_id()`). Il ne porte plus de tuiles : le dessin de la carte de
   région se peint dans sa scène peinte.
-- `zone_de_terrain.gd`, `effets_du_terrain.gd` — la zone peinte sur une carte (cases carrées d'une carte
-  stratégique, ou cases hexagonales d'une carte régionale : `est_hexagonale()`, `coin_depuis()`), et ses
-  effets pendant le combat : `effets_du_tour()`, `appliquer_l_evenement()`, `marquer_declenchee()`.
+- `zone_de_terrain.gd`, `effets_du_terrain.gd` — la zone peinte sur une carte stratégique (un rectangle de
+  cases carrées : `type_de_terrain`, `taille_en_cases`, `cases()`, `cases_depuis(coin)`), et ses effets
+  pendant le combat : `effets_du_tour()`, `appliquer_l_evenement()`, `marquer_declenchee()`. Sur une
+  carte de région, les terrains ne se posent pas en nœuds : ils vivent dans `FicheRegion.biomes_cases`
+  (peints par `EditeurDeRegion`).
 - `deploiement_tactique.gd`, `zone_de_deploiement.gd`, `equipe_de_niveau.gd` — qui commence où, la zone
   de déploiement d'un niveau, et l'équipe que le niveau accorde au joueur.
 - `postures_de_combat.gd` — `PosturesDeCombat` : la posture d'une créature, et son poids dans le choix.
@@ -983,10 +988,13 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `get_evenements_actifs()` → `REGION_PIXELS_PAR_HEURE`.
 - `definitions_regions.gd`, `definitions_sites.gd` — `get_region_par_defaut()`, `get_site()`,
   `get_site_de_depart()`, `get_villes()`, `get_donjons()`, `peut_aller()`.
-- `carte_regionale.gd` — `CarteRegionale` : `lire_les_terrains()` (les `ZoneDeTerrain` d'une carte peinte),
-  `extraire_les_couches()` (ses `TileMapLayer`), `echelle_des_tuiles()` (l'alignement sur
-  `GrilleHexagonale`). Une région déclare sa scène peinte dans `FicheRegion.carte_peinte` ; les scènes du
-  projet vivent dans `Scenes/Maps/Regions/`.
+- `carte_regionale.gd` — `CarteRegionale` : `extraire_les_couches()` (les `TileMapLayer` du dessin
+  peint), `echelle_des_tuiles()` (l'alignement sur `GrilleHexagonale`). Une région déclare sa scène peinte
+  dans `FicheRegion.carte_peinte` (DESSIN seul : les terrains restent `biomes` + `biomes_cases`) ; les
+  scènes du projet vivent dans `Scenes/Maps/Regions/`.
+- `Scenes/Editor/editeur_de_region.gd`, `canevas_de_region.gd` — `EditeurDeRegion` et `CanevasDeRegion` :
+  `charger()`, `peindre()`, `effacer_case()`, `remplir_tout()`, `effacer_tout()`, `ajouter_un_terrain()`,
+  `enregistrer()` ; le canevas convertit le clic en case hexagonale (`position_vers_coord`).
 - `liaison_region.gd`, `point_interet.gd` — ce qui relie deux régions ; un lieu remarquable de la carte.
 - `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
   `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.

@@ -21,10 +21,11 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 ## jour/nuit) coûte `cout_heures` heures à traverser ; une case non peinte coûte `cout_heures_par_case`. Le
 ## chemin le moins coûteux se demande à `Voyage.chemin`.
 ##
-## LES TERRAINS SONT UNE DONNÉE, PAS UN DESSIN : ils viennent de la grille interne (`biomes` + `biomes_cases`)
-## tant que la région n'a pas de carte peinte, puis des `ZoneDeTerrain` de sa carte peinte (`carte_peinte`, lue
-## par `CarteRegionale`). Le DESSIN de la carte, lui, est peint séparément : les `TileMapLayer` de la scène
-## peinte quand il y en a une, sinon l'image `fond_carte` qui reste le fond d'affichage.
+## LES TERRAINS SONT UNE DONNÉE, PAS UN DESSIN : ils vivent UNIQUEMENT dans cette fiche, dans la grille
+## interne `biomes` + `biomes_cases`, que l'éditeur de carte régionale (`Scenes/Editor/editeur_de_region.tscn`)
+## peint à la souris sur l'image de la région. Le DESSIN de la carte, lui, est séparé : les `TileMapLayer` de la
+## scène peinte (`carte_peinte`) quand il y en a une, sinon l'image `fond_carte` qui reste le fond d'affichage.
+## Une scène peinte ne porte AUCUNE donnée de terrain : elle n'est qu'un dessin.
 ##
 ## Une région sans grille déclarée (`largeur_grille` ou `hauteur_grille` à 0) est une PLAINE OUVERTE : toutes
 ## ses cases existent, aucune n'a de biome, et chacune coûte `cout_heures_par_case` heures. C'est le filet des
@@ -45,7 +46,8 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 ## la grille hexagonale (`FicheSite.case_carte`, `LiaisonRegion.case_depart`).
 ##
 ## Elle est le FOND D'AFFICHAGE tant que la région n'a pas de carte peinte (`carte_peinte`) : dès qu'une scène
-## peinte est déclarée, c'est son dessin qui s'affiche et l'image s'efface.
+## peinte est déclarée, c'est son dessin qui s'affiche et l'image s'efface — mais les terrains, eux, restent
+## toujours `biomes` + `biomes_cases`.
 @export var fond_carte: Texture2D
 
 @export_group("Carte hexagonale")
@@ -57,25 +59,22 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 @export_range(8.0, 256.0, 1.0) var taille_hex: float = 64.0
 ## Coût d'entrée d'une case SANS biome peint, en heures de marche. 0 ou moins = infranchissable.
 @export_range(0.0, 24.0, 0.25) var cout_heures_par_case: float = 0.5
-## La GRILLE INTERNE des terrains de la région : les `FicheTypeDeTerrain` du catalogue
-## (`res://Resources/Terrains`, les mêmes fiches que le plateau tactique) que `biomes_cases` cite par leur
-## index. Elle porte les CARACTÉRISTIQUES du terrain (coût d'entrée en heures, franchise, décors de combat) et
-## ne dessine RIEN.
-##
-## Elle répond TANT QUE la région n'a pas de carte peinte, ou quand sa carte peinte ne pose aucune zone (voir
-## `get_biome`) : c'est le repli « image 2D en fond d'affichage, valeurs calculées sur la grille ».
+## Les TERRAINS de la région : les `FicheTypeDeTerrain` du catalogue (`res://Resources/Terrains`, les mêmes
+## fiches que le plateau tactique) que `biomes_cases` cite par leur index. La grille porte les
+## CARACTÉRISTIQUES du terrain (coût d'entrée en heures, franchise, décors de combat) et ne se dessine pas en
+## jeu : elle se peint dans l'éditeur de carte régionale (`Scenes/Editor/editeur_de_region.tscn`, à la souris
+## sur l'image `fond_carte`).
 ## Le nom du champ reste « biomes » pour ne pas perdre un calque déjà écrit dans un .tres.
 @export var biomes: Array[FicheTypeDeTerrain] = []
-## Le calque PEINT de la grille interne : `Vector2i` → index dans `biomes`. Une case absente prend
+## Le calque PEINT des terrains : `Vector2i` → index dans `biomes`. Une case absente prend
 ## `cout_heures_par_case`.
 @export var biomes_cases: Dictionary = {}
-## La CARTE PEINTE de la région, facultative : une scène de `res://Scenes/Maps/Regions` (un `TileMapLayer`
-## hexagone peint à la main + des `ZoneDeTerrain` qui posent les terrains — voir `CarteRegionale`).
+## La CARTE PEINTE de la région, facultative — LE DESSIN SEUL : une scène de `res://Scenes/Maps/Regions` dont
+## les `TileMapLayer` hexagones sont peints à la main (routes bien orientées, côtes…) et que l'écran de carte
+## affiche à la place de l'image `fond_carte` (voir `CarteRegionale`).
 ##
-## NULLE (le défaut) = rien n'est peint encore : l'écran montre l'image `fond_carte` en fond d'affichage et
-## calcule les valeurs de terrain sur la grille interne (`biomes_cases`). Une scène déclarée remplace l'image
-## par son DESSIN (ses couches de tuiles), et ses zones remplacent `biomes_cases` comme source des terrains —
-## une scène qui ne pose aucune zone laisse la grille interne répondre.
+## NULLE (le défaut) = l'écran montre l'image `fond_carte` en fond d'affichage. Une scène peinte ne porte
+## AUCUNE donnée de terrain : qu'il y en ait une ou non, les terrains viennent toujours de `biomes_cases`.
 @export var carte_peinte: PackedScene = null
 
 @export_group("Zones de voyage")
@@ -146,12 +145,6 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 ## ou la réserve du dossier des musiques de combat (`MusiquesDeCombat`).
 @export var musique: AudioStream = null
 
-## Les terrains lus dans la carte peinte (voir `_les_terrains_peints`) : la scène est lue UNE fois par fiche,
-## parce que `get_biome` est appelé des centaines de fois par trajet (`Voyage.chemin`, la grille, les combats).
-var _terrains_peints: Dictionary = {}
-## La scène dont `_terrains_peints` a été lue : changer `carte_peinte` relance la lecture.
-var _carte_peinte_lue: PackedScene = null
-
 
 ## Taille de la carte, en pixels : celle de la GRILLE HEXAGONALE (voir `GrilleHexagonale.taille_en_pixels`).
 ## Une région sans grille retombe sur son image de fond, puis sur le format de repli.
@@ -176,34 +169,17 @@ func est_dans_la_grille(case_visee: Vector2i) -> bool:
 		and case_visee.x < largeur_grille and case_visee.y < hauteur_grille
 
 
-## Le TERRAIN de cette case, ou null (case sans terrain). C'EST LA SEULE PORTE : coût, franchise, décors de
-## combat et grille passent tous par ici.
-##
-## L'ordre est celui de la région :
-##   1. la CARTE PEINTE (`carte_peinte`) quand elle pose au moins une `ZoneDeTerrain` : les zones décident de
-##      TOUTE la carte — une case qu'aucune n'a peinte n'a pas de terrain (coût neutre `cout_heures_par_case`),
-##      comme une case absente de `biomes_cases` ;
-##   2. sinon la GRILLE INTERNE : `biomes_cases` → `biomes` (case non peinte ou index qui ne désigne plus rien
-##      = null).
+## Le TERRAIN de cette case, ou null (case non peinte, ou index qui ne désigne plus rien). C'EST LA SEULE
+## PORTE : coût, franchise, décors de combat et grille passent tous par ici — et il lit TOUJOURS la grille
+## interne `biomes_cases` → `biomes`, que la région ait ou non une scène peinte (`carte_peinte` n'est qu'un
+## dessin).
 func get_biome(case_visee: Vector2i) -> FicheTypeDeTerrain:
-	if carte_peinte != null:
-		var peints := _les_terrains_peints()
-		if not peints.is_empty():
-			return peints.get(case_visee, null)
 	if not biomes_cases.has(case_visee):
 		return null
 	var index := int(biomes_cases[case_visee])
 	if index < 0 or index >= biomes.size():
 		return null
 	return biomes[index]
-
-
-## Les terrains des `ZoneDeTerrain` de la carte peinte, lus une seule fois par scène (voir `get_biome`).
-func _les_terrains_peints() -> Dictionary:
-	if _carte_peinte_lue != carte_peinte:
-		_carte_peinte_lue = carte_peinte
-		_terrains_peints = CarteRegionale.lire_les_terrains(carte_peinte)
-	return _terrains_peints
 
 
 ## Heures de marche pour ENTRER dans une case : le coût hexcrawl de son terrain (`cout_heures`), ou

@@ -1,65 +1,27 @@
 class_name CarteRegionale
 
-## LE PONT ENTRE UNE CARTE RÉGIONALE PEINTE ET LA PARTIE — le pendant hexcrawl de `CarteStrategique`.
+## LE PONT ENTRE LA CARTE PEINTE D'UNE RÉGION ET L'ÉCRAN DE CARTE — le pendant hexcrawl de `CarteStrategique`,
+## en plus léger : ici la scène peinte n'est QUE LE DESSIN.
 ##
 ## Une carte régionale peinte est une SCÈNE, déposée dans `res://Scenes/Maps/Regions` (une par région, ex.
-## `terres_oubliees.tscn`), et déclarée par la région (`FicheRegion.carte_peinte`) :
-##   • un ou plusieurs `TileMapLayer` dont le `TileSet` est l'atlas hexagone du projet
-##     (`res://Assets/Textures/Tilesets/Hex/overworld_hex_tileset.tres`) : c'est le DESSIN de la carte — peint à
-##     la main case par case, pour que les routes aient la bonne orientation, que les côtes suivent le relief,
-##     etc. ;
-##   • des `ZoneDeTerrain` posées par-dessus : c'est la DONNÉE du terrain — quelle case coûte combien d'heures,
-##     quelle case est infranchissable, quel décor de combat s'y joue. Elles ne dessinent RIEN en jeu : la carte
-##     n'affiche que les couches de tuiles, et les zones sont lues hors de l'arbre puis oubliées.
+## `terres_oubliees.tscn`), et déclarée par la région (`FicheRegion.carte_peinte`) : un ou plusieurs
+## `TileMapLayer` dont le `TileSet` est l'atlas hexagone du projet
+## (`res://Assets/Textures/Tilesets/Hex/overworld_hex_tileset.tres`), peints à la main case par case pour que
+## les routes aient la bonne orientation, que les côtes suivent le relief, etc.
 ##
-## SANS CARTE PEINTE — ou quand la scène n'a aucune zone — les terrains viennent de la grille interne de la
-## région (`FicheRegion.biomes_cases`) et c'est son image 2D (`FicheRegion.fond_carte`) qui sert de fond
-## d'affichage. Voir `FicheRegion.get_biome` et `Worldmap._construire_la_carte_peinte`.
+## ⚠️ AUCUNE DONNÉE DE TERRAIN DANS LA SCÈNE : les terrains (coût d'entrée, franchise, décors de combat) vivent
+## dans la fiche de la région (`FicheRegion.biomes` + `biomes_cases`), peints à la souris dans l'éditeur de
+## carte régionale (`Scenes/Editor/editeur_de_region.tscn`). Une scène qui déclarerait des `ZoneDeTerrain` ne
+## changerait rien au jeu : ce fichier ne les lit pas.
 ##
-## Ce fichier ne fabrique rien : il LIT une scène, la dépouille de ce qui ne sert pas, et rend des données
-## neuves (un dictionnaire de terrains, des couches de tuiles détachées). Le fichier du disque n'est jamais
-## touché.
+## SANS CARTE PEINTE — ou quand la région n'en déclare pas — c'est son image 2D (`FicheRegion.fond_carte`) qui
+## sert de fond d'affichage (voir `Worldmap._construire_la_carte_peinte`).
+##
+## Ce fichier ne fabrique rien : il LIT une scène, en sort les couches de tuiles, et calcule l'échelle qui les
+## aligne sur la grille hexagonale de la région. Le fichier du disque n'est jamais touché.
 
 ## Là où vivent les cartes régionales peintes du projet.
 const DOSSIER_DES_CARTES: String = "res://Scenes/Maps/Regions"
-
-
-## ==============================================================================
-## LES TERRAINS PEINTS
-## ==============================================================================
-
-## Les terrains que la carte peinte déclare : `{ Vector2i: FicheTypeDeTerrain }`, une entrée par case couverte
-## par une `ZoneDeTerrain` — la forme exacte de `FicheTerrainCombat.cases`, mais sur la grille de la région.
-##
-## Lecture HORS DE L'ARBRE (la scène est instanciée, lue, libérée aussitôt) : les positions se composent à la
-## main depuis la racine, jamais par `global_position` — même règle que `CarteStrategique`.
-##
-## Deux zones qui se recouvrent : la DERNIÈRE RENCONTRÉE DANS L'ARBRE GAGNE, case par case (ce qui est posé
-## au-dessus est ce qu'on voit). Une zone sans type ne peint rien — elle ne dit pas « enlève le terrain d'en
-## dessous ». Sans carte, ou sans aucune zone, le dictionnaire est VIDE.
-static func lire_les_terrains(carte_peinte: PackedScene) -> Dictionary:
-	var terrains := {}
-	if carte_peinte == null:
-		return terrains
-	var carte := carte_peinte.instantiate()
-	if carte == null:
-		return terrains
-	_ramasser_les_terrains(carte, terrains)
-	carte.free()
-	return terrains
-
-
-static func _ramasser_les_terrains(noeud: Node, terrains: Dictionary) -> void:
-	if noeud is ZoneDeTerrain:
-		var zone := noeud as ZoneDeTerrain
-		if zone.type_de_terrain != null:
-			var coin := zone.coin_depuis(_position_sur_la_carte(zone))
-			for case_visee in zone.cases_depuis(coin):
-				terrains[case_visee] = zone.type_de_terrain
-		# On ne descend pas DANS une zone : ses enfants sont son dessin, jamais une autre zone.
-		return
-	for enfant in noeud.get_children():
-		_ramasser_les_terrains(enfant, terrains)
 
 
 ## ==============================================================================
@@ -68,7 +30,7 @@ static func _ramasser_les_terrains(noeud: Node, terrains: Dictionary) -> void:
 
 ## Les `TileMapLayer` de la carte peinte, DÉTACHÉS de leur scène et rendus dans le repère de la racine (la
 ## position de chacun est composée depuis la racine : un calque rangé sous un nœud de décor n'atterrit pas à
-## côté). Le reste de la scène — les zones, les nœuds de décor — est libéré aussitôt.
+## côté). Le reste de la scène est libéré aussitôt.
 ##
 ## Un calque n'est pas copié : il est retiré de l'instance fraîche, son `owner` effacé (une scène libérée ne
 ## peut pas rester propriétaire d'un nœud vivant), puis rendu à l'appelant. L'appelant décide où et comment il
