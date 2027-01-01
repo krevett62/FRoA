@@ -14,25 +14,25 @@
 [ext_resource type="Resource" uid="uid://pvftpdsjjgl6" path="res://Resources/Sites/tombe_du_royaume.tres" id="14_tombe"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/marchands_ambulants.tres" id="20_ev_marchands"]
 [ext_resource type="Resource" uid="uid://dljo2jc7qqkqo" path="res://Resources/EvenementsVoyage/d20/Major/embuscade.tres" id="21_ev_embuscade"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/trouvaille.tres" id="22_ev_trouvaille"]
+[ext_resource type="Resource" uid="uid://cgmbujd5chit4" path="res://Resources/EvenementsVoyage/d20/Major/trouvaille.tres" id="22_ev_trouvaille"]
 [ext_resource type="Resource" uid="uid://dd6pivhd2ecod" path="res://Resources/EvenementsVoyage/d20/Major/pluie_battante.tres" id="23_ev_pluie"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/source_claire.tres" id="24_ev_source"]
+[ext_resource type="Resource" uid="uid://hftiey2wwrgd" path="res://Resources/EvenementsVoyage/d20/Major/source_claire.tres" id="24_ev_source"]
 [ext_resource type="Resource" uid="uid://dwmhc0fbmmems" path="res://Resources/EvenementsVoyage/d20/Major/bourse_derobee.tres" id="25_ev_bourse"]
-
+[ext_resource type="Script" uid="uid://ds0xnqupruxiv" path="res://Engine/fiches/fiche_zone_de_voyage.gd" id="33_nvk52"]
 [ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="biomes_type"]
-[ext_resource type="Resource" path="res://Resources/Terrains/plaine.tres" id="t_plaine"]
-[ext_resource type="Resource" path="res://Resources/Terrains/foret.tres" id="t_foret"]
-[ext_resource type="Resource" path="res://Resources/Terrains/montagne.tres" id="t_montagne"]
-[ext_resource type="Resource" path="res://Resources/Terrains/marais.tres" id="t_marais"]
 [ext_resource type="Resource" path="res://Resources/Terrains/desert.tres" id="t_desert"]
-[ext_resource type="Resource" path="res://Resources/Terrains/mer.tres" id="t_mer"]
-[ext_resource type="Resource" path="res://Resources/Terrains/toundra.tres" id="t_toundra"]
+[ext_resource type="Resource" uid="uid://crj1dbwp1wje3" path="res://Resources/Terrains/foret.tres" id="t_foret"]
 [ext_resource type="Resource" path="res://Resources/Terrains/jungle.tres" id="t_jungle"]
-[ext_resource type="Resource" path="res://Resources/Terrains/route_plaine.tres" id="t_route_plaine"]
+[ext_resource type="Resource" path="res://Resources/Terrains/marais.tres" id="t_marais"]
+[ext_resource type="Resource" path="res://Resources/Terrains/mer.tres" id="t_mer"]
+[ext_resource type="Resource" path="res://Resources/Terrains/montagne.tres" id="t_montagne"]
+[ext_resource type="Resource" uid="uid://brr0qmirex3lk" path="res://Resources/Terrains/plaine.tres" id="t_plaine"]
+[ext_resource type="Resource" path="res://Resources/Terrains/route_desert.tres" id="t_route_desert"]
 [ext_resource type="Resource" path="res://Resources/Terrains/route_foret.tres" id="t_route_foret"]
 [ext_resource type="Resource" path="res://Resources/Terrains/route_montagne.tres" id="t_route_montagne"]
-[ext_resource type="Resource" path="res://Resources/Terrains/route_desert.tres" id="t_route_desert"]
+[ext_resource type="Resource" path="res://Resources/Terrains/route_plaine.tres" id="t_route_plaine"]
 [ext_resource type="Resource" path="res://Resources/Terrains/route_toundra.tres" id="t_route_toundra"]
+[ext_resource type="Resource" path="res://Resources/Terrains/toundra.tres" id="t_toundra"]
 
 [sub_resource type="Resource" id="PorteNord"]
 script = ExtResource("13_liais")
@@ -51,8 +51,6 @@ description = "Une côte déchiquetée à l'ouest, des forêts sans fin à l'est
 fond_carte = ExtResource("8_pkd5r")
 largeur_grille = 20
 hauteur_grille = 12
-taille_hex = 64.0
-cout_heures_par_case = 0.5
 biomes = Array[ExtResource("biomes_type")]([ExtResource("t_plaine"), ExtResource("t_foret"), ExtResource("t_montagne"), ExtResource("t_marais"), ExtResource("t_desert"), ExtResource("t_mer"), ExtResource("t_toundra"), ExtResource("t_jungle"), ExtResource("t_route_plaine"), ExtResource("t_route_foret"), ExtResource("t_route_montagne"), ExtResource("t_route_desert"), ExtResource("t_route_toundra")])
 biomes_cases = {
 Vector2i(0, 0): 5,
@@ -296,7 +294,6 @@ Vector2i(19, 9): 0,
 Vector2i(19, 10): 0,
 Vector2i(19, 11): 0
 }
-chance_evenement_par_heure = 20
 evenements = Array[ExtResource("1_8trgj")]([ExtResource("20_ev_marchands"), ExtResource("21_ev_embuscade"), ExtResource("22_ev_trouvaille"), ExtResource("23_ev_pluie"), ExtResource("24_ev_source"), ExtResource("25_ev_bourse")])
 backgrounds_combat = Array[Texture2D]([ExtResource("1_ged70"), ExtResource("2_ir8ak"), ExtResource("3_rfyr5")])
 sites = Array[ExtResource("10_fsit")]([ExtResource("11_site"), ExtResource("12_site"), ExtResource("14_tombe")])

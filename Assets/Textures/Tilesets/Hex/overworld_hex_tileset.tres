@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" load_steps=3 format=3]
+[gd_resource type="TileSet" format=3 uid="uid://be37wkctdrmmt"]
 
-[ext_resource type="Texture2D" path="res://Assets/Textures/Tilesets/Hex/overworld_hex_atlas.png" id="1_atlas"]
+[ext_resource type="Texture2D" uid="uid://da47whuro1ogu" path="res://Assets/Textures/Tilesets/Hex/overworld_hex_atlas.png" id="1_atlas"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hex"]
 texture = ExtResource("1_atlas")
@@ -277,7 +277,5 @@ texture_region_size = Vector2i(176, 204)
 
 [resource]
 tile_shape = 3
-tile_layout = 0
-tile_offset_axis = 0
 tile_size = Vector2i(176, 204)
 sources/0 = SubResource("TileSetAtlasSource_hex")
