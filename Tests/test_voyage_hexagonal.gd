@@ -1,14 +1,12 @@
 extends Node
 
-## LE VOYAGE HEXAGONAL (Engine/region/voyage.gd, FicheRegion, FicheTypeDeTerrain, FicheZoneDeVoyage).
+## LE VOYAGE HEXAGONAL (Engine/region/voyage.gd, FicheRegion, FicheTypeDeTerrain).
 ##
 ## ⚠️ AUCUNE VALEUR DU CATALOGUE N'EST RECOPIÉE : les régions d'essai sont montées ici, avec leur grille,
 ## leur coût de base et leurs biomes prêtés par le test. Les attentes se DÉDUISENT des règles :
 ##   • le chemin le moins coûteux en heures (Dijkstra sur `GrilleHexagonale.voisins`) ;
 ##   • une case infranchissable (coût 0 ou moins) n'est jamais traversée ;
-##   • la durée est la somme des coûts d'ENTRÉE des cases du chemin ;
-##   • une zone peinte change la table et la chance des cases qu'elle couvre, et une zone sans table laisse
-##     la région parler.
+##   • la durée est la somme des coûts d'ENTRÉE des cases du chemin.
 ## On éprouve le MÉCANISME, pas une carte précise : modifier les biomes, la grille ou les tables de la région
 ## ne fait pas tomber ces essais.
 
@@ -69,15 +67,6 @@ func _site(id: String, case_visee: Vector2i) -> FicheSite:
 	site.nom = id
 	site.case_carte = case_visee
 	return site
-
-
-func _evenement(id: String) -> EvenementVoyage:
-	var evenement := EvenementVoyage.new()
-	evenement.id = id
-	evenement.nom = id
-	evenement.texte = id
-	evenement.poids = 1
-	return evenement
 
 
 ## ==============================================================================
@@ -171,104 +160,7 @@ func test_le_chemin_evite_ce_qui_coute_cher_et_contourne_l_infranchissable() -> 
 
 
 ## ==============================================================================
-## 2. LES ZONES PEINTES
-## ==============================================================================
-
-func test_une_zone_peinte_change_les_evenements_et_la_chance() -> void:
-	var titre := "Une zone peinte change les rencontres et la chance des cases qu'elle couvre"
-	_debut(titre)
-
-	var region := _region(6, 4, 1.0)
-	var de_la_region := _evenement("la_region_parle")
-	var de_la_zone := _evenement("la_zone_parle")
-	var de_la_zone_la_nuit := _evenement("la_zone_la_nuit")
-	region.evenements = [de_la_region] as Array[EvenementVoyage]
-	region.chance_evenement_par_heure = 100
-
-	var zone := FicheZoneDeVoyage.new()
-	zone.id = "bois_d_essai"
-	zone.nom = "Les bois d'essai"
-	zone.evenements = [de_la_zone] as Array[EvenementVoyage]
-	zone.evenements_nuit = [de_la_zone_la_nuit] as Array[EvenementVoyage]
-	zone.chance_evenement_par_heure = 100
-	region.zones = [zone] as Array[FicheZoneDeVoyage]
-
-	var dans_la_zone := Vector2i(2, 2)
-	var hors_zone := Vector2i(4, 1)
-	region.zones_cases = {dans_la_zone: 0}
-
-	_egal(region.get_zone(dans_la_zone), zone, "La case peinte connaît sa zone")
-	_egal(region.get_zone(hors_zone), null, "Une case non peinte n'a pas de zone")
-
-	# LE JOUR : la table de la zone pour ses cases, celle de la région partout ailleurs.
-	var table_zone := region.get_evenements_du_moment(false, dans_la_zone)
-	_egal(table_zone.size(), 1, "La zone a sa table de jour")
-	_egal(table_zone[0], de_la_zone, "…et c'est elle qui parle sur ses cases, pas la région")
-	var table_ailleurs := region.get_evenements_du_moment(false, hors_zone)
-	_egal(table_ailleurs.size(), 1, "Hors de la zone, la table de la région s'applique")
-	_egal(table_ailleurs[0], de_la_region, "…avec SES événements")
-	_egal(
-		region.get_evenements_du_moment(false)[0], de_la_region,
-		"Sans case (ou case sans zone), la région parle"
-	)
-	# LA NUIT : la zone a sa propre table de nuit.
-	_egal(
-		region.get_evenements_du_moment(true, dans_la_zone)[0], de_la_zone_la_nuit,
-		"La nuit, la zone sert sa table de nuit"
-	)
-
-	# LE TIRAGE RÉEL : à 100 %, chaque créneau d'une étape tire dans la table de la CASE où marche l'équipe.
-	# La cadence du créneau se LIT sur la région (heures_entre_evenements, défaut 4 h — voir FicheRegion).
-	var etape := region.get_heures_par_creneau(false)
-	var tires_dans_la_zone := Voyage.tirer_evenements(etape, region, null, dans_la_zone)
-	_egal(tires_dans_la_zone.size(), 1, "À 100 %, une étape tire un événement")
-	_egal(tires_dans_la_zone[0], de_la_zone, "…dans la table de la zone peinte")
-	var tires_hors_zone := Voyage.tirer_evenements(etape, region, null, hors_zone)
-	_egal(tires_hors_zone.size(), 1, "Une étape hors zone tire aussi")
-	_egal(tires_hors_zone[0], de_la_region, "…mais dans la table de la région")
-
-	# LA CHANCE DE LA ZONE remplace celle de la région sur ses cases.
-	zone.chance_evenement_par_heure = 0
-	_egal(
-		region.get_chance_evenement_a(dans_la_zone, false), 0.0,
-		"La chance déclarée par la zone remplace celle de la région"
-	)
-	_egal(
-		region.get_chance_evenement_a(hors_zone, false), float(region.chance_evenement_par_heure),
-		"Hors de la zone, la chance de la région s'applique"
-	)
-	# ⭐ La chance de NUIT est ABSOLUE elle aussi (plus de multiplicateur) : c'est le champ de nuit de la région.
-	_egal(
-		region.get_chance_evenement_a(hors_zone, true), float(region.chance_evenement_par_heure_nuit),
-		"La nuit, la chance de la région est sa chance de nuit, sans multiplication"
-	)
-	_egal(
-		Voyage.tirer_evenements(etape, region, null, dans_la_zone).size(), 0,
-		"Chance nulle sur la zone : sa route est calme"
-	)
-	_verifier(
-		Voyage.tirer_evenements(etape, region, null, hors_zone).size() > 0,
-		"…même quand la région, elle, tire toujours"
-	)
-
-	# UNE ZONE SANS TABLE (ni chance propre) LAISSE LA RÉGION PARLER.
-	zone.chance_evenement_par_heure = -1
-	zone.evenements = [] as Array[EvenementVoyage]
-	zone.evenements_nuit = [] as Array[EvenementVoyage]
-	_egal(
-		region.get_evenements_du_moment(false, dans_la_zone)[0], de_la_region,
-		"Une zone sans événements laisse la région parler"
-	)
-	_egal(
-		region.get_chance_evenement_a(dans_la_zone, false), float(region.chance_evenement_par_heure),
-		"…et retombe sur la chance de la région"
-	)
-
-	_fin(titre)
-
-
-## ==============================================================================
-## 3. LE TRAJET SUR LA GRILLE
+## 2. LE TRAJET SUR LA GRILLE
 ## ==============================================================================
 
 func test_le_trajet_s_inscrit_en_cases_et_en_heures() -> void:

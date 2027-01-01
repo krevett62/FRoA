@@ -1463,11 +1463,12 @@ func _poser_le_decor() -> void:
 ## L'image du décor, en un seul endroit : le plateau la pose derrière sa grille, et la FENÊTRE D'UN COUP la met derrière
 ## son duel — les deux montrent donc le même champ de bataille.
 ##
-## Le fond d'une mission se choisit dans cet ordre : le fond de la MISSION (`FicheMission.fond`), celui de son TERRAIN
-## (`FicheTerrainCombat.fond`), les fonds du LIEU (une ville, un donjon), puis la RÉSERVE GÉNÉRALE, un tirage au sort
-## parmi les captures de couloir de l'écran classique. Une mission qui ne déclare aucun fond se joue toujours.
+## Le fond d'un combat se choisit dans cet ordre : celui de la CASE (`FicheTypeDeTerrain.fond`), celui du TERRAIN
+## (`FicheTerrainCombat.fond`, seulement quand il n'a pas de scène peinte), les fonds du LIEU (une ville, un donjon),
+## puis la RÉSERVE GÉNÉRALE, un tirage au sort parmi les captures de couloir de l'écran classique. Un combat qui ne
+## déclare aucun fond se joue toujours.
 ##
-## La chaîne des fonds, en un seul endroit (voir `_l_image_du_decor` et `_l_image_du_popup`) : ce que la MISSION, son
+## La chaîne des fonds, en un seul endroit (voir `_l_image_du_decor` et `_l_image_du_popup`) : ce que la CASE, le
 ## TERRAIN et le LIEU déclarent, dans cet ordre — puis la RÉSERVE proposée par l'appelant, puis la réserve générale du
 ## jeu, qui répond toujours. Un fond déclaré habille le plateau ET la fenêtre ; quand rien n'est déclaré, chacun a sa
 ## réserve.
@@ -1479,8 +1480,6 @@ func _la_chaine_des_fonds(reserve: Texture2D, case_du_combat: Vector2i = Vector2
 	# dit rien : la chaîne reste la même pour tout ce qui n'est pas un duel — le fond du PLATEAU, par exemple, est un
 	# décor pour tout le champ de bataille.
 	var image := _le_fond_de_la_case(case_du_combat)
-	if image == null and mission != null:
-		image = mission.fond
 	# L'image du TERRAIN passe après sa scène peinte : quand `scene_peinte` est déclarée, elle remplace l'image
 	# (comme `FicheRegion.carte_peinte` masque `fond_carte`) — l'image n'est alors pas le décor de ce champ.
 	if image == null and terrain != null and terrain.scene_peinte == null:

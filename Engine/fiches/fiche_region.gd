@@ -1,10 +1,6 @@
 class_name FicheRegion
 extends Resource
 
-## La case « aucune » : ce qu'on passe à `get_evenements_du_moment` pour demander les tables de la RÉGION
-## (sans zone). Aucune case réelle n'a jamais ces coordonnées.
-const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
-
 ## Une région — et non un « monde » : le monde est l'ensemble des régions reliées entre elles, il n'a pas de
 ## fiche à lui, il EST le graphe.
 ##
@@ -77,13 +73,6 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 ## NULLE (le défaut) = l'écran montre l'image `fond_carte` en fond d'affichage. Une scène peinte ne porte
 ## AUCUNE donnée de terrain : qu'il y en ait une ou non, les terrains viennent toujours de `biomes_cases`.
 @export var carte_peinte: PackedScene = null
-
-@export_group("Zones de voyage")
-## Les zones peintes sur la carte (les mêmes cases qu'un donjon : une table d'événements par zone).
-@export var zones: Array[FicheZoneDeVoyage] = []
-## Le calque PEINT des zones : `Vector2i` → index dans `zones`. Une case absente tire dans les tables de la
-## région (`evenements` / `evenements_nuit`).
-@export var zones_cases: Dictionary = {}
 
 @export_group("Événements de voyage")
 ## Nombre d'heures de marche avant chaque tirage d'événement, LE JOUR : c'est le « créneau » de la route. Le
@@ -199,24 +188,9 @@ func est_franchissable(case_visee: Vector2i) -> bool:
 	return est_dans_la_grille(case_visee) and cout_de_case(case_visee) > 0.0
 
 
-## La zone de voyage peinte sur une case, ou null (la région parle alors).
-func get_zone(case_visee: Vector2i) -> FicheZoneDeVoyage:
-	if not zones_cases.has(case_visee):
-		return null
-	var index := int(zones_cases[case_visee])
-	if index < 0 or index >= zones.size():
-		return null
-	return zones[index]
-
-
-## La chance d'un événement PAR CRÉNEAU pour cette case et ce moment du jour (0..100) : la chance propre de la
-## zone si elle en déclare une (>= 0), sinon la chance de la région — celle du JOUR, ou celle de la NUIT
-## (`chance_evenement_par_heure_nuit`), qui est absolue et ne se multiplie plus par rien.
-## `AUCUNE_CASE` = la règle de la région seule.
-func get_chance_evenement_a(case_visee: Vector2i, la_nuit: bool) -> float:
-	var zone := get_zone(case_visee)
-	if zone != null and zone.chance_evenement_par_heure >= 0:
-		return float(zone.chance_evenement_par_heure)
+## La chance d'un événement PAR CRÉNEAU pour ce moment du jour (0..100) : celle de la NUIT
+## (`chance_evenement_par_heure_nuit`), ou celle du JOUR — absolue, sans multiplicateur.
+func get_chance_evenement(la_nuit: bool) -> float:
 	return float(chance_evenement_par_heure_nuit if la_nuit else chance_evenement_par_heure)
 
 
@@ -261,15 +235,7 @@ func _evenement_de_rencontre_dans(table: Array[EvenementVoyage]) -> EvenementVoy
 ## Les événements tirables à ce moment de la journée : ceux de la NUIT si elle en déclare une et qu'il fait
 ## nuit, sinon ceux du JOUR. Seul endroit qui décide laquelle des deux tables sert : `Voyage` et les écrans le
 ## lui demandent.
-##
-## `case_visee` (facultatif) : la case où se trouve l'équipe. Si elle est peinte d'une ZONE DE VOYAGE qui a des
-## événements à ce moment-là, ce sont les siens ; sinon (ou sans case) la table de la région s'applique.
-func get_evenements_du_moment(la_nuit: bool, case_visee: Vector2i = AUCUNE_CASE) -> Array[EvenementVoyage]:
-	var zone := get_zone(case_visee)
-	if zone != null:
-		var siens := zone.get_ses_evenements(la_nuit)
-		if not siens.is_empty():
-			return siens
+func get_evenements_du_moment(la_nuit: bool) -> Array[EvenementVoyage]:
 	var source := evenements
 	if la_nuit and not evenements_nuit.is_empty():
 		source = evenements_nuit

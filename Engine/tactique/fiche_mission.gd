@@ -29,16 +29,6 @@ extends Resource
 ## sans terrain se joue quand même.
 @export var terrain: FicheTerrainCombat
 
-## Le fond des combats de cette mission.
-##
-## Sans lui, la chaîne de l'écran prend le décor sur le TERRAIN de la mission (`FicheTerrainCombat.fond`), puis sur
-## les fonds du lieu, puis sur la réserve générale — un tirage au sort parmi les captures de couloir de l'écran
-## classique : d'où un couloir, tiré au hasard.
-##
-## Posé ici, il habille à la fois le PLATEAU et la FENÊTRE, par la même porte
-## (`CombatTactique._l_image_du_decor`). Vide, la chaîne reprend son cours.
-@export var fond: Texture2D
-
 ## Le script de cette mission : un tableau d'événements à jouer, chaque entrée un dictionnaire à deux clés, comme
 ## tous les plans de cette fiche :
 ##    • « declencheur » : la VALEUR de `GameConstants.DeclencheurDeMission` qui arme cette entrée (début du combat,

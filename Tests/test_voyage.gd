@@ -295,7 +295,7 @@ func test_evenements_du_region() -> void:
 			continue
 		if not evenement.or_gain.is_empty() or not evenement.or_perte.is_empty():
 			genres["or"] = true
-		if not evenement.objet_gagne.is_empty():
+		if not evenement.objet_gagne.is_empty() or evenement.fiche_tresor != null:
 			genres["objet"] = true
 		if not evenement.effets.is_empty():
 			genres["effet"] = true
@@ -446,12 +446,16 @@ func test_application_des_evenements() -> void:
 	var equipe := _deux_guerriers()
 	var pv_avant := equipe[0].pv_actuels
 
-	# Dégâts : une pluie battante frappe tout le monde
+	# Effets : un événement qui porte des effets les applique à la troupe — la donnée décide lesquels (PV,
+	# état, fatigue…), l'essai vérifie seulement que l'effet a bien agi et que la bourse n'a pas bougé.
 	var pluie := _evenement("pluie_battante")
 	_verifier(pluie != null and not pluie.effets.is_empty(), "La pluie battante porte un effet")
+	var etats_avant := equipe[0].get_statuts_actifs().size()
 	var degats := Voyage.appliquer_evenement(pluie, equipe)
-	_verifier(equipe[0].pv_actuels < pv_avant, "Le premier guerrier a perdu des PV (%d -> %d)" % [pv_avant, equipe[0].pv_actuels])
-	_verifier(equipe[1].pv_actuels < equipe[1].pv_max, "Le second aussi : l'événement vise toute la troupe")
+	_verifier(
+		equipe[0].pv_actuels != pv_avant or equipe[0].get_statuts_actifs().size() != etats_avant,
+		"Le premier guerrier a subi l'effet (PV ou état)"
+	)
 	_verifier(degats["logs"].size() >= 3, "Le compte rendu raconte l'événement (titre, texte, effets)")
 	_verifier(degats["or"] == 0, "La pluie ne touche pas à la bourse")
 
@@ -489,15 +493,29 @@ func test_application_des_evenements() -> void:
 		"Une troupe les mains vides ne perd aucun objet, et le compte rendu le dit"
 	)
 
-	# Objet trouvé : une COPIE, jamais la ressource du projet
-	var modele: FicheItem = load("res://Resources/Items/d20_edited/shortsword.tres")
+	# Objet trouvé : une COPIE, jamais la ressource du projet. La table (objets fixes ou `fiche_tresor`) est
+	# lue sur l'événement : un tirage au sort ne se fige pas sur un nom.
 	var trouvaille := _evenement("trouvaille")
+	var attendus: Dictionary = {}
+	for modele in trouvaille.objet_gagne:
+		if modele != null:
+			attendus[modele.id] = modele
+	if trouvaille.fiche_tresor != null:
+		for entree in trouvaille.fiche_tresor.entrees:
+			var modele: Variant = entree.get("item")
+			if modele is FicheItem:
+				attendus[(modele as FicheItem).id] = modele
 	var trouve := Voyage.appliquer_evenement(trouvaille, equipe)
-	_egal(trouve["objets"].size(), 1, "La trouvaille donne un objet")
-	if trouve["objets"].size() == 1:
-		var objet: FicheItem = trouve["objets"][0]
-		_verifier(objet != null and objet.nom == modele.nom, "L'objet trouvé est le bon (%s)" % (objet.nom if objet != null else "-"))
-		_verifier(objet.get_instance_id() != modele.get_instance_id() if objet != null else false, "C'est une copie, pas la ressource du projet")
+	_verifier(trouve["objets"].size() >= 1, "La trouvaille donne au moins un objet")
+	for objet in trouve["objets"]:
+		_verifier(objet is FicheItem, "La trouvaille rend bien une fiche d'objet")
+		if objet is FicheItem:
+			var fiche: FicheItem = objet as FicheItem
+			_verifier(attendus.has(fiche.id), "L'objet trouvé vient de la table de l'événement (%s)" % fiche.get_nom_affiche())
+			if attendus.has(fiche.id):
+				var original: FicheItem = attendus[fiche.id] as FicheItem
+				_verifier(fiche.get_instance_id() != original.get_instance_id(),
+					"C'est une copie, pas la ressource du projet")
 
 	# Combat : l'embuscade annonce sa table de rencontres
 	var embuscade := _evenement("embuscade")

@@ -14,9 +14,10 @@ extends Resource
 ##     le peint dans l'éditeur). Les TUILES de la carte de région, elles, ne vivent plus ici : elles se peignent
 ##     à la main dans la scène peinte de la région (`FicheRegion.carte_peinte`, voir `CarteRegionale`) ;
 ##   • HEXCRAWL — la carte de région seule : `cout_heures` (prix d'entrée d'un hexagone, ≤ 0 = infranchissable) ;
-##   • TACTIQUE — le plateau de combat seul : `prix_d_entree`, `infranchissable`, classes/races autorisées, et
-##     les effets de la case (statique, à chaque tour, événement).
-## Les deux sections sont INDÉPENDANTES : un terrain infranchissable au combat peut être une simple route sur la
+##   • STRATÉGIQUE — le fond d'animation de la fenêtre d'un coup, seul mode qui affiche cet écran ;
+##   • TACTIQUE OU STRATÉGIQUE — le plateau des deux modes : `prix_d_entree`, `infranchissable`, classes/races
+##     autorisées, et les effets de la case (statique, à chaque tour, événement).
+## Les sections sont INDÉPENDANTES : un terrain infranchissable au combat peut être une simple route sur la
 ## carte de région, et un marais coûteux en hexcrawl peut être un sol ordinaire au plateau.
 ##
 ## Tous les champs sont muets par défaut : un prix à 0 vaut le prix normal du sol
@@ -50,26 +51,27 @@ extends Resource
 @export_range(0.0, 24.0, 0.25) var cout_heures: float = 0.5
 ## Les DÉCORS DE COMBAT de ce terrain sur la carte de région, LE JOUR : un combat qui éclate sur un hexagone
 ## peint de ce terrain prend l'une de ces images (tirée au hasard) au lieu des fonds génériques de la région
-## (`FicheRegion.backgrounds_combat`). C'est le pendant hexcrawl de `fond` (section Tactique — Le décor), avec
-## plusieurs images par biome et un moment du jour.
+## (`FicheRegion.backgrounds_combat`). C'est le pendant hexcrawl de `fond` (section Stratégique — Fond
+## d'animation), avec plusieurs images par biome et un moment du jour.
 ## Liste VIDE = ce terrain ne se prononce pas : la région, puis la capture de l'écran, répondent.
 @export var fonds_combat_jour: Array[Texture2D] = []
 ## Les mêmes décors, LA NUIT : dès que le combat commence de nuit, c'est cette liste qui parle. Vide, la nuit
 ## retombe sur les décors de JOUR du même biome (jamais sur ceux d'un autre biome).
 @export var fonds_combat_nuit: Array[Texture2D] = []
 
-@export_group("Tactique — Le décor")
-## Le fond de la fenêtre d'animation quand on se bat sur cette case.
+@export_group("Stratégique — Fond d'animation")
+## Le fond de la fenêtre d'animation quand on se bat sur cette case, en mode stratégique (seul mode qui affiche
+## cet écran d'animation).
 ##
-## Le décor d'un coup est d'abord celui du TYPE DE LA CASE où le coup tombe, avant celui de la mission ou du
-## terrain : c'est ce qui donne plusieurs fonds à une même carte. Un type sans fond ne change rien, la chaîne
-## retombe sur la mission, puis le terrain, puis le lieu, puis la réserve.
+## Le décor d'un coup est d'abord celui du TYPE DE LA CASE où le coup tombe, avant celui du terrain : c'est ce
+## qui donne plusieurs fonds à une même carte. Un type sans fond ne change rien, la chaîne retombe sur le
+## terrain, puis le lieu, puis la réserve.
 ##
 ## Le format doit être un multiple exact de `GameConstants.FORMAT_DECORS_DE_COMBAT` : une image d'un autre
 ## format est rognée (la fenêtre cale le bas du décor et jette le reste).
 @export var fond: Texture2D
 
-@export_group("Tactique — Le passage")
+@export_group("Tactique ou Stratégique — Le passage")
 ## Le prix d'entrer dans une case de ce terrain, en points de mouvement, en flottant (1.5 = une case et
 ## demie).
 ##
@@ -82,7 +84,7 @@ extends Resource
 ## (`obstacles`) : contournée, barrée et dessinée comme eux.
 @export var infranchissable: bool = false
 
-@export_group("Tactique — Qui peut le franchir")
+@export_group("Tactique ou Stratégique — Qui peut le franchir")
 ## Les classes autorisées à entrer dans ce terrain (`GameConstants.Classes`) ; une liste VIDE n'exclut
 ## PERSONNE.
 ##
@@ -93,7 +95,7 @@ extends Resource
 ## tout le monde.
 @export var races_autorisees: Array[GameConstants.Races] = []
 
-@export_group("Tactique — Ce que la case fait à qui s'y tient")
+@export_group("Tactique ou Stratégique — Ce que la case fait à qui s'y tient")
 ## Les trois moments d'un terrain : effet statique, à chaque tour, et événement. C'est l'endroit qui dit la
 ## répétition, d'où l'absence de champ « répétable » : trois listes, trois moments.
 ##

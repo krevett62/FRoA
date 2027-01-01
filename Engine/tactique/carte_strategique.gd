@@ -83,9 +83,6 @@ static func mission_complete(mission: FicheMission) -> FicheMission:
 		base.nom = mission.nom
 	if not mission.description.is_empty():
 		base.description = mission.description
-	# Le fond de la mission, qui habille le plateau ET la fenêtre d'un coup (voir CombatTactique._la_chaine_des_fonds).
-	if mission.fond != null:
-		base.fond = mission.fond
 	if not mission.script_de_mission.is_empty():
 		base.script_de_mission = mission.script_de_mission
 

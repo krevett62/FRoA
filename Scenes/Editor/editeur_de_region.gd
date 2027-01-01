@@ -24,13 +24,6 @@ extends Control
 ## déplacés sont enregistrés eux aussi par « Enregistrer » (sur leur propre `resource_path`), en plus de la région ;
 ## un lieu resté à sa place n'est jamais réécrit.
 ##
-## ⭐ LES ZONES DE VOYAGE SE PEIGNENT COMME LES ZONES DE RENCONTRE DU `map_creator` : la section « Zones de voyage »
-## liste les `zones` de la fiche (leurs `FicheZoneDeVoyage`). « ＋ Ajouter une zone » en crée une à la fin, on
-## l'arme, et le clic gauche peint ses cases (`zones_cases[case] = index`), le clic droit les efface — sans
-## jamais toucher au biome ni au lieu de la case. Le canevas teinte et numérote les cases peintes (« Z1 », « Z2 »…).
-## Le nom, l'identifiant et la chance propre d'une zone s'éditent sur sa ligne ; sa table d'événements reste dans
-## la fiche, à l'inspecteur ou à l'éditeur de données (F10).
-##
 ## ⭐ LES PORTES VERS D'AUTRES RÉGIONS S'ÉDITENT SUR PLACE : la section « Portes vers d'autres régions » liste les
 ## `liaisons` de la fiche. « ＋ Ajouter une porte » en crée une ; on règle son identifiant, son nom, sa région
 ## d'arrivée (`region_cible`, choisie parmi les régions du dossier), son lieu d'arrivée (`site_arrivee`) ou sa
@@ -43,7 +36,7 @@ extends Control
 ## Le bouton du milieu maintenu (ou Espace + clic gauche) la déplace dans sa fenêtre (`defiler_la_carte`).
 ##
 ## ⚠️ RÉDUIRE LA GRILLE (`redimensionner`) GARDE CE QUI RENTRE ET ABANDONNE CE QUI DÉPASSE, comme le
-## « Redimensionner » de l'éditeur de cartes : les cases de `biomes_cases` et `zones_cases` hors de la nouvelle
+## « Redimensionner » de l'éditeur de cartes : les cases de `biomes_cases` hors de la nouvelle
 ## grille sont effacées ; les lieux et les portes hors grille, eux, ne sont PAS supprimés — ils sont signalés dans
 ## les avertissements du panneau pour que l'auteur les replace.
 ##
@@ -73,10 +66,6 @@ const ZOOM_MIN: int = 20
 const ZOOM_MAX: int = 72
 const ZOOM_PAS: int = 8
 const ZOOM_DEFAUT: int = 40
-## La chance propre d'une zone de voyage : -1 veut dire « la chance de la région décide », et l'échelle va
-## jusqu'à 100 (voir `FicheZoneDeVoyage.chance_evenement_par_heure`).
-const CHANCE_DE_ZONE_MIN: int = -1
-const CHANCE_DE_ZONE_MAX: int = 100
 
 ## Le dossier lu pour la liste des régions. C'est une VARIABLE pour que les essais le redirigent vers leur
 ## propre dossier — la règle du projet : aucun essai n'écrit un octet dans `res://Resources/`.
@@ -93,9 +82,6 @@ var _modifie: bool = false
 var _brosse: int = -1
 ## Le lieu que le prochain clic gauche va poser sur la carte (null = mode peinture : on peint les biomes).
 var _lieu_choisi: FicheSite = null
-## L'index de la ZONE DE VOYAGE armée (dans `region.zones`) : le clic gauche peint cette zone, le clic droit
-## l'efface — le biome, le lieu et le code de la case ne bougent pas. -1 = aucune zone armée.
-var _zone_choisie: int = -1
 ## La PORTE dont le prochain clic gauche écrit la case de départ (`LiaisonRegion.case_depart`), ou null.
 var _liaison_choisie: LiaisonRegion = null
 ## Les lieux dont la case a été changée depuis l'ouverture : eux seuls sont réécrits par « Enregistrer ».
@@ -123,11 +109,6 @@ var _boutons_lieux: Array[Button] = []
 var _menu_ajouter_lieu: OptionButton = null
 var _sites_proposes: Array[FicheSite] = []
 var _aide_lieu: Label = null
-# Les zones de voyage : la liste des lignes éditables, le bouton d'ajout, l'aide sous la liste.
-var _liste_zones: VBoxContainer = null
-var _btn_zone_neuve: Button = null
-var _aide_zone: Label = null
-var _lignes_zones: Array[Dictionary] = []
 # Les portes vers d'autres régions : la liste des lignes éditables, le bouton d'ajout, l'aide.
 var _liste_liaisons: VBoxContainer = null
 var _btn_liaison_neuve: Button = null
@@ -199,11 +180,6 @@ func lieu_choisi() -> FicheSite:
 	return _lieu_choisi
 
 
-## L'index de la zone de voyage armée, ou -1 (aucune : le clic gauche peint les biomes).
-func zone_choisie() -> int:
-	return _zone_choisie
-
-
 ## La porte dont le prochain clic gauche pose la case de départ, ou null.
 func liaison_choisie() -> LiaisonRegion:
 	return _liaison_choisie
@@ -252,7 +228,6 @@ func charger(chemin: String) -> bool:
 	_modifie = false
 	_brosse = 0 if not _region.biomes.is_empty() else -1
 	_lieu_choisi = null
-	_zone_choisie = -1
 	_liaison_choisie = null
 	_sites_deplaces.clear()
 	_selectionner_la_region_courante()
@@ -266,21 +241,16 @@ func choisir_brosse(index: int) -> void:
 	if _region == null or index < 0 or index >= _region.biomes.size():
 		return
 	_brosse = index
-	# Repeindre un biome laisse le placement de lieu, la zone armée et la porte armée de côté : une seule brosse
-	# à la fois.
+	# Repeindre un biome laisse le placement de lieu et la porte armée de côté : une seule brosse à la fois.
 	var change := false
 	if _lieu_choisi != null:
 		_lieu_choisi = null
-		change = true
-	if _zone_choisie >= 0:
-		_zone_choisie = -1
 		change = true
 	if _liaison_choisie != null:
 		_liaison_choisie = null
 		change = true
 	if change:
 		_rafraichir_le_choix_de_lieu()
-		_rafraichir_le_choix_de_zone()
 		_rafraichir_le_choix_de_liaison()
 		_rafraichir_le_dessin()
 	_rafraichir_le_choix_de_brosse()
@@ -372,11 +342,9 @@ func choisir_lieu(site: FicheSite) -> bool:
 	if _region == null or site == null or not _region.sites.has(site):
 		return false
 	_lieu_choisi = site
-	_zone_choisie = -1
 	_liaison_choisie = null
 	_rafraichir_le_choix_de_brosse()
 	_rafraichir_le_choix_de_lieu()
-	_rafraichir_le_choix_de_zone()
 	_rafraichir_le_choix_de_liaison()
 	_rafraichir_le_dessin()
 	_rafraichir_l_info_case()
@@ -425,129 +393,6 @@ func ajouter_un_lieu(site: FicheSite) -> bool:
 
 
 ## ==============================================================================
-## LES ZONES DE VOYAGE — des `FicheZoneDeVoyage` PEINTES sur la grille
-## ==============================================================================
-
-## AJOUTER UNE ZONE DE VOYAGE à la région, avec son identifiant et son nom (par défaut dérivés du rang) et la
-## rendre armée pour la peinture. Rend son index (0 = la première zone), ou -1 sans région ouverte.
-func ajouter_une_zone(identifiant: String = "", nom: String = "") -> int:
-	if _region == null:
-		return -1
-	var zone := FicheZoneDeVoyage.new()
-	var rang := _region.zones.size() + 1
-	zone.id = identifiant.strip_edges() if not identifiant.strip_edges().is_empty() else "zone_%d" % rang
-	zone.nom = nom.strip_edges() if not nom.strip_edges().is_empty() else "Zone %d" % rang
-	_region.zones.append(zone)
-	_zone_choisie = _region.zones.size() - 1
-	_lieu_choisi = null
-	_liaison_choisie = null
-	_marquer_modifie()
-	_rafraichir_les_zones()
-	_rafraichir_le_choix_de_brosse()
-	_rafraichir_le_choix_de_lieu()
-	_rafraichir_le_choix_de_liaison()
-	_rafraichir_le_dessin()
-	return _zone_choisie
-
-
-## CHOISIR LA ZONE À PEINDRE : le clic gauche peint cette zone sur la grille, le clic droit efface la zone de la
-## case. Index -1 = quitter le mode zone (la brosse de biome reprend la main). Rend faux hors bornes.
-func choisir_zone(index: int) -> bool:
-	if index < -1:
-		return false
-	if index >= 0 and (_region == null or index >= _region.zones.size()):
-		return false
-	_zone_choisie = index
-	if index >= 0:
-		_lieu_choisi = null
-		_liaison_choisie = null
-	_rafraichir_le_choix_de_brosse()
-	_rafraichir_le_choix_de_lieu()
-	_rafraichir_le_choix_de_zone()
-	_rafraichir_le_choix_de_liaison()
-	_rafraichir_le_dessin()
-	_rafraichir_l_info_case()
-	return true
-
-
-## PEINDRE UNE ZONE SUR UNE CASE (celle de la zone armée si `index` est absent). Le biome, le lieu et le code de
-## la case ne bougent pas : la zone se range à côté (`FicheRegion.zones_cases`). Rend vrai si la case a changé.
-func peindre_zone(coord: Vector2i, index: int = -1) -> bool:
-	if _region == null or not _region.est_bornee():
-		return false
-	var cible := index if index >= 0 else _zone_choisie
-	if cible < 0 or cible >= _region.zones.size():
-		return false
-	if not _region.est_dans_la_grille(coord):
-		return false
-	if _region.zones_cases.has(coord) and int(_region.zones_cases[coord]) == cible:
-		return false
-	_region.zones_cases[coord] = cible
-	_marquer_modifie()
-	return true
-
-
-## EFFACER LA ZONE D'UNE CASE (le clic droit en mode zone) : la case redevient sans zone, son biome et son lieu ne
-## bougent pas. Rend vrai si la case portait une zone.
-func effacer_zone(coord: Vector2i) -> bool:
-	if _region == null or not _region.zones_cases.has(coord):
-		return false
-	_region.zones_cases.erase(coord)
-	_marquer_modifie()
-	return true
-
-
-## RETIRER UNE ZONE DE LA RÉGION : les cases qu'elle peignait redeviennent sans zone, et les zones suivantes
-## glissent d'un cran (leurs cases suivent). Rend vrai si la zone existait.
-func retirer_la_zone(index: int) -> bool:
-	if _region == null or index < 0 or index >= _region.zones.size():
-		return false
-	_region.zones.remove_at(index)
-	var restantes: Dictionary = {}
-	for coord in _region.zones_cases:
-		var z := int(_region.zones_cases[coord])
-		if z == index:
-			continue
-		if z > index:
-			z -= 1
-		restantes[coord] = z
-	_region.zones_cases = restantes
-	if _zone_choisie == index:
-		_zone_choisie = -1
-	elif _zone_choisie > index:
-		_zone_choisie -= 1
-	_marquer_modifie()
-	_rafraichir_les_zones()
-	_rafraichir_le_choix_de_brosse()
-	_rafraichir_le_dessin()
-	return true
-
-
-## ÉCRIRE UN CHAMP D'UNE ZONE DE VOYAGE : `id`, `nom` ou `chance_evenement_par_heure` (bornée à
-## `CHANCE_DE_ZONE_MIN`..`CHANCE_DE_ZONE_MAX`). Rend vrai si la valeur a changé.
-func modifier_la_zone(index: int, propriete: String, valeur: Variant) -> bool:
-	if _region == null or index < 0 or index >= _region.zones.size():
-		return false
-	var zone := _region.zones[index]
-	if zone == null:
-		return false
-	var ecrite: Variant = valeur
-	match propriete:
-		"id", "nom":
-			ecrite = str(valeur)
-		"chance_evenement_par_heure":
-			ecrite = clampi(int(valeur), CHANCE_DE_ZONE_MIN, CHANCE_DE_ZONE_MAX)
-		_:
-			return false
-	if zone.get(propriete) == ecrite:
-		return false
-	zone.set(propriete, ecrite)
-	_marquer_modifie()
-	_rafraichir_les_zones()
-	return true
-
-
-## ==============================================================================
 ## LES PORTES VERS D'AUTRES RÉGIONS — des `LiaisonRegion` éditables et plaçables
 ## ==============================================================================
 
@@ -563,12 +408,10 @@ func ajouter_une_liaison(identifiant: String = "", nom: String = "") -> int:
 	_region.liaisons.append(liaison)
 	_liaison_choisie = liaison
 	_lieu_choisi = null
-	_zone_choisie = -1
 	_marquer_modifie()
 	_rafraichir_les_liaisons()
 	_rafraichir_le_choix_de_brosse()
 	_rafraichir_le_choix_de_lieu()
-	_rafraichir_le_choix_de_zone()
 	_rafraichir_le_dessin()
 	return _region.liaisons.size() - 1
 
@@ -583,10 +426,8 @@ func choisir_liaison(index: int) -> bool:
 	_liaison_choisie = null if index < 0 else _region.liaisons[index]
 	if _liaison_choisie != null:
 		_lieu_choisi = null
-		_zone_choisie = -1
 	_rafraichir_le_choix_de_brosse()
 	_rafraichir_le_choix_de_lieu()
-	_rafraichir_le_choix_de_zone()
 	_rafraichir_le_choix_de_liaison()
 	_rafraichir_le_dessin()
 	_rafraichir_l_info_case()
@@ -724,10 +565,10 @@ func modifier_le_champ(propriete: String, valeur: Variant) -> bool:
 
 
 ## CHANGER LA TAILLE DE LA GRILLE HEXAGONALE. Ce qui rentre dans la nouvelle grille est gardé ; les cases de
-## `biomes_cases` et de `zones_cases` qui en dépassent sont abandonnées (comme le « Redimensionner » de l'éditeur
-## de cartes de donjon). Les lieux (`sites`) et les portes (`liaisons`) ne sont jamais supprimés : ce qui tombe
-## hors grille est signalé par `avertissements()`. 0 × 0 rend la région à sa plaine ouverte (aucune case peinte
-## possible, aucune donnée effacée). Rend vrai si la taille a changé.
+## `biomes_cases` qui en dépassent sont abandonnées (comme le « Redimensionner » de l'éditeur de cartes de
+## donjon). Les lieux (`sites`) et les portes (`liaisons`) ne sont jamais supprimés : ce qui tombe hors grille
+## est signalé par `avertissements()`. 0 × 0 rend la région à sa plaine ouverte (aucune case peinte possible,
+## aucune donnée effacée). Rend vrai si la taille a changé.
 func redimensionner(largeur: int, hauteur: int) -> bool:
 	if _region == null:
 		return false
@@ -741,9 +582,6 @@ func redimensionner(largeur: int, hauteur: int) -> bool:
 		for coord in _region.biomes_cases.keys():
 			if not (coord is Vector2i) or not _region.est_dans_la_grille(coord as Vector2i):
 				_region.biomes_cases.erase(coord)
-		for coord in _region.zones_cases.keys():
-			if not (coord is Vector2i) or not _region.est_dans_la_grille(coord as Vector2i):
-				_region.zones_cases.erase(coord)
 	_marquer_modifie()
 	_rafraichir_les_champs()
 	return true
@@ -859,14 +697,6 @@ func _sur_clic_de_case(coord: Vector2i, bouton: int) -> void:
 		elif bouton == MOUSE_BUTTON_LEFT:
 			placer_le_lieu(coord)
 		return
-	# MODE ZONE : le clic ne touche QUE la zone de voyage — le biome, le lieu et l'événement de la case restent
-	# tels quels. Le clic droit efface la zone de la case.
-	if _zone_choisie >= 0:
-		if bouton == MOUSE_BUTTON_RIGHT:
-			effacer_zone(coord)
-		elif bouton == MOUSE_BUTTON_LEFT:
-			peindre_zone(coord, _zone_choisie)
-		return
 	if bouton == MOUSE_BUTTON_RIGHT:
 		effacer_case(coord)
 	elif bouton == MOUSE_BUTTON_LEFT:
@@ -907,17 +737,6 @@ func _sur_ajout_de_lieu(index: int) -> void:
 	var site := _sites_proposes[rang]
 	if ajouter_un_lieu(site):
 		choisir_lieu(site)
-
-
-func _sur_bouton_de_zone(index: int) -> void:
-	if _zone_choisie == index:
-		choisir_zone(-1)
-	else:
-		choisir_zone(index)
-
-
-func _on_zone_neuve_presse() -> void:
-	ajouter_une_zone()
 
 
 func _sur_bouton_de_liaison(liaison: LiaisonRegion) -> void:
@@ -979,9 +798,6 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			elif _lieu_choisi != null:
 				deselectionner_lieu()
-				get_viewport().set_input_as_handled()
-			elif _zone_choisie >= 0:
-				choisir_zone(-1)
 				get_viewport().set_input_as_handled()
 
 
@@ -1126,23 +942,6 @@ func _construire_l_interface() -> void:
 	barre_outils.add_child(UiDEdition.bouton(
 		Traduction.texte("EDITEUR_REGION_EFFACER_TOUT_TEXT"), _on_tout_effacer_presse
 	))
-
-	# LES ZONES DE VOYAGE : le pendant des zones de rencontre du map_creator — une liste de zones éditables et un
-	# bouton d'ajout, la zone armée se peint au clic gauche sur la carte.
-	panneau_contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_ZONES_TEXT")))
-	_liste_zones = VBoxContainer.new()
-	_liste_zones.name = "ListeZones"
-	_liste_zones.add_theme_constant_override("separation", 4)
-	panneau_contenu.add_child(_liste_zones)
-	_btn_zone_neuve = UiDEdition.bouton(
-		Traduction.texte("EDITEUR_REGION_AJOUTER_ZONE_TEXT"), _on_zone_neuve_presse,
-		Traduction.texte("EDITEUR_REGION_AJOUTER_ZONE_TIP_TEXT")
-	)
-	_btn_zone_neuve.name = "BtnZoneNeuve"
-	panneau_contenu.add_child(_btn_zone_neuve)
-	_aide_zone = UiDEdition.texte_d_aide("")
-	_aide_zone.name = "AideZone"
-	panneau_contenu.add_child(_aide_zone)
 
 	# LES LIEUX : ce que la souris POSE sur la carte, à côté des terrains. Un lieu choisi prend le clic gauche.
 	panneau_contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_REGION_LIEUX_TEXT")))
@@ -1453,9 +1252,9 @@ func _ligne_de_palette(index: int, terrain: FicheTypeDeTerrain) -> HBoxContainer
 
 
 func _rafraichir_le_choix_de_brosse() -> void:
-	# Tant qu'un lieu, une zone ou une porte est armé, aucun terrain ne se montre armé : le clic gauche pose
-	# l'autre outil, pas la brosse de biome.
-	var biome_actif := _lieu_choisi == null and _zone_choisie < 0 and _liaison_choisie == null
+	# Tant qu'un lieu ou une porte est armé, aucun terrain ne se montre armé : le clic gauche pose l'autre
+	# outil, pas la brosse de biome.
+	var biome_actif := _lieu_choisi == null and _liaison_choisie == null
 	for index in range(_boutons_palette.size()):
 		_boutons_palette[index].set_pressed_no_signal(index == _brosse and biome_actif)
 
@@ -1533,96 +1332,8 @@ func _rafraichir_le_choix_de_lieu() -> void:
 		_aide_lieu.text = Traduction.texte("EDITEUR_REGION_LIEU_CHOISIR_TEXT")
 
 
-## Reconstruit la liste des ZONES DE VOYAGE : une ligne éditable par `FicheZoneDeVoyage` (bouton-brosse, ✕,
-## identifiant, nom, chance propre). La zone armée se peint ensuite sur la carte.
-func _rafraichir_les_zones() -> void:
-	if _liste_zones == null:
-		return
-	var ancien := _en_rafraichissement
-	_en_rafraichissement = true
-	for enfant in _liste_zones.get_children():
-		_liste_zones.remove_child(enfant)
-		enfant.queue_free()
-	_lignes_zones.clear()
-	if _btn_zone_neuve != null:
-		_btn_zone_neuve.disabled = _region == null
-	if _region != null:
-		if _region.zones.is_empty():
-			_liste_zones.add_child(UiDEdition.texte_d_aide(
-				Traduction.texte("EDITEUR_REGION_AUCUNE_ZONE_TEXT")
-			))
-		for index in range(_region.zones.size()):
-			if _region.zones[index] != null:
-				_liste_zones.add_child(_ligne_de_zone(index))
-	_en_rafraichissement = ancien
-	_rafraichir_le_choix_de_zone()
-
-
-## UNE LIGNE DE ZONE : la brosse « Zone n° » et son « ✕ », puis ses champs (identifiant, nom, chance propre).
-func _ligne_de_zone(index: int) -> VBoxContainer:
-	var zone := _region.zones[index]
-	var bloc := VBoxContainer.new()
-	bloc.name = "Zone_%d" % index
-	bloc.add_theme_constant_override("separation", 2)
-	var ligne_titre := HBoxContainer.new()
-	ligne_titre.add_theme_constant_override("separation", 4)
-	bloc.add_child(ligne_titre)
-	var bouton := Button.new()
-	bouton.name = "BoutonZone_%d" % index
-	bouton.text = Traduction.texte("EDITEUR_REGION_ZONE_BOUTON_TEXT") % (index + 1)
-	bouton.toggle_mode = true
-	bouton.focus_mode = Control.FOCUS_NONE
-	bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bouton.tooltip_text = Traduction.texte("EDITEUR_REGION_ZONE_BOUTON_TIP_TEXT")
-	bouton.set_pressed_no_signal(_zone_choisie == index)
-	bouton.pressed.connect(_sur_bouton_de_zone.bind(index))
-	ligne_titre.add_child(bouton)
-	var retirer := UiDEdition.bouton(
-		"✕", func() -> void: retirer_la_zone(index),
-		Traduction.texte("EDITEUR_REGION_ZONE_RETIRER_TIP_TEXT")
-	)
-	retirer.name = "RetirerZone_%d" % index
-	retirer.custom_minimum_size = Vector2(34, 0)
-	ligne_titre.add_child(retirer)
-	_lignes_zones.append({"bouton": bouton, "zone": zone})
-
-	var champ_id := LineEdit.new()
-	champ_id.name = "ChampZoneId_%d" % index
-	champ_id.text = str(zone.id)
-	champ_id.tooltip_text = Traduction.texte("EDITEUR_REGION_ZONE_ID_TIP_TEXT")
-	champ_id.text_changed.connect(func(texte: String) -> void:
-		if not _en_rafraichissement:
-			modifier_la_zone(index, "id", texte)
-	)
-	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_ZONE_ID_TEXT"), champ_id))
-	var champ_nom := LineEdit.new()
-	champ_nom.name = "ChampZoneNom_%d" % index
-	champ_nom.text = str(zone.nom)
-	champ_nom.tooltip_text = Traduction.texte("EDITEUR_REGION_ZONE_NOM_TIP_TEXT")
-	champ_nom.text_changed.connect(func(texte: String) -> void:
-		if not _en_rafraichissement:
-			modifier_la_zone(index, "nom", texte)
-	)
-	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_ZONE_NOM_TEXT"), champ_nom))
-	var spin_chance := SpinBox.new()
-	spin_chance.name = "SpinZoneChance_%d" % index
-	spin_chance.min_value = float(CHANCE_DE_ZONE_MIN)
-	spin_chance.max_value = float(CHANCE_DE_ZONE_MAX)
-	spin_chance.step = 1.0
-	spin_chance.rounded = true
-	spin_chance.value = float(zone.chance_evenement_par_heure)
-	spin_chance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spin_chance.tooltip_text = Traduction.texte("EDITEUR_REGION_ZONE_CHANCE_TIP_TEXT")
-	spin_chance.value_changed.connect(func(valeur: float) -> void:
-		if not _en_rafraichissement:
-			modifier_la_zone(index, "chance_evenement_par_heure", int(valeur))
-	)
-	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_ZONE_CHANCE_TEXT"), spin_chance))
-	return bloc
-
-
-## Une ligne compacte du panneau (étiquette courte à gauche, contrôle à droite) — pour les zones et les portes,
-## où la place manque.
+## Une ligne compacte du panneau (étiquette courte à gauche, contrôle à droite) — pour les portes, où la place
+## manque.
 func _ligne_compacte(texte: String, controle: Control) -> HBoxContainer:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 4)
@@ -1634,27 +1345,6 @@ func _ligne_compacte(texte: String, controle: Control) -> HBoxContainer:
 	controle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(controle)
 	return ligne
-
-
-## Met l'anneau sur la zone armée et explique le geste en cours sous la liste.
-func _rafraichir_le_choix_de_zone() -> void:
-	for ligne in _lignes_zones:
-		var bouton := ligne.get("bouton") as Button
-		var zone := ligne.get("zone") as FicheZoneDeVoyage
-		if bouton == null or zone == null:
-			continue
-		var index := _region.zones.find(zone) if _region != null else -1
-		bouton.set_pressed_no_signal(index >= 0 and index == _zone_choisie)
-	if _aide_zone == null:
-		return
-	if _region == null:
-		_aide_zone.text = ""
-	elif _zone_choisie >= 0 and _zone_choisie < _region.zones.size():
-		_aide_zone.text = Traduction.texte("EDITEUR_REGION_ZONE_PEINDRE_TEXT") % [
-			_nom_de_la_zone(_region.zones[_zone_choisie])
-		]
-	else:
-		_aide_zone.text = Traduction.texte("EDITEUR_REGION_ZONE_CHOISIR_TEXT")
 
 
 ## Reconstruit les PORTES de la région et le cache des régions du dossier qui garnit leurs menus.
@@ -2054,7 +1744,6 @@ func _rafraichir_le_dessin() -> void:
 func _rafraichir_tout() -> void:
 	_rafraichir_le_dessin()
 	_rafraichir_la_palette()
-	_rafraichir_les_zones()
 	_rafraichir_les_lieux()
 	_rafraichir_les_liaisons()
 	_rafraichir_les_champs()
@@ -2110,9 +1799,6 @@ func _rafraichir_l_info_case() -> void:
 		_info_case.text = Traduction.texte("EDITEUR_REGION_CASE_PEINTE_TEXT") % [
 			case_visee.x, case_visee.y, _nom_du_terrain(biome)
 		]
-	var zone := _region.get_zone(case_visee)
-	if zone != null:
-		_info_case.text += "\n" + Traduction.texte("EDITEUR_REGION_CASE_ZONE_TEXT") % _nom_de_la_zone(zone)
 
 
 ## ==============================================================================
@@ -2154,15 +1840,6 @@ static func _nom_de_la_porte(liaison: LiaisonRegion) -> String:
 	var nom := str(liaison.nom).strip_edges()
 	if nom.is_empty():
 		return liaison.id
-	return nom
-
-
-static func _nom_de_la_zone(zone: FicheZoneDeVoyage) -> String:
-	if zone == null:
-		return ""
-	var nom := str(zone.nom).strip_edges()
-	if nom.is_empty():
-		return zone.id
 	return nom
 
 

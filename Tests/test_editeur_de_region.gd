@@ -444,7 +444,7 @@ func test_les_variables_principales_de_la_fiche_s_editent_et_s_enregistrent() ->
 func test_redimensionner_la_grille_garde_ce_qui_rentre_et_signale_le_reste() -> void:
 	_debut("Redimensionner la grille garde ce qui rentre et signale ce qui dépasse")
 
-	# La région d'essai reçoit un lieu et une porte (dans la grille), plus des zones peintes.
+	# La région d'essai reçoit un lieu et une porte (dans la grille).
 	var region := _region_d_essai()
 	var lieu_dedans := FicheSite.new()
 	lieu_dedans.id = "lieu_dedans"
@@ -463,7 +463,6 @@ func test_redimensionner_la_grille_garde_ce_qui_rentre_et_signale_le_reste() -> 
 	porte.region_cible = "region_d_essai"
 	var portes: Array[LiaisonRegion] = [porte]
 	region.liaisons = portes
-	region.zones_cases = {Vector2i(0, 0): 0, Vector2i(4, 3): 0}
 
 	var ecran := _monter_l_ecran(region)
 	region = ecran.region()
@@ -497,8 +496,6 @@ func test_redimensionner_la_grille_garde_ce_qui_rentre_et_signale_le_reste() -> 
 	_verifier(region.biomes_cases.has(Vector2i(0, 0)), "La case (0, 0) reste peinte")
 	_verifier(region.biomes_cases.has(Vector2i(1, 1)), "La case (1, 1) reste peinte")
 	_verifier(not region.biomes_cases.has(Vector2i(4, 3)), "La case (4, 3) hors grille est abandonnée")
-	_verifier(not region.zones_cases.has(Vector2i(4, 3)), "La zone hors grille est abandonnée aussi")
-	_verifier(region.zones_cases.has(Vector2i(0, 0)), "…la zone restée dans la grille est gardée")
 	_egal(region.sites.size(), 2, "Les lieux ne sont jamais supprimés par le redimensionnement")
 
 	# Le compte suit la grille neuve (2 cases peintes sur 3 × 2).
@@ -795,108 +792,7 @@ func test_deplacer_la_carte_au_bouton_du_milieu() -> void:
 
 
 ## ==============================================================================
-## 11. LES ZONES DE VOYAGE SE PEIGNENT ET S'ÉDITENT COMME LES ZONES DU MAP_CREATOR
-## ==============================================================================
-
-func test_peindre_et_editer_les_zones_de_voyage() -> void:
-	_debut("Peindre et éditer les zones de voyage")
-
-	var ecran := _monter_l_ecran()
-	var region := ecran.region()
-	var canevas := ecran.canevas()
-	for nom in ["ListeZones", "BtnZoneNeuve", "AideZone"]:
-		_verifier(ecran.find_child(nom, true, false) != null, "La section des zones montre %s" % nom)
-	_egal(ecran.zone_choisie(), -1, "Aucune zone n'est armée à l'ouverture")
-
-	# Ajouter une zone : elle est déclarée par la région, armée, et la fiche est marquée modifiée.
-	var index := ecran.ajouter_une_zone("bois_d_essai", "Les bois d'essai")
-	_egal(index, 0, "La première zone prend l'index 0")
-	_egal(region.zones.size(), 1, "La zone est déclarée par FicheRegion.zones")
-	var zone := region.zones[0]
-	_egal(zone.id, "bois_d_essai", "…avec son identifiant")
-	_egal(zone.nom, "Les bois d'essai", "…et son nom")
-	_egal(ecran.zone_choisie(), 0, "La zone neuve est armée pour la peinture")
-	_verifier(ecran.est_modifie(), "Ajouter une zone marque la fiche comme modifiée")
-	_verifier(ecran.find_child("BoutonZone_0", true, false) != null, "La liste montre la brosse de la zone")
-	_verifier(ecran.find_child("ChampZoneId_0", true, false) != null, "…son champ d'identifiant")
-	_verifier(ecran.find_child("ChampZoneNom_0", true, false) != null, "…son champ de nom")
-	_verifier(ecran.find_child("SpinZoneChance_0", true, false) != null, "…son curseur de chance")
-
-	# Le clic gauche peint la zone — SANS TOUCHER AU BIOME. Le clic droit l'efface.
-	var dans_la_zone := Vector2i(2, 1)
-	_verifier(not region.biomes_cases.has(dans_la_zone), "La case (2, 1) n'a pas de biome au départ")
-	canevas.case_cliquee.emit(dans_la_zone, MOUSE_BUTTON_LEFT)
-	_egal(region.zones_cases.get(dans_la_zone, -1), 0, "Le clic gauche écrit l'index de la zone armée")
-	_egal(region.get_zone(dans_la_zone), zone, "…ce que le jeu lit par FicheRegion.get_zone")
-	_verifier(not region.biomes_cases.has(dans_la_zone),
-		"…et le biome de la case n'a pas été touché")
-	_verifier(not ecran.peindre_zone(dans_la_zone, 0), "Repeindre la même zone ne change rien")
-	_verifier(ecran.peindre_zone(dans_la_zone, 0) == false, "…toujours rien")
-
-	# La zone armée se retire d'un clic sur son bouton (ou en choisissant un terrain).
-	ecran.choisir_brosse(0)
-	_egal(ecran.zone_choisie(), -1, "Choisir un terrain désarme la zone")
-	_verifier(ecran.choisir_zone(0), "On réarme la zone")
-	canevas.case_cliquee.emit(dans_la_zone, MOUSE_BUTTON_RIGHT)
-	_verifier(not region.zones_cases.has(dans_la_zone), "Le clic droit efface la zone de la case")
-	_verifier(not region.biomes_cases.has(dans_la_zone), "…et le biome reste intact")
-	_egal(ecran.zone_choisie(), 0, "…la zone reste armée après le clic droit")
-
-	# Éditer les champs d'une zone (nom, identifiant, chance bornée).
-	_verifier(ecran.modifier_la_zone(0, "nom", "Les bois renommés"), "Le nom de la zone s'édite")
-	_egal(zone.nom, "Les bois renommés", "…et s'écrit sur la FicheZoneDeVoyage")
-	_verifier(ecran.modifier_la_zone(0, "id", "bois_renomme"), "L'identifiant de la zone s'édite")
-	_egal(zone.id, "bois_renomme", "…sur la fiche")
-	_verifier(ecran.modifier_la_zone(0, "chance_evenement_par_heure", 150), "La chance s'édite")
-	_egal(zone.chance_evenement_par_heure, EditeurDeRegion.CHANCE_DE_ZONE_MAX,
-		"…et reste plafonnée à CHANCE_DE_ZONE_MAX")
-	_verifier(ecran.modifier_la_zone(0, "chance_evenement_par_heure", -20), "On peut la remettre en négatif")
-	_egal(zone.chance_evenement_par_heure, EditeurDeRegion.CHANCE_DE_ZONE_MIN,
-		"…plancher à CHANCE_DE_ZONE_MIN (la région décide)")
-	_verifier(not ecran.modifier_la_zone(0, "propriete_inconnue", 1), "Un champ inconnu de zone est refusé")
-
-	# Une deuxième zone : retirer la première fait glisser sa voisine d'un cran, et ses cases avec.
-	_verifier(ecran.peindre_zone(Vector2i(1, 1), 0), "On peint une case de la zone 0")
-	var index2 := ecran.ajouter_une_zone("foret_d_essai", "La forêt")
-	_egal(index2, 1, "La deuxième zone prend l'index 1")
-	var zone2 := region.zones[1]
-	_egal(ecran.zone_choisie(), 1, "La zone neuve est armée")
-	var case_zone2 := Vector2i(3, 2)
-	_verifier(ecran.peindre_zone(case_zone2), "On peint une case de la zone 1")
-	_egal(region.zones_cases.get(case_zone2, -1), 1, "…avec l'index 1")
-	_verifier(ecran.retirer_la_zone(0), "Retirer la zone 0 rend vrai")
-	_egal(region.zones.size(), 1, "Il reste une seule zone")
-	_egal(region.zones[0], zone2, "…qui est l'ancienne zone 1")
-	_verifier(not region.zones_cases.has(Vector2i(1, 1)), "Les cases de la zone retirée redeviennent sans zone")
-	_egal(region.zones_cases.get(case_zone2, -1), 0, "Les cases de la voisine suivent le glissement d'index")
-	_egal(ecran.zone_choisie(), 0, "La zone armée suit aussi le glissement")
-	_verifier(ecran.retirer_la_zone(0), "On retire la dernière zone")
-	_egal(region.zones.size(), 0, "…la région n'a plus de zone")
-	_verifier(region.zones_cases.is_empty(), "…ni de case peinte de zone")
-	_egal(ecran.zone_choisie(), -1, "Plus aucune zone n'est armée")
-	_verifier(not ecran.retirer_la_zone(0), "Retirer une zone inexistante ne change rien")
-
-	# Enregistrement : les zones et leurs cases se relisent sur le disque.
-	ecran.ajouter_une_zone("zone_enregistree", "Zone enregistrée")
-	ecran.modifier_la_zone(0, "chance_evenement_par_heure", 42)
-	_verifier(ecran.peindre_zone(Vector2i(0, 3), 0), "On peint une case de la zone enregistrée")
-	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la région avec ses zones")
-	var relue := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
-	_verifier(relue != null, "La région enregistrée se relit")
-	if relue != null:
-		_egal(relue.zones.size(), 1, "La région relue garde sa zone")
-		if not relue.zones.is_empty():
-			_egal(relue.zones[0].id, "zone_enregistree", "…son identifiant")
-			_egal(relue.zones[0].nom, "Zone enregistrée", "…son nom")
-			_egal(relue.zones[0].chance_evenement_par_heure, 42, "…sa chance propre")
-		_egal(relue.zones_cases.get(Vector2i(0, 3), -1), 0, "…et sa case peinte")
-
-	ecran.free()
-	_fin("Peindre et éditer les zones de voyage")
-
-
-## ==============================================================================
-## 12. LES PORTES VERS D'AUTRES RÉGIONS S'ÉDITENT ET SE PLACENT SUR LA CARTE
+## 11. LES PORTES VERS D'AUTRES RÉGIONS S'ÉDITENT ET SE PLACENT SUR LA CARTE
 ## ==============================================================================
 
 func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:

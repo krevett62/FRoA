@@ -7,13 +7,12 @@ class_name Voyage
 ##     `cout_heures_par_case`) ; un coût nul ou négatif est infranchissable ;
 ##   - le CHEMIN est le moins coûteux en heures (`chemin`, Dijkstra sur la grille de `GrilleHexagonale`) :
 ##     c'est lui qui remplace l'ancienne distance euclidienne en pixels ;
-##   - la TABLE d'événements (EvenementVoyage, avec leur poids) décide de ce qui arrive : celle de la ZONE
-##     peinte sur la case de l'équipe quand elle en a une (`FicheZoneDeVoyage`), sinon celle de la région ;
+##   - la TABLE d'événements (`EvenementVoyage`, avec leur poids) de la région décide de ce qui arrive ;
 ##   - la FRÉQUENCE (`chance_evenement_par_heure` — « par heure » est le NOM du champ, pas l'unité du jet)
 ##     se juge UNE FOIS PAR CRÉNEAU D'UNE ÉTAPE, si bien qu'un long trajet est plus risqué qu'un saut de
 ##     puce (voir `tirer_evenements`, qui compte les créneaux).
 ##
-## Ajouter un événement = déposer une ressource dans la table de la région ou dans celle d'une zone. Aucun code.
+## Ajouter un événement = déposer une ressource dans la table de la région. Aucun code.
 ##
 ## CONTRAT : ces fonctions calculent et touchent les FICHES, jamais GameState ; l'or, les objets et le
 ## combat éventuel reviennent à l'appelant (l'écran de carte).
@@ -544,17 +543,15 @@ static func get_texte_duree(heures: float) -> String:
 ## un nombre d'heures avant chaque tirage, défaut 4 h ; voir `FicheRegion.get_heures_par_creneau`). Le
 ## déplacement, lui, est continu.
 ##
-## Chaque créneau juge SA TABLE ET SA CHANCE, selon le moment du jour (la nuit si `temps` est fourni, au début
-## de ce créneau-là) et la CASE où marche l'équipe (`case_visee`, facultative) :
-##   • LA TABLE : celle de la ZONE peinte sur la case si elle a des événements, sinon celle de la région —
-##     et la nuit celle de la nuit (`FicheRegion.get_evenements_du_moment`) ;
-##   • LA CHANCE : celle de la zone si elle en déclare une, sinon celle de la région pour ce moment du jour
-##     (jour ou nuit, absolue : `FicheRegion.get_chance_evenement_a`).
+## Chaque créneau juge SA TABLE ET SA CHANCE selon le moment du jour (la nuit si `temps` est fourni, au début
+## de ce créneau-là) :
+##   • LA TABLE : celle de la région pour ce moment du jour (`FicheRegion.get_evenements_du_moment`) ;
+##   • LA CHANCE : celle de la région pour ce moment du jour (jour ou nuit, absolue :
+##     `FicheRegion.get_chance_evenement`).
 ## Le dernier créneau, même écourté par l'arrivée, juge quand même ; un trajet vide ne juge pas.
 ## L'horloge n'est pas modifiée : c'est l'appelant qui fait avancer le temps (GameState.avancer_le_temps).
 static func tirer_evenements(
-		heures: float, region: FicheRegion, temps: TempsJeu = null,
-		case_visee: Vector2i = FicheRegion.AUCUNE_CASE
+		heures: float, region: FicheRegion, temps: TempsJeu = null
 	) -> Array[EvenementVoyage]:
 	var venus: Array[EvenementVoyage] = []
 	if region == null or heures <= 0.0:
@@ -569,10 +566,9 @@ static func tirer_evenements(
 		garde += 1
 		var la_nuit := moment != null and moment.est_nuit()
 		var duree := region.get_heures_par_creneau(la_nuit)
-		# La case où marche l'équipe choisit la ZONE : sa table si elle en a une, sinon la région.
-		var table := region.get_evenements_du_moment(la_nuit, case_visee)
+		var table := region.get_evenements_du_moment(la_nuit)
 		if not table.is_empty():
-			var chance := region.get_chance_evenement_a(case_visee, la_nuit)
+			var chance := region.get_chance_evenement(la_nuit)
 			if DiceUtils.get_value("1d100") <= chance:
 				var evenement := tirer_evenement(table)
 				if evenement != null:

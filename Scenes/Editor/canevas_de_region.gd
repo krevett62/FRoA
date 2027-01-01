@@ -2,9 +2,9 @@ class_name CanevasDeRegion
 extends Control
 
 ## LE CANEVAS DE L'ÉDITEUR DE CARTE RÉGIONALE : le dessin de la carte d'une région — son image `fond_carte`
-## étirée sous sa grille hexagonale, les biomes peints en voile de leur couleur, les ZONES DE VOYAGE peintes
-## par-dessus, et les LIEUX (`FicheSite.case_carte`) et PORTES (`LiaisonRegion.case_depart`) de la région posés
-## à leur case — et les gestes de la souris.
+## étirée sous sa grille hexagonale, les biomes peints en voile de leur couleur, et les LIEUX
+## (`FicheSite.case_carte`) et PORTES (`LiaisonRegion.case_depart`) de la région posés à leur case — et les gestes
+## de la souris.
 ##
 ## Le pendant de `GrilleDeCarte` (l'éditeur de cartes de donjon) pour les régions. Il ne connaît que
 ## `FicheRegion` et n'écrit rien : il lit les biomes par le même lecteur que le jeu (`FicheRegion.get_biome`) et
@@ -46,8 +46,6 @@ const COULEUR_BORD_PORTE := Color(1.0, 0.66, 0.30, 0.96)
 const COULEUR_PORTE_CHOISIE := Color(1.0, 0.86, 0.32, 1.0)
 ## Le rayon du rond d'un lieu, en fraction de la largeur d'un hexagone à l'écran.
 const RAYON_LIEU: float = 0.30
-## La couleur du numéro écrit dans une case peinte d'une zone (le haut de l'hexagone).
-const COULEUR_ZONE_TEXTE := Color(0.98, 0.99, 1.0, 0.95)
 
 ## La région à peindre (null = rien à montrer).
 var region: FicheRegion = null
@@ -261,7 +259,6 @@ func _draw() -> void:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0 or image.x <= 0.0:
 		return
 	var echelle := rect.size.x / image.x
-	var police := ThemeDB.fallback_font
 
 	# 1. LE PLAN DE TRAVAIL : l'image peinte de la région, ou un aplat quand elle n'en a pas.
 	if region.fond_carte != null:
@@ -269,8 +266,8 @@ func _draw() -> void:
 	else:
 		draw_rect(rect, COULEUR_SANS_IMAGE)
 
-	# 2. LES CASES : le voile du biome peint (assez transparent pour lire le relief dessous), le voile de la zone
-	# de voyage peinte par-dessus, puis le contour hexagonal de la grille pour cliquer juste.
+	# 2. LES CASES : le voile du biome peint (assez transparent pour lire le relief dessous), puis le contour
+	# hexagonal de la grille pour cliquer juste.
 	for rangee in range(region.hauteur_grille):
 		for colonne in range(region.largeur_grille):
 			var case_visee := Vector2i(colonne, rangee)
@@ -282,24 +279,7 @@ func _draw() -> void:
 				var teinte: Color = biome.couleur
 				teinte.a = OPACITE_TERRAIN
 				draw_colored_polygon(points, teinte)
-			if region.zones_cases.has(case_visee):
-				var index_zone := int(region.zones_cases[case_visee])
-				if index_zone >= 0:
-					draw_colored_polygon(points, GrilleDeCarte.couleur_de_zone(index_zone))
 			draw_polyline(_ferme(points), COULEUR_CONTOUR, 1.0, true)
-			if police != null and region.zones_cases.has(case_visee):
-				var numero := int(region.zones_cases[case_visee]) + 1
-				var largeur_hex := region.taille_hex * echelle
-				var centre := coord_vers_centre(case_visee)
-				var taille_texte := clampi(int(largeur_hex * 0.28), 8, 16)
-				draw_string_outline(
-					police, centre + Vector2(-largeur_hex * 0.34, largeur_hex * 0.18), "Z%d" % numero,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte, 3, Color(0.0, 0.0, 0.0, 0.85)
-				)
-				draw_string(
-					police, centre + Vector2(-largeur_hex * 0.34, largeur_hex * 0.18), "Z%d" % numero,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte, COULEUR_ZONE_TEXTE
-				)
 
 	# 3. LA CASE SURVOLÉE : par-dessus, pour savoir exactement où le clic tombera.
 	if region.est_dans_la_grille(coord_survolee):

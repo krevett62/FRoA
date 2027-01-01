@@ -68,9 +68,9 @@ besoin d'exister en deux exemplaires.
 - **Les données** : plus d'un millier d'objets et plusieurs centaines de monstres, sorts et pouvoirs,
   écrits en `.tres` — donc modifiables depuis l'éditeur, sans toucher au code.
 - **L'éditeur** (`Scenes/Editor/`) : un atelier de cartes (`map_creator.tscn`), un éditeur de carte
-  régionale (`editeur_de_region.tscn`, les biomes, **zones de voyage** et **portes vers d'autres régions**
-  peints à la souris sur l'image `fond_carte`, avec zoom molette, déplacement au bouton du milieu, variables
-  principales, lieux et terrain de combat de la fiche) et des données (`editeur_de_donnees.tscn`,
+  régionale (`editeur_de_region.tscn`, les biomes et **portes vers d'autres régions** peints à la souris sur
+  l'image `fond_carte`, avec zoom molette, déplacement au bouton du milieu, variables principales, lieux et
+  terrain de combat de la fiche) et des données (`editeur_de_donnees.tscn`,
   `editeur_de_table.tscn`) pour peindre donjons, terrains de combat (grille hexagonale ou carrée, zoom molette
   et déplacement), zones de terrain et de déploiement, et retoucher les `.tres` sans quitter Godot. L'arène de
   debug filtre ses missions et ses fiches terrain selon le mode choisi et change de mode sans reconstruire son
@@ -468,8 +468,8 @@ le même journal. Ce qui lui est propre :
 
 ### 7.14 Les régions et les voyages (`region/`)
 
-- `FicheRegion` — la carte d'une région, son échelle, sa table d'événements de route, ses zones de voyage et
-  ses portes ; son champ `terrain_combat` est une **référence** vers une `FicheTerrainCombat` (ou `null`).
+- `FicheRegion` — la carte d'une région, son échelle, sa table d'événements de route, ses lieux et ses portes ;
+  son champ `terrain_combat` est une **référence** vers une `FicheTerrainCombat` (ou `null`).
 - `EditeurDeTerrainCombat` (`Scenes/Editor/editeur_de_terrain_combat.gd`, avec `canevas_de_terrain_combat.gd`,
   aussi par F10 dans le menu de debug) — peindre une `FicheTerrainCombat` à la souris sur son **plan de
   travail** : la scène peinte `scene_peinte` rendue dans un `SubViewport` si elle existe, sinon l'image `fond`,
@@ -496,11 +496,8 @@ le même journal. Ce qui lui est propre :
   **lieux** (`FicheRegion.sites`) se placent à la souris : on choisit un lieu dans la liste, le clic gauche
   écrit sa `FicheSite.case_carte` (clic droit ou Échap pour annuler), le canevas dessine chaque lieu à sa case,
   et « Enregistrer » réécrit aussi le `.tres` propre du lieu déplacé (`Resources/Sites/<id>.tres`) — un lieu
-  resté à sa place n'est jamais réécrit. Les **zones de voyage** (`FicheRegion.zones` + `zones_cases`) suivent
-  le modèle des zones de rencontre du `map_creator` : une zone armée peint ses cases au clic gauche (clic droit
-  efface la peinture sans toucher au biome ni au lieu), et son identifiant, son nom et sa chance d'événement
-  par heure s'éditent sur place ; le canevas teinte les cases peintes et leur écrit `Z<n>`. Les **portes vers
-  d'autres régions** (`FicheRegion.liaisons`) s'ajoutent, se sélectionnent et se posent d'un clic sur leur case
+  resté à sa place n'est jamais réécrit. Les **portes vers d'autres régions** (`FicheRegion.liaisons`)
+  s'ajoutent, se sélectionnent et se posent d'un clic sur leur case
   de départ ; leurs menus choisissent la région cible, le **lieu d'arrivée** (`site_arrivee`) ou une **porte
   d'arrivée** (`porte_arrivee`, une autre porte de la région visée — choisir l'un efface l'autre) parmi les
   régions du dossier (`dossier_des_regions`). `avertissements()` signale une porte sans identifiant, sans cible
@@ -1060,11 +1057,10 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `charger()`, `peindre()`, `effacer_case()`, `remplir_tout()`, `effacer_tout()`, `ajouter_un_terrain()`,
   `modifier_le_champ()`, `redimensionner()`, `avertissements()`, `choisir_lieu()`, `placer_le_lieu()`,
   `ajouter_un_lieu()`, `deselectionner_lieu()`, `enregistrer()`, `zoom()`, `regler_le_zoom()`,
-  `defiler_la_carte()`, `ajouter_une_zone()`, `choisir_zone()`, `peindre_zone()`, `effacer_zone()`,
-  `retirer_la_zone()`, `modifier_la_zone()`, `ajouter_une_liaison()`, `choisir_liaison()`,
-  `deselectionner_liaison()`, `placer_la_liaison()`, `retirer_la_liaison()`, `modifier_la_liaison()` ; le
-  canevas convertit le clic en case hexagonale (`position_vers_coord`), émet `molette` et `deplacement`, et
-  dessine les lieux (`lieu_choisi`), les zones peintes (`GrilleDeCarte.couleur_de_zone`, `Z<n>`) et les portes.
+  `defiler_la_carte()`, `ajouter_une_liaison()`, `choisir_liaison()`, `deselectionner_liaison()`,
+  `placer_la_liaison()`, `retirer_la_liaison()`, `modifier_la_liaison()` ; le canevas convertit le clic en
+  case hexagonale (`position_vers_coord`), émet `molette` et `deplacement`, et dessine les lieux
+  (`lieu_choisi`) et les portes.
 - `Scenes/Editor/editeur_de_terrain_combat.gd`, `canevas_de_terrain_combat.gd` — `EditeurDeTerrainCombat` et
   `CanevasDeTerrainCombat` : `charger()`, `choisir_type()`, `choisir_outil()`, `choisir_cout()`,
   `peindre()`, `effacer_case()`, `peindre_type()`, `poser_un_mur()`, `poser_un_cout()`,

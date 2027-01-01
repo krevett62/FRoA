@@ -1208,7 +1208,7 @@ EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE,Le jet de détection de la 
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE,Seuil du check passif du butin caché (défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE,Indice passif du butin caché
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE,Texte de découverte du butin caché
-EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain, la zone ou placer le lieu/la porte armés. Clic droit (ou glisser) : effacer une case ou une zone. Molette sur la carte : zoom (ou boutons Zoom − / Zoom +). Bouton du milieu maintenu (ou Espace + clic gauche) : déplacer la carte. La carte affichée est l'image de la région (fond_carte) ; les variables principales de la fiche se règlent à droite."
+EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain ou placer le lieu/la porte armés. Clic droit (ou glisser) : effacer une case. Molette sur la carte : zoom (ou boutons Zoom − / Zoom +). Bouton du milieu maintenu (ou Espace + clic gauche) : déplacer la carte. La carte affichée est l'image de la région (fond_carte) ; les variables principales de la fiche se règlent à droite."
 EDITEUR_REGION_AJOUTER_TERRAIN_TEXT,Ajouter un terrain…
 EDITEUR_REGION_AUCUNE_PALETTE_TEXT,"Cette région ne déclare aucun terrain dans biomes : ajoute-lui un terrain ci-dessous."
 EDITEUR_REGION_AUCUNE_REGION_TEXT,Aucune région trouvée dans le dossier.
@@ -1312,22 +1312,6 @@ DEBUG_EDITEUR_DE_TERRAINS_COMBAT_SERT_TEXT,"L'éditeur de terrain de combat : le
 EDITEUR_REGION_ZOOM_MOINS_TEXT,Zoom −
 EDITEUR_REGION_ZOOM_PLUS_TEXT,Zoom +
 EDITEUR_REGION_ZOOM_TIP_TEXT,"Règle le zoom de la carte : la molette au-dessus du canevas fait la même chose."
-EDITEUR_REGION_ZONES_TEXT,Zones de voyage
-EDITEUR_REGION_AJOUTER_ZONE_TEXT,＋ Ajouter une zone
-EDITEUR_REGION_AJOUTER_ZONE_TIP_TEXT,"Crée une FicheZoneDeVoyage vide à la fin de la liste et l'arme pour peindre ses cases sur la carte."
-EDITEUR_REGION_AUCUNE_ZONE_TEXT,"Aucune zone de voyage : ajoute-en une ci-dessous, elle se peindra au clic gauche."
-EDITEUR_REGION_ZONE_BOUTON_TEXT,Zone %d
-EDITEUR_REGION_ZONE_BOUTON_TIP_TEXT,"Peindre cette zone sur la carte (clic gauche) et l'effacer (clic droit), sans toucher aux biomes ni aux lieux."
-EDITEUR_REGION_ZONE_RETIRER_TIP_TEXT,"Retirer cette zone : ses cases redeviennent sans zone, les suivantes glissent d'un cran."
-EDITEUR_REGION_ZONE_ID_TEXT,Identifiant
-EDITEUR_REGION_ZONE_ID_TIP_TEXT,L'identifiant de la zone de voyage.
-EDITEUR_REGION_ZONE_NOM_TEXT,Nom
-EDITEUR_REGION_ZONE_NOM_TIP_TEXT,Le nom que lit l'auteur ou un résumé de voyage.
-EDITEUR_REGION_ZONE_CHANCE_TEXT,Chance (%)
-EDITEUR_REGION_ZONE_CHANCE_TIP_TEXT,"Chances sur 100 par étape sur les cases de cette zone. -1 : la chance de la région s'applique."
-EDITEUR_REGION_ZONE_PEINDRE_TEXT,"Clic gauche : peindre « %s » — clic droit : effacer la zone d'une case. Échap ou un terrain : quitter."
-EDITEUR_REGION_ZONE_CHOISIR_TEXT,"Arme une zone ci-dessus pour peindre ses cases sur la carte."
-EDITEUR_REGION_CASE_ZONE_TEXT,Zone : %s
 EDITEUR_REGION_LIAISONS_TEXT,Portes vers d'autres régions
 EDITEUR_REGION_AJOUTER_LIAISON_TEXT,＋ Ajouter une porte
 EDITEUR_REGION_AJOUTER_LIAISON_TIP_TEXT,"Crée une LiaisonRegion et l'arme : un clic gauche sur la carte lui donne sa case de départ."

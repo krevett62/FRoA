@@ -2078,15 +2078,13 @@ func _clore_le_creneau(juger_les_evenements: bool = true) -> Dictionary:
 	if GameState.equipe_active != null:
 		membres = GameState.equipe_active.membres
 
-	# La CASE de l'équipe AU MOMENT DU TIRAGE : c'est elle qui choisit la zone peinte (ses rencontres, sa chance).
-	var case_de_l_etape := _case_de_l_equipe()
 	# Les événements du créneau, jugés à l'heure qu'il est sur la route : c'est ce qui donne son sens au combat
 	# en chemin, et la nuit compte pour de bon.
 	var table_rencontree: FicheRencontre = null
 	var or_gagne := 0
 	# Les événements du créneau : s'il n'en vient aucun, la table des événements automatiques s'en mêle
 	# (voir « LA ROUTE CALME » plus bas).
-	var evenements_vecus := Voyage.tirer_evenements(heures, region, GameState.temps, case_de_l_etape)
+	var evenements_vecus := Voyage.tirer_evenements(heures, region, GameState.temps)
 	for evenement in evenements_vecus:
 		# La musique COURTE de l'événement majeur (voir `EvenementVoyage.musique`), sinon le générique de repli des
 		# événements majeurs : le portier la joue en fondu-remplacement-reprise de la musique de la carte.

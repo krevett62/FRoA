@@ -1,16 +1,9 @@
 class_name FicheZoneDeVoyage
 extends Resource
 
-## Une ZONE DE VOYAGE peinte sur des cases de la carte régionale — le pendant, pour la route, des zones de
-## rencontre d'un donjon (`DonjonEtage.zones_rencontres`) : on peint des cases d'un index de zone
-## (`FicheRegion.zones_cases`), et les cases peintes tirent dans les tables de CETTE zone au lieu de celles
-## de la région.
-##
-## Donnée pure : `FicheRegion.get_evenements_du_moment(la_nuit, case_visee)` et
-## `get_chance_evenement_a(case_visee, la_nuit)` sont les seuls lecteurs.
-##
-## TABLE VIDE = LA RÉGION PARLE : une zone qui ne déclare aucun événement (ou aucun événement de nuit pour
-## une case de nuit) retombe sur la table de la région — même convention que la table de repli d'un étage.
+## Ancienne ZONE DE VOYAGE : retirée de `FicheRegion` (une région se décrit par ses biomes, ses lieux et ses
+## portes, et sa table d'événements de route est celle de la région entière). Ce fichier reste présent pour que
+## les `.tres` qui le référencent encore par chemin se chargent sans erreur ; il n'est plus lu par le jeu.
 
 @export_group("Identité")
 @export var id: String = ""
