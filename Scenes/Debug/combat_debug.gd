@@ -85,6 +85,15 @@ var _missions: PackedStringArray = PackedStringArray()
 ## se PRÉ-REMPLISSENT dans les rangées, à régler avant d'essayer (`CarteStrategique.mission_de`).
 var _choix_terrain: OptionButton
 var _terrains: PackedStringArray = PackedStringArray()
+## LE CATALOGUE DES FICHES TERRAIN, LU UNE FOIS ET GARDÉ : `_remplir_terrains` est rejoué à chaque changement de
+## mode, et relire `TerrainsDeCombat.get_tous` sans aucune référence vivante rechargeait les `.tres` (et leur scène
+## peinte) depuis le disque — 1,3 seconde par bascule de mode. Le dossier lu est retenu pour qu'un essai qui
+## redirige `TerrainsDeCombat.dossier` reparte bien de son propre catalogue.
+var _catalogue_terrains: Array[FicheTerrainCombat] = []
+var _catalogue_terrains_dossier: String = ""
+## LES MISSIONS DÉJÀ LUES, par leur chemin : `_remplir_missions` les relit à chaque changement de mode ; sans cette
+## référence, chaque `load` relisait le `.tres` et ses données depuis le disque.
+var _missions_lues: Dictionary = {}
 ## Chemin de la fiche terrain choisie, gardé pour survivre à une reconstruction d'écran : `_tout_rebatir`
 ## démonte la liste des fiches, une sélection dans un `OptionButton` serait perdue au premier
 ## changement d'emplacement. La mission voyage dans `_memoire`, la fiche terrain tient ici.
@@ -1208,14 +1217,28 @@ func _sur_mode_change(_index: int) -> void:
 	# Choisir un mode à la main écarte une fiche terrain ou une mission dont le mode diffère : sinon leur mode
 	# continuerait de s'imposer (voir `_le_mode_de_l_essai`) et le sélecteur semblerait sans effet. Les deux
 	# listes restent offertes dans les DEUX modes à plateau, elles ne s'effacent qu'en CLASSIQUE.
-	if (_un_terrain_est_choisi() or _une_mission_est_choisie()) \
-			and _le_mode_de_l_essai() != _mode_de_base():
+	var avait_un_choix_de_plateau := _un_terrain_est_choisi() or _une_mission_est_choisie()
+	var efface := avait_un_choix_de_plateau and _le_mode_de_l_essai() != _mode_de_base()
+	if efface:
 		_effacer_les_choix_de_mission_et_de_terrain()
-	# Le mode change les MINIMUMS des deux compteurs (les plafonds du jeu en classique, six par camp
-	# ailleurs) : on rebâtit les rangées, comme pour le nombre d'emplacements. La mémoire est écrite
-	# avant, le rebâtiment la relit.
+	# ⭐ PAS DE REBÂTIMENT DE L'ÉCRAN : prendre 4 à 5 secondes à chaque changement de mode venait de
+	# `_tout_rebatir`, qui recréait toute l'interface et relisait tout le catalogue de monstres. Le mode ne
+	# change QUE des visibilités, des bornes de compteurs et le contenu filtré des deux listes de plateau
+	# (mission, fiche terrain) : on applique ces trois choses en place. Les rangées en trop restent à l'écran
+	# mais `_nb_joueurs` / `_nb_monstres` font foi (même règle qu'avant, voir `_appliquer_le_mode`).
 	memoriser_les_choix()
-	_tout_rebatir()
+	_rafraichir_les_listes_du_mode()
+	_appliquer_le_mode()
+	# Les compteurs suivent le minimum du mode (six par camp en plateau, plafonds du jeu en classique) : les
+	# valeurs sont reposées sans émettre `value_changed`, qui rappellerait `_sur_nombre_change` et rebâtirait.
+	if _spin_joueurs != null:
+		_spin_joueurs.set_block_signals(true)
+		_spin_joueurs.set_value_no_signal(float(_nb_joueurs))
+		_spin_joueurs.set_block_signals(false)
+	if _spin_monstres != null:
+		_spin_monstres.set_block_signals(true)
+		_spin_monstres.set_value_no_signal(float(_nb_monstres))
+		_spin_monstres.set_block_signals(false)
 
 
 ## Remet à « aucune » la mission et la fiche terrain et oublie la fiche chargée : leurs choix ne doivent ni se
@@ -1453,13 +1476,25 @@ func _bloquer_les_signaux_des_listes(bloquer: bool) -> void:
 func _remplir_missions() -> void:
 	if _choix_mission == null:
 		return
+	# La mission actuellement retenue survit à un regarnissage (changement de mode) : on la retrouve par son
+	# CHEMIN, comme le reste de la mémoire de l'arène.
+	var chemin_retenu := ""
+	if _choix_mission.selected >= 0 and _choix_mission.selected < _choix_mission.item_count:
+		chemin_retenu = str(_choix_mission.get_item_metadata(_choix_mission.selected))
 	_choix_mission.clear()
 	_choix_mission.add_item(Traduction.texte(AUCUN))
 	_choix_mission.set_item_metadata(0, "")
 	_missions = GameConstants.fichiers_de(DOSSIER_MISSIONS)
+	var mode_filtre := _mode_pour_filtrer_les_listes()
 	for chemin in _missions:
 		var mission := _charger_mission(chemin)
 		if mission == null:
+			continue
+		# ⭐ TACTIQUE et STRATÉGIQUE ne montrent QUE leurs missions : une mission sans terrain se joue en
+		# stratégique (voir `_le_mode_de_l_essai`), et une mission qui porte une fiche terrain suit le mode
+		# de cette fiche. En CLASSIQUE, où les deux listes sont masquées, on ne filtre rien.
+		if mode_filtre != GameConstants.ModeDeCombat.CLASSIQUE \
+				and _mode_d_une_mission(mission) != mode_filtre:
 			continue
 		var libelle := mission.nom
 		if libelle.is_empty():
@@ -1469,15 +1504,50 @@ func _remplir_missions() -> void:
 		_choix_mission.add_item(libelle)
 		_choix_mission.set_item_metadata(_choix_mission.item_count - 1, chemin)
 	_choix_mission.selected = 0
+	if not chemin_retenu.is_empty():
+		for i in range(_choix_mission.item_count):
+			if str(_choix_mission.get_item_metadata(i)) == chemin_retenu:
+				_choix_mission.selected = i
+				break
+
+
+## Le mode dont les deux listes de plateau (mission, fiche terrain) doivent montrer les fiches. CLASSIQUE (ou
+## aucun mode à plateau) veut dire « pas de filtre » : ces listes sont de toute façon masquées dans ce mode.
+func _mode_pour_filtrer_les_listes() -> int:
+	var mode := _le_mode_de_l_essai()
+	if not GameConstants.joue_sur_le_plateau(mode):
+		return GameConstants.ModeDeCombat.CLASSIQUE
+	return mode
+
+
+## Le mode d'une mission : celui de sa fiche de terrain, ou STRATÉGIQUE quand elle n'en porte pas (même règle
+## que `_le_mode_de_l_essai`).
+func _mode_d_une_mission(mission: FicheMission) -> int:
+	if mission != null and mission.terrain != null:
+		return _mode_du_terrain(mission.terrain)
+	return GameConstants.ModeDeCombat.STRATEGIQUE
+
+
+## Regarnit les deux listes filtrées par le mode (mission, fiche terrain) sans réveiller leurs gestionnaires.
+func _rafraichir_les_listes_du_mode() -> void:
+	_bloquer_les_signaux_des_listes(true)
+	_remplir_missions()
+	_remplir_terrains()
+	_bloquer_les_signaux_des_listes(false)
 
 
 ## La mission d'un chemin, ou null : seul endroit qui la charge. Un chemin vide vaut « aucune mission », et un
 ## fichier qui n'est pas une mission est IGNORÉ plutôt que de faire tomber l'écran.
 func _charger_mission(chemin: String) -> FicheMission:
-	if chemin.is_empty() or not ResourceLoader.exists(chemin):
+	if chemin.is_empty():
+		return null
+	if _missions_lues.has(chemin):
+		return _missions_lues[chemin] as FicheMission
+	if not ResourceLoader.exists(chemin):
 		return null
 	var ressource := load(chemin)
 	if ressource is FicheMission:
+		_missions_lues[chemin] = ressource
 		return ressource as FicheMission
 	return null
 
@@ -1602,8 +1672,17 @@ func _remplir_terrains() -> void:
 	_choix_terrain.add_item(Traduction.texte(AUCUN))
 	_choix_terrain.set_item_metadata(0, "")
 	_terrains = PackedStringArray()
-	for terrain in TerrainsDeCombat.get_tous():
+	var mode_filtre := _mode_pour_filtrer_les_listes()
+	if _catalogue_terrains.is_empty() or _catalogue_terrains_dossier != TerrainsDeCombat.dossier:
+		_catalogue_terrains = TerrainsDeCombat.get_tous()
+		_catalogue_terrains_dossier = TerrainsDeCombat.dossier
+	for terrain in _catalogue_terrains:
 		if terrain == null or terrain.resource_path.is_empty():
+			continue
+		# ⭐ TACTIQUE et STRATÉGIQUE ne montrent QUE leurs fiches terrain (le MODE de la `FicheTerrainCombat`) ;
+		# en CLASSIQUE les listes sont masquées, on ne filtre rien.
+		if mode_filtre != GameConstants.ModeDeCombat.CLASSIQUE \
+				and _mode_du_terrain(terrain) != mode_filtre:
 			continue
 		_terrains.append(terrain.resource_path)
 		var libelle := str(terrain.nom).strip_edges()
@@ -1620,6 +1699,12 @@ func _remplir_terrains() -> void:
 			_choix_terrain.selected = i
 			return
 	_choix_terrain.selected = 0
+	# Une fiche retenue qui n'est pas dans la liste (fichier disparu, ou fiche d'un autre mode que le filtre
+	# écarte) ne reste pas choisie : son mode ne doit pas s'imposer sans fiche visible.
+	_terrain_choisi = ""
+	_terrain_lu = ""
+	_mission_du_terrain = null
+	_terrain_a_preter = false
 
 
 ## La fiche terrain choisie change tout l'essai : elle impose son mode, décide du NOMBRE d'emplacements et
@@ -1656,6 +1741,12 @@ func _poser_le_terrain(chemin: String) -> void:
 			_choix_terrain.selected = i
 			_appliquer_le_mode()
 			return
+	# Un chemin absent de la liste (fichier disparu, ou fiche d'un autre mode que le filtre écarte) ne reste pas
+	# retenu : sans cela, son mode continuerait de s'imposer sans qu'aucune fiche ne soit sélectionnée.
+	_terrain_choisi = ""
+	_terrain_lu = ""
+	_mission_du_terrain = null
+	_terrain_a_preter = false
 	_choix_terrain.selected = 0
 	_appliquer_le_mode()
 
@@ -2091,6 +2182,10 @@ func restaurer_les_choix() -> bool:
 	# Les modèles préparés (voir memoriser_les_choix) : _fiche_preparee les rendra à la ligne qui les
 	# réclame, à condition qu'elle porte toujours la même fiche au même niveau.
 	_prepares = _memoire.get("prepares", {})
+	# ⭐ LES DEUX LISTES SUIVENT LE MODE REPRIS : une fiche terrain ou une mission de l'autre mode que le filtre
+	# écarte ne doit pas rester affichée dans la liste. Les signaux sont déjà coupés par `_remplir_l_ecran`.
+	_remplir_missions()
+	_remplir_terrains()
 	return true
 
 

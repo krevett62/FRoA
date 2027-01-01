@@ -1208,7 +1208,7 @@ EDITEUR_PLACEABLE_INTERFACE_TIP_DECOUVRE_BUTIN_CACHE,Le jet de détection de la 
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF_CACHE,Seuil du check passif du butin caché (défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_INDICE_CACHE,Indice passif du butin caché
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TEXTE_DECOUVERT_CACHE,Texte de découverte du butin caché
-EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain choisi. Clic droit (ou glisser) : effacer une case. Un lieu choisi dans la liste se place au clic gauche (clic droit ou Échap : annuler). La carte affichée est l'image de la région (fond_carte), la même que sur l'écran de carte ; les variables principales de la fiche se règlent à droite."
+EDITEUR_REGION_AIDE_TEXT,"Clic gauche : peindre le terrain, la zone ou placer le lieu/la porte armés. Clic droit (ou glisser) : effacer une case ou une zone. Molette sur la carte : zoom (ou boutons Zoom − / Zoom +). La carte affichée est l'image de la région (fond_carte) ; les variables principales de la fiche se règlent à droite."
 EDITEUR_REGION_AJOUTER_TERRAIN_TEXT,Ajouter un terrain…
 EDITEUR_REGION_AUCUNE_PALETTE_TEXT,"Cette région ne déclare aucun terrain dans biomes : ajoute-lui un terrain ci-dessous."
 EDITEUR_REGION_AUCUNE_REGION_TEXT,Aucune région trouvée dans le dossier.
@@ -1257,7 +1257,7 @@ EDITEUR_REGION_CHAMP_CHANCE_NUIT_TEXT,Chance de nuit (%)
 EDITEUR_REGION_CHAMP_CHANCE_NUIT_TIP_TEXT,"La chance la nuit (21 h → 6 h), en pour cent : elle remplace celle du jour."
 EDITEUR_REGION_CHAMP_COMBATS_TEXT,Combats de la route
 EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TEXT,Terrain de combat
-EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TIP_TEXT,"Le terrain tactique d'une embuscade sur la route : le fond et la grille du combat."
+EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TIP_TEXT,"La fiche terrain (ressource FicheTerrainCombat du catalogue) que joue une embuscade sur la route : son fond et sa grille."
 EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_AUCUN_TEXT,Aucun (arène par défaut)
 EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_INCONNU_TEXT,%s (inconnu du catalogue)
 EDITEUR_REGION_AVERTISSEMENT_ID_TEXT,L'identifiant de la région est vide.
@@ -1271,7 +1271,7 @@ EDITEUR_REGION_LIEU_CHOISIR_TEXT,"Choisis un lieu ci-dessus, puis clique sur la 
 EDITEUR_REGION_LIEU_PLACER_TEXT,"Clic gauche : placer « %s » (%d, %d) sur la carte — clic droit ou Échap : annuler."
 EDITEUR_REGION_LIEU_BOUTON_TIP_TEXT,Cliquez pour placer ce lieu sur la carte.
 EDITEUR_TERRAIN_COMBAT_TITRE_TEXT,Éditeur de terrain de combat
-EDITEUR_TERRAIN_COMBAT_AIDE_TEXT,"Clic gauche : poser l'outil choisi (un type de terrain, un mur ou un coût). Clic droit : l'effacer. Le plan de travail montre la scène peinte du terrain (scene_peinte), sinon son image fond ; la grille est carrée en mode stratégique, hexagonale en mode tactique."
+EDITEUR_TERRAIN_COMBAT_AIDE_TEXT,"Clic gauche : poser l'outil choisi (un type de terrain, un mur ou un coût). Clic droit : l'effacer. Molette sur le plateau : zoom (ou boutons Zoom − / Zoom +). Le plan de travail montre la scène peinte du terrain (scene_peinte), sinon son image fond ; la grille est carrée en mode stratégique, hexagonale en mode tactique."
 EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TEXT,Enregistrer
 EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TIP_TEXT,"Écrit la fiche du terrain dans son .tres (Ctrl+S)."
 EDITEUR_TERRAIN_COMBAT_ETAT_MODIFIE_TEXT,modifié (non enregistré)
@@ -1309,3 +1309,51 @@ EDITEUR_TERRAIN_COMBAT_MODE_STRATEGIQUE_TEXT,Stratégique (grille carrée)
 EDITEUR_TERRAIN_COMBAT_MODE_TACTIQUE_TEXT,Tactique (grille hexagonale)
 DEBUG_EDITEUR_DE_TERRAINS_COMBAT_TEXT,Éditeur de terrain de combat
 DEBUG_EDITEUR_DE_TERRAINS_COMBAT_SERT_TEXT,"L'éditeur de terrain de combat : les types de terrain, les murs et les coûts d'une FicheTerrainCombat peints à la souris sur son image fond, puis enregistrés dans son .tres."
+EDITEUR_REGION_ZOOM_MOINS_TEXT,Zoom −
+EDITEUR_REGION_ZOOM_PLUS_TEXT,Zoom +
+EDITEUR_REGION_ZOOM_TIP_TEXT,"Règle le zoom de la carte : la molette au-dessus du canevas fait la même chose."
+EDITEUR_REGION_ZONES_TEXT,Zones de voyage
+EDITEUR_REGION_AJOUTER_ZONE_TEXT,＋ Ajouter une zone
+EDITEUR_REGION_AJOUTER_ZONE_TIP_TEXT,"Crée une FicheZoneDeVoyage vide à la fin de la liste et l'arme pour peindre ses cases sur la carte."
+EDITEUR_REGION_AUCUNE_ZONE_TEXT,"Aucune zone de voyage : ajoute-en une ci-dessous, elle se peindra au clic gauche."
+EDITEUR_REGION_ZONE_BOUTON_TEXT,Zone %d
+EDITEUR_REGION_ZONE_BOUTON_TIP_TEXT,"Peindre cette zone sur la carte (clic gauche) et l'effacer (clic droit), sans toucher aux biomes ni aux lieux."
+EDITEUR_REGION_ZONE_RETIRER_TIP_TEXT,"Retirer cette zone : ses cases redeviennent sans zone, les suivantes glissent d'un cran."
+EDITEUR_REGION_ZONE_ID_TEXT,Identifiant
+EDITEUR_REGION_ZONE_ID_TIP_TEXT,L'identifiant de la zone de voyage.
+EDITEUR_REGION_ZONE_NOM_TEXT,Nom
+EDITEUR_REGION_ZONE_NOM_TIP_TEXT,Le nom que lit l'auteur ou un résumé de voyage.
+EDITEUR_REGION_ZONE_CHANCE_TEXT,Chance (%)
+EDITEUR_REGION_ZONE_CHANCE_TIP_TEXT,"Chances sur 100 par étape sur les cases de cette zone. -1 : la chance de la région s'applique."
+EDITEUR_REGION_ZONE_PEINDRE_TEXT,"Clic gauche : peindre « %s » — clic droit : effacer la zone d'une case. Échap ou un terrain : quitter."
+EDITEUR_REGION_ZONE_CHOISIR_TEXT,"Arme une zone ci-dessus pour peindre ses cases sur la carte."
+EDITEUR_REGION_CASE_ZONE_TEXT,Zone : %s
+EDITEUR_REGION_LIAISONS_TEXT,Portes vers d'autres régions
+EDITEUR_REGION_AJOUTER_LIAISON_TEXT,＋ Ajouter une porte
+EDITEUR_REGION_AJOUTER_LIAISON_TIP_TEXT,"Crée une LiaisonRegion et l'arme : un clic gauche sur la carte lui donne sa case de départ."
+EDITEUR_REGION_AUCUNE_LIAISON_TEXT,"Aucune porte : cette région n'a pas encore de passage vers une autre."
+EDITEUR_REGION_LIAISON_BOUTON_TEXT,"Porte %d — %s (%d, %d)"
+EDITEUR_REGION_LIAISON_BOUTON_TIP_TEXT,"Arme cette porte : un clic gauche sur la carte écrit sa case de départ (clic droit ou Échap : annuler)."
+EDITEUR_REGION_LIAISON_RETIRER_TIP_TEXT,Retirer cette porte de la région.
+EDITEUR_REGION_LIAISON_ID_TEXT,Identifiant
+EDITEUR_REGION_LIAISON_ID_TIP_TEXT,"L'identifiant de la porte : une équipe qui s'y tient le cite par ce nom."
+EDITEUR_REGION_LIAISON_NOM_TEXT,Nom
+EDITEUR_REGION_LIAISON_NOM_TIP_TEXT,Le nom de la porte tel qu'il se lit quand on la franchit.
+EDITEUR_REGION_LIAISON_REGION_TEXT,Région d'arrivée
+EDITEUR_REGION_LIAISON_REGION_TIP_TEXT,"La région vers où cette porte débouche, choisie parmi les régions du dossier."
+EDITEUR_REGION_LIAISON_AUCUNE_REGION_TEXT,— aucune —
+EDITEUR_REGION_LIAISON_REGION_INCONNUE_TEXT,%s (région inconnue)
+EDITEUR_REGION_LIAISON_SITE_TEXT,Lieu d'arrivée
+EDITEUR_REGION_LIAISON_SITE_TIP_TEXT,"Le lieu d'arrivée dans la région visée. Vide : son lieu de départ."
+EDITEUR_REGION_LIAISON_ARRIVEE_DEFAUT_TEXT,— lieu de départ de la région —
+EDITEUR_REGION_LIAISON_SITE_INCONNU_TEXT,%s (lieu inconnu)
+EDITEUR_REGION_LIAISON_HEURES_TEXT,Heures
+EDITEUR_REGION_LIAISON_HEURES_TIP_TEXT,"Durée de la traversée, en heures : elle avance l'horloge et fatigue la troupe."
+EDITEUR_REGION_LIAISON_PLACER_TEXT,"Clic gauche : poser la porte « %s » sur (%d, %d) — clic droit ou Échap : annuler."
+EDITEUR_REGION_LIAISON_CHOISIR_TEXT,"Arme une porte ci-dessus pour poser sa case de départ sur la carte."
+EDITEUR_REGION_AVERTISSEMENT_PORTE_SANS_ID_TEXT,La porte « %s » n'a pas d'identifiant.
+EDITEUR_REGION_AVERTISSEMENT_PORTE_CIBLE_TEXT,"Porte vers une région inconnue : %s → %s"
+EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_TEXT,"Porte vers un lieu d'arrivée inconnu : %s → %s"
+EDITEUR_TERRAIN_COMBAT_ZOOM_MOINS_TEXT,Zoom −
+EDITEUR_TERRAIN_COMBAT_ZOOM_PLUS_TEXT,Zoom +
+EDITEUR_TERRAIN_COMBAT_ZOOM_TIP_TEXT,"Règle le zoom du plateau : la molette au-dessus du canevas fait la même chose."

@@ -19,6 +19,8 @@ extends Control
 signal case_cliquee(coord: Vector2i, bouton: int)
 ## Case survolée — (-1, -1) quand la souris sort du plateau.
 signal case_survolee(coord: Vector2i)
+## Molette de la souris : +1 vers le haut (grossir), -1 vers le bas (rétrécir).
+signal molette(tournee: int)
 
 const COULEUR_FOND := Color(0.055, 0.06, 0.075)
 const COULEUR_SANS_IMAGE := Color(0.12, 0.13, 0.17)
@@ -40,6 +42,9 @@ const TAILLE_DE_TUILE_PAR_DEFAUT: Vector2i = Vector2i(16, 16)
 var terrain: FicheTerrainCombat = null
 ## La case sous la souris — (-1, -1) quand aucune.
 var coord_survolee: Vector2i = Vector2i(-1, -1)
+## Le côté d'une case à l'écran en pixels (zoom de l'éditeur) ; 0 = ajuster au canevas, plafonné à
+## `TAILLE_CASE_MAX`. En hexagones, c'est la largeur plat-à-plat de l'hexagone.
+var taille_case: float = 0.0
 
 ## Le bouton maintenu pendant un glissement (peindre ou effacer en passant plusieurs cases), et la dernière case
 ## touchée : un glissement ne repeint pas deux fois la même case.
@@ -72,6 +77,23 @@ func arreter_le_glissement() -> void:
 	_derniere_case = Vector2i(-1, -1)
 
 
+## Règle le zoom du canevas (côté d'une case en pixels ; 0 = ajustement automatique).
+func regler_le_zoom(taille: float) -> void:
+	taille_case = maxf(0.0, taille)
+	queue_redraw()
+
+
+## La taille que le dessin demande à son conteneur : le plateau entier au zoom courant.
+func taille_du_dessin() -> Vector2:
+	var grille := taille_de_la_grille()
+	if grille.x <= 0 or grille.y <= 0:
+		return Vector2(480, 360)
+	var cote := taille_case if taille_case > 0.0 else TAILLE_CASE_MAX
+	if est_hexagonal():
+		return GrilleHexagonale.taille_en_pixels(grille.x, grille.y, cote).max(Vector2(1, 1))
+	return Vector2(grille) * cote
+
+
 ## Vrai quand le terrain ouvert se peint sur la grille HEXAGONALE du combat d'armée (mode TACTIQUE).
 func est_hexagonal() -> bool:
 	return terrain != null and terrain.mode == FicheTerrainCombat.Mode.TACTIQUE
@@ -88,13 +110,16 @@ func taille_de_la_grille() -> Vector2i:
 	return Vector2i(terrain.get_largeur(), terrain.get_hauteur())
 
 
-## Le côté d'une case à l'écran : la grille tient dans le canevas au plus juste, sans dépasser `TAILLE_CASE_MAX`.
-## Pour une grille hexagonale, c'est la largeur plat-à-plat d'un hexagone (`GrilleHexagonale`).
+## Le côté d'une case à l'écran : le zoom réglé (`taille_case`) s'il y en a un, sinon la grille tient dans le
+## canevas au plus juste, sans dépasser `TAILLE_CASE_MAX`. Pour une grille hexagonale, c'est la largeur
+## plat-à-plat d'un hexagone (`GrilleHexagonale`).
 func cote_d_une_case(taille_zone: Vector2 = Vector2.ZERO) -> float:
 	var grille := taille_de_la_grille()
 	var zone := taille_zone if taille_zone != Vector2.ZERO else size
 	if grille.x <= 0 or grille.y <= 0 or zone.x <= 0.0 or zone.y <= 0.0:
 		return 0.0
+	if taille_case > 0.0:
+		return taille_case
 	if est_hexagonal():
 		var dessin := GrilleHexagonale.taille_en_pixels(grille.x, grille.y, 1.0)
 		if dessin.x <= 0.0 or dessin.y <= 0.0:
@@ -260,6 +285,14 @@ func _gui_input(evenement: InputEvent) -> void:
 		return
 	if evenement is InputEventMouseButton:
 		var bouton := evenement as InputEventMouseButton
+		if bouton.pressed and bouton.button_index == MOUSE_BUTTON_WHEEL_UP:
+			molette.emit(1)
+			accept_event()
+			return
+		if bouton.pressed and bouton.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			molette.emit(-1)
+			accept_event()
+			return
 		if bouton.button_index != MOUSE_BUTTON_LEFT and bouton.button_index != MOUSE_BUTTON_RIGHT:
 			return
 		if bouton.pressed:

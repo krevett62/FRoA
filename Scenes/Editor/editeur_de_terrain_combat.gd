@@ -34,6 +34,11 @@ const TAILLE_DE_GRILLE_MAX: int = 60
 const COUT_PAR_DEFAUT: int = 2
 const COUT_MIN: int = 1
 const COUT_MAX: int = 9
+## Le zoom du canevas (côté d'une case en pixels) — les mêmes bornes et le même pas que l'éditeur de cartes.
+const ZOOM_MIN: int = 20
+const ZOOM_MAX: int = 72
+const ZOOM_PAS: int = 8
+const ZOOM_DEFAUT: int = 40
 
 ## Le dossier lu pour la liste des terrains de combat. C'est une VARIABLE pour que les essais le redirigent vers
 ## leur propre dossier — la règle du projet : aucun essai n'écrit un octet dans `res://Resources/`.
@@ -53,6 +58,8 @@ var _outil: int = OUTIL_TYPE
 var _type_choisi: FicheTypeDeTerrain = null
 ## Le prix que l'outil « Coût » pose sur une case.
 var _cout_de_la_brosse: int = COUT_PAR_DEFAUT
+## Le zoom du canevas (côté d'une case en pixels, borné à `ZOOM_MIN`..`ZOOM_MAX`).
+var _taille_case: int = ZOOM_DEFAUT
 ## Pendant un rafraîchissement des champs, leurs signaux ne doivent pas réécrire la fiche.
 var _en_rafraichissement: bool = false
 
@@ -121,6 +128,17 @@ func type_choisi() -> FicheTypeDeTerrain:
 ## Le prix que l'outil « Coût » pose.
 func cout_de_la_brosse() -> int:
 	return _cout_de_la_brosse
+
+
+## Le zoom du canevas, en pixels par case.
+func zoom() -> int:
+	return _taille_case
+
+
+## Règle le zoom du canevas (pixels par case), borné à `ZOOM_MIN`..`ZOOM_MAX`, et redessine.
+func regler_le_zoom(taille: int) -> void:
+	_taille_case = clampi(taille, ZOOM_MIN, ZOOM_MAX)
+	_rafraichir_le_dessin()
 
 
 ## Les terrains d'un dossier : les `.tres` qui sont bien des `FicheTerrainCombat`, SOUS-DOSSIERS COMPRIS — le
@@ -463,14 +481,21 @@ func _construire_l_interface() -> void:
 	corps.add_theme_constant_override("separation", 10)
 	colonne.add_child(corps)
 
+	# Le canevas vit dans un conteneur à défilement, comme la grille du `map_creator` : zoomé au-delà de la place
+	# disponible, on fait défiler la carte au lieu de l'écraser.
+	var defilement_carte := ScrollContainer.new()
+	defilement_carte.name = "DefilementCarte"
+	defilement_carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defilement_carte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corps.add_child(defilement_carte)
 	_canevas = CanevasDeTerrainCombat.new()
 	_canevas.name = "Canevas"
-	_canevas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_canevas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_canevas.custom_minimum_size = Vector2(480, 360)
 	_canevas.case_cliquee.connect(_sur_clic_de_case)
 	_canevas.case_survolee.connect(_sur_survol_de_case)
-	corps.add_child(_canevas)
+	_canevas.molette.connect(func(tournee: int) -> void:
+		regler_le_zoom(_taille_case + tournee * 6)
+	)
+	defilement_carte.add_child(_canevas)
 
 	var panneau := PanelContainer.new()
 	panneau.name = "Panneau"
@@ -582,6 +607,26 @@ func _construire_l_interface() -> void:
 	_spin_cout.value = float(COUT_PAR_DEFAUT)
 	_spin_cout.value_changed.connect(_sur_cout_change)
 	ligne_outils.add_child(_spin_cout)
+
+	# --- LE ZOOM du canevas (molette sur la grille, ou ces deux boutons) ---
+	var ligne_zoom := HBoxContainer.new()
+	ligne_zoom.name = "LigneZoom"
+	ligne_zoom.add_theme_constant_override("separation", 6)
+	fiche.add_child(ligne_zoom)
+	var btn_zoom_moins := UiDEdition.bouton(
+		Traduction.texte("EDITEUR_TERRAIN_COMBAT_ZOOM_MOINS_TEXT"),
+		func() -> void: regler_le_zoom(_taille_case - ZOOM_PAS),
+		Traduction.texte("EDITEUR_TERRAIN_COMBAT_ZOOM_TIP_TEXT")
+	)
+	btn_zoom_moins.name = "BtnZoomMoins"
+	ligne_zoom.add_child(btn_zoom_moins)
+	var btn_zoom_plus := UiDEdition.bouton(
+		Traduction.texte("EDITEUR_TERRAIN_COMBAT_ZOOM_PLUS_TEXT"),
+		func() -> void: regler_le_zoom(_taille_case + ZOOM_PAS),
+		Traduction.texte("EDITEUR_TERRAIN_COMBAT_ZOOM_TIP_TEXT")
+	)
+	btn_zoom_plus.name = "BtnZoomPlus"
+	ligne_zoom.add_child(btn_zoom_plus)
 
 	_compte = UiDEdition.texte_d_aide("")
 	_compte.name = "Compte"
@@ -768,6 +813,13 @@ func _rafraichir_le_dessin() -> void:
 	if _canevas == null:
 		return
 	_canevas.terrain = _terrain
+	_canevas.taille_case = float(_taille_case)
+	if _terrain != null:
+		var taille := _canevas.taille_du_dessin()
+		_canevas.custom_minimum_size = taille
+		_canevas.size = taille
+	else:
+		_canevas.custom_minimum_size = Vector2(480, 360)
 	_canevas.rafraichir()
 
 

@@ -399,13 +399,19 @@ func test_les_variables_principales_de_la_fiche_s_editent_et_s_enregistrent() ->
 	_verifier(not ecran.modifier_le_champ("champ_qui_n_existe_pas", 3), "Un champ inconnu est refusé")
 	_verifier(not ecran.modifier_le_champ("nom", "Région renommée"), "Réécrire la même valeur ne change rien")
 
-	# Le terrain de combat : un terrain du catalogue s'il y en a un (jamais recopié), sinon un id d'essai.
+	# Le terrain de combat : une RÉFÉRENCE de `FicheTerrainCombat` (celle du catalogue s'il y en a une, jamais
+	# recopiée), écrite telle quelle sur la fiche.
 	var terrains_de_combat := TerrainsDeCombat.get_tous()
-	var terrain_choisi := "terrain_d_essai"
+	var terrain_choisi: FicheTerrainCombat = null
 	if not terrains_de_combat.is_empty() and terrains_de_combat[0] != null:
-		terrain_choisi = terrains_de_combat[0].id
-	_verifier(ecran.modifier_le_champ("terrain_combat", terrain_choisi), "On choisit un terrain de combat")
-	_egal(region.terrain_combat, terrain_choisi, "…écrit dans terrain_combat")
+		terrain_choisi = terrains_de_combat[0]
+	else:
+		terrain_choisi = FicheTerrainCombat.new()
+		terrain_choisi.id = "terrain_d_essai"
+	_verifier(ecran.modifier_le_champ("terrain_combat", terrain_choisi),
+		"On choisit un terrain de combat")
+	_egal(region.terrain_combat, terrain_choisi,
+		"…la RESSOURCE elle-même est écrite dans terrain_combat")
 	champs["terrain_combat"] = terrain_choisi
 
 	# RIEN N'EST ENCORE ÉCRIT SUR LE DISQUE : sans « Enregistrer », le fichier garde l'ancienne fiche.
@@ -454,6 +460,7 @@ func test_redimensionner_la_grille_garde_ce_qui_rentre_et_signale_le_reste() -> 
 	porte.id = "porte_dehors"
 	porte.nom = "Porte dehors"
 	porte.case_depart = Vector2i(4, 3)
+	porte.region_cible = "region_d_essai"
 	var portes: Array[LiaisonRegion] = [porte]
 	region.liaisons = portes
 	region.zones_cases = {Vector2i(0, 0): 0, Vector2i(4, 3): 0}
@@ -469,12 +476,17 @@ func test_redimensionner_la_grille_garde_ce_qui_rentre_et_signale_le_reste() -> 
 	_verifier(ecran.modifier_le_champ("id", "region_d_essai"), "On remet l'identifiant")
 	_egal(ecran.avertissements().size(), 0, "…et l'avertissement disparaît")
 
-	# Un terrain de combat que le catalogue ne connaît pas est signalé.
-	_verifier(ecran.modifier_le_champ("terrain_combat", "terrain_qui_n_existe_pas"),
-		"On écrit un terrain de combat inconnu")
+	# Un terrain de combat que le catalogue ne contient pas est signalé (fiche fabriquée hors dossier du
+	# catalogue, trouvée par sa référence — jamais par un identifiant en chaîne).
+	var terrain_inconnu := FicheTerrainCombat.new()
+	terrain_inconnu.id = "terrain_qui_n_existe_pas"
+	_verifier(ecran.modifier_le_champ("terrain_combat", terrain_inconnu),
+		"On référence un terrain de combat hors catalogue")
 	_verifier(_contient_avertissement(ecran.avertissements(), "terrain_qui_n_existe_pas"),
-		"Un terrain de combat inconnu du catalogue est signalé")
-	_verifier(ecran.modifier_le_champ("terrain_combat", ""), "On remet le terrain de combat à aucun")
+		"Un terrain de combat hors catalogue est signalé")
+	_verifier(ecran.modifier_le_champ("terrain_combat", null),
+		"On remet le terrain de combat à aucun (null)")
+	_egal(region.terrain_combat, null, "…la fiche ne référence plus aucun terrain")
 	_egal(ecran.avertissements().size(), 0, "…et l'avertissement disparaît")
 
 	# Rétrécir à 3 × 2 : ce qui rentre reste, ce qui dépasse est abandonné.
@@ -677,3 +689,278 @@ func _un_lieu(id: String, nom: String, case_carte: Vector2i, chemin: String = ""
 		return site
 	_egal(ResourceSaver.save(site, chemin), OK, "Le lieu d'essai s'écrit dans le dossier d'essai")
 	return load(chemin) as FicheSite
+
+
+## ==============================================================================
+## 10. LE ZOOM DE LA CARTE (MOLETTE ET BOUTONS, COMME LE MAP_CREATOR)
+## ==============================================================================
+
+func test_le_zoom_se_regle_a_la_molette_et_aux_boutons() -> void:
+	_debut("Le zoom de la carte se règle à la molette et aux boutons")
+
+	var ecran := _monter_l_ecran()
+	var canevas := ecran.canevas()
+	for nom in ["LigneZoom", "BtnZoomMoins", "BtnZoomPlus"]:
+		_verifier(ecran.find_child(nom, true, false) != null, "L'éditeur montre %s" % nom)
+
+	# Les bornes sont celles du map_creator : impossible de perdre la carte hors de l'écran.
+	ecran.regler_le_zoom(EditeurDeRegion.ZOOM_MAX + 500)
+	_egal(ecran.zoom(), EditeurDeRegion.ZOOM_MAX, "Le zoom est plafonné à ZOOM_MAX")
+	var dessin_grand: Vector2 = canevas.taille_du_dessin()
+	_egal(int(canevas.taille_case), EditeurDeRegion.ZOOM_MAX, "…et le canevas reçoit ce zoom")
+	ecran.regler_le_zoom(EditeurDeRegion.ZOOM_MIN - 500)
+	_egal(ecran.zoom(), EditeurDeRegion.ZOOM_MIN, "Le zoom est plancher à ZOOM_MIN")
+	var dessin_petit: Vector2 = canevas.taille_du_dessin()
+	_verifier(dessin_grand.x > dessin_petit.x and dessin_grand.y > dessin_petit.y,
+		"Agrandir le zoom agrandit le dessin demandé par le canevas")
+
+	# La molette du canevas fait le même geste (signal émis par la grille, branché par l'éditeur).
+	ecran.regler_le_zoom(40)
+	canevas.molette.emit(1)
+	_verifier(ecran.zoom() > 40, "La molette vers le haut grossit la carte")
+	ecran.regler_le_zoom(40)
+	canevas.molette.emit(-1)
+	_verifier(ecran.zoom() < 40, "La molette vers le bas rétrécit la carte")
+
+	# Les boutons aussi.
+	ecran.regler_le_zoom(40)
+	var btn_plus := ecran.find_child("BtnZoomPlus", true, false) as Button
+	var btn_moins := ecran.find_child("BtnZoomMoins", true, false) as Button
+	if btn_plus != null and btn_moins != null:
+		btn_plus.pressed.emit()
+		_egal(ecran.zoom(), 40 + EditeurDeRegion.ZOOM_PAS, "« Zoom + » ajoute ZOOM_PAS")
+		btn_moins.pressed.emit()
+		_egal(ecran.zoom(), 40, "« Zoom − » retire ZOOM_PAS")
+
+	# Au zoom réglé, un clic sur le centre d'une case tombe toujours sur cette case (mêmes calculs que le jeu).
+	ecran.regler_le_zoom(52)
+	var region := ecran.region()
+	for case_visee in [Vector2i(0, 0), Vector2i(2, 2), Vector2i(region.largeur_grille - 1, region.hauteur_grille - 1)]:
+		var centre: Vector2 = canevas.coord_vers_centre(case_visee)
+		_egal(canevas.position_vers_coord(centre), case_visee,
+			"Au zoom 52, le centre de %s retombe sur elle" % str(case_visee))
+
+	ecran.free()
+	_fin("Le zoom de la carte se règle à la molette et aux boutons")
+
+
+## ==============================================================================
+## 11. LES ZONES DE VOYAGE SE PEIGNENT ET S'ÉDITENT COMME LES ZONES DU MAP_CREATOR
+## ==============================================================================
+
+func test_peindre_et_editer_les_zones_de_voyage() -> void:
+	_debut("Peindre et éditer les zones de voyage")
+
+	var ecran := _monter_l_ecran()
+	var region := ecran.region()
+	var canevas := ecran.canevas()
+	for nom in ["ListeZones", "BtnZoneNeuve", "AideZone"]:
+		_verifier(ecran.find_child(nom, true, false) != null, "La section des zones montre %s" % nom)
+	_egal(ecran.zone_choisie(), -1, "Aucune zone n'est armée à l'ouverture")
+
+	# Ajouter une zone : elle est déclarée par la région, armée, et la fiche est marquée modifiée.
+	var index := ecran.ajouter_une_zone("bois_d_essai", "Les bois d'essai")
+	_egal(index, 0, "La première zone prend l'index 0")
+	_egal(region.zones.size(), 1, "La zone est déclarée par FicheRegion.zones")
+	var zone := region.zones[0]
+	_egal(zone.id, "bois_d_essai", "…avec son identifiant")
+	_egal(zone.nom, "Les bois d'essai", "…et son nom")
+	_egal(ecran.zone_choisie(), 0, "La zone neuve est armée pour la peinture")
+	_verifier(ecran.est_modifie(), "Ajouter une zone marque la fiche comme modifiée")
+	_verifier(ecran.find_child("BoutonZone_0", true, false) != null, "La liste montre la brosse de la zone")
+	_verifier(ecran.find_child("ChampZoneId_0", true, false) != null, "…son champ d'identifiant")
+	_verifier(ecran.find_child("ChampZoneNom_0", true, false) != null, "…son champ de nom")
+	_verifier(ecran.find_child("SpinZoneChance_0", true, false) != null, "…son curseur de chance")
+
+	# Le clic gauche peint la zone — SANS TOUCHER AU BIOME. Le clic droit l'efface.
+	var dans_la_zone := Vector2i(2, 1)
+	_verifier(not region.biomes_cases.has(dans_la_zone), "La case (2, 1) n'a pas de biome au départ")
+	canevas.case_cliquee.emit(dans_la_zone, MOUSE_BUTTON_LEFT)
+	_egal(region.zones_cases.get(dans_la_zone, -1), 0, "Le clic gauche écrit l'index de la zone armée")
+	_egal(region.get_zone(dans_la_zone), zone, "…ce que le jeu lit par FicheRegion.get_zone")
+	_verifier(not region.biomes_cases.has(dans_la_zone),
+		"…et le biome de la case n'a pas été touché")
+	_verifier(not ecran.peindre_zone(dans_la_zone, 0), "Repeindre la même zone ne change rien")
+	_verifier(ecran.peindre_zone(dans_la_zone, 0) == false, "…toujours rien")
+
+	# La zone armée se retire d'un clic sur son bouton (ou en choisissant un terrain).
+	ecran.choisir_brosse(0)
+	_egal(ecran.zone_choisie(), -1, "Choisir un terrain désarme la zone")
+	_verifier(ecran.choisir_zone(0), "On réarme la zone")
+	canevas.case_cliquee.emit(dans_la_zone, MOUSE_BUTTON_RIGHT)
+	_verifier(not region.zones_cases.has(dans_la_zone), "Le clic droit efface la zone de la case")
+	_verifier(not region.biomes_cases.has(dans_la_zone), "…et le biome reste intact")
+	_egal(ecran.zone_choisie(), 0, "…la zone reste armée après le clic droit")
+
+	# Éditer les champs d'une zone (nom, identifiant, chance bornée).
+	_verifier(ecran.modifier_la_zone(0, "nom", "Les bois renommés"), "Le nom de la zone s'édite")
+	_egal(zone.nom, "Les bois renommés", "…et s'écrit sur la FicheZoneDeVoyage")
+	_verifier(ecran.modifier_la_zone(0, "id", "bois_renomme"), "L'identifiant de la zone s'édite")
+	_egal(zone.id, "bois_renomme", "…sur la fiche")
+	_verifier(ecran.modifier_la_zone(0, "chance_evenement_par_heure", 150), "La chance s'édite")
+	_egal(zone.chance_evenement_par_heure, EditeurDeRegion.CHANCE_DE_ZONE_MAX,
+		"…et reste plafonnée à CHANCE_DE_ZONE_MAX")
+	_verifier(ecran.modifier_la_zone(0, "chance_evenement_par_heure", -20), "On peut la remettre en négatif")
+	_egal(zone.chance_evenement_par_heure, EditeurDeRegion.CHANCE_DE_ZONE_MIN,
+		"…plancher à CHANCE_DE_ZONE_MIN (la région décide)")
+	_verifier(not ecran.modifier_la_zone(0, "propriete_inconnue", 1), "Un champ inconnu de zone est refusé")
+
+	# Une deuxième zone : retirer la première fait glisser sa voisine d'un cran, et ses cases avec.
+	_verifier(ecran.peindre_zone(Vector2i(1, 1), 0), "On peint une case de la zone 0")
+	var index2 := ecran.ajouter_une_zone("foret_d_essai", "La forêt")
+	_egal(index2, 1, "La deuxième zone prend l'index 1")
+	var zone2 := region.zones[1]
+	_egal(ecran.zone_choisie(), 1, "La zone neuve est armée")
+	var case_zone2 := Vector2i(3, 2)
+	_verifier(ecran.peindre_zone(case_zone2), "On peint une case de la zone 1")
+	_egal(region.zones_cases.get(case_zone2, -1), 1, "…avec l'index 1")
+	_verifier(ecran.retirer_la_zone(0), "Retirer la zone 0 rend vrai")
+	_egal(region.zones.size(), 1, "Il reste une seule zone")
+	_egal(region.zones[0], zone2, "…qui est l'ancienne zone 1")
+	_verifier(not region.zones_cases.has(Vector2i(1, 1)), "Les cases de la zone retirée redeviennent sans zone")
+	_egal(region.zones_cases.get(case_zone2, -1), 0, "Les cases de la voisine suivent le glissement d'index")
+	_egal(ecran.zone_choisie(), 0, "La zone armée suit aussi le glissement")
+	_verifier(ecran.retirer_la_zone(0), "On retire la dernière zone")
+	_egal(region.zones.size(), 0, "…la région n'a plus de zone")
+	_verifier(region.zones_cases.is_empty(), "…ni de case peinte de zone")
+	_egal(ecran.zone_choisie(), -1, "Plus aucune zone n'est armée")
+	_verifier(not ecran.retirer_la_zone(0), "Retirer une zone inexistante ne change rien")
+
+	# Enregistrement : les zones et leurs cases se relisent sur le disque.
+	ecran.ajouter_une_zone("zone_enregistree", "Zone enregistrée")
+	ecran.modifier_la_zone(0, "chance_evenement_par_heure", 42)
+	_verifier(ecran.peindre_zone(Vector2i(0, 3), 0), "On peint une case de la zone enregistrée")
+	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la région avec ses zones")
+	var relue := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
+	_verifier(relue != null, "La région enregistrée se relit")
+	if relue != null:
+		_egal(relue.zones.size(), 1, "La région relue garde sa zone")
+		if not relue.zones.is_empty():
+			_egal(relue.zones[0].id, "zone_enregistree", "…son identifiant")
+			_egal(relue.zones[0].nom, "Zone enregistrée", "…son nom")
+			_egal(relue.zones[0].chance_evenement_par_heure, 42, "…sa chance propre")
+		_egal(relue.zones_cases.get(Vector2i(0, 3), -1), 0, "…et sa case peinte")
+
+	ecran.free()
+	_fin("Peindre et éditer les zones de voyage")
+
+
+## ==============================================================================
+## 12. LES PORTES VERS D'AUTRES RÉGIONS S'ÉDITENT ET SE PLACENT SUR LA CARTE
+## ==============================================================================
+
+func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
+	_debut("Éditer et placer les portes vers d'autre régions")
+
+	var ecran := _monter_l_ecran()
+	var region := ecran.region()
+	var canevas := ecran.canevas()
+	# Une région voisine dans le MÊME dossier d'essai, avec un lieu d'arrivée — jamais le catalogue réel.
+	var voisine := FicheRegion.new()
+	voisine.id = "region_voisine"
+	voisine.nom = "Région voisine"
+	var site_voisin := FicheSite.new()
+	site_voisin.id = "ville_voisine"
+	site_voisin.nom = "Ville voisine"
+	site_voisin.case_carte = Vector2i(0, 0)
+	var sites_voisins: Array[FicheSite] = [site_voisin]
+	voisine.sites = sites_voisins
+	_egal(ResourceSaver.save(voisine, DOSSIER_DES_ESSAIS.path_join("region_voisine.tres")), OK,
+		"La région voisine d'essai s'écrit dans le dossier d'essai")
+
+	for nom in ["ListeLiaisons", "BtnLiaisonNeuve", "AideLiaison"]:
+		_verifier(ecran.find_child(nom, true, false) != null, "La section des portes montre %s" % nom)
+	_egal(ecran.liaison_choisie(), null, "Aucune porte n'est armée à l'ouverture")
+
+	# Ajouter une porte : elle est déclarée, armée pour poser sa case de départ, la fiche est modifiée.
+	var index := ecran.ajouter_une_liaison("porte_d_essai", "Porte d'essai")
+	_egal(index, 0, "La première porte prend l'index 0")
+	_egal(region.liaisons.size(), 1, "La porte est déclarée par FicheRegion.liaisons")
+	var porte := region.liaisons[0]
+	_egal(porte.id, "porte_d_essai", "…avec son identifiant")
+	_egal(porte.nom, "Porte d'essai", "…et son nom")
+	_egal(ecran.liaison_choisie(), porte, "La porte neuve est armée pour le placement")
+	_verifier(ecran.est_modifie(), "Ajouter une porte marque la fiche comme modifiée")
+	for nom in ["BoutonLiaison_0", "ChampLiaisonId_0", "ChampLiaisonNom_0",
+			"MenuLiaisonRegion_0", "MenuLiaisonSite_0", "SpinLiaisonHeures_0"]:
+		_verifier(ecran.find_child(nom, true, false) != null, "La ligne de porte montre %s" % nom)
+
+	# Un identifiant vide et une cible vide sont signalés, puis disparaissent quand on les remplit.
+	ecran.modifier_la_liaison(0, "region_cible", "")
+	_verifier(_contient_avertissement(ecran.avertissements(), "inconnue"),
+		"Une porte sans région d'arrivée est signalée")
+	_verifier(ecran.modifier_la_liaison(0, "region_cible", "region_voisine"),
+		"On choisit la région d'arrivée dans le dossier")
+	_egal(porte.region_cible, "region_voisine", "…écrite sur la LiaisonRegion")
+	_egal(porte.site_arrivee, "", "Changer de région laisse le lieu d'arrivée vide")
+	_verifier(not _contient_avertissement(ecran.avertissements(), "inconnue"),
+		"Une région d'arrivée connue n'est plus signalée")
+	_verifier(ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine"),
+		"On choisit le lieu d'arrivée parmi les lieux de la région visée")
+	_egal(porte.site_arrivee, "ville_voisine", "…écrit sur la LiaisonRegion")
+	_verifier(ecran.modifier_la_liaison(0, "heures", 6.5), "On règle les heures de traversée")
+	_egal(porte.heures, 6.5, "…écrites sur la LiaisonRegion")
+	ecran.modifier_la_liaison(0, "heures", 999.0)
+	_egal(porte.heures, 240.0, "Les heures restent bornées")
+	ecran.modifier_la_liaison(0, "heures", 6.5)
+
+	# Un lieu d'arrivée inconnu est signalé quand on change de région vers une région qui ne l'a pas.
+	var autre_voisine := FicheRegion.new()
+	autre_voisine.id = "autre_voisine"
+	autre_voisine.nom = "Autre voisine"
+	_egal(ResourceSaver.save(autre_voisine, DOSSIER_DES_ESSAIS.path_join("autre_voisine.tres")), OK,
+		"Une seconde région voisine sans lieu d'essai s'écrit")
+	ecran.modifier_la_liaison(0, "region_cible", "autre_voisine")
+	_egal(porte.region_cible, "autre_voisine", "Changer de région met la cible à jour")
+	_egal(porte.site_arrivee, "", "…et efface un lieu d'arrivée qui n'appartient plus à la cible")
+	ecran.modifier_la_liaison(0, "region_cible", "region_voisine")
+	ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine")
+
+	# La porte armée pose sa case de départ au clic gauche ; le clic droit annule sans effacer le biome.
+	_verifier(region.biomes_cases.has(Vector2i(1, 1)), "La case (1, 1) porte un biome avant le clic droit")
+	canevas.case_cliquee.emit(Vector2i(3, 2), MOUSE_BUTTON_LEFT)
+	_egal(porte.case_depart, Vector2i(3, 2), "Le clic gauche pose la case de départ de la porte armée")
+	_verifier(region.biomes_cases.has(Vector2i(3, 2)) == false,
+		"…sur une case sans biome, le biome n'est pas touché")
+	canevas.case_cliquee.emit(Vector2i(1, 1), MOUSE_BUTTON_RIGHT)
+	_egal(ecran.liaison_choisie(), null, "Le clic droit annule le placement de la porte")
+	_egal(canevas.liaison_choisie, null, "…le canevas ne l'encadre plus")
+	_verifier(region.biomes_cases.has(Vector2i(1, 1)),
+		"…et le biome de la case (1, 1) n'a pas été effacé")
+	_verifier(not ecran.placer_la_liaison(Vector2i(9, 9), porte), "Hors grille, la porte ne bouge pas")
+	_egal(porte.case_depart, Vector2i(3, 2), "…elle reste sur sa case")
+	_verifier(not ecran.placer_la_liaison(Vector2i(3, 2), porte),
+		"Re-poser la porte sur sa case ne change rien")
+
+	# Une deuxième porte, puis retirer la première : la liste suit.
+	var index2 := ecran.ajouter_une_liaison("porte_2", "Deuxième porte")
+	_egal(index2, 1, "La deuxième porte prend l'index 1")
+	var porte2 := region.liaisons[1]
+	_egal(ecran.liaison_choisie(), porte2, "La porte neuve est armée")
+	_verifier(ecran.retirer_la_liaison(0), "Retirer la première porte rend vrai")
+	_egal(region.liaisons.size(), 1, "Il reste une porte")
+	_egal(region.liaisons[0], porte2, "…la deuxième")
+	_egal(ecran.liaison_choisie(), porte2, "La porte armée reste la bonne")
+	_verifier(not ecran.retirer_la_liaison(1), "Retirer un index hors liste ne change rien")
+
+	# Enregistrement : la porte et ses champs se relisent sur le disque.
+	ecran.modifier_la_liaison(0, "region_cible", "region_voisine")
+	ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine")
+	ecran.modifier_la_liaison(0, "heures", 4.5)
+	_verifier(ecran.placer_la_liaison(Vector2i(2, 3), porte2), "On pose la porte restante")
+	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la région avec ses portes")
+	var relue := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
+	_verifier(relue != null, "La région enregistrée se relit")
+	if relue != null:
+		_egal(relue.liaisons.size(), 1, "La région relue garde sa porte")
+		if not relue.liaisons.is_empty():
+			var porte_relue := relue.liaisons[0]
+			_egal(porte_relue.id, "porte_2", "…son identifiant")
+			_egal(porte_relue.nom, "Deuxième porte", "…son nom")
+			_egal(porte_relue.region_cible, "region_voisine", "…sa région d'arrivée")
+			_egal(porte_relue.site_arrivee, "ville_voisine", "…son lieu d'arrivée")
+			_egal(porte_relue.heures, 4.5, "…ses heures")
+			_egal(porte_relue.case_depart, Vector2i(2, 3), "…sa case de départ")
+
+	ecran.free()
+	_fin("Éditer et placer les portes vers d'autre régions")

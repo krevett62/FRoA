@@ -68,10 +68,12 @@ besoin d'exister en deux exemplaires.
 - **Les données** : plus d'un millier d'objets et plusieurs centaines de monstres, sorts et pouvoirs,
   écrits en `.tres` — donc modifiables depuis l'éditeur, sans toucher au code.
 - **L'éditeur** (`Scenes/Editor/`) : un atelier de cartes (`map_creator.tscn`), un éditeur de carte
-  régionale (`editeur_de_region.tscn`, les biomes d'une région peints à la souris sur son image
-  `fond_carte`, les variables principales et les lieux de sa fiche) et des données (`editeur_de_donnees.tscn`,
-  `editeur_de_table.tscn`) pour peindre donjons, terrains de combat, zones de terrain et de déploiement,
-  et retoucher les `.tres` sans quitter Godot.
+  régionale (`editeur_de_region.tscn`, les biomes, **zones de voyage** et **portes vers d'autres régions**
+  peints à la souris sur l'image `fond_carte`, avec zoom molette, variables principales, lieux et terrain de
+  combat de la fiche) et des données (`editeur_de_donnees.tscn`, `editeur_de_table.tscn`) pour peindre
+  donjons, terrains de combat (grille hexagonale ou carrée, zoom molette), zones de terrain et de
+  déploiement, et retoucher les `.tres` sans quitter Godot. L'arène de debug filtre ses missions et ses
+  fiches terrain selon le mode choisi et change de mode sans reconstruire son écran.
 - **Les tests** : **228 suites** dans `Tests/` (**1 655 essais**) qui vérifient les règles, y compris en
   retournant les réglages pour éprouver les deux cas.
 
@@ -444,9 +446,12 @@ le même journal. Ce qui lui est propre :
   fiche ; la scène ne donne que ses camps, ses places, ses zones et le décalage de son rectangle de tuiles.
   `UniteStrategique` recueille les unités posées sur la scène. Les missions se rangent par sous-dossiers
   (`Resources/Missions/Strategiques/`, `Tactiques/`…), lus récursivement par `GameConstants.fichiers_de`.
-  L'arène de debug (`Scenes/Debug/combat_debug.gd`) liste les **missions** et les **fiches terrain** dans les
-  deux modes à plateau (masquées en classique seulement) : choisir une fiche terrain charge ses données et sa
-  scène/image sans aucun script (combat de test), choisir une mission pose sa fiche terrain.
+  L'arène de debug (`Scenes/Debug/combat_debug.gd`) liste les **missions** et les **fiches terrain** du mode
+  courant : en tactique seulement les tactiques, en stratégique seulement les stratégiques (les listes sont
+  masquées en classique). Changer de mode ne reconstruit plus l'écran : il rafraîchit les deux listes depuis
+  des catalogues déjà lus et gardés en références, ce qui ramène la bascule à quelques millisecondes.
+  Choisir une fiche terrain charge ses données et sa scène/image sans aucun script (combat de test), choisir
+  une mission pose sa fiche terrain.
 - `PatronsDeMission` (`patrons/`) — les événements de mission écrits en dur, le carrefour unique.
 
 ### 7.13 Encombrement et fatigue
@@ -462,7 +467,8 @@ le même journal. Ce qui lui est propre :
 
 ### 7.14 Les régions et les voyages (`region/`)
 
-- `FicheRegion` — la carte d'une région, son échelle et sa table d'événements de route : une donnée pure.
+- `FicheRegion` — la carte d'une région, son échelle, sa table d'événements de route, ses zones de voyage et
+  ses portes ; son champ `terrain_combat` est une **référence** vers une `FicheTerrainCombat` (ou `null`).
 - `EditeurDeTerrainCombat` (`Scenes/Editor/editeur_de_terrain_combat.gd`, avec `canevas_de_terrain_combat.gd`,
   aussi par F10 dans le menu de debug) — peindre une `FicheTerrainCombat` à la souris sur son **plan de
   travail** : la scène peinte `scene_peinte` rendue dans un `SubViewport` si elle existe, sinon l'image `fond`,
@@ -470,20 +476,30 @@ le même journal. Ce qui lui est propre :
   (`GrilleHexagonale`) en tactique ; le sélecteur `MenuMode` change ce mode et le canevas suit. On y peint les
   **types de terrain** (`cases`, palette de `TypesDeTerrain`), les **murs** (`murs`) et les **coûts**
   (`couts`) ; le panneau règle `id`, `nom`, `mode`, `largeur`, `hauteur` (`modifier_le_champ()`,
-  `redimensionner()` — abandonne ce qui dépasse), et « Enregistrer » (Ctrl+S) réécrit le `.tres`. En jeu,
-  `scene_peinte` remplace `fond`, et le combat lit `FicheRegion.terrain_combat` quand il n'y a pas d'étage de
-  donjon.
+  `redimensionner()` — abandonne ce qui dépasse), et « Enregistrer » (Ctrl+S) réécrit le `.tres`. Le canevas
+  est dans un conteneur à défilement et se règle à la **molette** ou aux boutons `Zoom −` / `Zoom +`
+  (`regler_le_zoom()`, mêmes bornes que le `map_creator`). En jeu, `scene_peinte` remplace `fond`, et le
+  combat lit la **référence** `FicheRegion.terrain_combat` (une `FicheTerrainCombat`) quand il n'y a pas
+  d'étage de donjon.
 - `EditeurDeRegion` (`Scenes/Editor/editeur_de_region.gd`, avec `canevas_de_region.gd`) — peindre les
   **biomes** d'une `FicheRegion` à la souris sur son image `fond_carte` : la donnée écrite est `biomes_cases`
-  (la même que lit `FicheRegion.get_biome`). Le canevas convertit le clic en case hexagonale. Le panneau
-  « La fiche de la région » règle aussi les **variables principales** de la fiche — identité (`id`, `nom`,
-  `description`), grille hexagonale (`largeur_grille`, `hauteur_grille`, `taille_hex`,
-  `cout_heures_par_case`), événements de voyage (créneaux et chances jour/nuit) et `terrain_combat` — par
-  `modifier_le_champ()` / `redimensionner()`. Les **lieux** (`FicheRegion.sites`) se placent à la souris :
-  on choisit un lieu dans la liste, le clic gauche écrit sa `FicheSite.case_carte` (clic droit ou Échap pour
-  annuler), le canevas dessine chaque lieu à sa case, et « Enregistrer » réécrit aussi le `.tres` propre du lieu
-  déplacé (`Resources/Sites/<id>.tres`) — un lieu resté à sa place n'est jamais réécrit. Les listes portes,
-  événements et zones restent dans la fiche.
+  (la même que lit `FicheRegion.get_biome`). Le canevas convertit le clic en case hexagonale ; il est dans un
+  conteneur à défilement et se règle à la **molette** ou aux boutons `Zoom −` / `Zoom +` (`regler_le_zoom()`).
+  Le panneau « La fiche de la région » règle aussi les **variables principales** de la fiche — identité (`id`,
+  `nom`, `description`), grille hexagonale (`largeur_grille`, `hauteur_grille`, `taille_hex`,
+  `cout_heures_par_case`), événements de voyage (créneaux et chances jour/nuit) et `terrain_combat` (la liste
+  directe des `FicheTerrainCombat` du catalogue) — par `modifier_le_champ()` / `redimensionner()`. Les
+  **lieux** (`FicheRegion.sites`) se placent à la souris : on choisit un lieu dans la liste, le clic gauche
+  écrit sa `FicheSite.case_carte` (clic droit ou Échap pour annuler), le canevas dessine chaque lieu à sa case,
+  et « Enregistrer » réécrit aussi le `.tres` propre du lieu déplacé (`Resources/Sites/<id>.tres`) — un lieu
+  resté à sa place n'est jamais réécrit. Les **zones de voyage** (`FicheRegion.zones` + `zones_cases`) suivent
+  le modèle des zones de rencontre du `map_creator` : une zone armée peint ses cases au clic gauche (clic droit
+  efface la peinture sans toucher au biome ni au lieu), et son identifiant, son nom et sa chance d'événement
+  par heure s'éditent sur place ; le canevas teinte les cases peintes et leur écrit `Z<n>`. Les **portes vers
+  d'autres régions** (`FicheRegion.liaisons`) s'ajoutent, se sélectionnent et se posent d'un clic sur leur case
+  de départ ; leurs menus choisissent la région cible et le lieu d'arrivée parmi les régions du dossier
+  (`dossier_des_regions`), et `avertissements()` signale une porte sans identifiant, sans cible connue, hors
+  grille ou vers un lieu d'arrivée inconnu. Le canevas dessine chaque porte (losange et nom) à sa case.
 - `CarteRegionale` — le pont d'une **carte régionale peinte** (`Scenes/Maps/Regions/*.tscn`) : la scène n'est
   QUE le dessin (`TileMapLayer` hexagones, affichés à la place de l'image `fond_carte` quand la région la
   déclare dans `FicheRegion.carte_peinte`) ; les terrains, eux, restent toujours `biomes` + `biomes_cases`.
@@ -1035,13 +1051,17 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
 - `Scenes/Editor/editeur_de_region.gd`, `canevas_de_region.gd` — `EditeurDeRegion` et `CanevasDeRegion` :
   `charger()`, `peindre()`, `effacer_case()`, `remplir_tout()`, `effacer_tout()`, `ajouter_un_terrain()`,
   `modifier_le_champ()`, `redimensionner()`, `avertissements()`, `choisir_lieu()`, `placer_le_lieu()`,
-  `ajouter_un_lieu()`, `deselectionner_lieu()`, `enregistrer()` ; le canevas convertit le clic en case hexagonale
-  (`position_vers_coord`) et dessine les lieux (`lieu_choisi`).
+  `ajouter_un_lieu()`, `deselectionner_lieu()`, `enregistrer()`, `zoom()`, `regler_le_zoom()`,
+  `ajouter_une_zone()`, `choisir_zone()`, `peindre_zone()`, `effacer_zone()`, `retirer_la_zone()`,
+  `modifier_la_zone()`, `ajouter_une_liaison()`, `choisir_liaison()`, `deselectionner_liaison()`,
+  `placer_la_liaison()`, `retirer_la_liaison()`, `modifier_la_liaison()` ; le canevas convertit le clic en case
+  hexagonale (`position_vers_coord`), émet `molette`, et dessine les lieux (`lieu_choisi`), les zones peintes
+  (`GrilleDeCarte.couleur_de_zone`, `Z<n>`) et les portes.
 - `Scenes/Editor/editeur_de_terrain_combat.gd`, `canevas_de_terrain_combat.gd` — `EditeurDeTerrainCombat` et
   `CanevasDeTerrainCombat` : `charger()`, `choisir_type()`, `choisir_outil()`, `choisir_cout()`,
   `peindre()`, `effacer_case()`, `peindre_type()`, `poser_un_mur()`, `poser_un_cout()`,
-  `redimensionner()`, `modifier_le_champ()`, `enregistrer()` ; le canevas convertit le clic en case carrée
-  (`position_vers_case`) et dessine types, murs et coûts.
+  `redimensionner()`, `modifier_le_champ()`, `enregistrer()`, `zoom()`, `regler_le_zoom()` ; le canevas
+  convertit le clic en case carrée (`position_vers_case`), émet `molette`, et dessine types, murs et coûts.
 - `liaison_region.gd`, `point_interet.gd` — ce qui relie deux régions ; un lieu remarquable de la carte.
 - `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
   `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.

@@ -226,11 +226,11 @@ func test_les_champs_muets_des_lieux() -> void:
 	var etage := DonjonEtage.new()
 	_egal(etage.terrain_combat, "", "Un étage neuf ne déclare aucun terrain")
 	var region := FicheRegion.new()
-	_egal(region.terrain_combat, "", "Une région neuve non plus")
+	_egal(region.terrain_combat, null,
+		"Une région neuve ne référence aucun terrain : son terrain_combat est une RESSOURCE, nulle par défaut")
 
 	# Et la règle, interrogée avec ce silence-là, rend de quoi jouer.
 	_egal(TerrainsDeCombat.pour_le_lieu(etage.terrain_combat).id, "", "Un étage muet joue sur l'arène par défaut")
-	_egal(TerrainsDeCombat.pour_le_lieu(region.terrain_combat).id, "", "Une région muette aussi")
 
 	_fin("Un étage et une région ne déclarent rien : rien ne change pour eux")
 

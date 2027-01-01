@@ -441,7 +441,8 @@ func test_les_menus_suivent_les_deux_modes_et_le_mode_des_fiches() -> void:
 		"La liste des fiches terrain propose les deux fiches d'essai, en plus de « — aucune — »")
 	_verifier(ecran._choix_terrain.item_count == 3, "…et rien d'autre : le dossier lu est bien celui de l'essai")
 
-	# 1. En STRATÉGIQUE et en TACTIQUE, les deux listes sont là.
+	# 1. En STRATÉGIQUE et en TACTIQUE, les deux listes sont là et ne montrent QUE leur mode.
+	var ligne_avant: Variant = null
 	for mode in [GameConstants.ModeDeCombat.STRATEGIQUE, GameConstants.ModeDeCombat.TACTIQUE]:
 		arene.oublier_les_choix()
 		TerrainsDeCombat.dossier = dossier
@@ -455,18 +456,44 @@ func test_les_menus_suivent_les_deux_modes_et_le_mode_des_fiches() -> void:
 			"Le menu MISSION se montre en mode %s" % GameConstants.nom_du_mode(mode))
 		_verifier(ecran._titre_terrain.visible and ecran._choix_terrain.visible,
 			"Le menu FICHE TERRAIN se montre en mode %s" % GameConstants.nom_du_mode(mode))
+		# ⭐ LE FILTRE PAR MODE : chaque mode ne montre que sa fiche + « aucune » (soit 2 items), et la liste des
+		# missions ne garde que les missions de ce mode (une mission sans terrain compte en stratégique).
+		_egal(ecran._choix_terrain.item_count, 2,
+			"En mode %s, la liste FICHE TERRAIN ne montre que les fiches de ce mode (+ « aucune »)"
+			% GameConstants.nom_du_mode(mode))
+		var trouvee := ""
+		var autre := ""
+		for i in range(1, ecran._choix_terrain.item_count):
+			var chemin := str(ecran._choix_terrain.get_item_metadata(i))
+			if chemin == chemin_tactic or chemin == chemin_strategique:
+				trouvee = chemin
+		if mode == GameConstants.ModeDeCombat.TACTIQUE:
+			autre = chemin_strategique
+		else:
+			autre = chemin_tactic
+		_egal(trouvee,
+			chemin_tactic if mode == GameConstants.ModeDeCombat.TACTIQUE else chemin_strategique,
+			"En mode %s, la liste FICHE TERRAIN montre la fiche de ce mode-là"
+			% GameConstants.nom_du_mode(mode))
+		_verifier(not autre.is_empty(), "La fiche de l'autre mode existe bien")
+		for i in range(1, ecran._choix_terrain.item_count):
+			_verifier(str(ecran._choix_terrain.get_item_metadata(i)) != autre,
+				"…et pas celle de l'autre mode")
+		for i in range(1, ecran._choix_mission.item_count):
+			var mission_lue: FicheMission = ecran._charger_mission(
+				str(ecran._choix_mission.get_item_metadata(i)))
+			_verifier(mission_lue != null and ecran._mode_d_une_mission(mission_lue) == mode,
+				"En mode %s, la liste MISSION ne montre que des missions de ce mode"
+				% GameConstants.nom_du_mode(mode))
 
 	# 2. Une fiche TACTIQUE choisie impose le mode TACTIQUE, et une fiche STRATÉGIQUE le mode STRATÉGIQUE.
+	# On est resté en TACTIQUE après la boucle : la fiche tactique est dans la liste filtrée.
 	var indice_tactic := -1
-	var indice_strategique := -1
 	for i in range(ecran._choix_terrain.item_count):
-		var chemin := str(ecran._choix_terrain.get_item_metadata(i))
-		if chemin == chemin_tactic:
+		if str(ecran._choix_terrain.get_item_metadata(i)) == chemin_tactic:
 			indice_tactic = i
-		elif chemin == chemin_strategique:
-			indice_strategique = i
-	_verifier(indice_tactic > 0 and indice_strategique > 0, "Les deux fiches d'essai sont dans la liste")
-	if indice_tactic > 0 and indice_strategique > 0:
+	_verifier(indice_tactic > 0, "La fiche tactique est dans la liste filtrée du mode TACTIQUE")
+	if indice_tactic > 0:
 		ecran._choix_terrain.selected = indice_tactic
 		ecran._sur_terrain_change(indice_tactic)
 		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
@@ -478,12 +505,34 @@ func test_les_menus_suivent_les_deux_modes_et_le_mode_des_fiches() -> void:
 		_egal(str(arene._memoire.get("terrain", "")), chemin_tactic,
 			"La mémoire de l'arène retient la fiche terrain par son chemin")
 
-		ecran._choix_terrain.selected = indice_strategique
-		ecran._sur_terrain_change(indice_strategique)
+		# 3. Choisir un mode à la main écarte la fiche dont le mode diffère — SANS rebâtir l'écran : la rangée
+		# reste le même nœud, et la liste filtrée ne montre plus que les fiches du nouveau mode.
+		ligne_avant = ecran._choix_joueur[0]
+		ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
+		ecran._sur_mode_change(ecran._choix_mode.selected)
+		_verifier(not ecran._un_terrain_est_choisi(),
+			"Changer de mode à la main écarte la fiche terrain qui imposait l'autre mode")
 		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
-			"Une fiche STRATÉGIQUE impose le mode STRATÉGIQUE (grille carrée)")
+			"…et le mode choisi s'applique")
+		_verifier(ecran._choix_joueur[0] == ligne_avant and is_instance_valid(ligne_avant),
+			"Changer de mode ne rebâtit pas l'écran : la rangée de l'équipe reste le même nœud")
 
-		# 3. Une mission qui porte une fiche TACTIQUE impose le mode de cette fiche.
+		var indice_strategique := -1
+		for i in range(ecran._choix_terrain.item_count):
+			if str(ecran._choix_terrain.get_item_metadata(i)) == chemin_strategique:
+				indice_strategique = i
+		_verifier(indice_strategique > 0,
+			"La fiche stratégique est dans la liste filtrée du mode STRATÉGIQUE")
+		if indice_strategique > 0:
+			ecran._choix_terrain.selected = indice_strategique
+			ecran._sur_terrain_change(indice_strategique)
+			_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
+				"Une fiche STRATÉGIQUE impose le mode STRATÉGIQUE (grille carrée)")
+
+		# 4. Une mission qui porte une fiche TACTIQUE impose le mode de cette fiche : on repasse en TACTIQUE pour
+		# que sa fiche soit dans la liste filtrée, puis on choisit la mission.
+		ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
+		ecran._sur_mode_change(ecran._choix_mode.selected)
 		var mission := FicheMission.new()
 		mission.id = "mission_liee_d_essai"
 		mission.terrain = load(chemin_tactic) as FicheTerrainCombat
@@ -497,13 +546,12 @@ func test_les_menus_suivent_les_deux_modes_et_le_mode_des_fiches() -> void:
 		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
 			"Une mission imposée par sa fiche TACTIQUE joue en TACTIQUE")
 
-		# 4. Choisir un mode à la main écarte la fiche dont le mode diffère.
+		# Revenir en STRATÉGIQUE à la main écarte de nouveau la mission et la fiche tactiques.
 		ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
 		ecran._sur_mode_change(ecran._choix_mode.selected)
-		_verifier(not ecran._un_terrain_est_choisi(),
-			"Changer de mode à la main écarte la fiche terrain qui imposait l'autre mode")
+		_verifier(not ecran._un_terrain_est_choisi(), "…et la fiche tactique est écartée")
 		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
-			"…et le mode choisi s'applique")
+			"Le mode stratégique choisi à la main s'applique")
 
 	# 5. En CLASSIQUE seulement, les deux listes s'effacent.
 	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.CLASSIQUE)

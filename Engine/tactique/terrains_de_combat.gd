@@ -8,10 +8,10 @@ extends RefCounted
 ## ⭐ LES SOUS-DOSSIERS SONT LUS AUSSI (récursivement), pour ranger les terrains par mode — par exemple
 ## `Strategiques/` et `Tactiques/` — sans rien changer aux appelants.
 ##
-## La règle de choix tient dans `pour_le_lieu` : le LIEU déclare un identifiant — un étage de donjon par
-## `DonjonEtage.terrain_combat`, une région par `FicheRegion.terrain_combat` —, cet identifiant nomme un
-## terrain du dossier, et tout le reste tombe sur l'arène par défaut. Rien dans le jeu ne l'appelle
-## encore : c'est pour le plateau le pendant de `FondsDeCombat` pour les images.
+## La règle de choix tient dans `pour_le_lieu` : un étage de donjon déclare un identifiant
+## (`DonjonEtage.terrain_combat`), qui nomme un terrain du dossier ; tout ce qui ne nomme rien tombe sur
+## l'arène par défaut. Une région, elle, référence directement sa `FicheTerrainCombat`
+## (`FicheRegion.terrain_combat`) : c'est `CombatTactique._le_terrain_du_combat` qui lit les deux.
 
 const DOSSIER_TERRAINS: String = "res://Resources/TerrainsCombat"
 

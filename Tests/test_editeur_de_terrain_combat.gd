@@ -681,24 +681,27 @@ func test_scene_peinte_ou_fond_et_terrain_de_la_region() -> void:
 		"Sans scène peinte, la vue se libère : l'image fond du terrain sert de plan de travail")
 	canevas.free()
 
-	# ⭐ LA RÉGION DÉSIGNE SON TERRAIN DE COMBAT : `FicheRegion.terrain_combat` est lu par le combat, l'étage passe
-	# avant la région.
+	# ⭐ LA RÉGION RÉFÉRENCE SON TERRAIN DE COMBAT : `FicheRegion.terrain_combat` est une `FicheTerrainCombat`
+	# (la ressource elle-même), lue par le combat ; l'étage de donjon, qui cite encore un identifiant, passe avant.
 	var region_avant := GameState.region
 	var etage_avant := GameState.etage_combat
 	var region := FicheRegion.new()
-	region.terrain_combat = "terrain_de_la_region"
+	var terrain_de_la_region := FicheTerrainCombat.new()
+	terrain_de_la_region.id = "terrain_de_la_region"
+	region.terrain_combat = terrain_de_la_region
 	GameState.region = region
 	GameState.etage_combat = null
-	_egal(combat._terrain_declare_par_le_lieu(), "terrain_de_la_region",
-		"Sans étage de donjon, la région déclare le terrain du combat")
+	_egal(combat._terrain_declare_par_le_lieu(), terrain_de_la_region,
+		"Sans étage de donjon, la région référence le terrain du combat")
 	GameState.region = null
-	_egal(combat._terrain_declare_par_le_lieu(), "", "Sans région ni étage, aucun terrain n'est déclaré")
+	_egal(combat._terrain_declare_par_le_lieu().id, "",
+		"Sans région ni étage, le combat retombe sur l'arène par défaut")
 	var etage := DonjonEtage.new()
 	etage.terrain_combat = "terrain_de_l_etage"
 	GameState.region = region
 	GameState.etage_combat = etage
-	_egal(combat._terrain_declare_par_le_lieu(), "terrain_de_l_etage",
-		"L'étage de donjon passe avant la région")
+	_verifier(combat._terrain_declare_par_le_lieu() != terrain_de_la_region,
+		"L'étage de donjon passe avant la région (son identifiant inconnu retombe sur l'arène par défaut)")
 	GameState.region = region_avant
 	GameState.etage_combat = etage_avant
 
@@ -743,3 +746,60 @@ func test_l_editeur_lit_les_terrains_des_sous_dossiers() -> void:
 		"Le menu des terrains propose le terrain du sous-dossier, par son nom")
 	ecran.free()
 	_fin("L'éditeur lit les terrains rangés dans des sous-dossiers")
+
+
+## ==============================================================================
+## 9. LE ZOOM DU PLATEAU (MOLETTE ET BOUTONS, COMME LE MAP_CREATOR)
+## ==============================================================================
+
+func test_le_zoom_du_plateau_se_regle_a_la_molette_et_aux_boutons() -> void:
+	_debut("Le zoom du plateau se règle à la molette et aux boutons")
+	_ecrire_les_types_d_essai()
+	var ecran := _monter_sur_le_terrain_d_essai()
+	var canevas := ecran.canevas()
+	for nom in ["LigneZoom", "BtnZoomMoins", "BtnZoomPlus"]:
+		_verifier(ecran.find_child(nom, true, false) != null, "L'éditeur montre %s" % nom)
+
+	ecran.regler_le_zoom(EditeurDeTerrainCombat.ZOOM_MAX + 500)
+	_egal(ecran.zoom(), EditeurDeTerrainCombat.ZOOM_MAX, "Le zoom est plafonné à ZOOM_MAX")
+	var dessin_grand: Vector2 = canevas.taille_du_dessin()
+	_egal(int(canevas.taille_case), EditeurDeTerrainCombat.ZOOM_MAX, "…et le canevas reçoit ce zoom")
+	ecran.regler_le_zoom(EditeurDeTerrainCombat.ZOOM_MIN - 500)
+	_egal(ecran.zoom(), EditeurDeTerrainCombat.ZOOM_MIN, "Le zoom est plancher à ZOOM_MIN")
+	var dessin_petit: Vector2 = canevas.taille_du_dessin()
+	_verifier(dessin_grand.x > dessin_petit.x and dessin_grand.y > dessin_petit.y,
+		"Agrandir le zoom agrandit le dessin demandé par le canevas")
+
+	ecran.regler_le_zoom(40)
+	canevas.molette.emit(1)
+	_verifier(ecran.zoom() > 40, "La molette vers le haut grossit le plateau")
+	ecran.regler_le_zoom(40)
+	canevas.molette.emit(-1)
+	_verifier(ecran.zoom() < 40, "La molette vers le bas rétrécit le plateau")
+
+	ecran.regler_le_zoom(40)
+	var btn_plus := ecran.find_child("BtnZoomPlus", true, false) as Button
+	var btn_moins := ecran.find_child("BtnZoomMoins", true, false) as Button
+	if btn_plus != null and btn_moins != null:
+		btn_plus.pressed.emit()
+		_egal(ecran.zoom(), 40 + EditeurDeTerrainCombat.ZOOM_PAS, "« Zoom + » ajoute ZOOM_PAS")
+		btn_moins.pressed.emit()
+		_egal(ecran.zoom(), 40, "« Zoom − » retire ZOOM_PAS")
+
+	# Au zoom réglé, un clic sur le centre d'une case tombe toujours sur elle (grille carrée ET hexagonale).
+	ecran.regler_le_zoom(52)
+	var terrain := ecran.terrain()
+	for case_visee in [Vector2i(0, 0), Vector2i(2, 2),
+			Vector2i(terrain.get_largeur() - 1, terrain.get_hauteur() - 1)]:
+		var centre: Vector2 = canevas.rect_de_la_case(case_visee).get_center()
+		_egal(canevas.position_vers_case(centre), case_visee,
+			"Au zoom 52, le centre de %s retombe sur elle" % str(case_visee))
+	ecran.modifier_le_champ("mode", FicheTerrainCombat.Mode.TACTIQUE)
+	_egal(ecran.terrain().mode, FicheTerrainCombat.Mode.TACTIQUE, "On passe la fiche en tactique (hexagones)")
+	for case_visee in [Vector2i(0, 0), Vector2i(2, 2)]:
+		var centre: Vector2 = canevas.rect_de_la_case(case_visee).get_center()
+		_egal(canevas.position_vers_case(centre), case_visee,
+			"En hexagones au zoom 52, le centre de %s retombe sur elle" % str(case_visee))
+
+	ecran.free()
+	_fin("Le zoom du plateau se règle à la molette et aux boutons")

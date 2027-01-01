@@ -414,14 +414,15 @@ func _ready() -> void:
 	_commencer_le_tour()
 
 
-## L'identifiant du terrain que le LIEU déclare (voir `FicheRegion.terrain_combat`). Vide = « je ne dis rien »,
-## et c'est l'arène par défaut qui répond.
-func _terrain_declare_par_le_lieu() -> String:
+## Le terrain que le LIEU déclare : un étage de donjon cite son identifiant (`DonjonEtage.terrain_combat`,
+## résolu par le catalogue), une région référence directement sa `FicheTerrainCombat`
+## (`FicheRegion.terrain_combat`). L'étage passe avant la région ; sans rien de déclaré, c'est l'arène par défaut.
+func _terrain_declare_par_le_lieu() -> FicheTerrainCombat:
 	if GameState.etage_combat != null:
-		return GameState.etage_combat.terrain_combat
-	if GameState.region != null:
+		return TerrainsDeCombat.pour_le_lieu(GameState.etage_combat.terrain_combat)
+	if GameState.region != null and GameState.region.terrain_combat != null:
 		return GameState.region.terrain_combat
-	return ""
+	return TerrainsDeCombat.pour_le_lieu("")
 
 
 ## La troupe du joueur : ceux qui se tiennent debout (l'écran actuel écarte les morts de la même façon).
@@ -463,7 +464,7 @@ func _la_rencontre() -> Array[GroupeEnnemis]:
 func _le_terrain_du_combat() -> FicheTerrainCombat:
 	if mission != null and mission.terrain != null:
 		return mission.terrain
-	return TerrainsDeCombat.pour_le_lieu(_terrain_declare_par_le_lieu())
+	return _terrain_declare_par_le_lieu()
 
 
 ## Les groupes d'en face : ceux de la MISSION quand elle en aligne, ceux de la rencontre du donjon sinon. La

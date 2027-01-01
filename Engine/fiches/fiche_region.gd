@@ -113,12 +113,14 @@ const AUCUNE_CASE: Vector2i = Vector2i(-2147483647, -2147483647)
 ## / fonds_combat_nuit et Worldmap._fonds_de_combat_de_la_case). Si cette liste est VIDE elle aussi, l'écran
 ## retombe sur la capture de son propre écran.
 @export var backgrounds_combat: Array[Texture2D] = []
-## Le terrain du combat tactique de cette région : l'identifiant d'une `FicheTerrainCombat` du catalogue
-## (`res://Resources/TerrainsCombat`) — le fond ET la grille du combat.
+## Le terrain du combat tactique de cette région : une `FicheTerrainCombat` du catalogue
+## (`res://Resources/TerrainsCombat`) — le fond ET la grille du combat. C'est la RESSOURCE elle-même, comme
+## `FicheMission.terrain`, et non son identifiant : déplacer ou renommer le `.tres` ne casse plus aucun lien.
 ##
-## VIDE (le défaut) = « je ne dis rien » : une embuscade sur la route se joue sur l'arène par défaut. Voir
-## `TerrainsDeCombat.pour_le_lieu`, la seule règle de choix.
-@export var terrain_combat: String = ""
+## NULLE (le défaut) = « je ne dis rien » : une embuscade sur la route se joue sur l'arène par défaut. Voir
+## `TerrainsDeCombat.pour_le_lieu` (l'étage de donjon, lui, cite encore un identifiant) et
+## `CombatTactique._le_terrain_du_combat`.
+@export var terrain_combat: FicheTerrainCombat = null
 
 @export_group("Cette région — ses lieux")
 ## Les lieux de cette région : la carte fait ses boutons d'ICI. Ajouter une ville ou un donjon à une région,
