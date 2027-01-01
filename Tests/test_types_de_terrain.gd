@@ -645,61 +645,97 @@ func test_une_zone_de_terrain_rend_ses_cases() -> void:
 ## ⭐⭐⭐⭐⭐ LE PONT (23 déc. 2026) : une carte PEINTE devient le terrain d'une mission, exactement comme une carte
 ## qui déclare ses cases à la main — c'est la même donnée (`FicheTerrainCombat.cases`), écrite autrement.
 ##
-## ⚠️⚠️ ON FABRIQUE UNE CARTE COMME L'AUTEUR EN PEINT UNE : une couche de tuiles — c'est ELLE qui donne la taille
-## des cases et l'origine de toute la lecture — et des zones posées dessus. Aucune tuile n'est peinte, et c'est tout
-## ce dont ces zones ont besoin.
+## ⚠️⚠️ ON FABRIQUE UNE CARTE COMME L'AUTEUR EN ÉCRIT UNE : une couche de tuiles — c'est ELLE qui donne la taille des
+## cases, l'origine et les murs de toute la lecture — et sa FICHE liée (`CarteStrategiqueDonnees.terrain`, sur la
+## racine de la scène), qui porte les TYPES DE TERRAIN (`cases`), les terrains difficiles (`couts`) et ses propres
+## murs. Aucune tuile n'est peinte : la fiche est alors toute la carte, dimensions comprises.
+##
+## ⚠️ UN NŒUD `ZoneDeTerrain` POSÉ DANS LA SCÈNE N'EST PLUS LU PAR LE JEU : il n'ajoute et n'efface rien.
 func test_le_pont_dune_carte_peint_ses_zones() -> void:
-	_debut("Le pont d'une carte change ses zones peintes en terrain jouable")
+	_debut("Le pont d'une carte habille ses tuiles de sa fiche de terrain")
 
-	var racine := Node2D.new()
+	var racine := CarteStrategiqueDonnees.new()
 	var couche := TileMapLayer.new()
 	couche.name = "Sol"
 	racine.add_child(couche)
 
-	var zone := ZoneDeTerrain.new()
-	zone.name = "Le marais"
-	zone.taille_en_cases = Vector2i(2, 2)
-	zone.position = Vector2(32, 16) # deux cases à droite, une en bas
-	zone.type_de_terrain = _un_type("marais", UNE_CASE_ET_DEMIE)
-	racine.add_child(zone)
+	var fiche := FicheTerrainCombat.new()
+	fiche.id = "carte_d_essai"
+	fiche.nom = "Carte d'essai"
+	fiche.cases[Vector2i(2, 1)] = _un_type("marais", UNE_CASE_ET_DEMIE)
+	fiche.murs.append(Vector2i(0, 0))
+	fiche.couts[Vector2i(1, 1)] = 3
+	racine.terrain = fiche
 
-	# ⚠️ UNE ZONE SANS TYPE, POSÉE À CÔTÉ : elle ne doit RIEN peindre — ni effacer un terrain, ni en inventer un.
-	# C'est aussi la première ligne que l'auteur tracera avant de choisir son type.
-	var pas_finie := ZoneDeTerrain.new()
-	pas_finie.taille_en_cases = Vector2i(1, 1)
-	racine.add_child(pas_finie)
+	# ⚠️ UN NŒUD `ZoneDeTerrain` INTRUS, AVEC UN TYPE : il ne doit RIEN peindre — les types de terrain viennent de la
+	# fiche, posée dans cette scène avant que les nœuds ne soient plus lus.
+	var intrus := ZoneDeTerrain.new()
+	intrus.name = "Le marais d'hier"
+	intrus.taille_en_cases = Vector2i(2, 2)
+	intrus.position = Vector2(32, 16) # deux cases à droite, une en bas
+	intrus.type_de_terrain = _un_type("zone_ignoree")
+	racine.add_child(intrus)
 
 	var mission := CarteStrategique._lire(racine)
 	_verifier(mission.terrain != null, "La carte rend un terrain — c'est ce pont qui le fabrique")
 	var le_terrain := mission.terrain
-	_egal(le_terrain.cases.size(), 2 * 2, "…qui porte les quatre cases peintes, et rien de plus")
+	_egal(le_terrain.id, fiche.id, "…et il porte l'identité de sa fiche")
+	_egal(le_terrain.cases.size(), 1, "…qui porte la seule case peinte dans la fiche, et rien de plus")
 	_egal(
-		le_terrain.cases.get(Vector2i(2, 1), null), zone.type_de_terrain,
-		"…à la case où l'auteur a posé sa zone, avec son type"
+		le_terrain.cases.get(Vector2i(2, 1), null), fiche.cases[Vector2i(2, 1)],
+		"…à la case où l'auteur l'a posée, avec son type"
 	)
+	_egal(
+		le_terrain.cases.values().has(intrus.type_de_terrain), false,
+		"…et le nœud ZoneDeTerrain de la scène n'ajoute rien"
+	)
+	_egal(le_terrain.murs.has(Vector2i(0, 0)), true, "…le mur déclaré par la fiche arrive au terrain")
+	_egal(le_terrain.couts.get(Vector2i(1, 1), 0), 3, "…et son coût aussi")
+	_egal(le_terrain.get_largeur(), fiche.get_largeur(), "…une carte sans tuile prend la largeur de sa fiche")
+	_egal(le_terrain.get_hauteur(), fiche.get_hauteur(), "…et sa hauteur")
 
-	# ⭐⭐⭐⭐ ET LE RESTE DU CHEMIN SUIT TOUT SEUL : le plateau paie le prix du type, et refuse qui n'a pas le droit.
+	# ⭐⭐⭐⭐ ET LE RESTE DU CHEMIN SUIT TOUT SEUL : le plateau paie le prix du type, bloque ses murs.
 	# C'est tout l'intérêt d'avoir fait arriver une carte peinte par la MÊME donnée qu'une fiche écrite à la main.
 	var plateau := le_terrain.creer_plateau()
 	_egal(plateau.cout_de(Vector2i(2, 1)), UNE_CASE_ET_DEMIE, "Le plateau paie le prix du type peint")
 	_egal(plateau.terrain_de(Vector2i(2, 1)).id, "marais", "…et il sait quel type est posé là")
+	_egal(plateau.est_obstacle(Vector2i(0, 0)), true, "…le mur de la fiche bloque sa case")
+	_egal(plateau.cout_de(Vector2i(1, 1)), 3, "…et le coût de la fiche se paie")
 	_egal(
-		plateau.cout_de(Vector2i(0, 0)), PlateauTactique.COUT_PAR_DEFAUT,
+		plateau.cout_de(Vector2i(0, 1)), PlateauTactique.COUT_PAR_DEFAUT,
 		"…sans toucher au reste de la carte"
 	)
 
-	# ⚠️⚠️ ET UNE CARTE QUI NE PEINT RIEN NE DÉCLARE TOUJOURS AUCUN TERRAIN : c'est le silence d'avant cette
-	# ouverture, et il compte — une carte nue se joue sur l'arène du jeu, comme elle l'a toujours fait.
+	# ⭐⭐⭐ LA CARTE PEUT AUSSI SE PASSER DE TOUTE TUILE : la fiche est alors la carte entière, copiée (le fichier du
+	# disque n'est jamais modifié par la lecture d'une carte).
+	var sans_tuile := CarteStrategiqueDonnees.new()
+	sans_tuile.terrain = fiche
+	var lue := CarteStrategique._lire(sans_tuile).terrain
+	_verifier(lue != null and lue != fiche, "Sans aucune tuile, la carte rend une copie de sa fiche")
+	_egal(lue.id, fiche.id, "…qui garde son identité")
+	_egal(lue.murs.has(Vector2i(0, 0)), true, "…ses murs")
+	_egal(lue.couts.get(Vector2i(1, 1), 0), 3, "…ses coûts")
+	_egal(lue.cases.get(Vector2i(2, 1), null), fiche.cases[Vector2i(2, 1)], "…et ses types de terrain")
+	sans_tuile.free()
+
+	# ⚠️⚠️ ET UNE CARTE QUI NE DÉCLARE AUCUNE FICHE NE DÉCLARE TOUJOURS AUCUN TERRAIN QUAND ELLE EST NUE : c'est le
+	# silence d'avant, et il compte — une carte nue se joue sur l'arène du jeu, comme elle l'a toujours fait.
 	var nue := Node2D.new()
 	_egal(
 		CarteStrategique._lire(nue).terrain, null,
-		"Une carte sans tuiles ni zone ne déclare aucun terrain"
+		"Une carte sans tuiles ni fiche ne déclare aucun terrain"
 	)
 	nue.free()
+	var sans_fiche := CarteStrategiqueDonnees.new()
+	_egal(
+		CarteStrategique._lire(sans_fiche).terrain, null,
+		"Une carte qui déclare sa fiche sans la remplir ne déclare aucun terrain"
+	)
+	sans_fiche.free()
 
 	racine.free()
 
-	_fin("Le pont d'une carte change ses zones peintes en terrain jouable")
+	_fin("Le pont d'une carte habille ses tuiles de sa fiche de terrain")
 
 func test_le_catalogue_lit_le_dossier() -> void:
 	_debut("Le catalogue des types de terrain lit son dossier")

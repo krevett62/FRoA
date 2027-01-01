@@ -26,6 +26,10 @@ const CHEMIN_EDITEUR_DE_CARTES := "res://Scenes/Editor/map_creator.tscn"
 ## (`FicheRegion.biomes_cases`) peints à la souris sur son image `fond_carte`, puis enregistrés dans son .tres.
 ## Il écrit dans `res://Resources/` par `ResourceSaver`, donc il n'est proposé que quand `DEBUG_ENABLED` est vrai.
 const CHEMIN_EDITEUR_DE_REGIONS := "res://Scenes/Editor/editeur_de_region.tscn"
+## L'éditeur de terrain de combat (`Scenes/Editor/editeur_de_terrain_combat.tscn`) : les types de terrain, les murs
+## et les coûts d'une `FicheTerrainCombat` peints à la souris sur son image `fond`, puis enregistrés dans son .tres.
+## Il écrit dans `res://Resources/` par `ResourceSaver`, donc il n'est proposé que quand `DEBUG_ENABLED` est vrai.
+const CHEMIN_EDITEUR_DE_TERRAINS_COMBAT := "res://Scenes/Editor/editeur_de_terrain_combat.tscn"
 ## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
 const LARGEUR := 320
 
@@ -41,6 +45,7 @@ var _atelier_ouvert: EditeurCombattant = null
 var _editeur_ouvert: EditeurDeDonnees = null
 var _editeur_de_cartes_ouvert: EditeurDeCarte = null
 var _editeur_de_regions_ouvert: EditeurDeRegion = null
+var _editeur_de_terrains_combat_ouvert: EditeurDeTerrainCombat = null
 
 
 func _ready() -> void:
@@ -120,6 +125,8 @@ func _rafraichir() -> void:
 	_bouton(Traduction.texte("DEBUG_RAFRAICHIR_TEXT_10"), _ouvrir_editeur_de_cartes)
 	_texte(Traduction.texte("DEBUG_EDITEUR_DE_REGIONS_SERT_TEXT"))
 	_bouton(Traduction.texte("DEBUG_EDITEUR_DE_REGIONS_TEXT"), _ouvrir_editeur_de_regions)
+	_texte(Traduction.texte("DEBUG_EDITEUR_DE_TERRAINS_COMBAT_SERT_TEXT"))
+	_bouton(Traduction.texte("DEBUG_EDITEUR_DE_TERRAINS_COMBAT_TEXT"), _ouvrir_editeur_de_terrains_combat)
 
 	var equipe := GameState.equipe_active
 	if equipe == null or equipe.membres.is_empty():
@@ -354,6 +361,21 @@ func _ouvrir_editeur_de_regions() -> void:
 	add_child(_editeur_de_regions_ouvert)
 	_editeur_de_regions_ouvert.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_editeur_de_regions_ouvert.z_index = 100
+	_basculer(false)
+
+
+## Ouvre l'éditeur de terrain de combat par-dessus tout, comme les autres : plein écran, au-dessus du jeu, la souris
+## arrêtée pour ne rien cliquer derrière.
+func _ouvrir_editeur_de_terrains_combat() -> void:
+	if _editeur_de_terrains_combat_ouvert != null:
+		_editeur_de_terrains_combat_ouvert.queue_free()
+		_editeur_de_terrains_combat_ouvert = null
+	_editeur_de_terrains_combat_ouvert = (
+		load(CHEMIN_EDITEUR_DE_TERRAINS_COMBAT) as PackedScene
+	).instantiate() as EditeurDeTerrainCombat
+	add_child(_editeur_de_terrains_combat_ouvert)
+	_editeur_de_terrains_combat_ouvert.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_editeur_de_terrains_combat_ouvert.z_index = 100
 	_basculer(false)
 
 

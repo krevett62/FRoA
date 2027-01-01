@@ -412,10 +412,15 @@ Le plateau est un **second écran**, pas un second moteur : il lit les mêmes fi
 le même journal. Ce qui lui est propre :
 
 - `PlateauTactique` — les cases, les distances, les chemins, les zones.
-- `FicheTerrainCombat`, `TerrainsDeCombat` — un terrain de combat : ses dimensions, ses murs, son fond.
-- `FicheTypeDeTerrain`, `TypesDeTerrain`, `ZoneDeTerrain`, `EffetsDuTerrain` — les **types de terrain** et
-  les **zones peintes** sur une carte : ce qu'une case fait à qui marche dessus (prix de déplacement,
-  effets au tour, événements), lus par `EffetsDuTerrain`.
+- `FicheTerrainCombat`, `TerrainsDeCombat` — un terrain de combat : sa grille (`largeur`, `hauteur`), ses
+  murs (`murs`), ses terrains difficiles (`couts`), ses **types de terrain peints** (`cases`, `Vector2i` →
+  `FicheTypeDeTerrain`), et son **dessin** facultatif : soit l'image `fond`, soit une **scène peinte**
+  `scene_peinte` (de simples `TileMapLayer`, dessin seul qui remplace l'image en jeu — le même modèle que
+  `FicheRegion.carte_peinte` / `fond_carte`).
+- `FicheTypeDeTerrain`, `TypesDeTerrain`, `ZoneDeTerrain`, `EffetsDuTerrain` — les **types de terrain** :
+  ce qu'une case fait à qui marche dessus (prix de déplacement, effets au tour, événements), lus par
+  `EffetsDuTerrain`. ⚠️ Un nœud `ZoneDeTerrain` posé dans une scène n'est plus lu par le jeu (repère
+  visuel `@tool` seulement) : les types d'une carte de combat vivent dans sa fiche (`FicheTerrainCombat.cases`).
 - `DeploiementTactique`, `ZoneDeDeploiement`, `EquipeDeNiveau` — où chacun commence, dans quel ordre on
   joue, et ce que le niveau accorde au joueur (sa zone de déploiement, ses unités).
 - `PosturesDeCombat` — la posture d'une créature (à distance, mêlée, corps à corps) : elle pèse dans le
@@ -424,9 +429,12 @@ le même journal. Ce qui lui est propre :
 - `ReglesTactiques` — ce qu'une créature apporte au plateau, et dans quel ordre on joue.
 - `ReglesStrategiques` (`regles/`) — la variante « SRPG » : toucher et critique en pour cent, plancher
   des dégâts à zéro.
-- `CarteStrategique`, `UniteStrategique`, `FicheMission` — une **carte peinte devient une mission** :
-  `CarteStrategique.mission_complete()` la convertit, `FicheMission` porte le champ de bataille, les
-  deux camps et les événements, `UniteStrategique` recueille les unités posées sur la carte.
+- `CarteStrategique`, `CarteStrategiqueDonnees`, `UniteStrategique`, `FicheMission` — une **carte peinte
+  devient une mission** : `CarteStrategique.mission_complete()` la convertit, `FicheMission` porte le champ
+  de bataille, les deux camps et les événements, `UniteStrategique` recueille les unités posées sur la carte.
+  La racine d'une scène de `Scenes/Maps/Strategiques/` peut porter `CarteStrategiqueDonnees` : son
+  `terrain` (`FicheTerrainCombat`) apporte à la mission ses `cases`, ses `couts` et ses `murs` (sans
+  doublon avec les tuiles) ; sans aucune tuile, la fiche est toute la carte (dimensions et dessin compris).
 - `PatronsDeMission` (`patrons/`) — les événements de mission écrits en dur, le carrefour unique.
 
 ### 7.13 Encombrement et fatigue
@@ -443,6 +451,13 @@ le même journal. Ce qui lui est propre :
 ### 7.14 Les régions et les voyages (`region/`)
 
 - `FicheRegion` — la carte d'une région, son échelle et sa table d'événements de route : une donnée pure.
+- `EditeurDeTerrainCombat` (`Scenes/Editor/editeur_de_terrain_combat.gd`, avec `canevas_de_terrain_combat.gd`,
+  aussi par F10 dans le menu de debug) — peindre une `FicheTerrainCombat` à la souris sur son image `fond` :
+  les **types de terrain** (`cases`, palette de `TypesDeTerrain`), les **murs** (`murs`) et les **coûts**
+  (`couts`) ; le panneau règle `id`, `nom`, `largeur`, `hauteur` (`modifier_le_champ()`,
+  `redimensionner()` — abandonne ce qui dépasse), et « Enregistrer » (Ctrl+S) réécrit le `.tres`. Le dessin
+  reste à part : en jeu, `scene_peinte` remplace `fond`, et le combat lit `FicheRegion.terrain_combat`
+  quand il n'y a pas d'étage de donjon.
 - `EditeurDeRegion` (`Scenes/Editor/editeur_de_region.gd`, avec `canevas_de_region.gd`) — peindre les
   **biomes** d'une `FicheRegion` à la souris sur son image `fond_carte` : la donnée écrite est `biomes_cases`
   (la même que lit `FicheRegion.get_biome`). Le canevas convertit le clic en case hexagonale. Le panneau
@@ -600,7 +615,7 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
 | `Commun/` | `panneau_de_la_partie.gd`, `gestion_equipe.gd`, journal des quêtes, listes de préparation |
 | `Menu/` | menu principal, options, emplacements de sauvegarde |
 | `Debug/` | l'arène de préparation (`combat_debug.gd`), l'éditeur de combattant, le menu de débogage |
-| `Editor/` | l'atelier de cartes (`map_creator.gd`, `grille_de_carte.gd`), l'éditeur de carte régionale (`editeur_de_region.gd`, `canevas_de_region.gd`) et l'éditeur de données |
+| `Editor/` | l'atelier de cartes (`map_creator.gd`, `grille_de_carte.gd`), l'éditeur de carte régionale (`editeur_de_region.gd`, `canevas_de_region.gd`), l'éditeur de terrain de combat (`editeur_de_terrain_combat.gd`, `canevas_de_terrain_combat.gd`) et l'éditeur de données |
 | `Maps/`, `Units/` | les scènes de carte et d'unité, sans script à elles |
 
 - **Le journal de la carte défile jusqu'à sa dernière ligne** : `worldmap.gd::_afficher_journal` appelle
@@ -1006,6 +1021,11 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `modifier_le_champ()`, `redimensionner()`, `avertissements()`, `choisir_lieu()`, `placer_le_lieu()`,
   `ajouter_un_lieu()`, `deselectionner_lieu()`, `enregistrer()` ; le canevas convertit le clic en case hexagonale
   (`position_vers_coord`) et dessine les lieux (`lieu_choisi`).
+- `Scenes/Editor/editeur_de_terrain_combat.gd`, `canevas_de_terrain_combat.gd` — `EditeurDeTerrainCombat` et
+  `CanevasDeTerrainCombat` : `charger()`, `choisir_type()`, `choisir_outil()`, `choisir_cout()`,
+  `peindre()`, `effacer_case()`, `peindre_type()`, `poser_un_mur()`, `poser_un_cout()`,
+  `redimensionner()`, `modifier_le_champ()`, `enregistrer()` ; le canevas convertit le clic en case carrée
+  (`position_vers_case`) et dessine types, murs et coûts.
 - `liaison_region.gd`, `point_interet.gd` — ce qui relie deux régions ; un lieu remarquable de la carte.
 - `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
   `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.

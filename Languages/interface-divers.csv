@@ -1270,3 +1270,38 @@ EDITEUR_REGION_AUCUNE_LIEU_TEXT,"Cette région ne déclare aucun lieu : ajoute-l
 EDITEUR_REGION_LIEU_CHOISIR_TEXT,"Choisis un lieu ci-dessus, puis clique sur la carte pour le placer."
 EDITEUR_REGION_LIEU_PLACER_TEXT,"Clic gauche : placer « %s » (%d, %d) sur la carte — clic droit ou Échap : annuler."
 EDITEUR_REGION_LIEU_BOUTON_TIP_TEXT,Cliquez pour placer ce lieu sur la carte.
+EDITEUR_TERRAIN_COMBAT_TITRE_TEXT,Éditeur de terrain de combat
+EDITEUR_TERRAIN_COMBAT_AIDE_TEXT,"Clic gauche : poser l'outil choisi (un type de terrain, un mur ou un coût). Clic droit : l'effacer. Le plan de travail est l'image fond du terrain ; la scène peinte (scene_peinte), si elle existe, la remplace en jeu."
+EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TEXT,Enregistrer
+EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TIP_TEXT,"Écrit la fiche du terrain dans son .tres (Ctrl+S)."
+EDITEUR_TERRAIN_COMBAT_ETAT_MODIFIE_TEXT,modifié (non enregistré)
+EDITEUR_TERRAIN_COMBAT_ETAT_ENREGISTRE_TEXT,enregistré
+EDITEUR_TERRAIN_COMBAT_ETAT_TEXT,%s — %s
+EDITEUR_TERRAIN_COMBAT_AUCUN_TERRAIN_TEXT,Aucun terrain de combat trouvé dans le dossier.
+EDITEUR_TERRAIN_COMBAT_ECHEC_TEXT,Échec : %s
+EDITEUR_TERRAIN_COMBAT_FICHE_TEXT,La fiche du terrain
+EDITEUR_TERRAIN_COMBAT_CHAMP_ID_TEXT,Identifiant
+EDITEUR_TERRAIN_COMBAT_CHAMP_ID_TIP_TEXT,"L'identifiant du terrain : celui que citent une région ou un étage dans terrain_combat."
+EDITEUR_TERRAIN_COMBAT_CHAMP_NOM_TEXT,Nom affiché
+EDITEUR_TERRAIN_COMBAT_CHAMP_NOM_TIP_TEXT,Le nom du terrain dans les listes et les menus.
+EDITEUR_TERRAIN_COMBAT_CHAMP_GRILLE_TEXT,Grille du plateau
+EDITEUR_TERRAIN_COMBAT_CHAMP_LARGEUR_TEXT,Largeur
+EDITEUR_TERRAIN_COMBAT_CHAMP_HAUTEUR_TEXT,Hauteur
+EDITEUR_TERRAIN_COMBAT_CHAMP_TAILLE_TIP_TEXT,Largeur et hauteur du plateau en cases.
+EDITEUR_TERRAIN_COMBAT_CHAMP_REDIMENSIONNER_TEXT,Redimensionner
+EDITEUR_TERRAIN_COMBAT_CHAMP_REDIMENSIONNER_TIP_TEXT,"Change la taille du plateau : ce qui rentre est gardé, ce qui dépasse (types, murs, coûts) est abandonné."
+EDITEUR_TERRAIN_COMBAT_TYPES_TEXT,Types de terrain
+EDITEUR_TERRAIN_COMBAT_AUCUN_TYPE_TEXT,Le catalogue des types de terrain est vide.
+EDITEUR_TERRAIN_COMBAT_OUTILS_TEXT,Outils
+EDITEUR_TERRAIN_COMBAT_OUTIL_MUR_TEXT,Mur
+EDITEUR_TERRAIN_COMBAT_OUTIL_MUR_TIP_TEXT,Poser ou effacer un mur (case infranchissable).
+EDITEUR_TERRAIN_COMBAT_OUTIL_COUT_TEXT,Coût
+EDITEUR_TERRAIN_COMBAT_OUTIL_COUT_TIP_TEXT,Poser un terrain difficile : le prix d'entrée choisi à côté.
+EDITEUR_TERRAIN_COMBAT_COUT_LIBELLE_TEXT,Prix
+EDITEUR_TERRAIN_COMBAT_COMPTE_TEXT,%d cases typées · %d murs · %d coûts
+EDITEUR_TERRAIN_COMBAT_CASE_TEXT,"(%d, %d) — %s"
+EDITEUR_TERRAIN_COMBAT_CASE_VIDE_TEXT,"(%d, %d) — case vide"
+EDITEUR_TERRAIN_COMBAT_CASE_MUR_TEXT,Mur
+EDITEUR_TERRAIN_COMBAT_CASE_COUT_TEXT,coût %d
+DEBUG_EDITEUR_DE_TERRAINS_COMBAT_TEXT,Éditeur de terrain de combat
+DEBUG_EDITEUR_DE_TERRAINS_COMBAT_SERT_TEXT,"L'éditeur de terrain de combat : les types de terrain, les murs et les coûts d'une FicheTerrainCombat peints à la souris sur son image fond, puis enregistrés dans son .tres."

@@ -8,6 +8,13 @@ extends Resource
 ## Un terrain est une RESSOURCE déposée dans `res://Resources/TerrainsCombat` : l'auteur en écrit autant qu'il
 ## veut, sans rien énumérer (voir `TerrainsDeCombat`, le catalogue qui lit le dossier).
 ##
+## ⭐ LA FICHE PORTE TOUT LE TERRAIN, ET LE DESSIN EST À PART (le même modèle que `FicheRegion`) :
+##   • la DONNÉE DE JEU — dimensions, `murs`, `couts`, et les TYPES DE TERRAIN peints (`cases`, la forme riche :
+##     `Vector2i` → `FicheTypeDeTerrain`) — vit ICI, et elle seule est lue par le plateau (`creer_plateau`) ;
+##   • le DESSIN est facultatif : une SCÈNE PEINTE (`scene_peinte`, de simples `TileMapLayer`, dessin seul) qui
+##     remplace l'image `fond` sous la grille du combat, ou l'image `fond` elle-même quand il n'y a pas de scène.
+##     Aucun type, aucun mur ne se lit dans la scène peinte.
+##
 ## Tous ses champs sont muets par défaut, règle du zéro du projet : une `largeur` à 0 vaut la taille d'arène du
 ## jeu (`GameConstants.LARGEUR_ARENE_PAR_DEFAUT`), un `fond` nul laisse la scène choisir l'image (voir
 ## `FondsDeCombat`), et des listes vides donnent un plateau ouvert. Un terrain vide se joue.
@@ -24,6 +31,15 @@ extends Resource
 ## `FondsDeCombat` (les fonds du lieu, sinon la réserve générale). Un terrain peut donc n'apporter QUE sa
 ## grille, ce qui est le cas le plus fréquent.
 @export var fond: Texture2D
+## La SCÈNE PEINTE de ce terrain, facultative — LE DESSIN SEUL, comme `FicheRegion.carte_peinte` : une scène dont
+## les `TileMapLayer` remplacent l'image `fond` sous la grille du combat (voir `CombatTactique._peindre_les_tuiles`).
+## Ses coordonnées sont celles du plateau : la case (0, 0) de la scène est la case (0, 0) du plateau (pas de
+## décalage). Elle ne porte AUCUNE donnée de jeu : murs, coûts et types restent dans cette fiche.
+##
+## NULLE (le défaut) = le combat montre l'image `fond` (comportement d'hier). Comme pour une carte régionale peinte,
+## quand une scène peinte est déclarée, les murs ne sont plus peints en noir par-dessus : c'est le dessin de
+## l'auteur qui doit les montrer.
+@export var scene_peinte: PackedScene = null
 
 @export_group("Le plateau")
 ## La taille du plateau, en cases. 0 = la taille d'arène par défaut du jeu (voir en tête de ce fichier).
@@ -62,16 +78,23 @@ extends Resource
 @export var cases: Dictionary = {}
 
 
+## La largeur du plateau en cases : `largeur` quand elle est déclarée (> 0), sinon la largeur d'arène par défaut
+## du jeu — la même règle que `creer_plateau`, lue aussi par l'éditeur de terrain de combat.
+func get_largeur() -> int:
+	return largeur if largeur > 0 else GameConstants.LARGEUR_ARENE_PAR_DEFAUT
+
+
+## La hauteur du plateau en cases : `hauteur` quand elle est déclarée (> 0), sinon la hauteur d'arène par défaut.
+func get_hauteur() -> int:
+	return hauteur if hauteur > 0 else GameConstants.HAUTEUR_ARENE_PAR_DEFAUT
+
+
 ## Le plateau de ce terrain : une grille neuve, à ses dimensions, avec ses murs et ses prix.
 ##
 ## Un plateau neuf à chaque appel : la scène y pose ses créatures, un test y ajoute un mur — une grille
 ## partagée se garderait d'un combat à l'autre.
 func creer_plateau(geometrie: int = PlateauTactique.Geometrie.CARREE) -> PlateauTactique:
-	var plateau := PlateauTactique.new(
-		largeur if largeur > 0 else GameConstants.LARGEUR_ARENE_PAR_DEFAUT,
-		hauteur if hauteur > 0 else GameConstants.HAUTEUR_ARENE_PAR_DEFAUT,
-		geometrie
-	)
+	var plateau := PlateauTactique.new(get_largeur(), get_hauteur(), geometrie)
 	for mur in murs:
 		plateau.obstacles[mur] = true
 	# Le prix est un FLOTTANT : un terrain qui annonce 2 reste entier, un bourbier qui annonce 1,5 se paie une

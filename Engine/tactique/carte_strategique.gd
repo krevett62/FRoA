@@ -6,8 +6,10 @@ extends RefCounted
 ## plateau, qui ne connaît que des `FicheMission`.
 ##
 ## Elle instancie la carte, la lit et la libère aussitôt, hors de l'arbre ; les fiches rendues sont des copies et
-## le modèle du disque n'est jamais touché. Elle ne fabrique ni fond (voir `FondsDeCombat`) ni prix de terrain
-## (`FicheTerrainCombat.couts` reste vide) : elle TRANSPORTE ce que la carte déclare.
+## le modèle du disque n'est jamais touché. Elle ne fabrique ni fond (voir `FondsDeCombat`) ni prix de terrain :
+## elle TRANSPORTE ce que la carte déclare — les dimensions et les murs des tuiles, et, quand la racine de la scène
+## porte une fiche (`CarteStrategiqueDonnees.terrain`), les types de terrain, les coûts et les murs de cette fiche.
+## Les nœuds `ZoneDeTerrain` d'une scène ne sont plus lus.
 ##
 ## Le décalage est tenu ici, et nulle part ailleurs : une carte peut être DESSINÉE à partir de n'importe quelle
 ## case (le rectangle utilisé de sa couche de tuiles) alors qu'un plateau commence à (0, 0) ; toutes les cases
@@ -141,16 +143,14 @@ static func _lire(carte: Node) -> FicheMission:
 		cote = _la_taille_de_case(couche)
 		mission.terrain = _le_terrain(couche, rect)
 
-	# Les zones de terrain peintes, versées dans le terrain de la mission : c'est ici que la peinture devient une
-	# DONNÉE DE JEU, et nulle part ailleurs — la zone ne connaît que ses cases et son type, le terrain ne connaît
-	# que des cases, et cette ligne est le seul endroit qui les regarde ensemble.
-	#
-	# Elle ne fabrique un terrain que si quelque chose le remplit : une carte sans tuiles ET sans zone reste SANS
-	# terrain.
-	var terrain_a_peindre := mission.terrain if mission.terrain != null else FicheTerrainCombat.new()
-	_peindre_les_types_de_terrain(carte, terrain_a_peindre, decalage, cote)
-	if not terrain_a_peindre.cases.is_empty():
-		mission.terrain = terrain_a_peindre
+	# LE TERRAIN DE LA CARTE, QUAND ELLE DÉCLARE SA FICHE (`CarteStrategiqueDonnees.terrain`, sur la racine de la
+	# scène) : la fiche apporte ses TYPES DE TERRAIN peints (`cases`), ses terrains difficiles (`couts`) et ses murs
+	# déclarés (`murs`) — la même donnée que le terrain d'un combat tactique. Sur une carte peinte en tuiles, la
+	# scène garde la main sur les dimensions, les murs des tuiles et le décalage ; sans aucune tuile, la fiche est la
+	# source complète (fond et scène peinte compris). Les nœuds `ZoneDeTerrain` d'une scène ne sont plus lus.
+	var fiche := _la_fiche_de_terrain(carte)
+	if fiche != null:
+		mission.terrain = _le_terrain_avec_la_fiche(mission.terrain, fiche)
 
 	var equipe := _l_equipe(carte)
 	if equipe != null:
@@ -328,37 +328,48 @@ static func _ramasser_les_zones(noeud: Node, equipe: EquipeDeNiveau, decalage: V
 
 
 ## ==============================================================================
-## LES ZONES DE TERRAIN PEINTES
+## LE TERRAIN DE LA CARTE : SA FICHE
 ## ==============================================================================
 
-## Les `ZoneDeTerrain` de la carte, versées dans le terrain de la mission — la forme RICHE que l'auteur peint :
-## « ces six cases sont un marais, ces quatre-ci une eau ».
-##
-## On cherche dans TOUTE la carte, par le TYPE et jamais par un nom : une zone de terrain n'appartient à aucun camp.
-## C'est la seule différence avec `ZoneDeDeploiement`, qui dit à qui elle est par l'endroit où on la range.
-##
-## Deux zones qui se recouvrent : la DERNIÈRE RENCONTRÉE DANS L'ARBRE GAGNE, case par case (ce qui est dessiné
-## par-dessus est ce qu'on voit). Une zone sans type ne peint rien — elle ne dit pas « enlève le terrain d'en
-## dessous ».
-static func _peindre_les_types_de_terrain(carte: Node, terrain: FicheTerrainCombat, decalage: Vector2i,
-		cote: Vector2i) -> void:
-	_ramasser_les_zones_de_terrain(carte, terrain, decalage, cote)
+## La fiche de terrain déclarée sur la racine de la scène (`CarteStrategiqueDonnees.terrain`), ou null.
+static func _la_fiche_de_terrain(carte: Node) -> FicheTerrainCombat:
+	if carte is CarteStrategiqueDonnees:
+		return (carte as CarteStrategiqueDonnees).terrain
+	return null
 
 
-static func _ramasser_les_zones_de_terrain(noeud: Node, terrain: FicheTerrainCombat, decalage: Vector2i,
-		cote: Vector2i) -> void:
-	if noeud is ZoneDeTerrain:
-		var zone := noeud as ZoneDeTerrain
-		# Le coin se calcule sans `global_position`, comme celui d'une zone de déploiement : cette lecture se fait
-		# HORS DE L'ARBRE, où une position globale n'existe pas (voir `_la_case_de` et `cases_depuis`).
-		var coin := _la_case_de(zone, decalage, cote)
-		if zone.type_de_terrain != null:
-			for case in zone.cases_depuis(coin):
-				terrain.cases[case] = zone.type_de_terrain
-		# Et on ne descend pas DANS une zone : ses enfants sont son dessin, jamais une autre zone.
-		return
-	for enfant in noeud.get_children():
-		_ramasser_les_zones_de_terrain(enfant, terrain, decalage, cote)
+## Le terrain de la mission : celui des tuiles (dimensions et murs des tuiles, décalage de la carte) complété par la
+## fiche déclarée — ou la fiche seule quand la carte n'a aucune tuile. Rend toujours une copie : la fiche du disque
+## n'est jamais touchée.
+static func _le_terrain_avec_la_fiche(terrain_des_tuiles: FicheTerrainCombat,
+		fiche: FicheTerrainCombat) -> FicheTerrainCombat:
+	if terrain_des_tuiles == null \
+			or (terrain_des_tuiles.largeur <= 0 and terrain_des_tuiles.hauteur <= 0):
+		# Aucune tuile (couche absente ou vide) : la fiche est toute la carte, dessin compris (image `fond` ou
+		# scène peinte).
+		var copie := FicheTerrainCombat.new()
+		copie.id = fiche.id
+		copie.nom = fiche.nom
+		copie.largeur = fiche.largeur
+		copie.hauteur = fiche.hauteur
+		copie.fond = fiche.fond
+		copie.scene_peinte = fiche.scene_peinte
+		var murs_copies: Array[Vector2i] = []
+		murs_copies.assign(fiche.murs)
+		copie.murs = murs_copies
+		copie.couts = fiche.couts.duplicate()
+		copie.cases = fiche.cases.duplicate()
+		return copie
+	# Carte peinte en tuiles : les dimensions et les murs des tuiles restent ; la fiche ajoute ses types, ses coûts
+	# et ses murs propres (sans doublon).
+	for mur in fiche.murs:
+		if not terrain_des_tuiles.murs.has(mur):
+			terrain_des_tuiles.murs.append(mur)
+	for case_couteuse in fiche.couts:
+		terrain_des_tuiles.couts[case_couteuse] = fiche.couts[case_couteuse]
+	for case_peinte in fiche.cases:
+		terrain_des_tuiles.cases[case_peinte] = fiche.cases[case_peinte]
+	return terrain_des_tuiles
 
 
 ## ==============================================================================

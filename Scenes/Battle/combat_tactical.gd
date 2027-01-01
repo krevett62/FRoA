@@ -417,6 +417,8 @@ func _ready() -> void:
 func _terrain_declare_par_le_lieu() -> String:
 	if GameState.etage_combat != null:
 		return GameState.etage_combat.terrain_combat
+	if GameState.region != null:
+		return GameState.region.terrain_combat
 	return ""
 
 
@@ -1476,7 +1478,9 @@ func _la_chaine_des_fonds(reserve: Texture2D, case_du_combat: Vector2i = Vector2
 	var image := _le_fond_de_la_case(case_du_combat)
 	if image == null and mission != null:
 		image = mission.fond
-	if image == null:
+	# L'image du TERRAIN passe après sa scène peinte : quand `scene_peinte` est déclarée, elle remplace l'image
+	# (comme `FicheRegion.carte_peinte` masque `fond_carte`) — l'image n'est alors pas le décor de ce champ.
+	if image == null and terrain != null and terrain.scene_peinte == null:
 		image = terrain.fond
 	if image == null:
 		image = FondsDeCombat.du_niveau()
@@ -6316,25 +6320,38 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 ## LE DESSIN
 ## ==============================================================================
 
-## Les tuiles de la carte de la mission, peintes sous le plateau. La scène est rechargée — `FicheMission` porte son
-## CHEMIN (voir `carte_de_niveau`) — puis dépouillée de ses CALQUES DE TUILES et libérée.
+## La SCÈNE DE TUILES à peindre sous le plateau : celle du TERRAIN (`FicheTerrainCombat.scene_peinte`, une scène
+## peinte qui REMPLACE l'image `fond`) quand il en déclare une, sinon la carte de la mission
+## (`FicheMission.carte_de_niveau`), sinon rien. C'est la règle des cartes régionales (`carte_peinte` passe devant
+## `fond_carte`), transposée au combat.
+func _la_scene_de_tuiles() -> PackedScene:
+	if terrain != null and terrain.scene_peinte != null:
+		return terrain.scene_peinte
+	if mission != null and not mission.carte_de_niveau.is_empty():
+		return load(mission.carte_de_niveau) as PackedScene
+	return null
+
+
+## Les tuiles du terrain ou de la carte de mission, peintes sous le plateau. La scène est dépouillée de ses CALQUES
+## DE TUILES et libérée : on ne prend que les calques, jamais les autres nœuds d'édition de la scène.
 ##
-## On ne prend que les calques, jamais la carte entière : la scène porte aussi ses unités et sa zone de déploiement,
-## des nœuds d'édition qu'il ne faut pas peindre ici.
+## L'ORIGINE du dessin : la scène peinte du TERRAIN se pose à (0, 0) — sa case (0, 0) est celle du plateau. La carte
+## de MISSION, elle, est dessinée aux coordonnées de sa couche et ramenée à l'origine du plateau par son décalage
+## (`mission.origine_de_la_carte`), comme hier.
 ##
-## Elle se bâtit hors de l'arbre, et c'est la condition de son succès : elle est appelée AVANT `add_child(carte)` (voir
-## `_construire_l_ecran`), car Godot refuse un `add_child` sur un nœud qui se met en place. L'échelle et le décalage
-## sont ceux du pont (voir `CarteStrategique`) : les cases de la mission sont ramenées à l'origine du plateau.
+## Elle se bâtit hors de l'arbre, et c'est la condition de son succès : elle est appelée AVANT `add_child(carte)`
+## (voir `_construire_l_ecran`), car Godot refuse un `add_child` sur un nœud qui se met en place.
 func _peindre_les_tuiles() -> void:
-	# Une carte de mission est peinte en tuiles CARRÉES : sur la grille hexagonale du combat d'armée,
-	# elle ne correspondrait plus aux cases. Le fond d'image reste, la grille hexagonale se dessine.
+	# Des tuiles CARRÉES : sur la grille hexagonale du combat d'armée, elles ne correspondraient plus aux cases. Le
+	# décor d'image reste, la grille hexagonale se dessine.
 	if plateau != null and plateau.est_hexagonale():
 		return
-	if carte == null or mission == null or mission.carte_de_niveau.is_empty():
+	if carte == null:
 		return
-	var scene: PackedScene = load(mission.carte_de_niveau)
+	var scene := _la_scene_de_tuiles()
 	if scene == null:
 		return
+	var dessin_du_terrain := terrain != null and terrain.scene_peinte != null
 	var modele := scene.instantiate()
 	if modele == null:
 		return
@@ -6362,7 +6379,10 @@ func _peindre_les_tuiles() -> void:
 		return
 	var cote := float(GameConstants.PIXELS_PAR_CASE)
 	tuiles_de_la_carte.scale = Vector2.ONE * (cote / cote_de_la_carte)
-	tuiles_de_la_carte.position = -Vector2(mission.origine_de_la_carte) * cote
+	var decalage_du_dessin := Vector2.ZERO
+	if not dessin_du_terrain and mission != null:
+		decalage_du_dessin = -Vector2(mission.origine_de_la_carte) * cote
+	tuiles_de_la_carte.position = decalage_du_dessin
 
 
 ## Les calques de tuiles d'un nœud, par le TYPE et dans l'ordre de l'arbre (sous-dossiers compris). Un `TileMap`
