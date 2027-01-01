@@ -21,6 +21,9 @@ const CHEMIN_ECRAN: String = "res://Scenes/Editor/editeur_de_terrain_combat.tscn
 const CHEMIN_MENU: String = "res://Scenes/Debug/menu_debug.gd"
 const DOSSIER_DES_ESSAIS: String = "user://test_tmp/editeur_de_terrain_combat"
 const DOSSIER_DES_TYPES: String = "user://test_tmp/editeur_de_terrain_combat/types"
+## Un dossier à part pour l'essai des terrains rangés dans des sous-dossiers (jamais mélangé au dossier d'essai
+## principal, dont les autres essais comptent les fichiers).
+const DOSSIER_DES_RANGEMENTS: String = "user://test_tmp/editeur_de_terrain_combat_rangements"
 ## Le côté de case de la scène peinte d'essai : l'échelle du combat (`PIXELS_PAR_CASE / 16`) se lit en jeu.
 const COTE_DE_LA_SCENE_D_ESSAI: int = 16
 
@@ -116,9 +119,9 @@ func _ecrire_le_terrain_d_essai(terrain: FicheTerrainCombat, nom_fichier: String
 
 ## L'ÉCRAN, MONTÉ POUR DE VRAI : son `_ready` construit l'interface et ouvre le premier terrain de SON dossier
 ## (`dossier_des_terrains` est posé AVANT `add_child` : c'est lui que le `_ready` lit).
-func _monter_l_ecran(terrain: FicheTerrainCombat = null) -> EditeurDeTerrainCombat:
+func _monter_l_ecran(dossier: String = DOSSIER_DES_ESSAIS) -> EditeurDeTerrainCombat:
 	var ecran := (load(CHEMIN_ECRAN) as PackedScene).instantiate() as EditeurDeTerrainCombat
-	ecran.dossier_des_terrains = DOSSIER_DES_ESSAIS
+	ecran.dossier_des_terrains = dossier
 	add_child(ecran)
 	return ecran
 
@@ -637,3 +640,39 @@ func test_scene_peinte_ou_fond_et_terrain_de_la_region() -> void:
 	combat2.carte.free()
 	combat2.free()
 	_fin("La scène peinte remplace l'image du terrain, et la région désigne son terrain de combat")
+
+
+## ==============================================================================
+## 8. LES TERRAINS RANGÉS DANS DES SOUS-DOSSIERS SONT LUS
+## ==============================================================================
+
+## ⭐⭐ L'auteur range ses terrains de combat par mode (`Resources/TerrainsCombat/Strategiques/`, `Tactiques/`) :
+## l'éditeur descend dans les sous-dossiers, par le MÊME lister que le catalogue `TerrainsDeCombat` — il montre
+## exactement ce que le jeu lit.
+func test_l_editeur_lit_les_terrains_des_sous_dossiers() -> void:
+	_debut("L'éditeur lit les terrains rangés dans des sous-dossiers")
+	_ecrire_les_types_d_essai()
+
+	var sous_dossier := DOSSIER_DES_RANGEMENTS.path_join("Strategiques")
+	DirAccess.make_dir_recursive_absolute(sous_dossier)
+	var range := _terrain_d_essai()
+	range.id = "terrain_range"
+	range.nom = "Terrain rangé"
+	var chemin_range := sous_dossier.path_join("terrain_range.tres")
+	_egal(ResourceSaver.save(range, chemin_range), OK, "Le terrain rangé s'écrit dans son sous-dossier")
+
+	var chemins := EditeurDeTerrainCombat.fichiers_de_terrains(DOSSIER_DES_RANGEMENTS)
+	_egal(chemins.size(), 1, "Le lister de l'éditeur descend dans les sous-dossiers")
+	_egal(chemins[0] if not chemins.is_empty() else "", chemin_range,
+		"…et rend le chemin complet du terrain rangé")
+
+	var ecran := _monter_l_ecran(DOSSIER_DES_RANGEMENTS)
+	_verifier(ecran.terrain() != null, "L'éditeur ouvre un terrain rangé dans un sous-dossier")
+	_egal(ecran.chemin_courant(), chemin_range, "…celui du sous-dossier")
+	_egal(ecran.terrain().id if ecran.terrain() != null else "", "terrain_range",
+		"…avec son identifiant")
+	var choix := ecran.find_child("ChoixTerrain", true, false) as OptionButton
+	_verifier(choix != null and choix.item_count == 1 and choix.get_item_text(0) == "Terrain rangé",
+		"Le menu des terrains propose le terrain du sous-dossier, par son nom")
+	ecran.free()
+	_fin("L'éditeur lit les terrains rangés dans des sous-dossiers")

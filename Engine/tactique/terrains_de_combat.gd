@@ -5,6 +5,8 @@ extends RefCounted
 ##
 ## Le catalogue est le dossier, comme les affixes, les classes et les régions : chaque terrain est une
 ## `FicheTerrainCombat` déposée dans `dossier` ; le nom du fichier importe peu, c'est son `id` qui compte.
+## ⭐ LES SOUS-DOSSIERS SONT LUS AUSSI (récursivement), pour ranger les terrains par mode — par exemple
+## `Strategiques/` et `Tactiques/` — sans rien changer aux appelants.
 ##
 ## La règle de choix tient dans `pour_le_lieu` : le LIEU déclare un identifiant — un étage de donjon par
 ## `DonjonEtage.terrain_combat`, une région par `FicheRegion.terrain_combat` —, cet identifiant nomme un
@@ -22,12 +24,32 @@ static var dossier: String = DOSSIER_TERRAINS
 ## LE CATALOGUE
 ## ==============================================================================
 
-## Tous les terrains du dossier, par ordre d'identifiant.
+## Les CHEMINS des terrains d'un dossier, SOUS-DOSSIERS COMPRIS, triés par chemin. Un dossier absent rend une liste
+## vide. C'est le lister que l'éditeur de terrain de combat utilise pour remplir son menu : l'éditeur et le catalogue
+## lisent ainsi exactement les mêmes fichiers.
+static func chemins(dossier_lu: String = DOSSIER_TERRAINS) -> Array[String]:
+	var trouves: Array[String] = []
+	_ramasser_les_chemins(dossier_lu, trouves)
+	trouves.sort()
+	return trouves
+
+
+## La descente récursive de `chemins` : les `.tres` du dossier, puis ceux de chacun de ses sous-dossiers.
+static func _ramasser_les_chemins(dossier_lu: String, trouves: Array[String]) -> void:
+	if not DirAccess.dir_exists_absolute(dossier_lu):
+		return
+	for chemin in FileUtils.get_files_in_dir(dossier_lu, ["tres"]):
+		if load(chemin) is FicheTerrainCombat:
+			trouves.append(chemin)
+	for sous_dossier in DirAccess.get_directories_at(dossier_lu):
+		_ramasser_les_chemins(dossier_lu.path_join(sous_dossier), trouves)
+
+
+## Tous les terrains du dossier — sous-dossiers compris — par ordre d'identifiant.
 static func get_tous() -> Array[FicheTerrainCombat]:
 	var terrains: Array[FicheTerrainCombat] = []
-	for chemin in FileUtils.get_files_in_dir(dossier, ["tres"]):
-		# On ignore ce qui n'est pas un terrain, sans erreur : le dossier peut contenir autre chose. Une
-		# affectation typée lèverait une erreur d'exécution et emporterait toute la liste.
+	for chemin in chemins(dossier):
+		# `chemins` a déjà écarté ce qui n'est pas un terrain : on charge ici la fiche relue par le moteur.
 		var charge := load(chemin)
 		if charge is FicheTerrainCombat:
 			terrains.append(charge)
@@ -48,11 +70,11 @@ static func get_par_id(id_terrain: String) -> FicheTerrainCombat:
 ## Le terrain qui DÉSIGNE cette scène comme sa `carte_strategique`, ou null. C'est ainsi qu'une carte stratégique
 ## retrouve sa fiche : la fiche désigne la scène (`FicheTerrainCombat.carte_strategique`), jamais la scène la fiche —
 ## comme `FicheRegion.carte_peinte` désigne la carte peinte d'une région. Un chemin vide ne nomme rien.
-static func pour_une_scene(chemin: String) -> FicheTerrainCombat:
-	if chemin.strip_edges().is_empty():
+static func pour_une_scene(chemin_scene: String) -> FicheTerrainCombat:
+	if chemin_scene.strip_edges().is_empty():
 		return null
 	for terrain in get_tous():
-		if terrain.carte_strategique != null and terrain.carte_strategique.resource_path == chemin:
+		if terrain.carte_strategique != null and terrain.carte_strategique.resource_path == chemin_scene:
 			return terrain
 	return null
 

@@ -126,13 +126,11 @@ func cout_de_la_brosse() -> int:
 	return _cout_de_la_brosse
 
 
-## Les terrains d'un dossier : les `.tres` qui sont bien des `FicheTerrainCombat`.
+## Les terrains d'un dossier : les `.tres` qui sont bien des `FicheTerrainCombat`, SOUS-DOSSIERS COMPRIS — le
+## même lister que le catalogue `TerrainsDeCombat` (`chemins`), pour que le menu de l'éditeur montre exactement ce
+## que le jeu lit.
 static func fichiers_de_terrains(dossier: String = TerrainsDeCombat.DOSSIER_TERRAINS) -> Array[String]:
-	var trouves: Array[String] = []
-	for chemin in FileUtils.get_files_in_dir(dossier, ["tres"]):
-		if load(chemin) is FicheTerrainCombat:
-			trouves.append(chemin)
-	return trouves
+	return TerrainsDeCombat.chemins(dossier)
 
 
 ## Ouvrir un terrain de combat par son `.tres`. Rend faux si le fichier n'est pas un `FicheTerrainCombat`.

@@ -416,7 +416,9 @@ le même journal. Ce qui lui est propre :
   murs (`murs`), ses terrains difficiles (`couts`), ses **types de terrain peints** (`cases`, `Vector2i` →
   `FicheTypeDeTerrain`), et son **dessin** facultatif : soit l'image `fond`, soit une **scène peinte**
   `scene_peinte` (de simples `TileMapLayer`, dessin seul qui remplace l'image en jeu — le même modèle que
-  `FicheRegion.carte_peinte` / `fond_carte`).
+  `FicheRegion.carte_peinte` / `fond_carte`). Le catalogue lit **les sous-dossiers récursivement**
+  (`TerrainsDeCombat.chemins`, `get_tous()`) : on y range les terrains par mode (`Strategiques/`, `Tactiques/`
+  dans `Resources/TerrainsCombat`), et l'éditeur de terrain de combat lit le même lister.
 - `FicheTypeDeTerrain`, `TypesDeTerrain`, `ZoneDeTerrain`, `EffetsDuTerrain` — les **types de terrain** :
   ce qu'une case fait à qui marche dessus (prix de déplacement, effets au tour, événements), lus par
   `EffetsDuTerrain`. ⚠️ Un nœud `ZoneDeTerrain` posé dans une scène n'est plus lu par le jeu (repère

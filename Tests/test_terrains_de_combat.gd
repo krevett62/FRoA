@@ -49,8 +49,21 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
 
 
-## Le catalogue du test : UN terrain, et un fichier qui n'en est pas un.
+## Vide le dossier d'essai de ses fichiers ET de ses sous-dossiers : ce dossier n'appartient qu'à cette suite.
+func _vider_le_dossier(dossier: String) -> void:
+	if not DirAccess.dir_exists_absolute(dossier):
+		return
+	for fichier in DirAccess.get_files_at(dossier):
+		DirAccess.remove_absolute(dossier.path_join(fichier))
+	for sous_dossier in DirAccess.get_directories_at(dossier):
+		var chemin_sous := dossier.path_join(sous_dossier)
+		_vider_le_dossier(chemin_sous)
+		DirAccess.remove_absolute(chemin_sous)
+
+
+## Le catalogue du test : un terrain à la racine, un terrain dans un SOUS-DOSSIER, et des fichiers qui n'en sont pas.
 func _ecrire_le_catalogue() -> void:
+	_vider_le_dossier(DOSSIER_DU_TEST)
 	DirAccess.make_dir_recursive_absolute(DOSSIER_DU_TEST)
 
 	var cavernes := FicheTerrainCombat.new()
@@ -67,12 +80,31 @@ func _ecrire_le_catalogue() -> void:
 		"Le terrain du test s'écrit dans le dossier du test"
 	)
 
-	# ⚠️ UN FICHIER QUI N'EST PAS UN TERRAIN, POSÉ LÀ : le catalogue doit l'ignorer sans crier — c'est la
-	# défense contre un essai égaré ou une ressource mal rangée, et sans elle toute la liste sauterait.
+	# ⭐ UN TERRAIN DANS UN SOUS-DOSSIER : l'auteur range ses terrains de combat par mode (Strategiques/, Tactiques/) —
+	# le catalogue descend le chercher, comme l'éditeur.
+	var sous_dossier := DOSSIER_DU_TEST.path_join("SousDossier")
+	DirAccess.make_dir_recursive_absolute(sous_dossier)
+	var gouffre := FicheTerrainCombat.new()
+	gouffre.id = "gouffre"
+	gouffre.nom = "Gouffre"
+	_egal(
+		ResourceSaver.save(gouffre, sous_dossier.path_join("gouffre.tres")),
+		OK,
+		"Le terrain rangé dans un sous-dossier s'écrit dans le dossier du test"
+	)
+
+	# ⚠️ UN FICHIER QUI N'EST PAS UN TERRAIN, POSÉ LÀ (à la racine ET dans le sous-dossier) : le catalogue doit
+	# l'ignorer sans crier — c'est la défense contre un essai égaré ou une ressource mal rangée, et sans elle toute
+	# la liste sauterait.
 	_egal(
 		ResourceSaver.save(FicheTresor.new(), DOSSIER_DU_TEST.path_join("pas_un_terrain.tres")),
 		OK,
 		"Un fichier étranger au catalogue s'écrit à côté"
+	)
+	_egal(
+		ResourceSaver.save(FicheTresor.new(), sous_dossier.path_join("pas_un_terrain_non_plus.tres")),
+		OK,
+		"Un fichier étranger s'écrit aussi dans le sous-dossier"
 	)
 
 
@@ -129,9 +161,21 @@ func test_le_catalogue_du_dossier() -> void:
 	_debut("Le catalogue lit le dossier, range par identifiant, et n'y prend que des terrains")
 
 	var terrains := TerrainsDeCombat.get_tous()
-	_egal(terrains.size(), 1, "Le dossier du test contient UN terrain : le fichier qui n'en est pas un est ignoré")
-	_egal(terrains[0].id, "cavernes", "Le catalogue lit le terrain et son identifiant")
+	_egal(terrains.size(), 2,
+		"Le dossier du test contient DEUX terrains (racine et sous-dossier) : les fichiers qui n'en sont pas sont ignorés")
+	_egal(terrains[0].id, "cavernes", "Le catalogue lit le terrain de la racine et son identifiant")
+	_egal(terrains[1].id, "gouffre",
+		"…et celui rangé dans un sous-dossier, sans casser le tri par identifiant")
 	_egal(TerrainsDeCombat.get_par_id("cavernes"), terrains[0], "On le retrouve par son identifiant")
+	_egal(TerrainsDeCombat.get_par_id("gouffre"), terrains[1], "…et le terrain du sous-dossier aussi")
+
+	# Le lister de chemins descend de la même façon : c'est lui que l'éditeur de terrain de combat interroge.
+	var chemins := TerrainsDeCombat.chemins(DOSSIER_DU_TEST)
+	_egal(chemins.size(), 2, "chemins() rend les deux terrains, sous-dossier compris")
+	_verifier(chemins.has(DOSSIER_DU_TEST.path_join("SousDossier").path_join("gouffre.tres")),
+		"…dont celui du sous-dossier, par son chemin complet")
+	_egal(TerrainsDeCombat.chemins(DOSSIER_DU_TEST.path_join("absent")).size(), 0,
+		"Un dossier absent rend une liste vide, sans erreur")
 
 	# ⚠️ UN IDENTIFIANT QUI NE NOMME RIEN NE REND RIEN : un inconnu, et le silence — y compris écrit en
 	# espaces, ce qu'un champ d'éditeur laisse facilement passer.
