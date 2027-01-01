@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="FicheSite" format=3 uid="uid://boitwemdejlf0"]
+[gd_resource type="Resource" script_class="FicheSite" format=3]
 
-[ext_resource type="Texture2D" uid="uid://cjoaa26rvupqy" path="res://Assets/Backgrounds/Towns/le_haut_col.png" id="1_ville"]
-[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="2_ha3a4"]
-[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="2_site"]
-[ext_resource type="Resource" uid="uid://5elc3lhtpn5v" path="res://Resources/Shops/hautcol_marchand.tres" id="3_6dao2"]
-[ext_resource type="Texture2D" uid="uid://n6bhskwn8kxf" path="res://Assets/Icons/Worldmap/town.png" id="3_canlj"]
-[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="3_ik0a2"]
-[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="4_canlj"]
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/Towns/le_haut_col.png" id="1_ville"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="2_ha3a4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_site.gd" id="2_site"]
+[ext_resource type="Resource" path="res://Resources/Shops/hautcol_marchand.tres" id="3_6dao2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/Worldmap/town.png" id="3_canlj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_niveau.gd" id="3_ik0a2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_placeable.gd" id="4_canlj"]
 [ext_resource type="Resource" path="res://Resources/Shops/herboristerie_du_haut_col.tres" id="5_herbo"]
 [ext_resource type="Resource" path="res://Resources/Shops/caravane_du_col.tres" id="6_caravane"]
-[ext_resource type="AudioStream" uid="uid://cjt580ks085d" path="res://Assets/Audio/Music/Towns/Town-generic.mp3" id="8_2nccv"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/Music/Towns/Town-generic.mp3" id="8_2nccv"]
 
 [resource]
 script = ExtResource("2_site")
@@ -19,7 +19,7 @@ nom_affiche = "Le Haut-Col"
 description = "Une arche de pierre à demi ensevelie sous la neige, et la route qui basculle de l'autre côté. C'est ici que débouche la route du nord : le dernier abri avant les hautes terres, et le premier quand on en redescend."
 background = ExtResource("1_ville")
 icone = ExtResource("3_canlj")
-case_carte = Vector2i(8, 5)
+case_carte = Vector2i(8, 1)
 has_guild = true
 has_inn = true
 has_merchant = true

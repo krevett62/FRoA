@@ -38,9 +38,9 @@
 script = ExtResource("13_liais")
 id = "route_du_nord"
 nom = "La route du nord"
-case_depart = Vector2i(9, 0)
+case_depart = Vector2i(8, 0)
 region_cible = "hautes_terres"
-site_arrivee = "le_haut_col"
+porte_arrivee = "route_du_sud"
 heures = 6.0
 
 [resource]

@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://wujqw1o42vhs"]
 
-[ext_resource type="Script" path="res://Scenes/Editor/editeur_de_region.gd" id="1_editeur"]
+[ext_resource type="Script" uid="uid://icmbe4ni6qx2" path="res://Scenes/Editor/editeur_de_region.gd" id="1_editeur"]
 
-[node name="EditeurDeRegion" type="Control"]
+[node name="EditeurDeRegion" type="Control" unique_id=2029154399]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

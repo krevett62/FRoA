@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_a3nhv"]
 [ext_resource type="Texture2D" uid="uid://cyc4aij4eq30f" path="res://Assets/Backgrounds/Battle/FE/FE Plains Remake.png" id="2_wvihk"]
+[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="3_g5gd2"]
 [ext_resource type="Texture2D" uid="uid://c3acfycx4wwfr" path="res://Assets/Backgrounds/Battle/Worldmap/route_collines.png" id="4_collines"]
 [ext_resource type="Texture2D" uid="uid://cumyt6y8100xs" path="res://Assets/Backgrounds/Battle/Worldmap/route_nuit.png" id="5_nuit"]
-[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="3_g5gd2"]
 
 [resource]
 script = ExtResource("3_g5gd2")

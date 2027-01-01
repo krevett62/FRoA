@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="FicheMission" format=3 uid="uid://bmq246dn8xxxv"]
 
 [ext_resource type="Script" uid="uid://cxaglccuootob" path="res://Engine/tactique/fiche_mission.gd" id="1_m35aa"]
-[ext_resource type="Resource" uid="uid://t5v1tkkuysdq" path="res://Resources/TerrainsCombat/Strategiques/niveau_1.tres" id="2_niveau"]
+[ext_resource type="Resource" path="res://Resources/TerrainsCombat/Strategiques/niveau_1.tres" id="2_niveau"]
 
 [resource]
 script = ExtResource("1_m35aa")
 id = "mission_01"
 nom = "Mission 01"
-description = "La mission de test actuel pour e mode stratégique"
+description = "La mission de test actuel pour le mode stratégique"
 terrain = ExtResource("2_niveau")
 metadata/_custom_type_script = "uid://cxaglccuootob"

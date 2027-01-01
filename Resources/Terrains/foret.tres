@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="FicheTypeDeTerrain" format=3 uid="uid://crj1dbwp1wje3"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_prp2l"]
+[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="3_pkd48"]
 [ext_resource type="Texture2D" uid="uid://insrcjg8ivru" path="res://Assets/Backgrounds/Battle/Worldmap/route_foret.png" id="4_foret"]
 [ext_resource type="Texture2D" uid="uid://cumyt6y8100xs" path="res://Assets/Backgrounds/Battle/Worldmap/route_nuit.png" id="5_nuit"]
-[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="3_pkd48"]
 
 [resource]
 script = ExtResource("3_pkd48")

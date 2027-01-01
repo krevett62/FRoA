@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FicheRegion" format=3 uid="uid://j6uy6j118y7r"]
+[gd_resource type="Resource" script_class="FicheRegion" format=3 uid="uid://bt7nsd6hft2sa"]
 
 [ext_resource type="Script" uid="uid://cpx6c5bwx43b" path="res://Engine/fiches/fiche_region.gd" id="1_region"]
 [ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="2_fnlw3"]
@@ -6,41 +6,41 @@
 [ext_resource type="Script" uid="uid://hrxd8qbwj35v" path="res://Engine/fiches/liaison_region.gd" id="3_liais"]
 [ext_resource type="Texture2D" uid="uid://bgh7knstdb067" path="res://Assets/Backgrounds/Regions/hautes_terres.png" id="4_carte"]
 [ext_resource type="Texture2D" uid="uid://d3amvsq0fcxpd" path="res://Assets/Backgrounds/Battle/Worldmap/route_neige.png" id="5_route"]
-[ext_resource type="Resource" uid="uid://boitwemdejlf0" path="res://Resources/Sites/le_haut_col.tres" id="6_site"]
+[ext_resource type="Resource" path="res://Resources/Sites/le_haut_col.tres" id="6_site"]
 [ext_resource type="Texture2D" uid="uid://carbumothlgwb" path="res://Assets/Backgrounds/Battle/Worldmap/route_montagnes.png" id="7_montagnes"]
 [ext_resource type="Texture2D" uid="uid://c3acfycx4wwfr" path="res://Assets/Backgrounds/Battle/Worldmap/route_collines.png" id="8_collines"]
-[ext_resource type="Resource" uid="uid://c7pal5411qrmm" path="res://Resources/Sites/relais_du_col.tres" id="9_relais"]
+[ext_resource type="Resource" path="res://Resources/Sites/relais_du_col.tres" id="9_relais"]
 [ext_resource type="Resource" uid="uid://dbdkvuc08f0i" path="res://Resources/Sites/filon_du_col.tres" id="10_filon"]
 [ext_resource type="AudioStream" uid="uid://hb6l53ecuwni" path="res://Assets/Audio/Music/Regions/Exploration-zen.mp3" id="13_4lolo"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/marchands_ambulants.tres" id="20_ev_marchands"]
 [ext_resource type="Resource" uid="uid://dljo2jc7qqkqo" path="res://Resources/EvenementsVoyage/d20/Major/embuscade.tres" id="21_ev_embuscade"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/trouvaille.tres" id="22_ev_trouvaille"]
+[ext_resource type="Resource" uid="uid://cgmbujd5chit4" path="res://Resources/EvenementsVoyage/d20/Major/trouvaille.tres" id="22_ev_trouvaille"]
 [ext_resource type="Resource" uid="uid://dd6pivhd2ecod" path="res://Resources/EvenementsVoyage/d20/Major/pluie_battante.tres" id="23_ev_pluie"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/d20/Major/source_claire.tres" id="24_ev_source"]
+[ext_resource type="Resource" uid="uid://hftiey2wwrgd" path="res://Resources/EvenementsVoyage/d20/Major/source_claire.tres" id="24_ev_source"]
 [ext_resource type="Resource" uid="uid://dwmhc0fbmmems" path="res://Resources/EvenementsVoyage/d20/Major/bourse_derobee.tres" id="25_ev_bourse"]
-
+[ext_resource type="Script" uid="uid://ds0xnqupruxiv" path="res://Engine/fiches/fiche_zone_de_voyage.gd" id="33_5debg"]
 [ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="biomes_type"]
-[ext_resource type="Resource" path="res://Resources/Terrains/plaine.tres" id="t_plaine"]
-[ext_resource type="Resource" path="res://Resources/Terrains/foret.tres" id="t_foret"]
-[ext_resource type="Resource" path="res://Resources/Terrains/montagne.tres" id="t_montagne"]
-[ext_resource type="Resource" path="res://Resources/Terrains/marais.tres" id="t_marais"]
 [ext_resource type="Resource" path="res://Resources/Terrains/desert.tres" id="t_desert"]
-[ext_resource type="Resource" path="res://Resources/Terrains/mer.tres" id="t_mer"]
-[ext_resource type="Resource" path="res://Resources/Terrains/toundra.tres" id="t_toundra"]
+[ext_resource type="Resource" uid="uid://crj1dbwp1wje3" path="res://Resources/Terrains/foret.tres" id="t_foret"]
 [ext_resource type="Resource" path="res://Resources/Terrains/jungle.tres" id="t_jungle"]
-[ext_resource type="Resource" path="res://Resources/Terrains/route_plaine.tres" id="t_route_plaine"]
+[ext_resource type="Resource" path="res://Resources/Terrains/marais.tres" id="t_marais"]
+[ext_resource type="Resource" path="res://Resources/Terrains/mer.tres" id="t_mer"]
+[ext_resource type="Resource" path="res://Resources/Terrains/montagne.tres" id="t_montagne"]
+[ext_resource type="Resource" uid="uid://brr0qmirex3lk" path="res://Resources/Terrains/plaine.tres" id="t_plaine"]
+[ext_resource type="Resource" path="res://Resources/Terrains/route_desert.tres" id="t_route_desert"]
 [ext_resource type="Resource" path="res://Resources/Terrains/route_foret.tres" id="t_route_foret"]
 [ext_resource type="Resource" path="res://Resources/Terrains/route_montagne.tres" id="t_route_montagne"]
-[ext_resource type="Resource" path="res://Resources/Terrains/route_desert.tres" id="t_route_desert"]
+[ext_resource type="Resource" path="res://Resources/Terrains/route_plaine.tres" id="t_route_plaine"]
 [ext_resource type="Resource" path="res://Resources/Terrains/route_toundra.tres" id="t_route_toundra"]
+[ext_resource type="Resource" path="res://Resources/Terrains/toundra.tres" id="t_toundra"]
 
 [sub_resource type="Resource" id="PorteSud"]
 script = ExtResource("3_liais")
 id = "route_du_sud"
 nom = "La route du sud"
-case_depart = Vector2i(8, 9)
+case_depart = Vector2i(5, 9)
 region_cible = "terres_oubliees"
-site_arrivee = "cendregarde"
+porte_arrivee = "route_du_nord"
 heures = 6.0
 
 [resource]
@@ -51,8 +51,7 @@ description = "Au nord des Terres Oubliées, la route s'élève : forêts de sap
 fond_carte = ExtResource("4_carte")
 largeur_grille = 16
 hauteur_grille = 10
-taille_hex = 64.0
-cout_heures_par_case = 0.5
+cout_heures_par_case = 1.0
 biomes = Array[ExtResource("biomes_type")]([ExtResource("t_plaine"), ExtResource("t_foret"), ExtResource("t_montagne"), ExtResource("t_marais"), ExtResource("t_desert"), ExtResource("t_mer"), ExtResource("t_toundra"), ExtResource("t_jungle"), ExtResource("t_route_plaine"), ExtResource("t_route_foret"), ExtResource("t_route_montagne"), ExtResource("t_route_desert"), ExtResource("t_route_toundra")])
 biomes_cases = {
 Vector2i(0, 0): 2,
@@ -114,27 +113,27 @@ Vector2i(5, 5): 1,
 Vector2i(5, 6): 1,
 Vector2i(5, 7): 1,
 Vector2i(5, 8): 1,
-Vector2i(5, 9): 0,
+Vector2i(5, 9): 8,
 Vector2i(6, 0): 6,
 Vector2i(6, 1): 6,
-Vector2i(6, 2): 6,
-Vector2i(6, 3): 1,
+Vector2i(6, 2): 9,
+Vector2i(6, 3): 9,
 Vector2i(6, 4): 1,
 Vector2i(6, 5): 1,
-Vector2i(6, 6): 1,
-Vector2i(6, 7): 1,
-Vector2i(6, 8): 1,
+Vector2i(6, 6): 9,
+Vector2i(6, 7): 8,
+Vector2i(6, 8): 8,
 Vector2i(6, 9): 1,
 Vector2i(7, 0): 1,
-Vector2i(7, 1): 1,
-Vector2i(7, 2): 1,
+Vector2i(7, 1): 9,
+Vector2i(7, 2): 9,
 Vector2i(7, 3): 1,
-Vector2i(7, 4): 1,
-Vector2i(7, 5): 1,
-Vector2i(7, 6): 1,
+Vector2i(7, 4): 9,
+Vector2i(7, 5): 9,
+Vector2i(7, 6): 9,
 Vector2i(7, 7): 1,
 Vector2i(7, 8): 1,
-Vector2i(7, 9): 0,
+Vector2i(7, 9): 2,
 Vector2i(8, 0): 12,
 Vector2i(8, 1): 9,
 Vector2i(8, 2): 9,
@@ -142,9 +141,9 @@ Vector2i(8, 3): 9,
 Vector2i(8, 4): 9,
 Vector2i(8, 5): 1,
 Vector2i(8, 6): 9,
-Vector2i(8, 7): 9,
-Vector2i(8, 8): 9,
-Vector2i(8, 9): 0,
+Vector2i(8, 7): 1,
+Vector2i(8, 8): 1,
+Vector2i(8, 9): 1,
 Vector2i(9, 0): 6,
 Vector2i(9, 1): 6,
 Vector2i(9, 2): 1,
@@ -154,28 +153,28 @@ Vector2i(9, 5): 1,
 Vector2i(9, 6): 1,
 Vector2i(9, 7): 1,
 Vector2i(9, 8): 1,
-Vector2i(9, 9): 0,
-Vector2i(10, 0): 5,
-Vector2i(10, 1): 5,
-Vector2i(10, 2): 6,
-Vector2i(10, 3): 1,
+Vector2i(9, 9): 2,
+Vector2i(10, 0): 2,
+Vector2i(10, 1): 6,
+Vector2i(10, 2): 1,
+Vector2i(10, 3): 5,
 Vector2i(10, 4): 1,
 Vector2i(10, 5): 1,
 Vector2i(10, 6): 1,
 Vector2i(10, 7): 1,
 Vector2i(10, 8): 1,
 Vector2i(10, 9): 1,
-Vector2i(11, 0): 5,
-Vector2i(11, 1): 5,
-Vector2i(11, 2): 6,
+Vector2i(11, 0): 2,
+Vector2i(11, 1): 2,
+Vector2i(11, 2): 1,
 Vector2i(11, 3): 1,
-Vector2i(11, 4): 1,
+Vector2i(11, 4): 5,
 Vector2i(11, 5): 1,
 Vector2i(11, 6): 1,
 Vector2i(11, 7): 1,
 Vector2i(11, 8): 1,
 Vector2i(11, 9): 1,
-Vector2i(12, 0): 5,
+Vector2i(12, 0): 2,
 Vector2i(12, 1): 6,
 Vector2i(12, 2): 1,
 Vector2i(12, 3): 1,
@@ -184,7 +183,7 @@ Vector2i(12, 5): 1,
 Vector2i(12, 6): 1,
 Vector2i(12, 7): 1,
 Vector2i(12, 8): 1,
-Vector2i(12, 9): 1,
+Vector2i(12, 9): 2,
 Vector2i(13, 0): 6,
 Vector2i(13, 1): 6,
 Vector2i(13, 2): 1,
@@ -216,7 +215,6 @@ Vector2i(15, 7): 2,
 Vector2i(15, 8): 2,
 Vector2i(15, 9): 2
 }
-chance_evenement_par_heure = 20
 evenements = Array[ExtResource("2_fnlw3")]([ExtResource("20_ev_marchands"), ExtResource("21_ev_embuscade"), ExtResource("22_ev_trouvaille"), ExtResource("23_ev_pluie"), ExtResource("24_ev_source"), ExtResource("25_ev_bourse")])
 backgrounds_combat = Array[Texture2D]([ExtResource("5_route"), ExtResource("7_montagnes"), ExtResource("8_collines")])
 sites = Array[ExtResource("2_site")]([ExtResource("6_site"), ExtResource("9_relais"), ExtResource("10_filon")])
