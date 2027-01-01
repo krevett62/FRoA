@@ -172,6 +172,7 @@ COMMON_RETIRER_TEXT,Retirer
 COMMON_RETOURNER_A_L_ARENE_TEXT,Retourner à l'arène
 COMMON_RETOURNER_EN_VILLE_TEXT,Retourner en ville
 COMMON_RETOUR_AU_HUB_TEXT,Retour au hub
+COMMON_RETOUR_A_LA_CARTE_TEXT,Retour à la carte
 COMMON_RETOUR_TEXT,Retour
 COMMON_REUSSI_TEXT,réussi
 COMMON_RIEN_A_SIGNALER_TEXT,Rien à signaler.
@@ -1119,6 +1120,7 @@ RESULTAT_TEXTE_ABSORPTION_TEXT,Absorbe %d
 RESULTAT_VERDICT_TEXT_MANQUE,manqué
 SIGNE_GET_TEXTE_TEXT,Signe de chance : %s
 SITE_TYPE_DONJON_TEXT,Donjon
+SITE_TYPE_LIAISON_TEXT,Route
 SITE_TYPE_TEXTE_TEXT,Point d'intérêt
 SITE_TYPE_VILLE_TEXT,Ville
 SLOT_AMULETTE_TEXT,Amulette
@@ -1314,7 +1316,7 @@ EDITEUR_REGION_ZOOM_PLUS_TEXT,Zoom +
 EDITEUR_REGION_ZOOM_TIP_TEXT,"Règle le zoom de la carte : la molette au-dessus du canevas fait la même chose."
 EDITEUR_REGION_LIAISONS_TEXT,Portes vers d'autres régions
 EDITEUR_REGION_AJOUTER_LIAISON_TEXT,＋ Ajouter une porte
-EDITEUR_REGION_AJOUTER_LIAISON_TIP_TEXT,"Crée une LiaisonRegion et l'arme : un clic gauche sur la carte lui donne sa case de départ."
+EDITEUR_REGION_AJOUTER_LIAISON_TIP_TEXT,"Crée une route (FicheSite, type LIAISON) et l'arme : un clic gauche sur la carte lui donne sa case de départ."
 EDITEUR_REGION_AUCUNE_LIAISON_TEXT,"Aucune porte : cette région n'a pas encore de passage vers une autre."
 EDITEUR_REGION_LIAISON_BOUTON_TEXT,"Porte %d — %s (%d, %d)"
 EDITEUR_REGION_LIAISON_BOUTON_TIP_TEXT,"Arme cette porte : un clic gauche sur la carte écrit sa case de départ (clic droit ou Échap : annuler)."
@@ -1323,27 +1325,27 @@ EDITEUR_REGION_LIAISON_ID_TEXT,Identifiant
 EDITEUR_REGION_LIAISON_ID_TIP_TEXT,"L'identifiant de la porte : une équipe qui s'y tient le cite par ce nom."
 EDITEUR_REGION_LIAISON_NOM_TEXT,Nom
 EDITEUR_REGION_LIAISON_NOM_TIP_TEXT,Le nom de la porte tel qu'il se lit quand on la franchit.
+EDITEUR_REGION_LIAISON_ICONE_TEXT,Icône
+EDITEUR_REGION_LIAISON_ICONE_TIP_TEXT,"L'icône de la route sur la carte : la même que celle d'un lieu, elle seule est dessinée (le nom se lit au survol)."
+EDITEUR_REGION_LIAISON_ICONE_AUCUNE_TEXT,— aucune (zone cliquable invisible sur la carte) —
+EDITEUR_REGION_LIAISON_ICONE_AUTRE_TEXT,%s (autre icône)
+EDITEUR_REGION_LIAISON_ICONE_INTEGREE_TEXT,icône intégrée
 EDITEUR_REGION_LIAISON_REGION_TEXT,Région d'arrivée
 EDITEUR_REGION_LIAISON_REGION_TIP_TEXT,"La région vers où cette porte débouche, choisie parmi les régions du dossier."
 EDITEUR_REGION_LIAISON_AUCUNE_REGION_TEXT,— aucune —
 EDITEUR_REGION_LIAISON_REGION_INCONNUE_TEXT,%s (région inconnue)
-EDITEUR_REGION_LIAISON_SITE_TEXT,Lieu d'arrivée
-EDITEUR_REGION_LIAISON_SITE_TIP_TEXT,"Le lieu d'arrivée dans la région visée. Vide : son lieu de départ."
-EDITEUR_REGION_LIAISON_ARRIVEE_DEFAUT_TEXT,— lieu de départ de la région —
-EDITEUR_REGION_LIAISON_SITE_INCONNU_TEXT,%s (lieu inconnu)
-EDITEUR_REGION_LIAISON_PORTE_TEXT,Porte d'arrivée
-EDITEUR_REGION_LIAISON_PORTE_TIP_TEXT,"La porte de la région visée où l'équipe arrive. Prioritaire sur le lieu d'arrivée. Vide : la porte de retour automatique ou le lieu d'arrivée."
-EDITEUR_REGION_LIAISON_PORTE_AUCUNE_TEXT,— aucune (porte de retour ou lieu) —
+EDITEUR_REGION_LIAISON_ARRIVEE_TEXT,Arrivée
+EDITEUR_REGION_LIAISON_ARRIVEE_TIP_TEXT,"Le point d'arrivée dans la région visée : un lieu (on s'y arrête) ou une route (on s'y tient, prêt à la franchir). Vide : la porte de retour, sinon le lieu de départ."
+EDITEUR_REGION_LIAISON_ARRIVEE_AUTO_TEXT,— porte de retour ou lieu de départ —
+EDITEUR_REGION_LIAISON_ARRIVEE_INCONNUE_TEXT,%s (arrivée inconnue)
 EDITEUR_REGION_LIAISON_PORTE_OPTION_TEXT,Porte — %s
-EDITEUR_REGION_LIAISON_PORTE_INCONNUE_TEXT,%s (porte inconnue)
 EDITEUR_REGION_LIAISON_HEURES_TEXT,Heures
 EDITEUR_REGION_LIAISON_HEURES_TIP_TEXT,"Durée de la traversée, en heures : elle avance l'horloge et fatigue la troupe."
 EDITEUR_REGION_LIAISON_PLACER_TEXT,"Clic gauche : poser la porte « %s » sur (%d, %d) — clic droit ou Échap : annuler."
 EDITEUR_REGION_LIAISON_CHOISIR_TEXT,"Arme une porte ci-dessus pour poser sa case de départ sur la carte."
 EDITEUR_REGION_AVERTISSEMENT_PORTE_SANS_ID_TEXT,La porte « %s » n'a pas d'identifiant.
 EDITEUR_REGION_AVERTISSEMENT_PORTE_CIBLE_TEXT,"Porte vers une région inconnue : %s → %s"
-EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_TEXT,"Porte vers un lieu d'arrivée inconnu : %s → %s"
-EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_PORTE_TEXT,"Porte vers une porte d'arrivée inconnue : %s → %s"
+EDITEUR_REGION_AVERTISSEMENT_ARRIVEE_INCONNUE_TEXT,"Porte vers une arrivée inconnue : %s → %s"
 EDITEUR_TERRAIN_COMBAT_ZOOM_MOINS_TEXT,Zoom −
 EDITEUR_TERRAIN_COMBAT_ZOOM_PLUS_TEXT,Zoom +
 EDITEUR_TERRAIN_COMBAT_ZOOM_TIP_TEXT,"Règle le zoom du plateau : la molette au-dessus du canevas fait la même chose."

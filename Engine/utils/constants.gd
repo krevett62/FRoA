@@ -652,6 +652,11 @@ const DISCRETION_MALUS_SEUIL_D100: int = 10
 # voir `FicheSite.get_icone_carte`) : sans icône déclarée, le lieu n'en pose pas sur la carte.
 const DOSSIER_ICONES_CARTE: String = "res://Assets/Icons/Worldmap/"
 
+# L'icône d'une ROUTE vers une autre région (`FicheSite.icone`, type LIAISON) : elle se définit comme celle
+# d'un lieu, et l'éditeur la pose sur une porte neuve — l'auteur peut la changer dans la ligne de la porte
+# (voir EditeurDeRegion.MenuLiaisonIcone).
+const ICONE_ROUTE_CARTE: String = "res://Assets/Icons/Worldmap/route.png"
+
 # Les fonds par défaut de la fenêtre d'animation du combat : celle-ci n'habille QUE la fenêtre d'un coup, quand ni la
 # mission, ni son terrain, ni le lieu n'ont déclaré de fond. La RÉSERVE GÉNÉRALE (`DOSSIER_FONDS_DE_COMBAT`) reste
 # celle des autres écrans de combat.
@@ -1030,7 +1035,7 @@ const MINUTES_PAR_PAS: float = 1.0        # la durée d'un pas de donjon (l'éta
 ## constante est la cadence de ce temps réel — le nombre de SECONDES RÉELLES que coûte UNE HEURE DE JEU de marche.
 ## Une case qui coûte 2 h à traverser prend donc 6 s, une case à 6 h (marais) en prend 18 : le pion ralentit sur
 ## les terrains difficiles. La baisser accélère toute la carte, la monter la ralentit.
-const SECONDES_PAR_HEURE_DE_MARCHE: float = 3.0
+const SECONDES_PAR_HEURE_DE_MARCHE: float = 1.5
 ## La cadence des ÉVÉNEMENTS DE ROUTE : un tirage d'événement au plus toutes ces heures de marche. C'est
 ## l'ancienne « étape » de 4 h, qui ne pilote plus le déplacement (celui-ci est continu, voir
 ## SECONDES_PAR_HEURE_DE_MARCHE) : elle ne cadence plus que ce que la route raconte. Un trajet plus long que ça
@@ -2847,8 +2852,11 @@ enum TYPE_ZONE {DONJON, WILDERNESS}
 ## Le troisième type de lieu, « SITE » — le POINT D'INTÉRÊT : une icône sur la carte, avec une action
 ## et, si l'on veut, un écran. Sa fiche dit tout (voir FicheSite, groupe « Point d'intérêt ») : écran à
 ## ouvrir, texte, question, geste, rencontre, nombre de visites.
+## Le quatrième, « LIAISON » — une ROUTE vers une autre région (`FicheRegion.liaisons`) : elle se définit
+## dans la MÊME classe `FicheSite` et sur la carte comme un lieu (même icône, même case), mais ce n'en est
+## pas un : on la franchit (voir FicheSite.est_une_liaison).
 ## À LA FIN DE LA LISTE : la valeur d'un énuméré ne se déplace pas, elle est écrite dans les .tres.
-enum TYPE_SITE {TOWN, DONJON, SITE}
+enum TYPE_SITE {TOWN, DONJON, SITE, LIAISON}
 
 
 ## ==============================================================================

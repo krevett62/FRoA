@@ -202,7 +202,8 @@ func _connecter_signaux() -> void:
 	if btn_valider != null:
 		btn_valider.pressed.connect(_on_valider_creation)
 	if btn_retour != null:
-		btn_retour.pressed.connect(func(): get_tree().change_scene_to_file(GameConstants.TOWN_HUB))
+		btn_retour.pressed.connect(func(): get_tree().change_scene_to_file(GameState.get_ecran_de_retour_d_un_service()))
+		btn_retour.text = GameState.get_texte_du_retour_d_un_service()
 
 
 ## ==============================================================================

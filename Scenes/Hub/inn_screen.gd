@@ -47,6 +47,7 @@ func _ready() -> void:
 		btn_dormir.pressed.connect(_on_dormir_pressed)
 	if btn_retour != null:
 		btn_retour.pressed.connect(_on_retour_pressed)
+		btn_retour.text = GameState.get_texte_du_retour_d_un_service()
 	if popup_fiche != null:
 		# La fiche peut changer l'équipement : on réaffiche l'état de l'équipe derrière
 		popup_fiche.fiche_modifiee.connect(_rafraichir)
@@ -363,7 +364,9 @@ func _on_membre_pressed(perso: FicheEntite) -> void:
 
 
 func _on_retour_pressed() -> void:
-	get_tree().change_scene_to_file(GameConstants.TOWN_HUB)
+	# On revient là d'où l'on vient : au hub de la ville, ou SUR LA CARTE quand on a poussé la porte d'une
+	# auberge de relais (point d'intérêt resté sur la carte, voir GameState.get_ecran_de_retour_d_un_service).
+	get_tree().change_scene_to_file(GameState.get_ecran_de_retour_d_un_service())
 
 
 func _ecrire_message(texte: String, succes: bool) -> void:

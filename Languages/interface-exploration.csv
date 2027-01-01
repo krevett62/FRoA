@@ -106,6 +106,7 @@ CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_COMBAT_ATTEND,Un combat attend : la route repr
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_ARRETER,Arrête le déplacement là où l'équipe est arrivée (%s) — pour camper, changer d'avis ou repartir ailleurs.
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_MARCHER_JUSQU,"Marcher jusqu'à %s, une étape à la fois."
 CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_NOTE, · %d entrées connues : le bouton les proposera.
+CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_RIEN_A_FAIRE,"Rien à faire ici pour l'instant : ce lieu n'a ni écran, ni action, ni récompense."
 CARTE_LECTEUR_TEXT_CARTE,📍 Carte : %s%s
 CARTE_LECTEUR_TEXT_COPIE,   (copié !)
 CARTE_LIBELLES_DES_TOUCHES_TEXT,Camper %s

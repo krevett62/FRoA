@@ -87,7 +87,6 @@ const FAMILLES: Dictionary = {
 	"FicheSacrement": "sacrement",
 	"FicheSite": "site",
 	"FicheTresor": "tresor",
-	"LiaisonRegion": "liaison",
 	"PalierCharge": "charge",
 	"PalierFatigue": "fatigue",
 	"QualiteRepos": "repos",

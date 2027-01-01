@@ -2,8 +2,14 @@
 class_name FicheSite
 extends Resource
 
-## Un LIEU de la région : une ville, un donjon, un point d'intérêt. C'est une donnée pure : elle déclare
-## ce qu'on y trouve, elle ne fait rien elle-même.
+## UN POINT DE LA CARTE RÉGIONALE — un LIEU (ville, donjon, point d'intérêt) ou une ROUTE vers une autre
+## région (`type == LIAISON`, rangée dans `FicheRegion.liaisons`). C'est une donnée pure : elle déclare ce
+## qu'on y trouve ou ce que l'on traverse, elle ne fait rien elle-même.
+##
+## ⭐ UNE SEULE DÉFINITION DE CLASSE (décision de l'auteur) : un lieu et une route partagent ici TOUS les
+## champs de carte (`id`, `nom`, `description`, `icone`, `case_carte`), lus de la même façon par la carte et
+## l'éditeur (`get_icone_carte`, `get_case_carte`, `get_titre`). Ce qui est propre à une route vit dans le
+## groupe « Route vers une autre région » et n'est lu que pour `type == LIAISON` (voir `est_une_liaison`).
 ##
 ## Rien n'est codé en dur sur une ville : l'auberge, le marchand, l'entraînement et les étages d'un
 ## donjon viennent d'ici. Les RÈGLES restent ailleurs (Repos, Marche, CreationPersonnage) : ce fichier
@@ -20,24 +26,25 @@ func _validate_property(propriete: Dictionary) -> void:
 		MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids())
 
 @export_group("Identité")
-## Identifiant stable : il sert aux sauvegardes et aux voyages entre sites
+## L'identifiant stable du point de carte : il sert aux sauvegardes, aux voyages et aux liens entre fiches.
 @export var id: String = ""
-## Le nom du lieu, tel qu'il se lit dans la liste des destinations et dans le journal.
+## Le nom que le joueur lit (sur la carte, dans la liste des destinations et dans le journal).
 @export var nom: String = ""
-## Nom affiché quand on est sur place (écran du donjon, par exemple). Vide : on utilise `nom`
-@export var nom_affiche: String = ""
-## Une phrase pour l'auteur et pour la fiche du lieu : ce qu'on y trouve. Aucune règle ne la lit.
+## Une phrase pour l'auteur : ce qu'on trouve ici (ou ce que l'on traverse). Aucune règle ne la lit.
 @export_multiline var description: String = ""
-## Le type du lieu : une ville, un donjon… (`GameConstants.TYPE_SITE`).
-@export var type: GameConstants.TYPE_SITE = GameConstants.TYPE_SITE.TOWN
-## Image de fond de l'écran du lieu
-@export var background: Texture2D
-## Icône sur une carte du monde (facultatif)
+## L'icône du point sur la carte (facultative).
 @export var icone: Texture2D
-## CASE du lieu sur la grille hexagonale de sa région : (colonne, rangée), convention odd-r de
+## CASE du point sur la grille hexagonale de sa région : (colonne, rangée), convention odd-r de
 ## `GrilleHexagonale` (la même que le `TileSet` hexagone et que le `TileMapLayer`). C'est de là que
 ## `Voyage.chemin` calcule les routes et les durées.
 @export var case_carte: Vector2i = Vector2i.ZERO
+## Nom affiché quand on est sur place (écran du donjon, par exemple). Vide : on utilise `nom`
+@export var nom_affiche: String = ""
+## Le type du point : une ville, un donjon, un point d'intérêt, ou une route vers une autre région
+## (`GameConstants.TYPE_SITE`).
+@export var type: GameConstants.TYPE_SITE = GameConstants.TYPE_SITE.TOWN
+## Image de fond de l'écran du lieu
+@export var background: Texture2D
 
 @export_group("Ce qu'on trouve sur place")
 ## Y a-t-il une GUILDE ici ? C'est elle qui propose ses contrats, et son niveau est ce que les quêtes exigent.
@@ -227,6 +234,42 @@ func _validate_property(propriete: Dictionary) -> void:
 ## Le délai pour y revenir, en minutes de JEU (0 = à volonté) — voir le commentaire du groupe ci-dessus.
 @export var usage_delai_minutes: float = 0.0
 
+@export_group("Route vers une autre région")
+## LES CHAMPS D'UNE ROUTE (type LIAISON) : ils vivent dans la même classe qu'un lieu, et ne sont lus que
+## lorsque `type == GameConstants.TYPE_SITE.LIAISON`. Une route n'est PAS un lieu : on la franchit, l'arrivée
+## est de l'autre côté (voir GameState.changer_de_region). Elle vit dans `FicheRegion.liaisons`.
+##
+## Les régions se citent par IDENTIFIANT, jamais par référence, comme `FicheSite.voisins` : une sauvegarde
+## doit pouvoir citer une région qu'on renommera plus tard.
+##
+## La région vers où l'on débouche, par son identifiant (voir DefinitionsRegions.get_region).
+@export var region_cible: String = ""
+## Le POINT D'ARRIVÉE dans la région visée, par son identifiant : un LIEU (`FicheRegion.sites`) OU une ROUTE
+## (`FicheRegion.liaisons`) — les deux sont des FicheSite, et `FicheRegion.get_point` cherche dans les deux.
+##
+## Sur un lieu, l'équipe s'arrête (services, hub, reprise d'exploration) ; sur une route, elle se tient sur la
+## route (`PartyData.porte_id`), prête à la franchir. Vide = la porte de retour vers la région quittée si la
+## région visée en a une (voir GameState._porte_de_retour_de), sinon son lieu de départ
+## (`FicheRegion.get_site_de_depart`).
+@export var site_arrivee: String = ""
+## Combien d'heures demande la traversée. C'est une durée écrite et non une distance : les deux cartes sont
+## différentes, il n'y a aucune route à mesurer entre elles.
+##
+## Elle avance l'horloge et fatigue comme une route ordinaire (Fatigue.PAR_HEURE_ROUTE), mais ne tire AUCUN
+## ÉVÉNEMENT de la région d'arrivée : la table d'événements d'une région ne concerne que ses propres routes.
+## Ce qui se passe pendant la traversée, c'est `evenements`, juste en dessous.
+##
+## 0 = on passe sans que le temps avance.
+@export_range(0.0, 240.0, 0.5) var heures: float = 0.0
+## Les événements de la traversée : on RÉUTILISE `EvenementVoyage`, celui des routes (poids, table de
+## nuit, embuscade, statut du combat, objet perdu, trouvaille, or…).
+##
+## Ils sont jugés UNE FOIS, au passage, par le même chemin qu'une embuscade de route :
+## `Voyage.appliquer_evenement` les applique, la carte journalise et propose le combat.
+##
+## VIDE = rien ne se passe.
+@export var evenements: Array[EvenementVoyage] = []
+
 @export_group("Monde")
 ## Site de départ de la guilde : c'est là que commence une nouvelle partie
 @export var site_de_depart: bool = false
@@ -275,6 +318,28 @@ func a_un_service(service: String) -> bool:
 	return false
 
 
+## Une ROUTE neuve (type LIAISON) — le seul endroit où un point de carte naît en route, pour que le type ne
+## s'oublie jamais (éditeur de région, essais).
+static func nouvelle_liaison() -> FicheSite:
+	var liaison := FicheSite.new()
+	liaison.type = GameConstants.TYPE_SITE.LIAISON
+	return liaison
+
+
+## L'ICÔNE DU MARQUEUR, sur la carte : celle que CETTE fiche déclare (`icone`), ou null.
+##
+## ⚠️ AUCUN REPLI PAR TYPE : une région dont l'image a déjà ses points peints — ou une fiche laissée sans
+## icône — ne doit pas voir une icône se superposer à son dessin. La carte et l'éditeur lisent tous les deux
+## cette porte-ci : ils disent donc la même chose.
+func get_icone_carte() -> Texture2D:
+	return icone
+
+
+## La CASE du point sur la grille de sa région (la même porte pour un lieu et pour une route).
+func get_case_carte() -> Vector2i:
+	return case_carte
+
+
 func est_une_ville() -> bool:
 	return type == GameConstants.TYPE_SITE.TOWN
 
@@ -289,27 +354,29 @@ func est_un_point_d_interet() -> bool:
 	return type == GameConstants.TYPE_SITE.SITE
 
 
-## Nom à afficher, avec repli sur le nom court
+## La ROUTE vers une autre région (`FicheRegion.liaisons`) : ce n'est pas un lieu, on la franchit.
+func est_une_liaison() -> bool:
+	return type == GameConstants.TYPE_SITE.LIAISON
+
+
+## Nom à afficher : `nom_affiche` quand il y en a un (un lieu sur place), sinon `nom`, à défaut l'identifiant.
 func get_titre() -> String:
-	return nom_affiche if not nom_affiche.is_empty() else nom
+	var affiche := nom_affiche.strip_edges()
+	if not affiche.is_empty():
+		return affiche
+	var titre := nom.strip_edges()
+	return titre if not titre.is_empty() else id
 
 
-## Le genre de lieu, en un mot (« Ville », « Donjon », « Point d'intérêt »), affiché à côté du nom.
+## Le genre de point, en un mot (« Ville », « Donjon », « Point d'intérêt », « Route »), affiché à côté du nom.
 func get_type_texte() -> String:
+	if est_une_liaison():
+		return Traduction.texte("SITE_TYPE_LIAISON_TEXT")
 	if est_un_donjon():
 		return Traduction.texte("SITE_TYPE_DONJON_TEXT")
 	if est_un_point_d_interet():
 		return Traduction.texte("SITE_TYPE_TEXTE_TEXT")
 	return Traduction.texte("SITE_TYPE_VILLE_TEXT")
-
-
-## L'ICÔNE DU MARQUEUR, sur la carte : celle que CETTE fiche déclare (`icone`), ou null.
-##
-## ⚠️ IL N'Y A PLUS DE REPLI PAR TYPE : une région dont l'image (`fond_carte`) a déjà ses lieux peints — ou une
-## fiche qu'on a délibérément laissée sans `icone` — ne doit pas voir une icône se superposer à son dessin.
-## L'éditeur de région lit déjà `site.icone` directement : les deux écrans disent désormais la même chose.
-func get_icone_carte() -> Texture2D:
-	return icone
 
 
 ## Étages du donjon, du premier au dernier

@@ -139,21 +139,21 @@ static func commencer(equipe: PartyData, region: FicheRegion, depuis: FicheSite,
 	return _partir(equipe, region, depuis.case_carte, vers.case_carte, depuis.id, vers.id, "")
 
 
-## Partir vers une PORTE : on marche jusqu'à sa CASE (`LiaisonRegion.case_depart`), pas jusqu'à un lieu.
+## Partir vers une PORTE : on marche jusqu'à sa CASE (`FicheSite.case_carte`), pas jusqu'à un lieu.
 ## Même trajet que vers un lieu — mêmes champs, même fatigue, mêmes événements de route : seul le BOUT
 ## change de nature. La porte est citée par son IDENTIFIANT (voir PartyData.voyage_porte_id), pour
 ## qu'une partie rechargée sache quel passage elle visait.
 static func commencer_vers_porte(
-	equipe: PartyData, region: FicheRegion, depuis_case: Vector2i, porte: LiaisonRegion
+	equipe: PartyData, region: FicheRegion, depuis_case: Vector2i, porte: FicheSite
 ) -> bool:
 	if porte == null:
 		return false
 	# Une route de ZÉRO PAS n'est pas une route : debout sur une porte, « Voyager » vers cette porte
 	# ferait une marche de longueur nulle, donc une équipe « arrivée » sans avoir bougé. Le refus est
 	# ici, au niveau du moteur : aucun trajet ne commence vers la case où l'on se trouve déjà.
-	if depuis_case == porte.case_depart:
+	if depuis_case == porte.case_carte:
 		return false
-	return _partir(equipe, region, depuis_case, porte.case_depart, "", "", porte.id)
+	return _partir(equipe, region, depuis_case, porte.case_carte, "", "", porte.id)
 
 
 ## Partir d'une CASE vers un LIEU — le trajet d'une équipe qui se tient SUR UNE PORTE (elle n'est alors
@@ -240,7 +240,7 @@ static func _case_du_trajet(equipe: PartyData, region: FicheRegion) -> Vector2i:
 		return SANS_CASE
 	if not equipe.voyage_porte_id.is_empty():
 		var porte := DefinitionsRegions.get_liaison(region, equipe.voyage_porte_id)
-		return porte.case_depart if porte != null else SANS_CASE
+		return porte.case_carte if porte != null else SANS_CASE
 	if not equipe.voyage_arrivee.is_empty():
 		var arrivee := _site_du_trajet(region, equipe.voyage_arrivee)
 		return arrivee.case_carte if arrivee != null else SANS_CASE
@@ -377,14 +377,14 @@ static func viser_un_lieu(
 	return _viser(equipe, ancre, lieu.case_carte, lieu.id, "", region)
 
 
-## La même chose vers une PORTE — son bout est sa CASE (`LiaisonRegion.case_depart`), et l'arrivée
+## La même chose vers une PORTE — son bout est sa CASE (`FicheSite.case_carte`), et l'arrivée
 ## s'écrit par son IDENTIFIANT (voir PartyData.voyage_porte_id) : en arrivant, on sait quelle porte l'on
 ## visait, et donc quel passage proposer.
 static func viser_une_porte(
-		equipe: PartyData, ancre: Vector2i, porte: LiaisonRegion, region: FicheRegion = null) -> bool:
+		equipe: PartyData, ancre: Vector2i, porte: FicheSite, region: FicheRegion = null) -> bool:
 	if porte == null:
 		return false
-	return _viser(equipe, ancre, porte.case_depart, "", porte.id, region)
+	return _viser(equipe, ancre, porte.case_carte, "", porte.id, region)
 
 
 ## La même chose vers une CASE de la carte : l'hexagone nu cliqué pendant une route (voir

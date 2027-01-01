@@ -60,6 +60,7 @@ func _ready() -> void:
 		btn_payer.pressed.connect(_on_payer_pressed)
 	if btn_retour != null:
 		btn_retour.pressed.connect(_on_retour_pressed)
+		btn_retour.text = GameState.get_texte_du_retour_d_un_service()
 	if option_fidele != null:
 		option_fidele.item_selected.connect(_on_fidele_choisi)
 	if option_objet != null:
@@ -330,7 +331,9 @@ func _on_payer_pressed() -> void:
 
 func _on_retour_pressed() -> void:
 	GameState.sauvegarder_partie()
-	get_tree().change_scene_to_file(GameConstants.TOWN_HUB)
+	# Hub de la ville, ou carte quand on quitte un temple de campagne (voir
+	# GameState.get_ecran_de_retour_d_un_service).
+	get_tree().change_scene_to_file(GameState.get_ecran_de_retour_d_un_service())
 
 
 ## ==============================================================================

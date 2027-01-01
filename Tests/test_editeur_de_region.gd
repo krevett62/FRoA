@@ -456,12 +456,12 @@ func test_redimensionner_la_grille_garde_ce_qui_rentre_et_signale_le_reste() -> 
 	lieu_dehors.case_carte = Vector2i(4, 3)
 	var lieux: Array[FicheSite] = [lieu_dedans, lieu_dehors]
 	region.sites = lieux
-	var porte := LiaisonRegion.new()
+	var porte := FicheSite.nouvelle_liaison()
 	porte.id = "porte_dehors"
 	porte.nom = "Porte dehors"
-	porte.case_depart = Vector2i(4, 3)
+	porte.case_carte = Vector2i(4, 3)
 	porte.region_cible = "region_d_essai"
-	var portes: Array[LiaisonRegion] = [porte]
+	var portes: Array[FicheSite] = [porte]
 	region.liaisons = portes
 
 	var ecran := _monter_l_ecran(region)
@@ -811,10 +811,10 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 	site_voisin.case_carte = Vector2i(0, 0)
 	var sites_voisins: Array[FicheSite] = [site_voisin]
 	voisine.sites = sites_voisins
-	var porte_voisine := LiaisonRegion.new()
+	var porte_voisine := FicheSite.nouvelle_liaison()
 	porte_voisine.id = "porte_voisine"
 	porte_voisine.nom = "Porte voisine"
-	var portes_voisines: Array[LiaisonRegion] = [porte_voisine]
+	var portes_voisines: Array[FicheSite] = [porte_voisine]
 	voisine.liaisons = portes_voisines
 	_egal(ResourceSaver.save(voisine, DOSSIER_DES_ESSAIS.path_join("region_voisine.tres")), OK,
 		"La région voisine d'essai s'écrit dans le dossier d'essai")
@@ -828,13 +828,40 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 	_egal(index, 0, "La première porte prend l'index 0")
 	_egal(region.liaisons.size(), 1, "La porte est déclarée par FicheRegion.liaisons")
 	var porte := region.liaisons[0]
+	_egal(porte.type, GameConstants.TYPE_SITE.LIAISON, "Une porte ajoutée est un FicheSite de type LIAISON")
 	_egal(porte.id, "porte_d_essai", "…avec son identifiant")
 	_egal(porte.nom, "Porte d'essai", "…et son nom")
 	_egal(ecran.liaison_choisie(), porte, "La porte neuve est armée pour le placement")
 	_verifier(ecran.est_modifie(), "Ajouter une porte marque la fiche comme modifiée")
-	for nom in ["BoutonLiaison_0", "ChampLiaisonId_0", "ChampLiaisonNom_0",
-			"MenuLiaisonRegion_0", "MenuLiaisonSite_0", "MenuLiaisonPorte_0", "SpinLiaisonHeures_0"]:
+	for nom in ["BoutonLiaison_0", "ChampLiaisonId_0", "ChampLiaisonNom_0", "MenuLiaisonIcone_0",
+			"MenuLiaisonRegion_0", "MenuLiaisonSite_0", "SpinLiaisonHeures_0"]:
 		_verifier(ecran.find_child(nom, true, false) != null, "La ligne de porte montre %s" % nom)
+	_verifier(ecran.find_child("MenuLiaisonPorte_0", true, false) == null,
+		"La ligne de porte n'a plus de menu séparé de porte d'arrivée")
+
+	# ⭐ L'ICÔNE DE LA ROUTE : une route se définit COMME UN LIEU — elle a une icône, choisie dans le même
+	# dossier que celles des lieux, et une porte neuve reçoit celle que le projet réserve aux routes.
+	var menu_icone := ecran.find_child("MenuLiaisonIcone_0", true, false) as OptionButton
+	_verifier(menu_icone != null, "La ligne de porte montre le menu de son icône")
+	if ResourceLoader.exists(GameConstants.ICONE_ROUTE_CARTE):
+		_verifier(porte.icone != null, "Une porte neuve reçoit l'icône de route du projet")
+	# Un choix dans le menu écrit l'icône sur le FicheSite de la route (on prend une image du menu qui n'est pas déjà là).
+	var icone_choisie: Texture2D = null
+	var rang_icone := -1
+	if menu_icone != null:
+		for rang in range(menu_icone.item_count):
+			var candidate: Variant = menu_icone.get_item_metadata(rang)
+			if candidate is Texture2D and candidate != porte.icone:
+				icone_choisie = candidate
+				rang_icone = rang
+				break
+		_verifier(icone_choisie != null, "Le menu d'icône propose les images du dossier des icônes de carte")
+	if icone_choisie != null and menu_icone != null:
+		menu_icone.select(rang_icone)
+		menu_icone.item_selected.emit(rang_icone)
+		_egal(porte.icone, icone_choisie, "Choisir une icône l'écrit sur le FicheSite de la route")
+	_verifier(not ecran.modifier_la_liaison(0, "icone", "pas une icône"),
+		"Une icône qui n'est pas une texture est refusée")
 
 	# Un identifiant vide et une cible vide sont signalés, puis disparaissent quand on les remplit.
 	ecran.modifier_la_liaison(0, "region_cible", "")
@@ -842,45 +869,49 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 		"Une porte sans région d'arrivée est signalée")
 	_verifier(ecran.modifier_la_liaison(0, "region_cible", "region_voisine"),
 		"On choisit la région d'arrivée dans le dossier")
-	_egal(porte.region_cible, "region_voisine", "…écrite sur la LiaisonRegion")
-	_egal(porte.site_arrivee, "", "Changer de région laisse le lieu d'arrivée vide")
+	_egal(porte.region_cible, "region_voisine", "…écrite sur le FicheSite de la route")
+	_egal(porte.site_arrivee, "", "Changer de région laisse le point d'arrivée vide")
 	_verifier(not _contient_avertissement(ecran.avertissements(), "inconnue"),
 		"Une région d'arrivée connue n'est plus signalée")
-	_verifier(ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine"),
-		"On choisit le lieu d'arrivée parmi les lieux de la région visée")
-	_egal(porte.site_arrivee, "ville_voisine", "…écrit sur la LiaisonRegion")
-
-	# Une autre porte de la région visée peut servir de destination : elle efface le lieu d'arrivée.
-	var menu_porte := ecran.find_child("MenuLiaisonPorte_0", true, false) as OptionButton
-	_verifier(menu_porte != null, "La ligne de porte montre le menu de la porte d'arrivée")
-	var rang_porte := -1
-	if menu_porte != null:
-		for i in range(menu_porte.item_count):
-			if str(menu_porte.get_item_metadata(i)) == "porte_voisine":
-				rang_porte = i
-	_verifier(rang_porte >= 0, "Le menu des portes propose les portes de la région visée")
-	if rang_porte >= 0 and menu_porte != null:
-		menu_porte.select(rang_porte)
-		menu_porte.item_selected.emit(rang_porte)
-	_egal(porte.porte_arrivee, "porte_voisine", "Choisir une porte d'arrivée l'écrit sur la LiaisonRegion")
-	_egal(porte.site_arrivee, "", "…et efface le lieu d'arrivée")
-	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_inconnue")
-	_verifier(_contient_avertissement(ecran.avertissements(), "porte d'arrivée inconnue"),
-		"Une porte d'arrivée absente de la région visée est signalée")
-	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
-	_verifier(not _contient_avertissement(ecran.avertissements(), "porte d'arrivée inconnue"),
-		"…et le reproche tombe quand la porte existe")
-	ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine")
-	_egal(porte.porte_arrivee, "", "Choisir un lieu d'arrivée efface la porte d'arrivée")
-	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
+	# UN SEUL MENU D'ARRIVÉE, PARCE QU'UN LIEU ET UNE ROUTE SONT TOUS DEUX DES FICHE SITE : il propose les
+	# lieux ET les routes de la région visée.
+	var menu_arrivee := ecran.find_child("MenuLiaisonSite_0", true, false) as OptionButton
+	_verifier(menu_arrivee != null, "La ligne de porte montre le menu de son arrivée")
+	var rang_lieu := -1
+	var rang_route := -1
+	if menu_arrivee != null:
+		for i in range(menu_arrivee.item_count):
+			var cle := str(menu_arrivee.get_item_metadata(i))
+			if cle == "ville_voisine":
+				rang_lieu = i
+			elif cle == "porte_voisine":
+				rang_route = i
+	_verifier(rang_lieu >= 0, "Le menu d'arrivée propose les lieux de la région visée")
+	_verifier(rang_route >= 0, "…et ses routes, dans le même menu")
+	if rang_lieu >= 0 and menu_arrivee != null:
+		menu_arrivee.select(rang_lieu)
+		menu_arrivee.item_selected.emit(rang_lieu)
+	_egal(porte.site_arrivee, "ville_voisine", "Choisir un lieu l'écrit dans site_arrivee")
+	if rang_route >= 0 and menu_arrivee != null:
+		menu_arrivee.select(rang_route)
+		menu_arrivee.item_selected.emit(rang_route)
+	_egal(porte.site_arrivee, "porte_voisine", "Choisir une route l'écrit aussi dans site_arrivee")
+	_verifier(not ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine"),
+		"L'ancien champ porte_arrivee n'existe plus")
+	ecran.modifier_la_liaison(0, "site_arrivee", "point_inconnu")
+	_verifier(_contient_avertissement(ecran.avertissements(), "point_inconnu"),
+		"Une arrivée absente de la région visée est signalée")
+	ecran.modifier_la_liaison(0, "site_arrivee", "porte_voisine")
+	_verifier(not _contient_avertissement(ecran.avertissements(), "point_inconnu"),
+		"…et le reproche tombe quand l'arrivée existe")
 
 	_verifier(ecran.modifier_la_liaison(0, "heures", 6.5), "On règle les heures de traversée")
-	_egal(porte.heures, 6.5, "…écrites sur la LiaisonRegion")
+	_egal(porte.heures, 6.5, "…écrites sur le FicheSite de la route")
 	ecran.modifier_la_liaison(0, "heures", 999.0)
 	_egal(porte.heures, 240.0, "Les heures restent bornées")
 	ecran.modifier_la_liaison(0, "heures", 6.5)
 
-	# Un lieu d'arrivée inconnu est signalé quand on change de région vers une région qui ne l'a pas.
+	# Une arrivée inconnue est signalée quand on change de région vers une région qui ne l'a pas.
 	var autre_voisine := FicheRegion.new()
 	autre_voisine.id = "autre_voisine"
 	autre_voisine.nom = "Autre voisine"
@@ -888,16 +919,14 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 		"Une seconde région voisine sans lieu d'essai s'écrit")
 	ecran.modifier_la_liaison(0, "region_cible", "autre_voisine")
 	_egal(porte.region_cible, "autre_voisine", "Changer de région met la cible à jour")
-	_egal(porte.site_arrivee, "", "…et efface un lieu d'arrivée qui n'appartient plus à la cible")
-	_egal(porte.porte_arrivee, "", "…ainsi qu'une porte d'arrivée absente de la nouvelle cible")
+	_egal(porte.site_arrivee, "", "…et efface une arrivée qui n'appartient plus à la nouvelle cible")
 	ecran.modifier_la_liaison(0, "region_cible", "region_voisine")
-	ecran.modifier_la_liaison(0, "site_arrivee", "ville_voisine")
-	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
+	ecran.modifier_la_liaison(0, "site_arrivee", "porte_voisine")
 
 	# La porte armée pose sa case de départ au clic gauche ; le clic droit annule sans effacer le biome.
 	_verifier(region.biomes_cases.has(Vector2i(1, 1)), "La case (1, 1) porte un biome avant le clic droit")
 	canevas.case_cliquee.emit(Vector2i(3, 2), MOUSE_BUTTON_LEFT)
-	_egal(porte.case_depart, Vector2i(3, 2), "Le clic gauche pose la case de départ de la porte armée")
+	_egal(porte.case_carte, Vector2i(3, 2), "Le clic gauche pose la case de départ de la porte armée")
 	_verifier(region.biomes_cases.has(Vector2i(3, 2)) == false,
 		"…sur une case sans biome, le biome n'est pas touché")
 	canevas.case_cliquee.emit(Vector2i(1, 1), MOUSE_BUTTON_RIGHT)
@@ -906,7 +935,7 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 	_verifier(region.biomes_cases.has(Vector2i(1, 1)),
 		"…et le biome de la case (1, 1) n'a pas été effacé")
 	_verifier(not ecran.placer_la_liaison(Vector2i(9, 9), porte), "Hors grille, la porte ne bouge pas")
-	_egal(porte.case_depart, Vector2i(3, 2), "…elle reste sur sa case")
+	_egal(porte.case_carte, Vector2i(3, 2), "…elle reste sur sa case")
 	_verifier(not ecran.placer_la_liaison(Vector2i(3, 2), porte),
 		"Re-poser la porte sur sa case ne change rien")
 
@@ -923,8 +952,11 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 
 	# Enregistrement : la porte et ses champs se relisent sur le disque.
 	ecran.modifier_la_liaison(0, "region_cible", "region_voisine")
-	ecran.modifier_la_liaison(0, "porte_arrivee", "porte_voisine")
+	ecran.modifier_la_liaison(0, "site_arrivee", "porte_voisine")
 	ecran.modifier_la_liaison(0, "heures", 4.5)
+	if icone_choisie != null:
+		ecran.modifier_la_liaison(0, "icone", icone_choisie)
+		_egal(porte2.icone, icone_choisie, "L'icône de la route restante s'écrit sur sa fiche")
 	_verifier(ecran.placer_la_liaison(Vector2i(2, 3), porte2), "On pose la porte restante")
 	_egal(ecran.enregistrer(), OK, "« Enregistrer » écrit la région avec ses portes")
 	var relue := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRegion
@@ -936,10 +968,11 @@ func test_editer_et_placer_les_portes_vers_d_autres_regions() -> void:
 			_egal(porte_relue.id, "porte_2", "…son identifiant")
 			_egal(porte_relue.nom, "Deuxième porte", "…son nom")
 			_egal(porte_relue.region_cible, "region_voisine", "…sa région d'arrivée")
-			_egal(porte_relue.porte_arrivee, "porte_voisine", "…sa porte d'arrivée")
-			_egal(porte_relue.site_arrivee, "", "…et pas de lieu d'arrivée")
+			_egal(porte_relue.site_arrivee, "porte_voisine", "…son arrivée (une route de la région visée)")
 			_egal(porte_relue.heures, 4.5, "…ses heures")
-			_egal(porte_relue.case_depart, Vector2i(2, 3), "…sa case de départ")
+			_egal(porte_relue.case_carte, Vector2i(2, 3), "…sa case de départ")
+			if icone_choisie != null:
+				_egal(porte_relue.icone, icone_choisie, "…et son icône, relue sur le disque")
 
 	ecran.free()
 	_fin("Éditer et placer les portes vers d'autre régions")

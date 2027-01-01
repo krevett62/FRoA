@@ -614,6 +614,9 @@ func test_la_carte_propose_le_verbe_et_ferme_le_lieu_epuise() -> void:
 
 	_equipe()
 	var source := _site("source_d_essai", GameConstants.TYPE_SITE.SITE)
+	# ⭐ UN POINT D'INTÉRÊT VIDE N'OUVRE PLUS SON BOUTON (voir PointInteret.est_utile, que la carte lit
+	# désormais) : le lieu d'essai reçoit donc un geste, comme un vrai point d'intérêt à visiter.
+	source.geste = FichePlaceable.new()
 	# ⚠️⚠️ L'ORDRE COMPTE : la carte, en s'ouvrant, reçoit d'où vient l'équipe et retombe sinon sur le LIEU DE
 	# DÉPART de la région (c'est ainsi qu'on se retrouve devant Cendregarde sans l'avoir demandé). On pose
 	# donc l'état APRÈS l'ouverture, puis on rafraîchit — exactement ce que fait une arrivée.
@@ -649,6 +652,7 @@ func test_la_carte_propose_le_verbe_et_ferme_le_lieu_epuise() -> void:
 
 	# ⚠️ LA CONTRE-ÉPREUVE : un lieu qui REPOUSSE n'est pas fermé éternellement (il l'est sur le moment).
 	var herbes := _site("herbes", GameConstants.TYPE_SITE.SITE)
+	herbes.geste = FichePlaceable.new()
 	herbes.usage_delai_minutes = 60.0
 	GameState.site_actuel = herbes
 	carte.call("_rafraichir_les_commandes")
@@ -1439,3 +1443,129 @@ func test_le_journal_de_la_carte_defile_jusqu_a_la_derniere_ligne() -> void:
 	carte.queue_free()
 	_rendre_les_sauvegardes()
 	_fin("Le journal de la carte défile jusqu'à sa dernière ligne")
+
+
+## ==============================================================================
+## 11. UN POINT D'INTÉRÊT À ÉCRAN (LE RELAIS) REÇOIT L'ÉQUIPE, ET UN LIEU VIDE NE PROPOSE PAS UN BOUTON MORT
+## ==============================================================================
+
+## ⭐⭐⭐ DÉFAUT SIGNALÉ PAR L'AUTEUR : « le site relais du col est censé proposer une auberge mais il ne se
+## passe rien quand on clique sur le bouton Explorer lorsqu'on l'a atteint ».
+## Deux moitiés dans la même règle : un point d'intérêt qui DÉCLARE UN ÉCRAN (`FicheSite.ecran`) l'ouvre, et
+## l'équipe qui le visite — restée SUR LA CARTE — est prise en charge par le service (auberge, temple) ; un
+## point d'intérêt VIDE, lui, n'offre plus un bouton qui ne fait rien.
+func test_un_point_d_interet_a_ecran_recoit_l_equipe_et_rend_la_main_a_la_carte() -> void:
+	_debut("Un point d'intérêt à écran reçoit l'équipe, et un lieu vide ne propose pas un bouton mort")
+	_isoler_sauvegardes()
+
+	var equipe := _equipe()
+	var relais := _site("relais_d_essai", GameConstants.TYPE_SITE.SITE)
+	relais.has_inn = true
+	relais.ecran = GameConstants.INN_HUB
+	var vide := _site("vide_d_essai", GameConstants.TYPE_SITE.SITE)
+	# ⚠️ Les deux points d'intérêt sont DÉCLARÉS dans la région jouée : sans cela `get_site_equipe` retombe sur
+	# le lieu de départ (la ville de la guilde), et l'essai croirait que l'équipe est en ville.
+	var region := FicheRegion.new()
+	region.id = "region_d_essai"
+	region.nom = "Région d'essai"
+	region.sites = [relais, vide] as Array[FicheSite]
+	GameState.region = region
+	_egal(GameState.teleporter_equipe(equipe, relais), GameConstants.INN_HUB,
+		"Un point d'intérêt qui déclare un écran l'ouvre")
+	_verifier(equipe.sur_la_carte, "…et l'équipe reste SUR LA CARTE, pas dedans")
+	_verifier(GameState.equipe_active_est_recue(), "L'équipe sur place est PRISE EN CHARGE par le service")
+	_verifier(GameState.get_equipes_a_l_auberge().has(equipe),
+		"L'auberge du relais la propose à l'hébergement")
+	_verifier(GameState.personnage_est_a_l_auberge(equipe.membres[0]),
+		"…et ses membres sont dans la liste du temple et de l'entraînement")
+	_egal(GameState.get_ecran_de_retour_d_un_service(), GameConstants.WORLDMAP,
+		"En quittant l'auberge, on revient SUR LA CARTE, là où l'équipe s'était arrêtée")
+
+	# LA CONTRE-ÉPREUVE : sans écran, un point d'intérêt n'est pas un service — rien ne le reçoit.
+	_egal(GameState.get_site_equipe(equipe), relais, "L'équipe est bien comptée au relais (prémisse)")
+	_egal(GameState.teleporter_equipe(equipe, vide), GameConstants.WORLDMAP,
+		"Un point d'intérêt sans écran laisse sur la carte")
+	_verifier(not GameState.equipe_active_est_recue(), "Sans écran, il ne prend personne en charge")
+	_verifier(not GameState.get_equipes_a_l_auberge().has(equipe),
+		"…et l'équipe n'est plus dans la liste de l'auberge")
+	_verifier(not PointInteret.est_utile(vide), "Un point d'intérêt vide n'a rien à offrir")
+
+	# Le service de la VILLE, lui, rend toujours le hub : c'est le cas ordinaire, qui ne bouge pas.
+	equipe.sur_la_carte = false
+	_egal(GameState.get_ecran_de_retour_d_un_service(), GameConstants.TOWN_HUB,
+		"Un service de la ville rend le hub de la ville")
+
+	# LA CARTE : le bouton ne s'ouvre plus sur un lieu vide, et il ouvre bien l'écran du relais.
+	var carte := _carte()
+	GameState.site_actuel = vide
+	carte.call("_rafraichir_les_commandes")
+	var bouton := _bouton_entrer(carte)
+	_verifier(bouton != null, "La carte a bien son bouton d'action")
+	if bouton != null:
+		_verifier(bouton.disabled, "Un point d'intérêt vide ferme son bouton au lieu de ne rien faire")
+		_verifier(bouton.tooltip_text.contains(
+				Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_RIEN_A_FAIRE")),
+			"…et le survol dit pourquoi : « %s »" % bouton.tooltip_text)
+	GameState.site_actuel = relais
+	equipe.sur_la_carte = true
+	carte.call("_rafraichir_les_commandes")
+	if bouton != null:
+		_verifier(not bouton.disabled, "Un point d'intérêt à écran rouvre son bouton")
+	_egal(carte.call("entrer_dans_le_lieu"), GameConstants.INN_HUB,
+		"Le geste d'entrée mène bien à l'écran que la fiche déclare")
+
+	carte.queue_free()
+	_rendre_les_sauvegardes()
+	_fin("Un point d'intérêt à écran reçoit l'équipe, et un lieu vide ne propose pas un bouton mort")
+
+
+## ==============================================================================
+## 12. UN POINT D'INTÉRÊT À PLUSIEURS SERVICES OUVRE LE HUB, QUI GRISE CE QUE LE LIEU N'OFFRE PAS
+## ==============================================================================
+
+## ⭐⭐ DÉCISION DE L'AUTEUR : « si un site propose plusieurs services, on ne peut pas simplement utiliser le
+## townhub et griser les boutons des services non accessibles sur le site ? » — OUI. Un relais à auberge et
+## comptoir n'a pas d'écran à lui : il déclare `ecran = TOWN_HUB`, le hub reste sur le lieu (au lieu de
+## basculer sur la ville de la guilde) et grise les services que la fiche ne déclare pas. Ses sous-écrans
+## (auberge, marché) rendent la main au hub du relais, et c'est le bouton de sortie qui ramène sur la carte.
+func test_un_point_d_interet_a_plusieurs_services_ouvre_le_hub_et_grise_le_reste() -> void:
+	_debut("Un point d'intérêt à plusieurs services ouvre le hub, qui grise ce que le lieu n'offre pas")
+	_isoler_sauvegardes()
+	var equipe := _equipe()
+	var relais := _site("relais_hub_d_essai", GameConstants.TYPE_SITE.SITE)
+	relais.has_inn = true
+	relais.has_merchant = true
+	relais.ecran = GameConstants.TOWN_HUB
+	var region := FicheRegion.new()
+	region.id = "region_hub_d_essai"
+	region.nom = "Région du relais"
+	region.sites = [relais] as Array[FicheSite]
+	GameState.region = region
+	_egal(GameState.teleporter_equipe(equipe, relais), GameConstants.TOWN_HUB,
+		"Un point d'intérêt qui déclare le hub l'ouvre")
+	_verifier(equipe.sur_la_carte, "…et l'équipe reste sur la carte (un relais n'est pas une ville)")
+	_egal(GameState.get_ecran_de_retour_d_un_service(), GameConstants.TOWN_HUB,
+		"Depuis l'auberge ou le marché du relais, on revient au HUB du relais, pas directement à la carte")
+
+	var hub: Control = (load(GameConstants.TOWN_HUB) as PackedScene).instantiate()
+	add_child(hub)
+	_egal(GameState.site_actuel, relais, "Le hub reste sur le relais, il ne bascule pas sur la ville de la guilde")
+	_verifier(GameState.hub_est_sur_le_site_actuel(), "…et la règle du hub le confirme")
+	for nom in ["Auberge", "Marchand"]:
+		var ouvert := hub.find_child(nom, true, false) as Button
+		_verifier(ouvert != null and not ouvert.disabled, "%s est ouvert : le relais le propose" % nom)
+	for nom in ["GestionEquipe", "Temple", "TrainingGrounds"]:
+		var ferme := hub.find_child(nom, true, false) as Button
+		_verifier(ferme != null and ferme.disabled, "%s est grisé : le relais ne le propose pas" % nom)
+		_verifier(ferme != null and not ferme.tooltip_text.is_empty(), "…et le survol dit pourquoi")
+	var retour := hub.find_child("BtnExploreStart", true, false) as Button
+	_verifier(retour != null and retour.text == Traduction.texte("COMMON_RETOUR_A_LA_CARTE_TEXT"),
+		"Le bouton de sortie dit qu'il ramène sur la carte : « %s »" % (retour.text if retour != null else ""))
+	# La sortie du hub ramène l'équipe sur la carte, devant le relais.
+	_egal(hub.call("preparer_le_depart"), GameConstants.WORLDMAP, "Quitter le hub du relais ouvre la carte")
+	_verifier(equipe.sur_la_carte, "…l'équipe reste sur la carte")
+	_egal(equipe.site_id, relais.id, "…devant le relais")
+
+	hub.queue_free()
+	_rendre_les_sauvegardes()
+	_fin("Un point d'intérêt à plusieurs services ouvre le hub, qui grise ce que le lieu n'offre pas")

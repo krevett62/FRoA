@@ -8,9 +8,9 @@ extends Resource
 ##     image de fond facultative (`fond_carte`), ses événements de voyage et ses fonds de combat, et ce qui la
 ##     rend modulaire :
 ##       – ses lieux (`sites`, des `FicheSite`), chacun avec sa CASE sur la grille (`FicheSite.case_carte`) ;
-##       – ses portes (`liaisons`, des `LiaisonRegion`), chacune avec sa CASE sur la grille
-##         (`LiaisonRegion.case_depart`) et son arrivée dans une AUTRE région (`region_cible` + `site_arrivee`
-##         ou `porte_arrivee`).
+##       – ses routes (`liaisons`, des `FicheSite` de type `LIAISON`), chacune avec sa CASE sur la grille
+##         (le même champ `case_carte`) et son arrivée dans une AUTRE région (`region_cible` + `site_arrivee`,
+##         qui désigne un lieu ou une route de la région visée — les deux sont des `FicheSite`).
 ##
 ## LE VOYAGE EST HEXAGONAL : une case = un hexagone (`GrilleHexagonale`, pointy-top odd-r, la même convention
 ## que le `TileSet` hexagone du projet). Chaque case peinte d'un TERRAIN (`FicheTypeDeTerrain`, celui du plateau
@@ -39,8 +39,8 @@ extends Resource
 ## Une phrase pour l'auteur : ce qu'on trouve ici. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 ## Image de fond FACULTATIVE de la carte, purement décorative : elle est étirée sur le rectangle de la grille
-## (voir `get_taille_carte`) et ne porte plus aucune coordonnée. Les lieux et les portes vivent sur les cases de
-## la grille hexagonale (`FicheSite.case_carte`, `LiaisonRegion.case_depart`).
+## (voir `get_taille_carte`) et ne porte plus aucune coordonnée. Les lieux et les routes vivent sur les cases de
+## la grille hexagonale (`FicheSite.case_carte`, la même porte pour les deux).
 ##
 ## Elle est le FOND D'AFFICHAGE tant que la région n'a pas de carte peinte (`carte_peinte`) : dès qu'une scène
 ## peinte est déclarée, c'est son dessin qui s'affiche et l'image s'efface — mais les terrains, eux, restent
@@ -124,11 +124,12 @@ extends Resource
 
 @export_group("Cette région — ses portes vers d'autres régions")
 ## Les portes de cette région : chacune se dessine sur CETTE carte, à sa position, et mène à une AUTRE région
-## par son identifiant (voir LiaisonRegion).
+## par son identifiant (voir FicheSite, type LIAISON). Ce sont des `FicheSite` comme les lieux : une seule
+## définition de classe, seul `type` dit qu'on la franchit au lieu de s'y tenir.
 ##
 ## Les régions visées se lisent par DefinitionsRegions.get_liaisons_utilisables() : une liaison dont la région
 ## n'existe pas encore ne se dessine pas, plutôt que de mener nulle part.
-@export var liaisons: Array[LiaisonRegion] = []
+@export var liaisons: Array[FicheSite] = []
 
 @export_group("Audio")
 ## La MUSIQUE de la carte de cette région, jouée par l'écran de carte tant qu'on y voyage (voir
@@ -268,6 +269,22 @@ func get_site(identifiant: String) -> FicheSite:
 	for site in get_sites():
 		if site != null and site.id == identifiant:
 			return site
+	return null
+
+
+## UN POINT DE CETTE CARTE, lieu ou route, par son identifiant — null s'il n'y figure pas (ou identifiant
+## vide). Les deux sont des FicheSite : c'est la porte unique qu'une arrivée de route interroge
+## (`FicheSite.site_arrivee`), pour désigner aussi bien un lieu où l'équipe s'arrête qu'une route sur
+## laquelle elle se tient. Les lieux d'abord, puis les routes.
+func get_point(identifiant: String) -> FicheSite:
+	if identifiant.is_empty():
+		return null
+	var site := get_site(identifiant)
+	if site != null:
+		return site
+	for liaison in liaisons:
+		if liaison != null and liaison.id == identifiant:
+			return liaison
 	return null
 
 

@@ -44,6 +44,7 @@ func _ready() -> void:
 			label_titre.text = Traduction.texte("MARCHE_READY_TITLE") % GameState.site_actuel.nom
 	if btn_retour != null:
 		btn_retour.pressed.connect(_on_retour_pressed)
+		btn_retour.text = GameState.get_texte_du_retour_d_un_service()
 	_rafraichir()
 
 
@@ -463,7 +464,9 @@ func _on_jeter_pressed(item: FicheItem) -> void:
 
 
 func _on_retour_pressed() -> void:
-	get_tree().change_scene_to_file(GameConstants.TOWN_HUB)
+	# Hub de la ville, ou carte quand on quitte le comptoir d'un relais (voir
+	# GameState.get_ecran_de_retour_d_un_service).
+	get_tree().change_scene_to_file(GameState.get_ecran_de_retour_d_un_service())
 
 
 func _ecrire_message(texte: String, succes: bool) -> void:

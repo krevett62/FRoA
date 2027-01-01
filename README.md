@@ -497,22 +497,22 @@ le même journal. Ce qui lui est propre :
   **lieux** (`FicheRegion.sites`) se placent à la souris : on choisit un lieu dans la liste, le clic gauche
   écrit sa `FicheSite.case_carte` (clic droit ou Échap pour annuler), le canevas dessine chaque lieu à sa case,
   et « Enregistrer » réécrit aussi le `.tres` propre du lieu déplacé (`Resources/Sites/<id>.tres`) — un lieu
-  resté à sa place n'est jamais réécrit. Les **portes vers d'autres régions** (`FicheRegion.liaisons`)
-  s'ajoutent, se sélectionnent et se posent d'un clic sur leur case
-  de départ ; leurs menus choisissent la région cible, le **lieu d'arrivée** (`site_arrivee`) ou une **porte
-  d'arrivée** (`porte_arrivee`, une autre porte de la région visée — choisir l'un efface l'autre) parmi les
-  régions du dossier (`dossier_des_regions`). `avertissements()` signale une porte sans identifiant, sans cible
-  connue, hors grille, vers un lieu ou une porte d'arrivée inconnus. Le canevas dessine chaque porte (losange et
-  nom) à sa case. À l'arrivée en jeu, la porte d'arrivée explicite l'emporte sur la porte de retour automatique
-  et sur le lieu d'arrivée.
+  resté à sa place n'est jamais réécrit. Les **portes vers d'autres régions** (`FicheRegion.liaisons`, des
+  `FicheSite` de type `LIAISON`) s'ajoutent, se sélectionnent et se posent d'un clic sur leur case de départ ;
+  leurs menus choisissent la région cible et le **point d'arrivée** (`site_arrivee` : un lieu ou une route de
+  la région visée, les deux sont des `FicheSite`) parmi les régions du dossier (`dossier_des_regions`).
+  `avertissements()` signale une porte sans identifiant, sans cible connue, hors grille, vers une arrivée
+  inconnue. Le canevas dessine chaque porte (losange et nom) à sa case. À l'arrivée en jeu, le point désigné
+  par `site_arrivee` l'emporte (on s'arrête sur un lieu, on se tient sur une route) ; s'il est vide, la porte
+  de retour automatique, sinon le lieu de départ de la région.
 - `CarteRegionale` — le pont d'une **carte régionale peinte** (`Scenes/Maps/Regions/*.tscn`) : la scène n'est
   QUE le dessin (`TileMapLayer` hexagones, affichés à la place de l'image `fond_carte` quand la région la
   déclare dans `FicheRegion.carte_peinte`) ; les terrains, eux, restent toujours `biomes` + `biomes_cases`.
 - `DefinitionsRegions` et `DefinitionsSites` — les régions et les lieux, listés depuis leurs dossiers.
-- `LiaisonRegion` — ce qui relie deux régions (une route, un passage) : sa `case_depart`, `region_cible`, son
-  arrivée (`site_arrivee` ou `porte_arrivee`) et ses `heures`.
 - `PointInteret` — un lieu remarquable de la carte, avec ce qu'on y trouve.
-- `FicheSite` — un lieu (ville, donjon, point d'intérêt) : ce qu'on y trouve, ses services, ses entrées.
+- `FicheSite` — un point de carte (ville, donjon, point d'intérêt) ou une route vers une autre région
+  (`type == LIAISON`) : ce qu'on y trouve, ses services, ses entrées, ou sa `region_cible`, son `site_arrivee`
+  et ses `heures`.
 - `Voyage` — distance, heures de marche (une échelle transforme les pixels en heures), étapes, et le
   risque de la nuit.
 - `EvenementVoyage` — ce qui peut arriver en route : rencontre, mauvaise surprise, combat, objet trouvé —

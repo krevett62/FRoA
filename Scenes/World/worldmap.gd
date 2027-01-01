@@ -6,10 +6,9 @@ extends Control
 ## Cet écran ne calcule rien : les distances et les durées viennent de Voyage, les lieux de
 ## DefinitionsSites, l'échelle et la table d'événements de la région (FicheRegion).
 
-## Un marqueur TEXTUEL sur la carte (une porte sans icône, par exemple) : une largeur de bouton.
-const TAILLE_MARQUEUR := Vector2(170, 32)
 ## Un marqueur-ICÔNE posé sur le terrain : un carré, assez grand pour se lire sur un hexagone sans le couvrir.
-## Son nom se lit au survol (infobulle) — il n'y a plus de bouton avec le nom du lieu sur la carte.
+## Son nom se lit au survol (infobulle) — il n'y a plus de bouton avec le nom du lieu sur la carte. Les LIEUX
+## et les ROUTES vers une autre région partagent ce même habit (une seule classe `FicheSite`, type LIAISON).
 const TAILLE_ICONE_MARQUEUR := Vector2(64, 64)
 
 ## Le pas d'horloge pendant la marche : 15 minutes de jeu (0,25 h) — 0,75 s réelle à la cadence de
@@ -70,18 +69,18 @@ var region: FicheRegion = null
 var site_selectionne: FicheSite = null
 ## La porte sélectionnée : debout dessus, elle est la cible du bouton (« Franchir la porte vers … ») ; un
 ## clic sur une porte d'ailleurs met en route vers elle (`_aller_a_la_case`), comme sur n'importe quel hexagone.
-var porte_selectionnee: LiaisonRegion = null
+var porte_selectionnee: FicheSite = null
 ## Le trajet qui mène à une porte, gardé côté écran : `_voyage_destination` (un FicheSite) ne peut pas le
 ## porter. Confort d'affichage seulement — la vérité vit sur l'équipe (`PartyData.voyage_porte_id`), ce qui
 ## permet de reprendre la route après un combat, un camp ou une partie fermée.
-var _voyage_porte: LiaisonRegion = null
+var _voyage_porte: FicheSite = null
 ## Le trajet qui mène à un HEXAGONE NU (ni lieu ni porte), gardé côté écran comme le précédent — la vérité vit
 ## sur l'équipe (`PartyData.voyage_case_cible`). `Voyage.SANS_CASE` quand le trajet vise un lieu ou une porte.
 var _voyage_case: Vector2i = Voyage.SANS_CASE
 ## La CASE sous la souris (survol de la carte) : mise en valeur par la grille, avec le chemin prévisualisé.
 var _case_survolee: Vector2i = Voyage.SANS_CASE
 ## La question du passage — « Voulez-vous voyager vers … ? » avec son temps de route
-## (`LiaisonRegion.heures`) —, construite en code pour ne pas avoir à toucher la scène.
+## (`FicheSite.heures`, type LIAISON) —, construite en code pour ne pas avoir à toucher la scène.
 var dialogue_passage: ConfirmationDialog = null
 ## L'avertissement de la route — « Si vous continuez la route, Poison (3 tours restants) prendra fin et
 ## infligera ses effets totaux à … » —, construit en code comme les autres questions. Il s'ouvre quand une
@@ -388,17 +387,17 @@ func _la_taille_de_tuile_peinte() -> Vector2:
 	return Vector2.ZERO
 
 
-## Franchir une porte vers une autre région (voir LiaisonRegion ; `GameState.changer_de_region` décide).
+## Franchir une porte vers une autre région (voir FicheSite, type LIAISON ; `GameState.changer_de_region` décide).
 ## L'état change avant l'écran : ici on ne fait que reconstruire ce qui se voit — fond, marqueurs,
 ## commandes, journal.
-func _on_liaison_pressee(liaison: LiaisonRegion) -> void:
+func _on_liaison_pressee(liaison: FicheSite) -> void:
 	var compte_rendu := GameState.changer_de_region(liaison)
 	if compte_rendu.is_empty():
 		return
 	region = GameState.region
 	_appliquer_la_region()
 	_creer_marqueurs()
-	# On journalise la traversée et on laisse le temps de la lire (LiaisonRegion.heures) : un combat en
+	# On journalise la traversée et on laisse le temps de la lire (FicheSite.heures) : un combat en
 	# traversant est proposé, jamais imposé — la règle de la route vaut ici aussi.
 	var lignes: Array[String] = compte_rendu["logs"]
 	_afficher_journal(lignes)
@@ -459,68 +458,54 @@ func _creer_marqueurs() -> void:
 	var lieux := region.get_sites()
 	for rang in range(lieux.size()):
 		var site := lieux[rang]
-		var bouton := Button.new()
-		bouton.name = "Marqueur_%s" % site.id
-		bouton.tooltip_text = "%s — %s" % [site.nom, site.get_type_texte()]
 		# ⭐⭐⭐ LES SITES POSENT LEUR ICÔNE SUR LE TERRAIN (demande de l'auteur, 8 jan. 2027) : plus de bouton
 		# avec le nom du lieu — l'icône seule, et le nom se lit au survol (infobulle). Le bouton d'action
 		# « Entrer dans … » s'active de toute façon dès qu'on se tient sur la case du lieu.
-		# L'icône du lieu : SEULEMENT celle que sa fiche déclare (voir FicheSite.get_icone_carte) — une région
-		# dont l'image a déjà les lieux peints n'en superpose pas. Sans icône, le marqueur reste une ZONE
-		# CLIQUABLE invisible (son nom au survol) : le clic sur la case et le raccourci numéroté marchent
-		# toujours.
-		_habiller_le_marqueur(bouton, site.get_icone_carte(), "%d. %s" % [rang + 1, site.nom], true)
+		var bouton := _poser_un_marqueur("Marqueur_%s" % site.id, site)
+		bouton.tooltip_text = "%s — %s" % [site.nom, site.get_type_texte()]
 		bouton.pressed.connect(_on_marqueur_presse.bind(site))
-		marqueurs.add_child(bouton)
-	# Les portes vers les autres régions (voir LiaisonRegion, et DefinitionsRegions.get_liaisons_utilisables
-	# qui écarte celles dont la zone n'existe pas encore). Une porte qui a une icône dans sa fiche se pose
-	# comme un lieu ; sans icône, elle garde son bouton texte « ⇢ La route du nord ».
+	# Les ROUTES vers les autres régions (FicheSite de type LIAISON, voir
+	# DefinitionsRegions.get_liaisons_utilisables qui écarte celles dont la zone n'existe pas encore).
+	# ⭐ HARMONISATION : elles se posent exactement comme les lieux — même icône déclarée par la fiche, même
+	# case, plus de gros bouton texte.
 	for liaison in DefinitionsRegions.get_liaisons_utilisables(region):
 		var cible := DefinitionsRegions.get_region(liaison.region_cible)
-		var bouton_porte := Button.new()
-		bouton_porte.name = "Liaison_%s" % liaison.region_cible
+		var bouton_porte := _poser_un_marqueur("Liaison_%s" % liaison.region_cible, liaison)
 		bouton_porte.tooltip_text = Traduction.texte("CARTE_MARQUEURS_TIP") % [
 			cible.nom if cible != null else liaison.region_cible,
 			"\n" + liaison.description.strip_edges() if not liaison.description.strip_edges().is_empty() else ""
 		]
-		_habiller_le_marqueur(bouton_porte, liaison.icone, "⇢ %s" % liaison.nom)
-		# La CASE de la porte voyage avec le bouton : une porte n'est pas un lieu, et aller la rechercher par
-		# son nom serait une seconde convention à tenir (voir _placer_marqueurs).
-		bouton_porte.set_meta("case_carte", liaison.case_depart)
 		# On sélectionne, on ne traverse pas : cliquer une porte la choisit comme un lieu, et c'est « Voyager »
 		# qui fait le reste (voir _on_porte_pressee et _demander_le_passage).
 		bouton_porte.pressed.connect(_on_porte_pressee.bind(liaison))
-		marqueurs.add_child(bouton_porte)
 	_creer_le_pion()
 	_placer_marqueurs()
 
 
-## L'habit d'un marqueur de la carte : une ICÔNE SEULE quand il en a une — son nom est alors dans son infobulle,
-## affichée au survol de la souris (`tooltip_text`, posé par l'appelant) —, sinon le bouton texte `texte`.
+## UN POINT DE LA CARTE — un lieu ou une route, les deux sont des `FicheSite` — posé sur sa case avec
+## le MÊME habit : l'ICÔNE que sa fiche déclare (voir `get_icone_carte`), ou, sans icône, une ZONE CLIQUABLE
+## transparente de la taille d'une icône qui garde son infobulle et son clic (une région dont l'image a déjà
+## ses points peints n'en superpose pas). Son nom se lit au survol, jamais en gros bouton sur le terrain.
 ##
-## `invisible_sans_icone` : pour un LIEU dont la fiche ne déclare aucune icône (typiquement parce que l'image de
-## région a déjà ses villes et donjons peints), on ne pose ni icône ni texte par-dessus — seulement une zone
-## cliquable transparente, de la taille d'une icône, qui garde son infobulle et son clic. Les portes, elles,
-## gardent leur bouton texte quand elles n'ont pas d'icône.
-##
-## Les deux tailles se rangent dans la méta « taille_marqueur » : c'est elle que `_placer_marqueurs` lit pour
-## centrer le marqueur sur sa case (une icône carrée n'a pas la largeur d'un bouton texte).
-func _habiller_le_marqueur(
-		bouton: Button, icone: Texture2D, texte: String, invisible_sans_icone: bool = false
-	) -> void:
+## La CASE du point voyage avec le bouton (méta « case_carte ») : c'est elle que `_placer_marqueurs` lit pour
+## centrer chaque marqueur sur son hexagone.
+func _poser_un_marqueur(nom_du_noeud: String, point: FicheSite) -> Button:
+	var bouton := Button.new()
+	bouton.name = nom_du_noeud
 	bouton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.set_meta("taille_marqueur", TAILLE_ICONE_MARQUEUR)
+	bouton.set_meta("case_carte", point.get_case_carte())
+	bouton.custom_minimum_size = TAILLE_ICONE_MARQUEUR
+	bouton.size = TAILLE_ICONE_MARQUEUR
+	for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
+		bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	var icone := point.get_icone_carte()
 	if icone != null:
 		# L'icône est un TextureRect enfant, PAS `Button.icon` : l'icône de bouton (`expand_icon`) ne remplit
 		# pas la case comme on veut et se réduit à un point dans notre thème. Un TextureRect se pose et se
 		# redimensionne exactement comme le pion de l'équipe (voir _creer_le_pion), et le bouton reste la zone
 		# cliquable (infobulle + clic).
-		bouton.text = ""
-		for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
-			bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
-		bouton.custom_minimum_size = TAILLE_ICONE_MARQUEUR
-		bouton.size = TAILLE_ICONE_MARQUEUR
-		bouton.set_meta("taille_marqueur", TAILLE_ICONE_MARQUEUR)
 		var image := TextureRect.new()
 		image.name = "Image"
 		image.texture = icone
@@ -530,19 +515,8 @@ func _habiller_le_marqueur(
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bouton.add_child(image)
 		image.size = TAILLE_ICONE_MARQUEUR
-		return
-	if invisible_sans_icone:
-		bouton.text = ""
-		for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
-			bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
-		bouton.custom_minimum_size = TAILLE_ICONE_MARQUEUR
-		bouton.size = TAILLE_ICONE_MARQUEUR
-		bouton.set_meta("taille_marqueur", TAILLE_ICONE_MARQUEUR)
-		return
-	bouton.text = texte
-	bouton.custom_minimum_size = TAILLE_MARQUEUR
-	bouton.size = TAILLE_MARQUEUR
-	bouton.set_meta("taille_marqueur", TAILLE_MARQUEUR)
+	marqueurs.add_child(bouton)
+	return bouton
 
 
 ## Le pion de l'équipe : créé comme les marqueurs et reconstruit avec eux (voir _creer_marqueurs).
@@ -618,7 +592,7 @@ func _ancre_de_l_equipe(equipe: PartyData) -> Vector2i:
 		return equipe.case_position
 	var porte := GameState.get_porte_equipe(equipe)
 	if porte != null:
-		return porte.case_depart
+		return porte.case_carte
 	# Une équipe arrêtée sur un hexagone nu (voir PartyData.case_position) : c'est cette case, pas le dernier
 	# lieu quitté (que `site_id` garde pourtant encore).
 	if not equipe.est_en_chemin() and equipe.case_position != Voyage.SANS_CASE:
@@ -655,22 +629,11 @@ func _placer_marqueurs() -> void:
 	_afficher_le_fond()
 	for enfant in marqueurs.get_children():
 		if enfant is Button:
-			# Une icône carrée ou un bouton texte : la taille que l'habit du marqueur a posée (voir
-			# _habiller_le_marqueur) sert à le centrer.
-			var taille: Vector2 = enfant.get_meta("taille_marqueur", TAILLE_MARQUEUR)
+			# Tous les marqueurs — lieux comme routes — portent leur CASE et leur taille (voir
+			# _poser_un_marqueur) : le centre du marqueur tombe sur le centre de la case.
+			var taille: Vector2 = enfant.get_meta("taille_marqueur", TAILLE_ICONE_MARQUEUR)
 			enfant.size = taille
-			# Un lieu se retrouve par son nom (Marqueur_<id>), une porte porte sa case avec elle (voir
-			# _creer_marqueurs). Les deux finissent au même endroit, get_position_ecran.
-			var case_marqueur := Vector2i.ZERO
-			if enfant.has_meta("case_carte"):
-				case_marqueur = enfant.get_meta("case_carte")
-			else:
-				var site := _site_du_marqueur(enfant.name)
-				if site == null:
-					continue
-				case_marqueur = site.case_carte
-			# Le centre du marqueur tombe sur le centre de la case : on lit sa taille RÉELLE après l'avoir
-			# posée, un bouton texte pouvant grandir pour son libellé.
+			var case_marqueur: Vector2i = enfant.get_meta("case_carte", Vector2i.ZERO)
 			enfant.position = get_position_ecran(_pixels_de_case(case_marqueur)) - enfant.size * 0.5
 	# Le pion se replace avec eux : un redimensionnement de la fenêtre bouge la carte, donc la route.
 	_placer_le_pion()
@@ -716,8 +679,7 @@ func _site_du_marqueur(nom: String) -> FicheSite:
 ## LE LECTEUR DE COORDONNÉES (outil de développement)
 ## ==============================================================================
 
-## Le lecteur de coordonnées, pour placer une ville (`FicheSite.case_carte`) ou une porte
-## (`LiaisonRegion.case_depart`) sur sa carte : il suit la souris, affiche la CASE de la grille hexagonale
+## Le lecteur de coordonnées, pour placer un lieu ou une route (`FicheSite.case_carte`) sur sa carte : il suit la souris, affiche la CASE de la grille hexagonale
 ## (colonne, rangée — la convention odd-r de `GrilleHexagonale`), et un clic la met dans le presse-papier — à
 ## coller dans l'inspecteur.
 ##
@@ -861,11 +823,11 @@ func _site_a_la_case(case_visee: Vector2i) -> FicheSite:
 
 
 ## La PORTE posée sur une case de la région (parmi celles qui mènent quelque part), ou null.
-func _porte_a_la_case(case_visee: Vector2i) -> LiaisonRegion:
+func _porte_a_la_case(case_visee: Vector2i) -> FicheSite:
 	if region == null:
 		return null
 	for liaison in DefinitionsRegions.get_liaisons_utilisables(region):
-		if liaison != null and liaison.case_depart == case_visee:
+		if liaison != null and liaison.case_carte == case_visee:
 			return liaison
 	return null
 
@@ -956,7 +918,7 @@ func _rafraichir() -> void:
 ##
 ## « Rien de sélectionné » vaut le lieu sous les pieds : debout dans une ville, il y a quelque chose à faire
 ## (« Entrer dans Cendregarde »). Le bouton n'est grisé que lorsqu'il n'y a vraiment rien à faire.
-func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route: bool) -> void:
+func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: FicheSite, en_route: bool) -> void:
 	if bouton_action == null:
 		return
 	var combat := _combat_en_attente != null
@@ -1016,12 +978,19 @@ func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route
 			# FicheSite.verbe) — « Puiser », « Fouiller », « Prier » — et, à défaut, « Explorer ».
 			# Épuisé, il reste visible mais fermé, avec son texte d'indisponibilité (voir
 			# PointInteret.get_texte_indisponible) : le lieu n'est pas effacé, il est terminé.
+			# ⭐ UN POINT D'INTÉRÊT VIDE NE SE PROPOSE PAS : `PointInteret.est_utile` dit s'il a quelque
+			# chose à offrir (écran, texte, geste, gain, rencontre, épreuve). Sans cela, le relais du col
+			# — qui ne déclarait rien de ce que la carte sait jouer — affichait « Explorer » et un clic ne
+			# faisait rien du tout. Le bouton reste visible mais grisé, et le survol dit pourquoi.
+			var utile := PointInteret.est_utile(entrable)
 			var disponible := PointInteret.est_disponible(entrable)
-			bouton_action.disabled = combat or not disponible
+			bouton_action.disabled = combat or not disponible or not utile
 			var verbe := entrable.verbe.strip_edges()
 			bouton_action.text = verbe if not verbe.is_empty() else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_UN_POINT_D_INTERET")
 			bouton_action.tooltip_text = "%s — %s" % [entrable.nom, entrable.get_type_texte()]
-			if not disponible:
+			if not utile:
+				bouton_action.tooltip_text += "\n" + Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_RIEN_A_FAIRE")
+			elif not disponible:
 				bouton_action.tooltip_text += "\n" + PointInteret.get_texte_indisponible(entrable)
 			return
 		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_6") % entrable.nom
@@ -1171,7 +1140,7 @@ func _rafraichir_les_commandes() -> void:
 		return
 
 	# Une porte sélectionnée : la région où elle mène, la marche pour y arriver et la traversée elle-même
-	# (LiaisonRegion.heures). C'est le pendant d'un lieu choisi, juste en dessous.
+	# (FicheSite.heures, type LIAISON). C'est le pendant d'un lieu choisi, juste en dessous.
 	if porte_selectionnee != null:
 		var vers_region := _nom_de_region(porte_selectionnee.region_cible)
 		label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT_PORTE_VERS") % [
@@ -1187,7 +1156,7 @@ func _rafraichir_les_commandes() -> void:
 			]
 			return
 		var heures_marche := (
-			Voyage.duree_heures(region, _case_de_l_equipe(), porte_selectionnee.case_depart)
+			Voyage.duree_heures(region, _case_de_l_equipe(), porte_selectionnee.case_carte)
 			if region != null else 0.0
 		)
 		# La distance (ici, le coût du chemin hexagonal en heures) ne s'affiche pas : seule la durée de la
@@ -1310,7 +1279,7 @@ func _on_marqueur_presse(site: FicheSite) -> void:
 
 ## Le clic sur le marqueur d'une porte (voir _creer_marqueurs) : comme un lieu, il met en route vers sa case.
 ## Debout sur la porte, le geste est de la franchir — et cela se demande (voir `_demander_le_passage`).
-func _on_porte_pressee(liaison: LiaisonRegion) -> void:
+func _on_porte_pressee(liaison: FicheSite) -> void:
 	if liaison == null:
 		porte_selectionnee = null
 		_rafraichir()
@@ -1325,11 +1294,11 @@ func _on_porte_pressee(liaison: LiaisonRegion) -> void:
 		_reviser_la_route_si_l_on_marche(null, liaison)
 		_rafraichir()
 		return
-	if _case_de_l_equipe() == liaison.case_depart:
+	if _case_de_l_equipe() == liaison.case_carte:
 		_rafraichir()
 		_demander_le_passage()
 		return
-	_aller_a_la_case(liaison.case_depart)
+	_aller_a_la_case(liaison.case_carte)
 
 
 ## Le geste du bouton d'action — ce qui se fait SUR PLACE, puisque le déplacement se fait au clic sur un
@@ -1403,7 +1372,7 @@ func _on_bouton_combattre_presse() -> void:
 ## Hors trajet, le clic ne fait que choisir, et c'est « Voyager » qui fait partir ; un clic sur l'endroit où
 ## l'on se tient déjà n'écrit rien.
 func _reviser_la_route_si_l_on_marche(
-		lieu: FicheSite, porte: LiaisonRegion, case_cible: Vector2i = Voyage.SANS_CASE) -> void:
+		lieu: FicheSite, porte: FicheSite, case_cible: Vector2i = Voyage.SANS_CASE) -> void:
 	var equipe := GameState.equipe_active
 	if equipe == null or not equipe.est_en_chemin():
 		return
@@ -1624,7 +1593,7 @@ func commencer_le_voyage(destination: FicheSite) -> void:
 	if destination == null or GameState.equipe_active == null:
 		return
 	var depart := GameState.site_actuel
-	# Depuis une porte, on rejoint n'importe quel lieu de la région (voir LiaisonRegion) : le trajet part du
+	# Depuis une porte, on rejoint n'importe quel lieu de la région (voir FicheSite, type LIAISON) : le trajet part du
 	# point où l'équipe se tient, et sa distance se mesure depuis ce point — pas depuis un lieu quitté.
 	var porte := GameState.get_porte_equipe(GameState.equipe_active)
 	if porte != null and depart == null:
@@ -1633,7 +1602,7 @@ func commencer_le_voyage(destination: FicheSite) -> void:
 			_afficher_journal([blocage_porte])
 			return
 		if not Voyage.commencer_depuis_un_point(
-			GameState.equipe_active, region, porte.case_depart, destination
+			GameState.equipe_active, region, porte.case_carte, destination
 		):
 			return
 		_voyage_destination = destination
@@ -1684,7 +1653,7 @@ func commencer_le_voyage(destination: FicheSite) -> void:
 ## Marcher jusqu'à une porte : le même voyage que vers un lieu (mêmes étapes, même fatigue, mêmes événements
 ## de route), seul le bout change de nature. Il se lit sur l'équipe (`voyage_porte_id`), jamais sur l'écran,
 ## ce qui permet de reprendre la route après un combat, un camp ou une partie fermée.
-func commencer_le_voyage_vers_la_porte(liaison: LiaisonRegion) -> void:
+func commencer_le_voyage_vers_la_porte(liaison: FicheSite) -> void:
 	if liaison == null or GameState.equipe_active == null:
 		return
 	# On ne marche pas vers la porte sur laquelle on se tient déjà : la marche partirait de l'ancre de l'équipe
@@ -2211,7 +2180,7 @@ func _arriver_a_la_porte(lignes: Array[String]) -> bool:
 
 ## Pose l'équipe sur une PORTE : plus à aucun lieu, `case_position` relevé, et la question du passage s'ouvre.
 ## `_fin_du_voyage` est déjà passé (voir _arriver_a_la_porte).
-func _poser_sur_la_porte(porte: LiaisonRegion, lignes: Array[String]) -> void:
+func _poser_sur_la_porte(porte: FicheSite, lignes: Array[String]) -> void:
 	var equipe := GameState.equipe_active
 	if equipe != null:
 		equipe.porte_id = porte.id

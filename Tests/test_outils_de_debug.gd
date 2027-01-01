@@ -461,7 +461,7 @@ func test_la_rm_se_regle_comme_la_dissimulation() -> void:
 ## (MenuDebug.montrer_les_coordonnees) et un LECTEUR sur la carte (worldmap).
 ##
 ## ⚠️ Ce qui compte ici, c'est la CONVERSION : le lecteur affiche la CASE hexagonale sous la souris (le même
-## espace que `FicheSite.case_carte` et `LiaisonRegion.case_depart`), et la conversion écran → carte →
+## espace que `FicheSite.case_carte`, pour un lieu comme pour une route), et la conversion écran → carte →
 ## écran fait l'aller-retour. On le vérifie sur des points pris dans toute l'image, sans recopier aucune
 ## coordonnée du jeu.
 func test_le_lecteur_de_coordonnees_de_la_carte() -> void:

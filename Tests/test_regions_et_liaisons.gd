@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ LES RÉGIONS : LEURS LIEUX ET LEURS PORTES (voir FicheRegion, LiaisonRegion et DefinitionsRegions).
+## ⭐⭐⭐ LES RÉGIONS : LEURS LIEUX ET LEURS PORTES (voir FicheRegion, FicheSite type LIAISON et DefinitionsRegions).
 ##
 ## Demande de l'auteur (7 déc. 2026) : « qu'elle puisse contenir ses "sites" directement avec leur
 ## coordonnées, les boutons permettant d'y voyager seraient alors créés dynamiquement depuis la fiche » et
@@ -27,9 +27,9 @@ const ID_B := "region_b_essai"
 const SITE_A := "ville_a_essai"
 const SITE_B := "donjon_b_essai"
 ## ⭐⭐⭐ LA PORTE DE A VERS B PORTE UN IDENTIFIANT, et c'est ce qui permet à une équipe de SE TENIR DESSUS
-## (voir PartyData.porte_id). ⚠️ La porte de RETOUR (celle de B) n'en a PAS, exprès : le test éprouve donc
-## aussi le REPLI — sans identifiant, on ne peut pas se poser sur une porte, et l'équipe arrive au LIEU
-## déclaré par la fiche (`site_arrivee`). Les deux chemins comptent.
+## (voir PartyData.porte_id). ⚠️ La région B n'a pas de porte de retour dans cette fixture : le test éprouve
+## donc aussi le REPLI — sans route d'arrivée, l'équipe arrive au LIEU déclaré par la fiche (`site_arrivee`).
+## Les deux chemins comptent.
 const PORTE_AB := "le_grand_passage"
 
 var etat: Node = null
@@ -143,13 +143,13 @@ func _fabriquer_les_zones() -> Array[FicheRegion]:
 	region_b.nom = "Région B"
 	region_b.sites = [_un_lieu(SITE_B, "Donjon B", Vector2i(20, 1))] as Array[FicheSite]
 
-	var porte := LiaisonRegion.new()
+	var porte := FicheSite.nouvelle_liaison()
 	porte.id = PORTE_AB
 	porte.nom = "Le grand passage"
-	porte.case_depart = Vector2i(10, 1)
+	porte.case_carte = Vector2i(10, 1)
 	porte.region_cible = ID_B
 	porte.site_arrivee = SITE_B
-	region_a.liaisons = [porte] as Array[LiaisonRegion]
+	region_a.liaisons = [porte] as Array[FicheSite]
 
 	ResourceSaver.save(region_a, DOSSIER_REGIONS + "/region_a.tres")
 	ResourceSaver.save(region_b, DOSSIER_REGIONS + "/region_b.tres")
@@ -324,7 +324,7 @@ func test_une_porte_vers_l_inconnu_ne_se_dessine_pas() -> void:
 	var zones := _fabriquer_les_zones()
 	var region_a := zones[0]
 
-	var orpheline := LiaisonRegion.new()
+	var orpheline := FicheSite.nouvelle_liaison()
 	orpheline.nom = "Vers nulle part"
 	orpheline.region_cible = "region_qui_n_existe_pas"
 	region_a.liaisons.append(orpheline)
@@ -364,40 +364,66 @@ func test_la_region_part_avec_la_sauvegarde() -> void:
 
 
 ## ==============================================================================
-## 4 bis. UNE PORTE PEUT ARRIVER SUR UNE PORTE DÉSIGNÉE DE LA RÉGION VISÉE
+## 4 bis. L'ARRIVÉE D'UNE PORTE DÉSIGNE UN SEUL POINT : UN LIEU OU UNE ROUTE DE LA RÉGION VISÉE
 ## ==============================================================================
 
-func test_une_porte_peut_arriver_sur_une_porte_designee() -> void:
-	_debut("Une porte peut arriver sur une porte désignée de la région visée")
+## ⭐⭐ UN SEUL CHAMP (`FicheSite.site_arrivee`) POUR L'ARRIVÉE : les lieux et les routes sont tous deux des
+## FicheSite, donc `FicheRegion.get_point` les cherche dans la même liste. Sur une route désignée l'équipe se
+## tient sur la route ; sur un lieu désigné elle s'arrête au lieu (même si la région a une porte de retour
+## automatique) ; sans désignation, la porte de retour automatique reprend la main, sinon le lieu de départ.
+func test_l_arrivee_d_une_porte_designe_un_lieu_ou_une_route() -> void:
+	_debut("L'arrivée d'une porte désigne un lieu ou une route de la région visée")
 	var zones := _fabriquer_les_zones()
 	var region_a := zones[0]
 	var region_b := zones[1]
-	# Deux portes dans B : la première est la porte de retour automatique (celle que l'ancien code choisissait) ;
-	# la seconde est celle que la porte de A désigne explicitement.
-	var retour := LiaisonRegion.new()
+	# Deux portes dans B : la première est la porte de retour automatique (le repli quand rien n'est désigné) ;
+	# la seconde est celle que la porte de A désigne explicitement par `site_arrivee`.
+	var retour := FicheSite.nouvelle_liaison()
 	retour.id = "retour_auto"
 	retour.nom = "Retour automatique"
 	retour.region_cible = ID_A
 	retour.site_arrivee = SITE_A
-	var visee := LiaisonRegion.new()
+	var visee := FicheSite.nouvelle_liaison()
 	visee.id = "porte_visee"
 	visee.nom = "Porte visée"
 	visee.region_cible = ID_A
 	visee.site_arrivee = SITE_A
-	var portes_b: Array[LiaisonRegion] = [retour, visee]
+	var portes_b: Array[FicheSite] = [retour, visee]
 	region_b.liaisons = portes_b
 	_egal(ResourceSaver.save(region_b, DOSSIER_REGIONS + "/region_b.tres"), OK,
 		"La région B d'essai s'écrit avec ses deux portes")
 	var porte_a := region_a.liaisons[0]
-	porte_a.porte_arrivee = "porte_visee"
-	var equipe := _equipe_sur(region_a, region_a.get_site(SITE_A))
 	var jeu := _etat_jeu()
+	_verifier(region_b.get_point("porte_visee") == visee,
+		"get_point trouve une ROUTE de la carte par son identifiant, comme un lieu")
+
+	# 1. `site_arrivee` cite une ROUTE de la région visée : on se tient sur elle.
+	porte_a.site_arrivee = "porte_visee"
+	var equipe := _equipe_sur(region_a, region_a.get_site(SITE_A))
 	var compte_rendu: Dictionary = jeu.changer_de_region(porte_a)
 	_verifier(not compte_rendu.is_empty(), "On franchit la porte vers la région B")
 	_egal(jeu.region.id if jeu.region != null else "", ID_B, "…et l'on est bien dans la région B")
-	_egal(equipe.porte_id, "porte_visee", "L'équipe se pose sur la PORTE D'ARRIVÉE désignée")
+	_egal(equipe.porte_id, "porte_visee", "L'équipe se pose sur la ROUTE désignée par site_arrivee")
 	_verifier(jeu.site_actuel == null, "…et non à un lieu")
-	_fin("Une porte peut arriver sur une porte désignée de la région visée")
+
+	# 2. `site_arrivee` cite un LIEU de la région visée : on s'y arrête, même avec une porte de retour
+	#    automatique dans la région.
+	porte_a.site_arrivee = SITE_B
+	equipe = _equipe_sur(region_a, region_a.get_site(SITE_A))
+	compte_rendu = jeu.changer_de_region(porte_a)
+	_verifier(not compte_rendu.is_empty(), "On franchit la porte vers la région B (arrivée à un lieu)")
+	_egal(equipe.porte_id, "", "Arrivée à un LIEU : l'équipe ne se tient pas sur une route")
+	_verifier(jeu.site_actuel != null and jeu.site_actuel.id == SITE_B,
+		"…et elle s'arrête au lieu désigné par site_arrivee")
+
+	# 3. `site_arrivee` vide : la porte de retour automatique reprend la main (la première déclarée).
+	porte_a.site_arrivee = ""
+	equipe = _equipe_sur(region_a, region_a.get_site(SITE_A))
+	compte_rendu = jeu.changer_de_region(porte_a)
+	_verifier(not compte_rendu.is_empty(), "On franchit la porte vers la région B (sans arrivée désignée)")
+	_egal(equipe.porte_id, "retour_auto", "Sans arrivée désignée, on se pose sur la porte de retour automatique")
+	_verifier(jeu.site_actuel == null, "…et non à un lieu")
+	_fin("L'arrivée d'une porte désigne un lieu ou une route de la région visée")
 
 
 ## ==============================================================================
@@ -417,7 +443,7 @@ func test_la_traversee_prend_son_temps_et_fatigue() -> void:
 	var jeu := _etat_jeu()
 	var equipe := _equipe_sur(zones[0], zones[0].get_site(SITE_A))
 
-	var porte: LiaisonRegion = zones[0].liaisons[0]
+	var porte: FicheSite = zones[0].liaisons[0]
 	porte.heures = 6.0
 	var minutes_avant: float = jeu.temps.get_minutes_totales()
 	var fatigue_avant: float = equipe.membres[0].fatigue
@@ -438,7 +464,7 @@ func test_la_traversee_prend_son_temps_et_fatigue() -> void:
 
 
 ## ⭐⭐⭐ Et ce qui arrive PENDANT la traversée : une porte porte ses propres événements
-## (`LiaisonRegion.evenements`), du MÊME type que ceux d'une route (`EvenementVoyage`).
+## (`FicheSite.evenements`), du MÊME type que ceux d'une route (`EvenementVoyage`).
 ##
 ## C'est la réponse à sa question — « potentiellement une ficheÉvénement, tu en penses quoi ? » — RÉUTILISER
 ## plutôt que recopier : `EvenementVoyage` sait déjà tout faire (or, objets, effets, états, combat).
@@ -454,7 +480,7 @@ func test_la_traversee_a_ses_propres_evenements() -> void:
 	var trouvaille := EvenementVoyage.new()
 	trouvaille.nom = "Une bourse sur la passerelle"
 	trouvaille.or_gain = "2d6"
-	var porte: LiaisonRegion = zones[0].liaisons[0]
+	var porte: FicheSite = zones[0].liaisons[0]
 	porte.evenements = [trouvaille] as Array[EvenementVoyage]
 
 	var or_avant: int = jeu.gold
@@ -712,7 +738,7 @@ func test_on_peut_viser_une_porte_en_cours_de_route() -> void:
 
 	# Un trajet qui mène à un LIEU, monté par le moteur, et une étape de faite : c'est « je marche vers le
 	# village, puis je me ravise ». (L'écran n'a pas à le savoir : le geste éprouvé ici est celui du CLIC.)
-	Voyage.commencer_depuis_un_point(equipe, region_a, porte.case_depart, lieu)
+	Voyage.commencer_depuis_un_point(equipe, region_a, porte.case_carte, lieu)
 	Voyage.avancer(equipe, region_a.get_heures_par_creneau(false), region_a)
 	_egal(equipe.voyage_arrivee, SITE_A, "On marche vers un LIEU (prémisse)")
 	_verifier(equipe.est_en_chemin(), "…et le trajet est en cours (prémisse)")
@@ -791,6 +817,67 @@ func test_une_equipe_sur_une_porte_se_reprend_sur_la_carte() -> void:
 	if son_lieu != null:
 		_egal(son_lieu.id, SITE_A, "…c'est bien le sien")
 	_fin("Une équipe arrêtée sur une porte se reprend sur la carte, et non en ville")
+
+
+## ==============================================================================
+## 5. UNE ROUTE SE DÉFINIT COMME UN LIEU — MÊME POINT DE CARTE, MÊME ICÔNE
+## ==============================================================================
+
+## ⭐ HARMONISATION (demande de l'auteur) : une route de voyage entre deux régions n'est plus une classe à part
+## sur la carte — c'est un `FicheSite` de type LIAISON, comme un lieu est un `FicheSite` de type TOWN / DONJON
+## / SITE (même `id`, `nom`, `description`, `icone`, `case_carte`). La carte la pose avec le MÊME marqueur
+## qu'un lieu : son icône, son nom au survol, jamais un gros bouton texte.
+func test_une_route_se_definit_comme_un_lieu_et_porte_son_icone() -> void:
+	_debut("Une route se définit comme un lieu et se pose avec son icône")
+	var zones := _fabriquer_les_zones()
+	var region_a := zones[0]
+	var site_a := region_a.get_site(SITE_A)
+	var porte := DefinitionsRegions.get_liaison(region_a, PORTE_AB)
+	_verifier(site_a is FicheSite and porte is FicheSite,
+		"Un lieu et une route sont tous deux des FicheSite (une seule classe de définition)")
+	if porte == null or site_a == null:
+		_fin("Une route se définit comme un lieu et se pose avec son icône")
+		return
+	_egal(porte.type, GameConstants.TYPE_SITE.LIAISON, "La route se reconnaît à son type LIAISON")
+	_verifier(porte.est_une_liaison(), "…est_une_liaison() le dit")
+	_verifier(not site_a.est_une_liaison(), "…et un lieu ne l'est pas")
+	_egal(porte.get_case_carte(), Vector2i(10, 1), "La route donne sa case par get_case_carte()")
+	_egal(porte.get_titre(), "Le grand passage", "…et son titre par get_titre(), comme un lieu")
+	_egal(porte.get_icone_carte(), porte.icone, "…et son icône par get_icone_carte()")
+
+	# L'icône vient du dossier des icônes de carte, la même réserve que celle des lieux.
+	var icone: Texture2D = load("%sroute.png" % GameConstants.DOSSIER_ICONES_CARTE)
+	_verifier(icone != null, "L'icône de route du projet existe dans le dossier des icônes de carte")
+	porte.icone = icone
+
+	_equipe_sur(region_a, site_a)
+	var carte: Control = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte)
+	var marqueurs: Control = carte.get("marqueurs")
+	var marqueur_porte := _bouton_nomme(marqueurs, "Liaison_%s" % ID_B)
+	_verifier(marqueur_porte != null, "La route a son marqueur sur la carte")
+	if marqueur_porte != null:
+		_verifier(marqueur_porte.text.is_empty(),
+			"Le marqueur d'une route n'est plus un gros bouton texte (il dit : « %s »)" % marqueur_porte.text)
+		var image: TextureRect = marqueur_porte.find_child("Image", true, false) as TextureRect
+		_verifier(image != null and image.texture == icone,
+			"…il porte l'icône déclarée par la fiche de la route, comme un lieu")
+		_egal(marqueur_porte.get_meta("case_carte"), porte.case_carte,
+			"…et sa case voyage avec lui pour se poser sur le bon hexagone")
+
+	# Sans icône déclarée, une route devient une ZONE CLIQUABLE invisible — comme un lieu sans icône —, pas un
+	# bouton texte : la règle « aucun repli par type » vaut pour les deux sortes de point de carte.
+	porte.icone = null
+	carte.call("_creer_marqueurs")
+	marqueurs = carte.get("marqueurs")
+	marqueur_porte = _bouton_nomme(marqueurs, "Liaison_%s" % ID_B)
+	_verifier(marqueur_porte != null, "La route sans icône garde son marqueur cliquable")
+	if marqueur_porte != null:
+		_verifier(marqueur_porte.text.is_empty(), "…sans texte : le nom se lit au survol")
+		_verifier(marqueur_porte.find_child("Image", true, false) == null, "…et sans icône inventée")
+
+	carte.queue_free()
+	_fin("Une route se définit comme un lieu et se pose avec son icône")
 
 
 ## ==============================================================================

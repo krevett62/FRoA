@@ -493,10 +493,10 @@ func est_la_ville_guilde(site: FicheSite) -> bool:
 
 ## La PORTE DU RETOUR D'UNE RÉGION : celle qui ramène dans la région que l'on vient de quitter.
 ##
-## C'est elle que l'on cherche en arrivant, parce que c'est LÀ que l'équipe se pose : franchir une porte
-## dépose l'équipe sur la porte correspondante de l'autre carte, pas dans un lieu (voir changer_de_region).
-## S'il y en a plusieurs, la PREMIÈRE déclarée l'emporte.
-func _porte_de_retour_de(region_arrivee: FicheRegion, region_quittee: FicheRegion) -> LiaisonRegion:
+## C'est le repli quand la route ne désigne pas elle-même son point d'arrivée (`FicheSite.site_arrivee`
+## vide) : franchir une porte dépose alors l'équipe sur la porte correspondante de l'autre carte, pas dans un
+## lieu (voir changer_de_region). S'il y en a plusieurs, la PREMIÈRE déclarée l'emporte.
+func _porte_de_retour_de(region_arrivee: FicheRegion, region_quittee: FicheRegion) -> FicheSite:
 	if region_arrivee == null or region_quittee == null:
 		return null
 	for liaison in region_arrivee.liaisons:
@@ -513,7 +513,7 @@ func est_sur_une_porte(equipe: PartyData) -> bool:
 
 ## La PORTE SUR LAQUELLE SE TIENT L'ÉQUIPE, dans la région où elle est — null si elle n'y est pas (une porte
 ## retirée de la fiche entre deux parties, par exemple).
-func get_porte_equipe(equipe: PartyData) -> LiaisonRegion:
+func get_porte_equipe(equipe: PartyData) -> FicheSite:
 	if equipe == null:
 		return null
 	return DefinitionsRegions.get_liaison(region, equipe.porte_id)
@@ -603,6 +603,45 @@ func reprendre_equipe(equipe: PartyData) -> bool:
 	return true
 
 
+## L'ÉCRAN OÙ REVIENT UN SERVICE QUAND ON LE QUITTE (auberge, marché, temple, entraînement) :
+##   • LE HUB (celui du relais, quand le point d'intérêt visité ouvre le hub : `site_actuel.ecran` est
+##     `GameConstants.TOWN_HUB`) — l'auberge ou le marché d'un relais rendent donc la main au menu du relais,
+##     qui offre tous ses services avant de repartir sur la carte ;
+##   • LA CARTE quand l'équipe jouée est en VISITE chez un point d'intérêt resté sur la carte qui ouvre un
+##     écran de service direct (voir FicheSite.ecran et PartyData.sur_la_carte) — on la repose là où elle
+##     s'était arrêtée ;
+##   • le HUB DE LA VILLE autrement (services de la ville).
+## C'est la même question que `equipe_est_a_l_auberge` pose pour les listes : une seule règle, ici.
+func get_ecran_de_retour_d_un_service() -> String:
+	if equipe_active != null and equipe_active.sur_la_carte:
+		if site_actuel != null and site_actuel.ecran == GameConstants.TOWN_HUB:
+			return GameConstants.TOWN_HUB
+		return GameConstants.WORLDMAP
+	return GameConstants.TOWN_HUB
+
+
+## Le HUB DOIT-IL RESTER SUR LE LIEU COURANT ? Une VILLE l'accueille toujours. Un POINT D'INTÉRÊT aussi —
+## quand l'équipe jouée le VISITE depuis la carte (`PartyData.sur_la_carte`, son écran est le hub : un
+## relais qui offre plusieurs services, voir FicheSite.ecran) : le hub ne doit alors PAS remplacer le lieu
+## par la ville de la guilde. Il montre les services du lieu et grise ceux qu'il ne propose pas.
+func hub_est_sur_le_site_actuel() -> bool:
+	if site_actuel == null:
+		return false
+	if site_actuel.est_une_ville():
+		return true
+	if equipe_active == null or not equipe_active.sur_la_carte:
+		return false
+	return get_lieu_de_jeu(equipe_active) == site_actuel
+
+
+## Le libellé du bouton de retour d'un service : il DIT où l'on rentre — « Retour au hub » depuis la ville,
+## « Retour à la carte » depuis l'auberge d'un relais (même règle que get_ecran_de_retour_d_un_service).
+func get_texte_du_retour_d_un_service() -> String:
+	if get_ecran_de_retour_d_un_service() == GameConstants.WORLDMAP:
+		return Traduction.texte("COMMON_RETOUR_A_LA_CARTE_TEXT")
+	return Traduction.texte("COMMON_RETOUR_AU_HUB_TEXT")
+
+
 ## SORTIR DU DONJON POUR PRENDRE LA ROUTE — l'autre sortie, celle qui ne gare personne (le hub, lui, garait
 ## l'équipe, et reprendre une équipe la ramenait dans le donjon).
 ##
@@ -683,7 +722,30 @@ func equipe_est_a_l_auberge(equipe: PartyData) -> bool:
 		# rentrée chez elle.
 		var site := get_site_equipe(equipe)
 		return site != null and site.est_une_ville()
-	return equipe == equipe_active and equipe_active_est_en_ville()
+	return equipe == equipe_active and equipe_active_est_recue()
+
+
+## L'ÉQUIPE ACTIVE EST-ELLE PRISE EN CHARGE LÀ OÙ ELLE SE TIENT (auberge, temple, entraînement) ?
+##
+##   • une VILLE la prend (voir `equipe_active_est_en_ville`) ;
+##   • un POINT D'INTÉRÊT QUI DÉCLARE UN ÉCRAN aussi (`FicheSite.ecran`) : c'est le relais à auberge, le temple
+##     de campagne — l'équipe reste SUR LA CARTE à cet endroit (elle n'est pas « entrée en ville »), mais elle
+##     y est bien SUR PLACE, et l'écran qu'elle visite doit la voir dans ses listes.
+##
+## Jamais sous terre, jamais en chemin, jamais sur une porte : là, il n'y a ni lit ni sacrement.
+func equipe_active_est_recue() -> bool:
+	if equipe_active == null or equipe_active.membres.is_empty():
+		return false
+	if equipe_active.dans_donjon or equipe_active.est_en_chemin():
+		return false
+	if equipe_active_est_en_ville():
+		return true
+	var site := get_site_equipe(equipe_active)
+	return (
+		site != null
+		and site.est_un_point_d_interet()
+		and not site.ecran.strip_edges().is_empty()
+	)
 
 
 ## Le même verdict, pour un personnage : on cherche à quelle équipe il appartient (s'il n'en a
@@ -1993,7 +2055,7 @@ func distribuer_objet_trouve(objet: FicheItem, membres: Array[FicheEntite]) -> S
 	return Traduction.texte("PARTIE_DISTRIBUER_OBJET_TROUVE_TEXT_RANGE_BOURSE") % objet.get_nom_affiche()
 
 
-## FRANCHIR UNE PORTE VERS UNE AUTRE RÉGION (voir LiaisonRegion, et DefinitionsRegions qui dit lesquelles
+## FRANCHIR UNE PORTE VERS UNE AUTRE RÉGION (voir FicheSite, type LIAISON, et DefinitionsRegions qui dit lesquelles
 ## mènent quelque part). La carte change, l'équipe active arrive au lieu d'arrivée, la traversée prend son
 ## temps et fatigue, ce qui s'y trouve s'y trouve — puis la partie s'écrit.
 ##
@@ -2002,9 +2064,10 @@ func distribuer_objet_trouve(objet: FicheItem, membres: Array[FicheEntite]) -> S
 ## `Voyage.appliquer_evenement` : c'est l'ÉCRAN qui journalise et qui propose le combat (voir
 ## worldmap._on_liaison_pressee). Un dictionnaire VIDE veut dire « on n'est pas passé ».
 ##
-## L'ARRIVÉE EST UNE PORTE (`porte_arrivee`, désignée explicitement ou trouvée comme porte de retour) OU UN
-## LIEU (`site_arrivee`) — jamais un point libre : tout le jeu sait situer une équipe sur une porte ou à un site.
-func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
+## L'ARRIVÉE EST UN SEUL POINT DÉSIGNÉ (`site_arrivee`) : un LIEU ou une ROUTE de la région visée — les deux
+## sont des FicheSite. Sur une route l'équipe se tient sur la route, sur un lieu elle s'y arrête ; si rien
+## n'est désigné (vide ou inconnu), on se pose sur la porte de retour automatique, sinon au lieu de départ.
+func changer_de_region(liaison: FicheSite) -> Dictionary:
 	if liaison == null:
 		return {}
 	var arrivee := DefinitionsRegions.get_region(liaison.region_cible)
@@ -2015,14 +2078,20 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		# est un échec. On le DIT, sans casser.
 		push_warning("Liaison « %s » : la région « %s » n'existe pas." % [liaison.nom, liaison.region_cible])
 		return {}
-	# LA PORTE D'ARRIVÉE EXPLICITE (LiaisonRegion.porte_arrivee) : si la porte déclare une porte de la région
-	# visée, on se posera sur elle. Sinon on retombe sur la porte de retour automatique, puis sur le lieu
-	# d'arrivée — un lieu reste nécessaire seulement quand aucune porte n'est visée.
-	var porte_arrivee := DefinitionsRegions.get_liaison(arrivee, liaison.porte_arrivee)
-	var site := arrivee.get_site(liaison.site_arrivee)
+	# LE POINT D'ARRIVÉE DÉSIGNÉ (FicheSite.site_arrivee) : un LIEU ou une ROUTE de la région visée — les deux
+	# sont des FicheSite, et `get_point` cherche dans les deux listes. Sur une route on se tient (`porte_id`,
+	# `site_actuel` vide) ; sur un lieu on s'arrête. Vide ou inconnu : on cherchera plus bas la porte de retour
+	# automatique, et à défaut le lieu de départ de la région.
+	var point_arrivee := arrivee.get_point(liaison.site_arrivee)
+	var route_arrivee: FicheSite = null
+	if point_arrivee != null and point_arrivee.est_une_liaison():
+		route_arrivee = point_arrivee
+	var site: FicheSite = null
+	if point_arrivee != null and not point_arrivee.est_une_liaison():
+		site = point_arrivee
 	if site == null:
 		site = arrivee.get_site_de_depart()
-	if site == null and porte_arrivee == null:
+	if site == null and route_arrivee == null:
 		push_warning("Liaison « %s » : aucun lieu d'arrivée dans la région « %s »." % [liaison.nom, arrivee.id])
 		return {}
 
@@ -2039,7 +2108,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	# de retrouver, à l'arrivée, la porte qui ramène ici (voir _porte_de_retour_de).
 	var region_quittee := region
 
-	# LA TRAVERSÉE PREND SON TEMPS (LiaisonRegion.heures) : l'horloge avance et l'équipe fatigue comme sur une
+	# LA TRAVERSÉE PREND SON TEMPS (FicheSite.heures, type LIAISON) : l'horloge avance et l'équipe fatigue comme sur une
 	# route ordinaire. On ne tire RIEN de la table d'événements de la région d'arrivée : sa campagne ne commence
 	# qu'une fois arrivé, et la traversée n'a que ce que la porte déclare (voir `evenements`).
 	if liaison.heures > 0.0:
@@ -2067,18 +2136,17 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		definir_site_equipe(equipe_active, site)
 		# Changer de région, c'est quitter l'hexagone nu où l'on se tenait (voir PartyData.case_position).
 		equipe_active.case_position = Vector2i(-1, -1)
-		# ON SE POSE SUR LA PORTE DU RETOUR DE LA RÉGION D'ARRIVÉE : on arrive donc sur le bouton de transition
-		# correspondant de l'autre région, et c'est seulement ensuite que l'on peut voyager de nouveau vers un
-		# lieu de la région. L'équipe n'est donc à AUCUN lieu (`site_actuel` reste vide : aucun service ne
-		# s'ouvre, et « Entrer » n'a rien à proposer) — elle se tient sur la route.
+		# ON SE POSE SUR LA ROUTE D'ARRIVÉE : soit celle que `site_arrivee` désigne explicitement (une route
+		# de la région visée), soit — quand rien n'est désigné — la porte de retour automatique vers la région
+		# quittée. L'équipe n'est alors à AUCUN lieu (`site_actuel` reste vide : aucun service ne s'ouvre, et
+		# « Entrer » n'a rien à proposer) : elle se tient sur la route.
 		#
-		# La porte d'arrivée EXPLICITE (`porte_arrivee`) l'emporte ; sinon on cherche la porte de retour
-		# automatique. S'il n'y en a pas, on arrive au LIEU DÉCLARÉ (`site_arrivee`) : c'est le bon comportement
-		# pour une région dont le retour n'est pas encore écrit.
-		var porte_du_retour: LiaisonRegion = porte_arrivee
-		if porte_du_retour == null:
+		# Si `site_arrivee` désigne un LIEU (ou si aucune route n'est trouvée), on reste au lieu d'arrivée —
+		# c'est le bon comportement pour une région dont le retour n'est pas encore écrit.
+		var porte_du_retour: FicheSite = route_arrivee
+		if porte_du_retour == null and point_arrivee == null:
 			porte_du_retour = _porte_de_retour_de(arrivee, region_quittee)
-		# UNE PORTE SANS IDENTIFIANT NE PEUT PAS RETENIR UNE ÉQUIPE (voir LiaisonRegion.id) : on se pose alors au
+		# UNE PORTE SANS IDENTIFIANT NE PEUT PAS RETENIR UNE ÉQUIPE (voir FicheSite.id) : on se pose alors au
 		# lieu d'arrivée déclaré, comme avant — il vaut mieux arriver à un lieu que nulle part.
 		if porte_du_retour != null and porte_du_retour.id.is_empty():
 			porte_du_retour = null
@@ -2091,7 +2159,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	else:
 		site_actuel = site
 
-	# CE QUI ARRIVE EN TRAVERSANT (LiaisonRegion.evenements) : les mêmes événements que sur une route, par le
+	# CE QUI ARRIVE EN TRAVERSANT (FicheSite.evenements, type LIAISON) : les mêmes événements que sur une route, par le
 	# même chemin (Voyage.appliquer_evenement). Le premier qui amène un combat l'emporte — la bagarre interrompt
 	# le reste, et c'est l'écran qui la proposera.
 	if not liaison.evenements.is_empty() and equipe_active != null:

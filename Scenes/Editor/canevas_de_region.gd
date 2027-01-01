@@ -2,9 +2,9 @@ class_name CanevasDeRegion
 extends Control
 
 ## LE CANEVAS DE L'ÉDITEUR DE CARTE RÉGIONALE : le dessin de la carte d'une région — son image `fond_carte`
-## étirée sous sa grille hexagonale, les biomes peints en voile de leur couleur, et les LIEUX
-## (`FicheSite.case_carte`) et PORTES (`LiaisonRegion.case_depart`) de la région posés à leur case — et les gestes
-## de la souris.
+## étirée sous sa grille hexagonale, les biomes peints en voile de leur couleur, et les LIEUX (`FicheSite`)
+## et ROUTES (`FicheSite`, type LIAISON) de la région posés à leur case (`FicheSite.case_carte`) avec le même
+## dessin — et les gestes de la souris.
 ##
 ## Le pendant de `GrilleDeCarte` (l'éditeur de cartes de donjon) pour les régions. Il ne connaît que
 ## `FicheRegion` et n'écrit rien : il lit les biomes par le même lecteur que le jeu (`FicheRegion.get_biome`) et
@@ -52,7 +52,7 @@ var region: FicheRegion = null
 ## Le lieu que l'éditeur est en train de placer (anneau doré), ou null.
 var lieu_choisi: FicheSite = null
 ## La porte que l'éditeur est en train de placer (anneau doré), ou null.
-var liaison_choisie: LiaisonRegion = null
+var liaison_choisie: FicheSite = null
 ## La case sous la souris — (-1, -1) quand aucune.
 var coord_survolee: Vector2i = Vector2i(-1, -1)
 ## La largeur plat-à-plat d'un hexagone à l'écran, en pixels (zoom de l'éditeur) ; 0 = ajuster au canevas.
@@ -288,99 +288,79 @@ func _draw() -> void:
 			draw_colored_polygon(points_survol, COULEUR_SURVOL)
 			draw_polyline(_ferme(points_survol), COULEUR_BORD_SURVOL, 2.0, true)
 
-	# 4. LES LIEUX ET LES PORTES : par-dessus tout, pour lire où ils tombent ; celui qu'on place porte un anneau
-	# doré.
-	_dessiner_les_lieux(rect, echelle)
-	_dessiner_les_portes(rect, echelle)
+	# 4. LES POINTS DE LA CARTE — lieux et routes, dessinés de la même façon (une seule classe FicheSite) : par-dessus
+	# tout, pour lire où ils tombent ; celui qu'on place porte un anneau doré.
+	_dessiner_les_points(rect, echelle)
 
 
-## Un lieu par pastille : un rond sombre bordé, l'icône du lieu dedans quand il en a une, et son nom au-dessous.
-## Seuls les lieux dont la case est dans la grille sont dessinés — un lieu tombé hors grille est signalé dans les
-## avertissements de la fiche.
-func _dessiner_les_lieux(rect: Rect2, echelle: float) -> void:
+## TOUS LES POINTS DE LA CARTE — les lieux puis les routes (`FicheSite`, type LIAISON) — avec le MÊME
+## dessin : une pastille ronde, l'icône déclarée par la fiche dedans, et le nom au-dessous. Seule la couleur
+## du bord distingue une route (orangée) d'un lieu (claire) : elles se définissent et se lisent pareil.
+##
+## Seuls les points dont la case est dans la grille sont dessinés — un point tombé hors grille est signalé
+## dans les avertissements de la fiche.
+func _dessiner_les_points(rect: Rect2, echelle: float) -> void:
 	if region == null or ThemeDB.fallback_font == null:
+		return
+	for site in region.sites:
+		if site == null:
+			continue
+		_dessiner_un_point(
+			site, _nom_du_lieu(site), site == lieu_choisi,
+			COULEUR_LIEU, COULEUR_BORD_LIEU, COULEUR_LIEU_CHOISI, rect, echelle
+		)
+	for liaison in region.liaisons:
+		if liaison == null:
+			continue
+		_dessiner_un_point(
+			liaison, _nom_de_la_porte(liaison), liaison == liaison_choisie,
+			COULEUR_PORTE, COULEUR_BORD_PORTE, COULEUR_PORTE_CHOISIE, rect, echelle
+		)
+
+
+## UN POINT DE LA CARTE à l'écran : une pastille ronde sombre bordée, l'icône de sa fiche dedans quand il en a
+## une (`get_icone_carte`), et son nom au-dessous. Même rayon pour un lieu et pour une route : c'est un point
+## de carte comme un autre.
+func _dessiner_un_point(
+		point: FicheSite, nom: String, choisi: bool,
+		couleur_fond: Color, couleur_bord: Color, couleur_choisi: Color,
+		rect: Rect2, echelle: float
+	) -> void:
+	if point == null:
+		return
+	var case_du_point := point.get_case_carte()
+	if not region.est_dans_la_grille(case_du_point):
 		return
 	var largeur_hex := region.taille_hex * echelle
 	var rayon := maxf(7.0, largeur_hex * RAYON_LIEU)
-	for site in region.sites:
-		if site == null or not region.est_dans_la_grille(site.case_carte):
-			continue
-		var centre := coord_vers_centre(site.case_carte)
-		var choisi := site == lieu_choisi
-		if choisi:
-			draw_arc(centre, rayon + 4.0, 0.0, TAU, 24, COULEUR_LIEU_CHOISI, 2.5, true)
-		draw_circle(centre, rayon, COULEUR_LIEU)
-		draw_arc(centre, rayon, 0.0, TAU, 24, COULEUR_LIEU_CHOISI if choisi else COULEUR_BORD_LIEU, 2.0, true)
-		if site.icone != null:
-			var cote_icone := rayon * 1.3
-			draw_texture_rect(
-				site.icone,
-				Rect2(centre - Vector2(cote_icone, cote_icone) * 0.5, Vector2(cote_icone, cote_icone)),
-				false
-			)
-		var nom := _nom_du_lieu(site)
-		if nom.is_empty():
-			continue
-		var largeur_texte := largeur_hex * 2.2
-		var position_du_texte := Vector2(
-			centre.x - largeur_texte * 0.5,
-			minf(centre.y + rayon + 14.0, rect.end.y - 2.0)
+	var centre := coord_vers_centre(case_du_point)
+	if choisi:
+		draw_arc(centre, rayon + 4.0, 0.0, TAU, 24, couleur_choisi, 2.5, true)
+	draw_circle(centre, rayon, couleur_fond)
+	draw_arc(centre, rayon, 0.0, TAU, 24, couleur_choisi if choisi else couleur_bord, 2.0, true)
+	var icone := point.get_icone_carte()
+	if icone != null:
+		var cote_icone := rayon * 1.3
+		draw_texture_rect(
+			icone,
+			Rect2(centre - Vector2(cote_icone, cote_icone) * 0.5, Vector2(cote_icone, cote_icone)),
+			false
 		)
-		draw_string_outline(
-			ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 12, 4,
-			Color(0.0, 0.0, 0.0, 0.85)
-		)
-		draw_string(
-			ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 12,
-			Color(1.0, 1.0, 1.0, 0.95)
-		)
-
-
-## Une porte par losange : un fond sombre bordé d'orange, son icône quand elle en a une, et son nom au-dessus.
-## Seules les portes dont la case est dans la grille sont dessinées — une porte hors grille est signalée dans les
-## avertissements de la fiche.
-func _dessiner_les_portes(rect: Rect2, echelle: float) -> void:
-	if region == null:
+	if nom.is_empty():
 		return
-	var largeur_hex := region.taille_hex * echelle
-	var rayon := maxf(6.0, largeur_hex * 0.26)
-	for liaison in region.liaisons:
-		if liaison == null or not region.est_dans_la_grille(liaison.case_depart):
-			continue
-		var centre := coord_vers_centre(liaison.case_depart)
-		var choisi := liaison == liaison_choisie
-		if choisi:
-			draw_arc(centre, rayon + 4.0, 0.0, TAU, 24, COULEUR_PORTE_CHOISIE, 2.5, true)
-		var losange := PackedVector2Array([
-			centre + Vector2(0.0, -rayon), centre + Vector2(rayon, 0.0),
-			centre + Vector2(0.0, rayon), centre + Vector2(-rayon, 0.0),
-		])
-		draw_colored_polygon(losange, COULEUR_PORTE)
-		draw_polyline(_ferme(losange),
-			COULEUR_PORTE_CHOISIE if choisi else COULEUR_BORD_PORTE, 2.0, true)
-		if liaison.icone != null:
-			var cote_icone := rayon * 1.3
-			draw_texture_rect(
-				liaison.icone,
-				Rect2(centre - Vector2(cote_icone, cote_icone) * 0.5, Vector2(cote_icone, cote_icone)),
-				false
-			)
-		var nom := _nom_de_la_porte(liaison)
-		if nom.is_empty() or ThemeDB.fallback_font == null:
-			continue
-		var largeur_texte := largeur_hex * 2.2
-		var position_du_texte := Vector2(
-			centre.x - largeur_texte * 0.5,
-			maxf(centre.y - rayon - 6.0, 12.0)
-		)
-		draw_string_outline(
-			ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 11, 4,
-			Color(0.0, 0.0, 0.0, 0.85)
-		)
-		draw_string(
-			ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 11,
-			Color(1.0, 0.90, 0.72, 0.98)
-		)
+	var largeur_texte := largeur_hex * 2.2
+	var position_du_texte := Vector2(
+		centre.x - largeur_texte * 0.5,
+		minf(centre.y + rayon + 14.0, rect.end.y - 2.0)
+	)
+	draw_string_outline(
+		ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 12, 4,
+		Color(0.0, 0.0, 0.0, 0.85)
+	)
+	draw_string(
+		ThemeDB.fallback_font, position_du_texte, nom, HORIZONTAL_ALIGNMENT_CENTER, largeur_texte, 12,
+		Color(1.0, 1.0, 1.0, 0.95)
+	)
 
 
 ## Le polygone d'une case à l'ÉCRAN : les sommets de `GrilleHexagonale.polygone` (repère de la carte) passés par
@@ -414,11 +394,8 @@ static func _nom_du_lieu(site: FicheSite) -> String:
 	return nom
 
 
-## Le nom d'une porte : `nom`, à défaut l'identifiant.
-static func _nom_de_la_porte(liaison: LiaisonRegion) -> String:
+## Le nom d'une porte : c'est le même que pour un lieu (`FicheSite.get_titre`).
+static func _nom_de_la_porte(liaison: FicheSite) -> String:
 	if liaison == null:
 		return ""
-	var nom := str(liaison.nom).strip_edges()
-	if nom.is_empty():
-		return liaison.id
-	return nom
+	return liaison.get_titre()

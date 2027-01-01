@@ -25,11 +25,11 @@ extends Control
 ## un lieu resté à sa place n'est jamais réécrit.
 ##
 ## ⭐ LES PORTES VERS D'AUTRES RÉGIONS S'ÉDITENT SUR PLACE : la section « Portes vers d'autres régions » liste les
-## `liaisons` de la fiche. « ＋ Ajouter une porte » en crée une ; on règle son identifiant, son nom, sa région
-## d'arrivée (`region_cible`, choisie parmi les régions du dossier), son lieu d'arrivée (`site_arrivee`) ou sa
-## porte d'arrivée (`porte_arrivee`, une autre porte de la région visée — l'un efface l'autre), ses heures de
-## traversée, puis on l'arme pour poser sa case de départ (`LiaisonRegion.case_depart`) d'un clic gauche sur la
-## carte — clic droit ou Échap : annuler.
+## `liaisons` de la fiche. « ＋ Ajouter une porte » en crée une ; on règle son identifiant, son nom, son ICÔNE
+## (la même que celle d'un lieu : `FicheSite.icone`), sa région d'arrivée (`region_cible`, choisie parmi
+## les régions du dossier), son point d'arrivée (`site_arrivee`, un lieu OU une route de la région visée —
+## les deux sont des `FicheSite`), ses heures de traversée, puis on l'arme pour poser sa case de départ
+## (`FicheSite.case_carte`) d'un clic gauche sur la carte — clic droit ou Échap : annuler.
 ##
 ## ⭐ LE ZOOM DE LA CARTE (comme le `map_creator`) se règle à la molette au-dessus du canevas ou par les boutons
 ## « Zoom − » / « Zoom + » : `ZOOM_MIN`..`ZOOM_MAX` pixels par hexagone, la carte défile alors dans son conteneur.
@@ -82,8 +82,8 @@ var _modifie: bool = false
 var _brosse: int = -1
 ## Le lieu que le prochain clic gauche va poser sur la carte (null = mode peinture : on peint les biomes).
 var _lieu_choisi: FicheSite = null
-## La PORTE dont le prochain clic gauche écrit la case de départ (`LiaisonRegion.case_depart`), ou null.
-var _liaison_choisie: LiaisonRegion = null
+## La PORTE dont le prochain clic gauche écrit la case de départ (`FicheSite.case_carte`), ou null.
+var _liaison_choisie: FicheSite = null
 ## Les lieux dont la case a été changée depuis l'ouverture : eux seuls sont réécrits par « Enregistrer ».
 var _sites_deplaces: Array[FicheSite] = []
 ## Le zoom de la carte, en pixels par hexagone (borné à `ZOOM_MIN`..`ZOOM_MAX`).
@@ -117,6 +117,9 @@ var _lignes_liaisons: Array[Dictionary] = []
 ## Les régions du dossier, chargées une fois par rafraîchissement des portes (nom + id + fiche) pour les menus
 ## de région cible : jamais les régions du projet global si `dossier_des_regions` est redirigé par un essai.
 var _regions_du_dossier: Array[FicheRegion] = []
+## Les icônes de carte proposées au menu d'une route (chargées une fois : le dossier ne change pas en cours
+## d'édition). Ce sont les mêmes images que celles des lieux (`GameConstants.DOSSIER_ICONES_CARTE`).
+var _icones_de_carte: Array[Texture2D] = []
 
 # Le panneau « La fiche de la région » : ses champs, et les ids proposés par le menu du terrain de combat (même
 # index que ses items ; l'item 0 est « aucun »).
@@ -181,7 +184,7 @@ func lieu_choisi() -> FicheSite:
 
 
 ## La porte dont le prochain clic gauche pose la case de départ, ou null.
-func liaison_choisie() -> LiaisonRegion:
+func liaison_choisie() -> FicheSite:
 	return _liaison_choisie
 
 
@@ -219,7 +222,9 @@ func charger(chemin: String) -> bool:
 	if not ResourceLoader.exists(chemin):
 		_ecrire_etat(Traduction.texte("EDITEUR_REGION_ECHEC_TEXT") % chemin)
 		return false
-	var chargee: Resource = load(chemin)
+	# ⚠️ LU SUR LE DISQUE, PAS DANS LE CACHE : rouvrir une région qui vient d'être écrite (ou réécrite par
+	# l'éditeur, ou par un essai) doit montrer SON contenu, jamais l'ancienne copie encore en mémoire.
+	var chargee: Resource = ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE)
 	if not (chargee is FicheRegion):
 		_ecrire_etat(Traduction.texte("EDITEUR_REGION_ECHEC_TEXT") % chemin)
 		return false
@@ -393,7 +398,7 @@ func ajouter_un_lieu(site: FicheSite) -> bool:
 
 
 ## ==============================================================================
-## LES PORTES VERS D'AUTRES RÉGIONS — des `LiaisonRegion` éditables et plaçables
+## LES PORTES VERS D'AUTRES RÉGIONS — des `FicheSite` (type LIAISON) éditables et plaçables
 ## ==============================================================================
 
 ## AJOUTER UNE PORTE à la région (identifiant et nom par défaut dérivés du rang, case sur (0, 0)) et la rendre
@@ -401,10 +406,13 @@ func ajouter_un_lieu(site: FicheSite) -> bool:
 func ajouter_une_liaison(identifiant: String = "", nom: String = "") -> int:
 	if _region == null:
 		return -1
-	var liaison := LiaisonRegion.new()
+	var liaison := FicheSite.nouvelle_liaison()
 	var rang := _region.liaisons.size() + 1
 	liaison.id = identifiant.strip_edges() if not identifiant.strip_edges().is_empty() else "porte_%d" % rang
 	liaison.nom = nom.strip_edges() if not nom.strip_edges().is_empty() else "Porte %d" % rang
+	# ⭐ UNE ROUTE SE DÉFINIT COMME UN LIEU : elle porte une icône (celle des routes du projet par défaut),
+	# que la ligne de la porte permet de changer. Sans icône, elle ne serait qu'une zone invisible sur la carte.
+	liaison.icone = _icone_de_route_par_defaut()
 	_region.liaisons.append(liaison)
 	_liaison_choisie = liaison
 	_lieu_choisi = null
@@ -417,7 +425,7 @@ func ajouter_une_liaison(identifiant: String = "", nom: String = "") -> int:
 
 
 ## CHOISIR LA PORTE DONT ON POSE LA CASE DE DÉPART : le prochain clic gauche sur la carte écrit
-## `LiaisonRegion.case_depart`. Index invalide refusé. Un index -1 annule le placement.
+## `FicheSite.case_carte`. Index invalide refusé. Un index -1 annule le placement.
 func choisir_liaison(index: int) -> bool:
 	if index < -1:
 		return false
@@ -445,17 +453,17 @@ func deselectionner_liaison() -> void:
 	_rafraichir_l_info_case()
 
 
-## POSER LA CASE DE DÉPART D'UNE PORTE : écrit `LiaisonRegion.case_depart`. Sans `liaison`, la porte armée sert.
-## Rend vrai si la case a changé (hors grille, région sans grille ou même case rendent faux).
-func placer_la_liaison(coord: Vector2i, liaison: LiaisonRegion = null) -> bool:
+## POSER LA CASE DE DÉPART D'UNE PORTE : écrit `FicheSite.case_carte`. Sans `liaison`, la porte armée
+## sert. Rend vrai si la case a changé (hors grille, région sans grille ou même case rendent faux).
+func placer_la_liaison(coord: Vector2i, liaison: FicheSite = null) -> bool:
 	if _region == null or not _region.est_bornee():
 		return false
 	var porte := liaison if liaison != null else _liaison_choisie
 	if porte == null or not _region.liaisons.has(porte):
 		return false
-	if not _region.est_dans_la_grille(coord) or porte.case_depart == coord:
+	if not _region.est_dans_la_grille(coord) or porte.case_carte == coord:
 		return false
-	porte.case_depart = coord
+	porte.case_carte = coord
 	_marquer_modifie()
 	_rafraichir_les_liaisons()
 	_rafraichir_le_dessin()
@@ -477,11 +485,11 @@ func retirer_la_liaison(index: int) -> bool:
 	return true
 
 
-## ÉCRIRE UN CHAMP D'UNE PORTE : `id`, `nom`, `region_cible`, `site_arrivee`, `porte_arrivee`, `heures` ou
-## `case_depart`. Choisir un lieu (`site_arrivee` non vide) efface la porte d'arrivée, et choisir une porte
-## (`porte_arrivee` non vide) efface le lieu d'arrivée : une arrivée est l'un OU l'autre. Changer la région
-## d'arrivée remet à vide ce qui n'appartient pas à la nouvelle région (sinon cela reste, pour ne pas perdre un
-## choix valable quand on revient sur la même région). Rend vrai si quelque chose a changé.
+## ÉCRIRE UN CHAMP D'UNE PORTE : `id`, `nom`, `icone`, `region_cible`, `site_arrivee`, `heures` ou
+## `case_carte`. `site_arrivee` désigne un lieu ou une route de la région visée (un seul champ : les deux sont
+## des `FicheSite`). Changer la région d'arrivée remet `site_arrivee` à vide s'il ne désigne plus un point de
+## la nouvelle région (sinon il reste, pour ne pas perdre un choix valable quand on revient sur la même région).
+## Rend vrai si quelque chose a changé.
 func modifier_la_liaison(index: int, propriete: String, valeur: Variant) -> bool:
 	if _region == null or index < 0 or index >= _region.liaisons.size():
 		return false
@@ -490,25 +498,22 @@ func modifier_la_liaison(index: int, propriete: String, valeur: Variant) -> bool
 		return false
 	var ecrite: Variant = valeur
 	match propriete:
-		"id", "nom", "region_cible", "site_arrivee", "porte_arrivee":
+		"id", "nom", "region_cible", "site_arrivee":
 			ecrite = str(valeur)
 		"heures":
 			ecrite = clampf(float(valeur), 0.0, 240.0)
-		"case_depart":
+		"case_carte":
 			if not (valeur is Vector2i) or not _region.est_dans_la_grille(valeur as Vector2i):
+				return false
+			ecrite = valeur
+		"icone":
+			# Une texture de la fiche, ou null (« aucune » : le point devient une zone cliquable invisible).
+			if valeur != null and not (valeur is Texture2D):
 				return false
 			ecrite = valeur
 		_:
 			return false
 	var change := false
-	if propriete == "site_arrivee" and not str(ecrite).strip_edges().is_empty() \
-			and not porte.porte_arrivee.is_empty():
-		porte.porte_arrivee = ""
-		change = true
-	if propriete == "porte_arrivee" and not str(ecrite).strip_edges().is_empty() \
-			and not porte.site_arrivee.is_empty():
-		porte.site_arrivee = ""
-		change = true
 	if porte.get(propriete) != ecrite:
 		porte.set(propriete, ecrite)
 		change = true
@@ -516,10 +521,8 @@ func modifier_la_liaison(index: int, propriete: String, valeur: Variant) -> bool
 		return false
 	if propriete == "region_cible":
 		var cible := _region_visee_du_dossier(porte.region_cible)
-		if cible == null or cible.get_site(porte.site_arrivee) == null:
+		if cible == null or cible.get_point(porte.site_arrivee) == null:
 			porte.site_arrivee = ""
-		if cible == null or DefinitionsRegions.get_liaison(cible, porte.porte_arrivee) == null:
-			porte.porte_arrivee = ""
 	_marquer_modifie()
 	if propriete == "region_cible":
 		# Les menus d'arrivée dépendent de la région visée : toute la ligne se relit.
@@ -613,14 +616,9 @@ func avertissements() -> Array[String]:
 			])
 		else:
 			if not liaison.site_arrivee.strip_edges().is_empty() \
-					and region_visee.get_site(liaison.site_arrivee) == null:
-				liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_TEXT") % [
+					and region_visee.get_point(liaison.site_arrivee) == null:
+				liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_ARRIVEE_INCONNUE_TEXT") % [
 					_nom_de_la_porte(liaison), liaison.site_arrivee
-				])
-			if not liaison.porte_arrivee.strip_edges().is_empty() \
-					and DefinitionsRegions.get_liaison(region_visee, liaison.porte_arrivee) == null:
-				liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_ARRIVEE_PORTE_TEXT") % [
-					_nom_de_la_porte(liaison), liaison.porte_arrivee
 				])
 	if _region.est_bornee():
 		for site in _region.sites:
@@ -630,10 +628,10 @@ func avertissements() -> Array[String]:
 				_nom_du_lieu(site), site.case_carte.x, site.case_carte.y
 			])
 		for liaison in _region.liaisons:
-			if liaison == null or _region.est_dans_la_grille(liaison.case_depart):
+			if liaison == null or _region.est_dans_la_grille(liaison.case_carte):
 				continue
 			liste.append(Traduction.texte("EDITEUR_REGION_AVERTISSEMENT_PORTE_TEXT") % [
-				_nom_de_la_porte(liaison), liaison.case_depart.x, liaison.case_depart.y
+				_nom_de_la_porte(liaison), liaison.case_carte.x, liaison.case_carte.y
 			])
 	return liste
 
@@ -739,7 +737,7 @@ func _sur_ajout_de_lieu(index: int) -> void:
 		choisir_lieu(site)
 
 
-func _sur_bouton_de_liaison(liaison: LiaisonRegion) -> void:
+func _sur_bouton_de_liaison(liaison: FicheSite) -> void:
 	if _liaison_choisie == liaison:
 		deselectionner_liaison()
 		return
@@ -1372,8 +1370,8 @@ func _rafraichir_les_liaisons() -> void:
 	_rafraichir_le_choix_de_liaison()
 
 
-## UNE LIGNE DE PORTE : le bouton-brosse et son « ✕ », puis l'identifiant, le nom, la région d'arrivée, le lieu
-## d'arrivée et les heures de traversée.
+## UNE LIGNE DE PORTE : le bouton-brosse et son « ✕ », puis l'identifiant, le nom, la région d'arrivée, le point
+## d'arrivée (lieu ou route) et les heures de traversée.
 func _ligne_de_liaison(index: int) -> VBoxContainer:
 	var porte := _region.liaisons[index]
 	var bloc := VBoxContainer.new()
@@ -1424,6 +1422,35 @@ func _ligne_de_liaison(index: int) -> VBoxContainer:
 	)
 	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_NOM_TEXT"), champ_nom))
 
+	# ⭐ L'ICÔNE DE LA ROUTE — le même choix que l'icône d'un lieu (`FicheSite.icone`) : c'est elle
+	# seule qui se pose sur la carte, le nom se lisant au survol. Plus de gros bouton texte sur la carte.
+	_charger_les_icones_de_carte()
+	var menu_icone := OptionButton.new()
+	menu_icone.name = "MenuLiaisonIcone_%d" % index
+	menu_icone.focus_mode = Control.FOCUS_NONE
+	menu_icone.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_icone.tooltip_text = Traduction.texte("EDITEUR_REGION_LIAISON_ICONE_TIP_TEXT")
+	menu_icone.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_ICONE_AUCUNE_TEXT"))
+	menu_icone.set_item_metadata(0, null)
+	var rang_icone := 0 if porte.icone == null else -1
+	for icone_proposee in _icones_de_carte:
+		menu_icone.add_item(icone_proposee.resource_path.get_file().get_basename())
+		menu_icone.set_item_metadata(menu_icone.item_count - 1, icone_proposee)
+		if icone_proposee == porte.icone:
+			rang_icone = menu_icone.item_count - 1
+	if rang_icone < 0:
+		# Une icône qui ne vient pas du dossier (intégrée au .tres) : on la montre quand même, pour ne pas
+		# perdre ce que la fiche porte déjà.
+		menu_icone.add_item(_nom_d_une_icone(porte.icone))
+		menu_icone.set_item_metadata(menu_icone.item_count - 1, porte.icone)
+		rang_icone = menu_icone.item_count - 1
+	menu_icone.select(rang_icone)
+	menu_icone.item_selected.connect(func(rang: int) -> void:
+		if not _en_rafraichissement:
+			modifier_la_liaison(index, "icone", menu_icone.get_item_metadata(rang))
+	)
+	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_ICONE_TEXT"), menu_icone))
+
 	var menu_region := OptionButton.new()
 	menu_region.name = "MenuLiaisonRegion_%d" % index
 	menu_region.focus_mode = Control.FOCUS_NONE
@@ -1449,12 +1476,14 @@ func _ligne_de_liaison(index: int) -> VBoxContainer:
 	)
 	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_REGION_TEXT"), menu_region))
 
+	# LE POINT D'ARRIVÉE EST UN FICHE SITE : un lieu OU une route de la région visée, dans le même menu — les
+	# deux sont des FicheSite, seul le libellé dit lequel des deux. Vide = porte de retour ou lieu de départ.
 	var menu_site := OptionButton.new()
 	menu_site.name = "MenuLiaisonSite_%d" % index
 	menu_site.focus_mode = Control.FOCUS_NONE
 	menu_site.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_site.tooltip_text = Traduction.texte("EDITEUR_REGION_LIAISON_SITE_TIP_TEXT")
-	menu_site.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_ARRIVEE_DEFAUT_TEXT"))
+	menu_site.tooltip_text = Traduction.texte("EDITEUR_REGION_LIAISON_ARRIVEE_TIP_TEXT")
+	menu_site.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_ARRIVEE_AUTO_TEXT"))
 	menu_site.set_item_metadata(0, "")
 	var region_cible := _region_visee_du_dossier(porte.region_cible)
 	if region_cible != null:
@@ -1463,9 +1492,15 @@ func _ligne_de_liaison(index: int) -> VBoxContainer:
 				continue
 			menu_site.add_item(_nom_du_lieu(site))
 			menu_site.set_item_metadata(menu_site.item_count - 1, str(site.id))
+		for autre in region_cible.liaisons:
+			if autre == null or autre == porte or str(autre.id).strip_edges().is_empty():
+				continue
+			menu_site.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_OPTION_TEXT")
+				% _nom_de_la_porte(autre))
+			menu_site.set_item_metadata(menu_site.item_count - 1, str(autre.id))
 	var rang_site := _index_de_metadata(menu_site, str(porte.site_arrivee))
 	if rang_site < 0:
-		menu_site.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_SITE_INCONNU_TEXT")
+		menu_site.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_ARRIVEE_INCONNUE_TEXT")
 			% str(porte.site_arrivee))
 		menu_site.set_item_metadata(menu_site.item_count - 1, str(porte.site_arrivee))
 		rang_site = menu_site.item_count - 1
@@ -1474,36 +1509,7 @@ func _ligne_de_liaison(index: int) -> VBoxContainer:
 		if not _en_rafraichissement:
 			modifier_la_liaison(index, "site_arrivee", str(menu_site.get_item_metadata(rang)))
 	)
-	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_SITE_TEXT"), menu_site))
-
-	# LA PORTE D'ARRIVÉE : une autre porte de la région visée, où l'équipe se pose en arrivant. Vide = la porte
-	# de retour automatique, ou le lieu d'arrivée.
-	var menu_porte := OptionButton.new()
-	menu_porte.name = "MenuLiaisonPorte_%d" % index
-	menu_porte.focus_mode = Control.FOCUS_NONE
-	menu_porte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_porte.tooltip_text = Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_TIP_TEXT")
-	menu_porte.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_AUCUNE_TEXT"))
-	menu_porte.set_item_metadata(0, "")
-	if region_cible != null:
-		for autre in region_cible.liaisons:
-			if autre == null or autre == porte or str(autre.id).strip_edges().is_empty():
-				continue
-			menu_porte.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_OPTION_TEXT")
-				% _nom_de_la_porte(autre))
-			menu_porte.set_item_metadata(menu_porte.item_count - 1, str(autre.id))
-	var rang_porte := _index_de_metadata(menu_porte, str(porte.porte_arrivee))
-	if rang_porte < 0:
-		menu_porte.add_item(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_INCONNUE_TEXT")
-			% str(porte.porte_arrivee))
-		menu_porte.set_item_metadata(menu_porte.item_count - 1, str(porte.porte_arrivee))
-		rang_porte = menu_porte.item_count - 1
-	menu_porte.select(rang_porte)
-	menu_porte.item_selected.connect(func(rang: int) -> void:
-		if not _en_rafraichissement:
-			modifier_la_liaison(index, "porte_arrivee", str(menu_porte.get_item_metadata(rang)))
-	)
-	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_PORTE_TEXT"), menu_porte))
+	bloc.add_child(_ligne_compacte(Traduction.texte("EDITEUR_REGION_LIAISON_ARRIVEE_TEXT"), menu_site))
 
 	var spin_heures := SpinBox.new()
 	spin_heures.name = "SpinLiaisonHeures_%d" % index
@@ -1522,11 +1528,11 @@ func _ligne_de_liaison(index: int) -> VBoxContainer:
 
 
 ## Le texte du bouton-brosse d'une porte : son nom et sa case de départ.
-func _texte_du_bouton_de_liaison(index: int, porte: LiaisonRegion) -> String:
+func _texte_du_bouton_de_liaison(index: int, porte: FicheSite) -> String:
 	if porte == null:
 		return ""
 	return Traduction.texte("EDITEUR_REGION_LIAISON_BOUTON_TEXT") % [
-		index + 1, _nom_de_la_porte(porte), porte.case_depart.x, porte.case_depart.y
+		index + 1, _nom_de_la_porte(porte), porte.case_carte.x, porte.case_carte.y
 	]
 
 
@@ -1546,7 +1552,7 @@ func _rafraichir_le_texte_d_un_bouton_de_liaison(index: int) -> void:
 func _rafraichir_le_choix_de_liaison() -> void:
 	for ligne in _lignes_liaisons:
 		var bouton := ligne.get("bouton") as Button
-		var porte := ligne.get("liaison") as LiaisonRegion
+		var porte := ligne.get("liaison") as FicheSite
 		if bouton != null:
 			bouton.set_pressed_no_signal(porte != null and porte == _liaison_choisie)
 	if _aide_liaison == null:
@@ -1556,10 +1562,43 @@ func _rafraichir_le_choix_de_liaison() -> void:
 	elif _liaison_choisie != null:
 		_aide_liaison.text = Traduction.texte("EDITEUR_REGION_LIAISON_PLACER_TEXT") % [
 			_nom_de_la_porte(_liaison_choisie),
-			_liaison_choisie.case_depart.x, _liaison_choisie.case_depart.y,
+			_liaison_choisie.case_carte.x, _liaison_choisie.case_carte.y,
 		]
 	else:
 		_aide_liaison.text = Traduction.texte("EDITEUR_REGION_LIAISON_CHOISIR_TEXT")
+
+
+## LES ICÔNES DE CARTE PROPOSÉES AUX ROUTES : les images du dossier des icônes de carte (celles des lieux),
+## chargées une seule fois et triées par nom de fichier. Un dossier absent rend une liste vide (pas d'erreur).
+func _charger_les_icones_de_carte() -> void:
+	if not _icones_de_carte.is_empty():
+		return
+	var chemins: Array[String] = FileUtils.get_files_in_dir(GameConstants.DOSSIER_ICONES_CARTE, ["png"])
+	chemins.sort()
+	for chemin in chemins:
+		var icone := load(chemin) as Texture2D
+		if icone != null:
+			_icones_de_carte.append(icone)
+
+
+## L'icône posée sur une route neuve : celle que le projet destine aux routes
+## (`GameConstants.ICONE_ROUTE_CARTE`), ou null si le fichier n'existe pas. L'auteur peut la changer dans la
+## ligne de la porte.
+func _icone_de_route_par_defaut() -> Texture2D:
+	if not ResourceLoader.exists(GameConstants.ICONE_ROUTE_CARTE):
+		return null
+	return load(GameConstants.ICONE_ROUTE_CARTE) as Texture2D
+
+
+## Le nom d'une icône déjà posée sur une route, quand elle ne vient pas du dossier des icônes de carte (une
+## texture intégrée au `.tres`, par exemple) : son nom de fichier, ou « icône intégrée ».
+static func _nom_d_une_icone(icone: Texture2D) -> String:
+	if icone == null:
+		return ""
+	var nom := icone.resource_path.get_file().get_basename()
+	if nom.is_empty():
+		return Traduction.texte("EDITEUR_REGION_LIAISON_ICONE_INTEGREE_TEXT")
+	return Traduction.texte("EDITEUR_REGION_LIAISON_ICONE_AUTRE_TEXT") % nom
 
 
 ## Recharge la liste des `FicheRegion` du dossier de l'éditeur (pour les menus de région cible des portes).
@@ -1834,7 +1873,7 @@ static func _nom_du_lieu(site: FicheSite) -> String:
 	return nom
 
 
-static func _nom_de_la_porte(liaison: LiaisonRegion) -> String:
+static func _nom_de_la_porte(liaison: FicheSite) -> String:
 	if liaison == null:
 		return ""
 	var nom := str(liaison.nom).strip_edges()

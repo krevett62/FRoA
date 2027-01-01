@@ -51,10 +51,12 @@ func _ready() -> void:
 	else:
 		GameState.sauvegarder_partie()
 
-	# Le hub EST une ville : si l'interface vient d'ailleurs (on quitte un donjon, ou une
-	# équipe reste garée sur la route), on se replace dans la ville de la guilde. Un lieu
-	# qui n'est pas une ville reste l'affaire de la carte du monde et du donjon.
-	if GameState.site_actuel == null or not GameState.site_actuel.est_une_ville():
+	# Le hub EST une ville — OU le menu d'un point d'intérêt que l'équipe jouée VISITE depuis la carte (un
+	# relais à plusieurs services : voir GameState.hub_est_sur_le_site_actuel et FicheSite.ecran). Si
+	# l'interface vient d'ailleurs (on quitte un donjon, ou une équipe reste garée sur la route), on se
+	# replace dans la ville de la guilde. Un lieu qui n'est pas une ville reste l'affaire de la carte du
+	# monde et du donjon.
+	if not GameState.hub_est_sur_le_site_actuel():
 		GameState.site_actuel = GameState.get_ville_guilde()
 
 	# LA MUSIQUE DE LA VILLE (voir `FicheSite.musique`) : le hub et ses services la demandent tous, et le portier
@@ -121,7 +123,15 @@ func _actualiser_etat_hub() -> void:
 	# UNE SEULE PORTE POUR PARTIR — « Commencer l'exploration ». Le bouton « Carte du monde » a été RETIRÉ
 	# de l'écran : il faisait exactement la même chose. L'endroit où l'on part se règle dans le code, à un
 	# seul endroit : GameConstants.LIEU_DE_DEPART.
+	# ⭐ DEPUIS UN POINT D'INTÉRÊT (le relais à plusieurs services), ce geste RAMÈNE SUR LA CARTE devant le
+	# lieu : le bouton le dit, plutôt que de promettre un départ depuis une ville que l'on n'habite pas.
+	var sur_un_point_d_interet: bool = (
+		GameState.site_actuel != null and not GameState.site_actuel.est_une_ville()
+	)
 	if btn_explorer != null:
+		btn_explorer.text = Traduction.texte(
+			"COMMON_RETOUR_A_LA_CARTE_TEXT" if sur_un_point_d_interet else "HUB_EXPLORE_START_TEXT"
+		)
 		btn_explorer.disabled = not a_equipe_valide
 		btn_explorer.tooltip_text = "" if a_equipe_valide else Traduction.texte(MESSAGE_SANS_EQUIPE)
 		

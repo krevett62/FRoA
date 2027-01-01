@@ -4,7 +4,7 @@ class_name DefinitionsRegions
 ## `res://Resources/Regions`, comme DefinitionsSites pour les lieux et FicheItem pour les marchandises.
 ##
 ## Le monde n'est pas ici : il n'a pas de fiche à lui, il EST l'ensemble des régions reliées entre elles
-## par leurs portes (voir LiaisonRegion). Ce fichier ne fait que les LIRE sur le disque.
+## par leurs routes (voir FicheSite, type LIAISON). Ce fichier ne fait que les LIRE sur le disque.
 
 const DOSSIER_REGIONS: String = "res://Resources/Regions"
 
@@ -57,7 +57,7 @@ static func get_region_par_defaut() -> FicheRegion:
 ## Une porte d'une région, par son identifiant — null si elle n'y est pas (porte supprimée entre deux
 ## parties). Pendant de `FicheRegion.get_site` pour les lieux : il permet à une équipe de SE TENIR sur une
 ## porte (voir `PartyData.porte_id`) ou d'en viser une (`voyage_porte_id`) sans recopier un point de carte.
-static func get_liaison(region: FicheRegion, id: String) -> LiaisonRegion:
+static func get_liaison(region: FicheRegion, id: String) -> FicheSite:
 	if region == null or id.is_empty():
 		return null
 	for liaison in region.liaisons:
@@ -66,14 +66,14 @@ static func get_liaison(region: FicheRegion, id: String) -> LiaisonRegion:
 	return null
 
 
-## Les portes utilisables d'une région (voir LiaisonRegion) : celles dont la région d'arrivée existe
+## Les portes utilisables d'une région (voir FicheSite, type LIAISON) : celles dont la région d'arrivée existe
 ## vraiment. Une porte qui pointe vers une région pas encore écrite ne se dessine pas.
 ##
 ## La résolution se fait ici et pas dans FicheRegion : ce fichier est le seul qui connaît les régions entre
 ## elles, et FicheRegion se citer lui-même ferait une boucle de ressources
-## (FicheRegion → LiaisonRegion → DefinitionsRegions → FicheRegion).
-static func get_liaisons_utilisables(region: FicheRegion) -> Array[LiaisonRegion]:
-	var liste: Array[LiaisonRegion] = []
+## (FicheRegion → DefinitionsRegions → FicheRegion).
+static func get_liaisons_utilisables(region: FicheRegion) -> Array[FicheSite]:
+	var liste: Array[FicheSite] = []
 	if region == null:
 		return liste
 	for liaison in region.liaisons:

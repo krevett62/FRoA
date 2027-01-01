@@ -16,8 +16,8 @@ enum Status {
 ## Le lieu où se trouve l'équipe (identifiant d'un FicheSite, voir GameState.get_site_equipe) : c'est ce
 ## qui permet de gérer plusieurs équipes. Vide = on retombe sur le site de départ (vieilles sauvegardes).
 @export var site_id: String = ""
-## La PORTE sur laquelle l'équipe se tient (identifiant d'une LiaisonRegion de la région courante — voir
-## GameState.changer_de_region et LiaisonRegion.id).
+## La PORTE sur laquelle l'équipe se tient (identifiant d'une route `FicheSite` de type LIAISON dans la
+## région courante — voir GameState.changer_de_region).
 ##
 ## Une porte franchie, l'équipe se retrouve sur la porte correspondante de l'autre région, et non dans un
 ## lieu : aucun service ne s'ouvre, elle repart de là vers un lieu de la nouvelle région. `site_id` garde
@@ -67,7 +67,7 @@ enum Status {
 ## Ce qui en a déjà été fait, en heures : ce qui reste est le temps de marche restant.
 @export var voyage_distance_parcourue: float = 0.0
 
-## Le trajet qui mène à une porte, citée par son identifiant (voir LiaisonRegion.id) et non par un point
+## Le trajet qui mène à une porte, citée par son identifiant (voir FicheSite.id) et non par un point
 ## de carte recopié : un point ne survivrait pas au déplacement de la porte, ni ne dirait quelle porte la
 ## partie visait.
 ##

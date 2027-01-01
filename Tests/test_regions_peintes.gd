@@ -107,7 +107,7 @@ func test_les_regions_bornees_peintes_couvrent_leur_grille_et_relient_leurs_lieu
 				points.append(site.case_carte)
 		for liaison in region.liaisons:
 			if liaison != null:
-				points.append(liaison.case_depart)
+				points.append(liaison.case_carte)
 		for point in points:
 			_verifier(region.est_dans_la_grille(point), "%s : la case %s est dans la grille" % [nom, str(point)])
 			_verifier(region.est_franchissable(point),
