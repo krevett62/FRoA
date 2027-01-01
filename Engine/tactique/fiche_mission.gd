@@ -22,9 +22,11 @@ extends Resource
 @export_multiline var description: String = ""
 
 @export_group("Le champ de bataille")
-## La carte de la mission : son fond dessiné, la taille du plateau, ses murs et ses terrains difficiles — le MÊME
-## objet que le terrain d'un étage de donjon (voir `FicheTerrainCombat`). Nul = la taille d'arène du jeu, un plateau
-## ouvert : une mission sans carte se joue quand même.
+## La FICHE DE TERRAIN de la mission : c'est elle qui contient tout le champ de bataille désormais — son mode
+## (stratégique ou tactique), sa taille, ses murs, ses coûts, ses types de terrain et son dessin (image `fond` ou
+## scène peinte, qui porte aussi les camps d'une carte stratégique — voir `CarteStrategique.mission_de`). C'est le
+## lien qui remplace l'ancienne carte de niveau. Nulle = la taille d'arène du jeu, un plateau ouvert : une mission
+## sans terrain se joue quand même.
 @export var terrain: FicheTerrainCombat
 
 ## Le fond des combats de cette mission.
@@ -135,17 +137,11 @@ static func palette_de_l_entree(entree: Dictionary) -> int:
 @export var zone_de_la_troupe: Array[Vector2i] = []
 
 
-## La carte de niveau dont cette mission vient.
-##
-## Le CHEMIN, PAS LES TUILES : une carte est une SCÈNE, et une scène ne voyage pas dans une ressource. L'écran
-## tactique la recharge donc pour peindre ses calques SOUS son plateau, ce qui donne le dessin EXACT de l'auteur.
-## Vide, c'est une mission écrite à la main : aucun dessin à peindre.
-@export var carte_de_niveau: String = ""
-
-
-## Où le dessin de cette carte commence, en coordonnées de carte : c'est le décalage de tout le pont. Les cases de la
-## mission (murs, places, ennemis) sont ramenées à l'origine du plateau (voir `CarteStrategique`) et le dessin doit
-## l'être AUSSI, sans quoi les tuiles seraient peintes à côté de la bataille qu'elles représentent.
+## Où le dessin de la scène peinte commence, en coordonnées de carte : c'est le décalage de tout le pont. Les cases
+## de la mission (murs, places, ennemis) sont ramenées à l'origine du plateau (voir `CarteStrategique`) et le dessin
+## doit l'être AUSSI, sans quoi les tuiles seraient peintes à côté de la bataille qu'elles représentent. Rempli par
+## `CarteStrategique.mission_de` d'après le rectangle utilisé de la scène peinte ; une mission écrite à la main le
+## laisse à zéro, comme une carte qui commence à la case (0, 0).
 @export var origine_de_la_carte: Vector2i = Vector2i.ZERO
 
 
@@ -215,9 +211,12 @@ static func positions_des_groupes(groupes: Array) -> Array:
 
 
 ## Le plateau de cette mission (une grille neuve à ses dimensions, avec ses murs et ses coûts), ou null quand elle
-## ne déclare aucune carte. C'est le MÊME chemin que pour un étage de donjon :
+## ne déclare aucune fiche de terrain. C'est le MÊME chemin que pour un étage de donjon :
 ## `FicheTerrainCombat.creer_plateau`, appelé ici et nulle part ailleurs.
-func creer_plateau(geometrie: int = PlateauTactique.Geometrie.CARREE) -> PlateauTactique:
+##
+## `geometrie` à -1 (le défaut) suit le MODE de la fiche de terrain (`FicheTerrainCombat.get_geometrie`) : carrée
+## pour une mission stratégique, hexagonale pour une mission tactique.
+func creer_plateau(geometrie: int = -1) -> PlateauTactique:
 	if terrain == null:
 		return null
 	return terrain.creer_plateau(geometrie)

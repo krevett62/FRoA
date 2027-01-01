@@ -15,14 +15,20 @@ extends Control
 ## Charger une rencontre du classeur bascule seule sur son système.
 ##
 ## Une rencontre porte ses créatures, leurs quantités et leur distance : elle garnit les
-## emplacements d'un coup. Une mission (`.tres` de `DOSSIER_MISSIONS`) apporte sa carte et ses deux
-## camps et impose le mode stratégique — SAUF en TACTIQUE, où la grille hexagonale n'accueille pas
-## les cartes peintes en tuiles carrées : les menus MISSION et CARTE y sont masqués.
+## emplacements d'un coup. L'arène liste DEUX choses, dans les deux modes à plateau (TACTIQUE et
+## STRATÉGIQUE) — elles ne se montrent plus qu'en CLASSIQUE seulement :
+##   • la FICHE TERRAIN (`Resources/TerrainsCombat`, les deux modes) : elle charge ses données et sa
+##     scène/image, sans aucun script — c'est un simple combat de test ;
+##   • la MISSION (`.tres` de `DOSSIER_MISSIONS`, sous-dossiers compris) : elle lie sa fiche de
+##     terrain (qui contient tout le champ de bataille) et ajoute ce qu'elle a écrit — camps,
+##     objectif, événements (`script_de_mission`).
+## Le mode d'une fiche terrain ou d'une mission qui en porte une s'impose : la mission ou la fiche
+## décident de la grille (hexagonale en TACTIQUE, carrée en STRATÉGIQUE).
 ##
 ## Le mode vient de la configuration, que l'arène ANNONCE (voir `_appliquer_le_mode`) : plafonds du
 ## jeu en classique (`GameConstants.PLAFOND_DE_MONSTRES`, `PLAFOND_DE_LA_TROUPE`), quantités LIBRES
-## dans les deux modes à plateau, partant de six par camp ou de ce que la carte peint. Le mode posé
-## pour un essai n'est écrit qu'EN MÉMOIRE et rendu en quittant l'arène (_mettre_de_cote
+## dans les deux modes à plateau, partant de six par camp ou de ce que la fiche terrain peint. Le mode
+## posé pour un essai n'est écrit qu'EN MÉMOIRE et rendu en quittant l'arène (_mettre_de_cote
 ## / _restituer).
 ##
 ## Le combat se joue SANS attaque surprise (essai reproductible) et la fuite reste possible ; à la
@@ -37,8 +43,9 @@ const DOSSIER_MISSIONS := "res://Resources/Missions"
 ## Borne de WIDGET des deux compteurs, pas un plafond de jeu : un `SpinBox` refuse de fonctionner
 ## sans `max_value`. Assez grand pour tout ce qu'une carte peut porter.
 const EMPLACEMENTS_SANS_MAXI: int = 999
-## Nombre d'emplacements quand la carte ne dit rien : point de départ d'un essai sans carte, six par camp.
-const EMPLACEMENTS_SANS_CARTE: int = 6
+## Nombre d'emplacements quand la fiche terrain ne dit rien : point de départ d'un essai sans terrain, six
+## par camp.
+const EMPLACEMENTS_SANS_TERRAIN: int = 6
 const AUCUN := "COMMON_AUCUN_TIRET_TEXT"
 
 ## Ce que l'essai met de côté (et rend au retour) : la partie en cours ne doit pas bouger.
@@ -72,24 +79,24 @@ var _mode_mis_de_cote: int = -1
 ## refuserait l'affectation.
 var _choix_mission: OptionButton
 var _missions: PackedStringArray = PackedStringArray()
-## Carte de niveau de l'essai : une carte PEINTE, lue par `CarteStrategique`, qui donne ses places au
-## joueur, ses ennemis et la taille de son plateau. Une carte choisie impose le mode stratégique,
-## comme une mission — hors TACTIQUE, où elle n'est pas proposée (menus masqués) ; ses deux camps se
-## PRÉ-REMPLISSENT dans les rangées, à régler avant d'essayer.
-var _choix_carte: OptionButton
-var _cartes: PackedStringArray = PackedStringArray()
-## Chemin de la carte choisie, gardé pour survivre à une reconstruction d'écran : `_tout_rebatir`
-## démonte la liste des cartes, une sélection dans un `OptionButton` serait perdue au premier
-## changement d'emplacement. La mission voyage dans `_memoire`, la carte tient ici.
-var _carte_choisie: String = ""
-## La carte vient d'être choisie, elle a la parole une fois : sans ce drapeau, le pré-remplissage
+## FICHE TERRAIN de l'essai : une `FicheTerrainCombat` du catalogue `TerrainsDeCombat` — les deux modes,
+## stratégique (grille carrée) et tactique (grille hexagonale). Choisie, elle charge ses données et sa
+## scène/image SANS aucun script : c'est un simple combat de test ; son mode s'impose et ses deux camps
+## se PRÉ-REMPLISSENT dans les rangées, à régler avant d'essayer (`CarteStrategique.mission_de`).
+var _choix_terrain: OptionButton
+var _terrains: PackedStringArray = PackedStringArray()
+## Chemin de la fiche terrain choisie, gardé pour survivre à une reconstruction d'écran : `_tout_rebatir`
+## démonte la liste des fiches, une sélection dans un `OptionButton` serait perdue au premier
+## changement d'emplacement. La mission voyage dans `_memoire`, la fiche terrain tient ici.
+var _terrain_choisi: String = ""
+## La fiche terrain vient d'être choisie, elle a la parole une fois : sans ce drapeau, le pré-remplissage
 ## était écrasé par la reprise du dernier essai à la reconstruction qui suit le choix.
-var _carte_a_preter: bool = false
-## Carte déjà lue, gardée avec son chemin : `_la_mission_de_la_carte` est appelée plusieurs fois par
+var _terrain_a_preter: bool = false
+## Fiche terrain déjà lue, gardée avec son chemin : `_la_mission_du_terrain` est appelée plusieurs fois par
 ## reconstruction d'écran (plafonds, listes, pré-remplissage), une instanciation par appel sinon.
-## Changer de carte change le chemin donc relit ; une carte réenregistrée demande de rouvrir l'arène.
-var _carte_lue: String = ""
-var _mission_de_la_carte: FicheMission = null
+## Changer de fiche change le chemin donc relit ; une fiche réenregistrée demande de rouvrir l'arène.
+var _terrain_lu: String = ""
+var _mission_du_terrain: FicheMission = null
 ## Nombre d'emplacements de cet essai, pour les deux camps : part de ce que le mode propose (voir
 ## `_remplir_l_ecran`), puis se règle avec les deux compteurs — qui ne se montrent PAS en classique,
 ## le mode des plafonds du jeu (voir `_appliquer_le_mode`).
@@ -97,13 +104,13 @@ var _spin_joueurs: SpinBox
 var _spin_monstres: SpinBox
 var _nb_joueurs: int = 0
 var _nb_monstres: int = 0
-## Titres et listes des deux sélecteurs que le mode peut faire disparaître : un titre et sa liste vont
+## Titres et listes des deux sélecteurs que le mode CLASSIQUE fait disparaître : un titre et sa liste vont
 ## ensemble, en cacher un seul laisserait « MISSION » suivi du vide.
 var _titre_mission: Label
-var _titre_carte: Label
+var _titre_terrain: Label
 ## Libellé d'une fiche, appris UNE fois par chemin : charger la fiche pour lire son nom coûtait, le
 ## dossier des monstres en compte un millier. Une fiche ajoutée demande de rouvrir l'arène, comme
-## pour la carte lue (voir `_carte_lue`).
+## pour la fiche terrain lue (voir `_terrain_lu`).
 var _libelles: Dictionary = {}
 var _choix_table: OptionButton
 var _choix_entree: OptionButton
@@ -128,7 +135,7 @@ var _niveaux_joueur: Array[SpinBox] = []
 var _niveaux_monstre: Array[SpinBox] = []
 var _message: Label
 ## Couleur que la carte donne à chaque rangée, avec le chemin du modèle qui l'a portée : l'arène
-## remplit ses emplacements PAR CHEMIN (`_preter_la_carte`), la palette de l'unité de la carte se
+## remplit ses emplacements PAR CHEMIN (`_preter_le_terrain`), la palette de l'unité de la carte se
 ## perdrait sinon. `_fiche_preparee` l'écrit sur la copie que l'essai engagera, et seulement si la
 ## rangée porte encore ce modèle.
 var _palette_des_rangees: Dictionary = {}
@@ -189,7 +196,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	# Pas d'écriture de la mémoire en partant LANCER un essai : la sortie rebâtit l'écran et écraserait
-	# les choix retenus par `preparer_l_essai` avec `carte = ""` et des rangées vides. Rentrer au hub,
+	# les choix retenus par `preparer_l_essai` avec `terrain = ""` et des rangées vides. Rentrer au hub,
 	# lui, laisse l'écran tel quel. `_essai_en_cours` dit laquelle des deux sorties c'est.
 	if not _essai_en_cours:
 		memoriser_les_choix()
@@ -257,15 +264,15 @@ func _construire_interface() -> void:
 	_etiquette_mode.add_theme_color_override("font_color", Color(0.62, 0.82, 1.0))
 	gauche.add_child(_etiquette_mode)
 
-	# Mission de l'essai : « — aucune — » pour un essai ordinaire, sinon l'essai joue la carte et les
-	# deux camps de cette mission (voir `_la_mission_choisie`).
+	# Mission de l'essai : « — aucune — » pour un essai ordinaire, sinon l'essai joue la mission — sa
+	# fiche de terrain, ses deux camps, son objectif et ses événements (voir `_la_mission_choisie`).
 	_titre_mission = _titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_MISSION_APPORTE"))
 	_choix_mission = _liste(gauche, 430.0)
 
-	# Carte de niveau : une carte PEINTE, avec ses places, ses ennemis et son plateau. Choisie, elle
-	# décide du NOMBRE d'emplacements des deux camps.
-	_titre_carte = _titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_CARTE_DONNE"))
-	_choix_carte = _liste(gauche, 430.0)
+	# Fiche terrain : une `FicheTerrainCombat` des deux modes, avec ses données et sa scène/image. Choisie,
+	# elle décide du NOMBRE d'emplacements des deux camps — et c'est un combat de test SANS script.
+	_titre_terrain = _titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_CARTE_DONNE"))
+	_choix_terrain = _liste(gauche, 430.0)
 
 	_titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_RENCONTRE_GARNIT"))
 	var ligne_rencontre := HBoxContainer.new()
@@ -385,12 +392,13 @@ func _construire_interface() -> void:
 	_choix_mode.item_selected.connect(_sur_mode_change)
 	_choix_table.item_selected.connect(_sur_table_choisie)
 	_choix_entree.item_selected.connect(_sur_entree_choisie)
-	# Les compteurs rebâtissent les rangées ; la mission aussi, parce qu'elle impose le mode stratégique.
+	# Les compteurs rebâtissent les rangées ; la mission aussi, parce qu'elle impose sa fiche de terrain
+	# (mode, camps, pré-remplissage).
 	_spin_joueurs.value_changed.connect(_sur_nombre_change)
 	_spin_monstres.value_changed.connect(_sur_nombre_change)
 	_choix_mission.item_selected.connect(_sur_mission_change)
-	# La carte rebâtit aussi : elle change le NOMBRE d'emplacements, donc les rangées.
-	_choix_carte.item_selected.connect(_sur_carte_change)
+	# La fiche terrain rebâtit aussi : elle change le NOMBRE d'emplacements, donc les rangées.
+	_choix_terrain.item_selected.connect(_sur_terrain_change)
 
 	# Fiche de personnage en lecture seule, la même scène que le donjon et le combat : elle suit le
 	# système choisi (CA et Attaque en d20 ; Att/Mag/Déf/Mdf et TP en d100). Elle ne s'ouvre que par
@@ -559,7 +567,7 @@ func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	# Le modèle est un INSTANTANÉ : le maximum de PV se lit au niveau demandé (voir
 	# FicheEntite.arriver_plein), sinon la copie garde les PV écrits dans le .tres.
 	fiche.arriver_plein()
-	# Couleur donnée par la carte (voir `_preter_la_carte` et `_palette_des_rangees`) : écrite sur la
+	# Couleur donnée par la carte (voir `_preter_le_terrain` et `_palette_des_rangees`) : écrite sur la
 	# COPIE, et seulement si la rangée porte encore le modèle que la carte lui a donné.
 	var donnee_par_la_carte: Dictionary = _palette_des_rangees.get(cle, {})
 	if int(donnee_par_la_carte.get("palette", 0)) > 0 \
@@ -670,7 +678,7 @@ func _niveau_de(liste: OptionButton) -> int:
 	return 1
 
 
-## Le titre d'une section de l'écran. Rend son étiquette : les sections MISSION et CARTE s'effacent selon le
+## Le titre d'une section de l'écran. Rend son étiquette : les sections MISSION et FICHE TERRAIN s'effacent selon le
 ## mode (voir `_appliquer_le_mode`), et cacher un titre demande de le tenir.
 func _titre(parent: Node, texte: String) -> Label:
 	var label := Label.new()
@@ -769,7 +777,7 @@ var _configurations: Array[String] = []
 var _configuration_mise_de_cote: ConfigurationPartie = null
 
 ## La configuration que l'arène montre, retenue pour elle : la sélection du SÉLECTEUR ne survit pas à
-## `_construire_interface`, le widget étant RECRÉÉ à chaque rebâtiment. Même rôle que `_carte_choisie`.
+## `_construire_interface`, le widget étant RECRÉÉ à chaque rebâtiment. Même rôle que `_terrain_choisi`.
 ## Écrite par la seule porte du choix (`_sur_systeme_change`) et par `_remplir_systemes` quand c'est
 ## lui qui a décidé.
 var _configuration_choisie: String = ""
@@ -1116,46 +1124,55 @@ func _suivre_le_systeme_de(chemin: String) -> void:
 ## Le mode vient de la CONFIGURATION, et l'arène s'y adapte : c'est lui qui décide du NOMBRE d'unités
 ## que débloque le mode stratégique, et des plafonds des deux compteurs.
 
-## Point de départ de l'équipe, qui est aussi son MINIMUM : la carte d'abord (elle seule connaît le
-## nombre de places qu'elle a peintes, ce qui permet aussi de RETIRER des unités), sinon six, sinon le
-## plafond du jeu en classique. Voir `EMPLACEMENTS_SANS_MAXI` pour la borne du widget.
+## Point de départ de l'équipe, qui est aussi son MINIMUM : la fiche terrain d'abord (elle seule connaît
+## le nombre de places que sa scène a peintes, ce qui permet aussi de RETIRER des unités), sinon six,
+## sinon le plafond du jeu en classique. Voir `EMPLACEMENTS_SANS_MAXI` pour la borne du widget.
 func _depart_des_joueurs() -> int:
-	var de_la_carte := _places_de_la_carte()
-	if de_la_carte > 0:
-		return de_la_carte
+	var du_terrain := _places_du_terrain()
+	if du_terrain > 0:
+		return du_terrain
 	# En classique, le départ est celui du JEU : ce mode ne se règle pas.
 	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
-		return EMPLACEMENTS_SANS_CARTE
+		return EMPLACEMENTS_SANS_TERRAIN
 	return GameConstants.PLAFOND_DE_LA_TROUPE
 
 
-## Point de départ des monstres : même règle, l'autre camp (la carte d'abord, six en mode à plateau,
-## cinq en classique).
+## Point de départ des monstres : même règle, l'autre camp (la fiche terrain d'abord, six en mode à
+## plateau, cinq en classique).
 func _depart_des_monstres() -> int:
-	var de_la_carte := _ennemis_de_la_carte()
-	if de_la_carte > 0:
-		return de_la_carte
+	var du_terrain := _ennemis_du_terrain()
+	if du_terrain > 0:
+		return du_terrain
 	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
-		return EMPLACEMENTS_SANS_CARTE
+		return EMPLACEMENTS_SANS_TERRAIN
 	return GameConstants.PLAFOND_DE_MONSTRES
 
 
-## Le mode que cet essai va jouer : celui de la base (sélecteur de l'arène, ou configuration choisie
-## puis active), sauf si une mission ou une carte est choisie — elles imposent le mode stratégique,
-## seul mode qui sait lire un plateau peint en tuiles carrées. Le TACTIQUE (grille hexagonale) fait
-## exception : ses menus MISSION et CARTE sont masqués, et un choix restant ne le renverse pas.
+## Le mode que cet essai va jouer : celui de la fiche terrain choisie (strategyque = grille carrée, tactique =
+## grille hexagonale), sinon celui de la mission choisie (le mode de sa fiche de terrain, ou stratégique quand
+## elle n'en porte pas), sinon le mode de base (sélecteur de l'arène, ou configuration choisie puis active).
+## Une fiche terrain ou une mission IMPOSENT leur mode, dans les deux sens.
 func _le_mode_de_l_essai() -> int:
-	var mode := _mode_de_base()
-	if mode == GameConstants.ModeDeCombat.TACTIQUE:
-		return mode
-	if _une_mission_est_choisie() or _une_carte_est_choisie():
+	var terrain := _le_terrain_choisi()
+	if terrain != null:
+		return _mode_du_terrain(terrain)
+	if _une_mission_est_choisie():
+		var mission := _la_mission_choisie()
+		if mission != null and mission.terrain != null:
+			return _mode_du_terrain(mission.terrain)
 		return GameConstants.ModeDeCombat.STRATEGIQUE
-	return mode
+	return _mode_de_base()
 
 
-## Le mode voulu SANS regarder la mission ni la carte : c'est lui qui dit si leurs menus ont lieu
-## d'être (le TACTIQUE les masque). Le sélecteur de l'arène d'abord, puis la configuration choisie,
-## puis l'active.
+## Le mode de combat d'une fiche terrain : TACTIQUE (grille hexagonale) ou STRATEGIQUE (grille carrée).
+static func _mode_du_terrain(terrain: FicheTerrainCombat) -> int:
+	if terrain != null and terrain.mode == FicheTerrainCombat.Mode.TACTIQUE:
+		return GameConstants.ModeDeCombat.TACTIQUE
+	return GameConstants.ModeDeCombat.STRATEGIQUE
+
+
+## Le mode voulu SANS regarder la mission ni la fiche terrain : c'est lui que le sélecteur de l'arène
+## règle. Le sélecteur de l'arène d'abord, puis la configuration choisie, puis l'active.
 func _mode_de_base() -> int:
 	# Le sélecteur de l'arène d'abord, quand il s'écarte de la configuration : c'est par lui qu'on
 	# essaie le combat d'armée (mode TACTIQUE) sans toucher à un `.tres`.
@@ -1188,11 +1205,12 @@ func _mode_choisi_a_la_main() -> int:
 ## et la case « nombre »), sans rebâtir les rangées — même comportement que le changement de
 ## configuration (voir `_sur_systeme_change`).
 func _sur_mode_change(_index: int) -> void:
-	# Le mode TACTIQUE joue sur une grille hexagonale : ni mission ni carte peinte ne s'y appliquent.
-	# Leurs choix masqués sont remis à « aucune » AVANT la mémoire, sinon ils réapparaîtraient au retour
-	# du combat ou imposeraient le stratégique (voir `_le_mode_de_l_essai`).
-	if _mode_de_base() == GameConstants.ModeDeCombat.TACTIQUE:
-		_effacer_les_choix_de_mission_et_de_carte()
+	# Choisir un mode à la main écarte une fiche terrain ou une mission dont le mode diffère : sinon leur mode
+	# continuerait de s'imposer (voir `_le_mode_de_l_essai`) et le sélecteur semblerait sans effet. Les deux
+	# listes restent offertes dans les DEUX modes à plateau, elles ne s'effacent qu'en CLASSIQUE.
+	if (_un_terrain_est_choisi() or _une_mission_est_choisie()) \
+			and _le_mode_de_l_essai() != _mode_de_base():
+		_effacer_les_choix_de_mission_et_de_terrain()
 	# Le mode change les MINIMUMS des deux compteurs (les plafonds du jeu en classique, six par camp
 	# ailleurs) : on rebâtit les rangées, comme pour le nombre d'emplacements. La mémoire est écrite
 	# avant, le rebâtiment la relit.
@@ -1200,17 +1218,17 @@ func _sur_mode_change(_index: int) -> void:
 	_tout_rebatir()
 
 
-## Remet à « aucune » la mission et la carte et oublie la carte chargée : le TACTIQUE les masque,
-## leurs choix ne doivent ni se voir ni peser sur l'essai (mode, plafonds, camp pré-rempli).
-func _effacer_les_choix_de_mission_et_de_carte() -> void:
+## Remet à « aucune » la mission et la fiche terrain et oublie la fiche chargée : leurs choix ne doivent ni se
+## voir ni peser sur l'essai (mode, plafonds, camp pré-rempli).
+func _effacer_les_choix_de_mission_et_de_terrain() -> void:
 	if _choix_mission != null:
 		_choix_mission.selected = 0
-	if _choix_carte != null:
-		_choix_carte.selected = 0
-	_carte_choisie = ""
-	_carte_lue = ""
-	_mission_de_la_carte = null
-	_carte_a_preter = false
+	if _choix_terrain != null:
+		_choix_terrain.selected = 0
+	_terrain_choisi = ""
+	_terrain_lu = ""
+	_mission_du_terrain = null
+	_terrain_a_preter = false
 
 
 ## Y a-t-il une mission de choisie ? L'entrée 0 du sélecteur est « — aucune — » : c'est elle qui répond non.
@@ -1228,22 +1246,18 @@ func _appliquer_le_mode() -> void:
 	var mode := _le_mode_de_l_essai()
 	if _etiquette_mode != null:
 		_etiquette_mode.text = _phrase_du_mode(mode)
-	# En classique, la mission et la carte s'effacent : l'écran d'origine ne connaît ni plateau peint ni
-	# objectif. En tactique AUSSI : la grille hexagonale du combat d'armée n'accueille pas les cartes
-	# peintes en tuiles carrées. Seul le stratégique les garde, et c'est lui qu'une mission ou une carte
-	# impose hors tactique (voir `_le_mode_de_l_essai`).
-	var sans_mission_ni_carte := (
-		mode == GameConstants.ModeDeCombat.CLASSIQUE
-		or mode == GameConstants.ModeDeCombat.TACTIQUE
-	)
+	# En CLASSIQUE seulement, la mission et la fiche terrain s'effacent : l'écran d'origine ne connaît ni
+	# plateau peint ni objectif. Dans les DEUX modes à plateau (TACTIQUE et STRATEGIQUE), les deux listes
+	# restent offertes ; c'est le mode de la fiche ou de la mission qui tranche (voir `_le_mode_de_l_essai`).
+	var sans_mission_ni_terrain := mode == GameConstants.ModeDeCombat.CLASSIQUE
 	if _titre_mission != null:
-		_titre_mission.visible = not sans_mission_ni_carte
+		_titre_mission.visible = not sans_mission_ni_terrain
 	if _choix_mission != null:
-		_choix_mission.visible = not sans_mission_ni_carte
-	if _titre_carte != null:
-		_titre_carte.visible = not sans_mission_ni_carte
-	if _choix_carte != null:
-		_choix_carte.visible = not sans_mission_ni_carte
+		_choix_mission.visible = not sans_mission_ni_terrain
+	if _titre_terrain != null:
+		_titre_terrain.visible = not sans_mission_ni_terrain
+	if _choix_terrain != null:
+		_choix_terrain.visible = not sans_mission_ni_terrain
 	var cache := mode == GameConstants.ModeDeCombat.CLASSIQUE
 	# LA CASE « NOMBRE » de la troupe n'a de sens que dans le combat d'armée (mode TACTIQUE) : en
 	# classique comme en stratégique, chaque héros reste une unité à lui seul. On la cache donc
@@ -1286,18 +1300,18 @@ func _poser_les_bornes(boite: SpinBox, minimum: int, valeur: int) -> void:
 ## La phrase du mode, telle qu'on la lit en ouvrant l'arène : ce qu'on va jouer et ce que ça autorise.
 ## Les chiffres viennent des constantes du jeu, jamais d'un « 5 » écrit ici.
 func _phrase_du_mode(mode: int) -> String:
-	if mode == GameConstants.ModeDeCombat.TACTIQUE:
-		return Traduction.texte(
-			"DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_COMBAT"
-		) % GameConstants.nom_du_mode(mode)
-	if _une_carte_est_choisie():
-		return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_CARTE") % [
-			GameConstants.nom_du_mode(mode), _places_de_la_carte(), _ennemis_de_la_carte()
-		]
 	if _une_mission_est_choisie():
 		return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_IMPOSE") % (
 			GameConstants.nom_du_mode(mode)
 		)
+	if _un_terrain_est_choisi():
+		return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_CARTE") % [
+			GameConstants.nom_du_mode(mode), _places_du_terrain(), _ennemis_du_terrain()
+		]
+	if mode == GameConstants.ModeDeCombat.TACTIQUE:
+		return Traduction.texte(
+			"DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_COMBAT"
+		) % GameConstants.nom_du_mode(mode)
 	if GameConstants.les_plafonds_tombent(mode):
 		return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_QUANTITES") % [
 			GameConstants.nom_du_mode(mode), _depart_des_joueurs()
@@ -1320,33 +1334,35 @@ func _sur_nombre_change(_valeur: float) -> void:
 	_tout_rebatir()
 
 
-## La mission choisie change tout l'essai : elle impose le mode stratégique, donc les plafonds, et on rebâtit
-## comme pour le nombre d'emplacements.
+## La mission choisie change tout l'essai : elle impose le mode de sa fiche de terrain et repose celle-ci dans le
+## sélecteur FICHE TERRAIN, par le même chemin de code (`_poser_le_terrain`). La fiche de terrain CONTIENT TOUT le
+## champ de bataille — plateau, mode, dessin, et sa scène peinte porte les camps —, la mission n'y ajoute que ce
+## qu'elle a écrit (identité, objectif, événements `script_de_mission`, camps éventuels). Sans fiche de terrain,
+## la mission joue ses propres unités et impose le mode stratégique.
 ##
-## Une mission ne porte que son identité, sa description et `carte_de_niveau` — le chemin de la carte. Tout le
-## reste vit dans la carte : unités peintes, zones de déploiement, ennemis, plateau. Sa carte est donc posée
-## comme si l'auteur l'avait choisie dans la liste CARTE, par le même chemin de code (`_poser_la_carte`).
-##
-## La mémoire est réécrite derrière : `_tout_rebatir` repose la carte depuis la mémoire (`restaurer_les_choix`),
-## écrite avant la pose elle dirait encore « aucune carte » et le rebâtiment remettrait la carte à vide.
-## Une mission sans carte ne touche à rien : elle joue ses propres unités (voir `FicheMission.unites`).
+## La mémoire est réécrite derrière : `_tout_rebatir` repose la fiche terrain depuis la mémoire
+## (`restaurer_les_choix`), écrite avant la pose elle dirait encore « aucune fiche terrain » et le rebâtiment
+## remettrait la fiche à vide.
 func _sur_mission_change(_index: int) -> void:
 	memoriser_les_choix()
-	var sa_carte := _la_carte_de_la_mission_choisie()
-	if not sa_carte.is_empty():
-		_carte_a_preter = true
-		_poser_la_carte(sa_carte)
-		# APRÈS la pose : `_poser_la_carte` applique le mode au passage, et les deux comptes doivent être
-		# ceux de la carte au moment du rebâtiment.
-		_nb_joueurs = _places_de_la_carte()
-		_nb_monstres = _ennemis_de_la_carte()
-		# La mémoire suit, sinon le rebâtiment repose la carte d'avant (voir plus haut).
+	var son_terrain := _le_terrain_de_la_mission_choisie()
+	if not son_terrain.is_empty():
+		_terrain_a_preter = true
+		_poser_le_terrain(son_terrain)
+		# APRÈS la pose : `_poser_le_terrain` applique le mode au passage, et les deux comptes doivent être
+		# ceux de la fiche terrain au moment du rebâtiment.
+		_nb_joueurs = _places_du_terrain()
+		_nb_monstres = _ennemis_du_terrain()
+		# La mémoire suit, sinon le rebâtiment repose la fiche d'avant (voir plus haut).
 		memoriser_les_choix()
+	else:
+		_poser_le_terrain("")
+		_terrain_a_preter = false
 	_tout_rebatir()
 
 
 ## L'écran rebâti de zéro : on libère les enfants, on oublie les listes, et `_remplir_l_ecran` refait tout
-## dans l'ordre. Appelé par la mission et la carte (`_sur_mission_change`, `_sur_carte_change`).
+## dans l'ordre. Appelé par la mission et la fiche terrain (`_sur_mission_change`, `_sur_terrain_change`).
 func _tout_rebatir() -> void:
 	for enfant in get_children():
 		remove_child(enfant)
@@ -1385,9 +1401,9 @@ func _remplir_l_ecran() -> void:
 	# `_remplir_missions`, donc AVANT `restaurer_les_choix`, qui a besoin des signaux.
 	_bloquer_les_signaux_des_listes(true)
 	_remplir_systemes()
-	# La liste des cartes AVANT tout ce qui en dépend : elle porte la carte choisie, donc les plafonds,
+	# La liste des fiches terrain AVANT tout ce qui en dépend : elle porte la fiche choisie, donc les plafonds,
 	# les listes et le pré-remplissage.
-	_remplir_cartes()
+	_remplir_terrains()
 	# La configuration s'applique AVANT que les listes ne se garnissent : la liste des joueurs lit le
 	# roster de la configuration ACTIVE.
 	_appliquer_la_configuration_choisie()
@@ -1403,11 +1419,11 @@ func _remplir_l_ecran() -> void:
 		_message.text = Traduction.texte("DEBUG_COMBAT_ECRAN_TEXT_VOS_CHOIX")
 	else:
 		_message.text = Traduction.texte("DEBUG_COMBAT_ECRAN_TEXT_SINON")
-	# Sauf quand la carte vient d'être choisie : elle passe alors par-dessus la reprise, une seule fois
-	# (voir `_carte_a_preter`).
-	if _carte_a_preter:
-		_carte_a_preter = false
-		_preter_la_carte()
+	# Sauf quand la fiche terrain vient d'être choisie : elle passe alors par-dessus la reprise, une seule fois
+	# (voir `_terrain_a_preter`).
+	if _terrain_a_preter:
+		_terrain_a_preter = false
+		_preter_le_terrain()
 	# Et la configuration FINALE, celle que la reprise a pu changer : elle décide dans quel système l'arène
 	# lit ses fiches (voir _ecrire_le_systeme_de_l_ecran).
 	_ecrire_le_systeme_de_l_ecran()
@@ -1416,7 +1432,7 @@ func _remplir_l_ecran() -> void:
 ## Coupe la parole aux listes pendant qu'on les garnit (voir `_remplir_l_ecran`). Les deux listes de CAMP
 ## sont des TABLEAUX (`_choix_joueur`, `_choix_monstre`) ; une liste absente est ignorée.
 func _bloquer_les_signaux_des_listes(bloquer: bool) -> void:
-	var listes: Array = [_choix_systeme, _choix_mode, _choix_carte, _choix_mission, _choix_table, _choix_entree]
+	var listes: Array = [_choix_systeme, _choix_mode, _choix_terrain, _choix_mission, _choix_table, _choix_entree]
 	listes.append_array(_choix_joueur)
 	listes.append_array(_choix_monstre)
 	for liste in listes:
@@ -1458,7 +1474,7 @@ func _remplir_missions() -> void:
 ## La mission d'un chemin, ou null : seul endroit qui la charge. Un chemin vide vaut « aucune mission », et un
 ## fichier qui n'est pas une mission est IGNORÉ plutôt que de faire tomber l'écran.
 func _charger_mission(chemin: String) -> FicheMission:
-	if chemin.is_empty():
+	if chemin.is_empty() or not ResourceLoader.exists(chemin):
 		return null
 	var ressource := load(chemin)
 	if ressource is FicheMission:
@@ -1471,14 +1487,14 @@ func _la_mission_choisie() -> FicheMission:
 	return _charger_mission(_chemin_de_la_mission_choisie())
 
 
-## La carte que la mission choisie amène, ou une chaîne vide quand elle n'en apporte aucune : la mission ne
-## porte QUE ce chemin, tout le reste (unités peintes, zones, ennemis, plateau) vit dans la carte.
-## Passe par `_la_mission_choisie`, donc par le même chargement que l'essai.
-func _la_carte_de_la_mission_choisie() -> String:
+## La fiche terrain que la mission choisie désigne (`FicheMission.terrain`), ou une chaîne vide quand elle n'en
+## porte aucune : elle contient tout le champ de bataille. Passe par `_la_mission_choisie`, donc par le même
+## chargement que l'essai.
+func _le_terrain_de_la_mission_choisie() -> String:
 	var mission := _la_mission_choisie()
-	if mission == null:
+	if mission == null or mission.terrain == null:
 		return ""
-	return mission.carte_de_niveau
+	return mission.terrain.resource_path
 
 
 ## LE CHEMIN DE LA MISSION CHOISIE, ou une chaîne vide : c'est ce que la mémoire de l'arène retient, et ce que
@@ -1505,121 +1521,153 @@ func _poser_la_mission(chemin: String) -> void:
 
 
 ## ==============================================================================
-## LES CARTES DE NIVEAU
+## LES FICHES DE TERRAIN
 ## ==============================================================================
 ##
-## Une carte est une scène peinte (`Scenes/Maps/Strategiques/*.tscn`) que `CarteStrategique` lit pour en faire une
-## `FicheMission` : plateau, places, ennemis. L'arène s'en sert pour deux choses : ce que la carte apporte
-## PRÉ-REMPLIT les rangées, et ce qu'elle peint DÉCIDE du nombre d'emplacements.
+## Une fiche terrain (`FicheTerrainCombat`, `Resources/TerrainsCombat`, les DEUX modes) porte TOUT le champ de
+## bataille — mode, plateau, murs, coûts, types, image ou scène peinte — et sa scène peinte porte les camps d'une
+## carte stratégique (`CarteStrategique.mission_de`). L'arène s'en sert pour deux choses : ce que la fiche apporte
+## PRÉ-REMPLIT les rangées, et ce qu'elle peint DÉCIDE du nombre d'emplacements. Aucun script : c'est un simple
+## combat de test.
 
-## Y a-t-il une carte de choisie ? Répond sur le chemin retenu, PAS sur la liste : c'est ce qui la rend
-## vraie pendant une reconstruction d'écran (voir `_carte_choisie`).
-func _une_carte_est_choisie() -> bool:
-	return not _carte_choisie.is_empty()
-
-
-## LE CHEMIN DE LA CARTE CHOISIE (vide quand il n'y en a pas) : c'est lui que la mémoire de l'arène retient.
-func _chemin_de_la_carte_choisie() -> String:
-	return _carte_choisie
+## Y a-t-il une fiche terrain de choisie ? Répond sur le chemin retenu, PAS sur la liste : c'est ce qui la rend
+## vraie pendant une reconstruction d'écran (voir `_terrain_choisi`).
+func _un_terrain_est_choisi() -> bool:
+	return not _terrain_choisi.is_empty()
 
 
-## La mission que la carte choisie porte, ou null. Relue quand la CARTE change (voir `_carte_lue`) : les
-## plafonds, les listes et le pré-remplissage l'appellent chacun.
-func _la_mission_de_la_carte() -> FicheMission:
-	var chemin := _chemin_de_la_carte_choisie()
-	if chemin.is_empty():
-		_carte_lue = ""
-		_mission_de_la_carte = null
+## LE CHEMIN DE LA FICHE TERRAIN CHOISIE (vide quand il n'y en a pas) : c'est lui que la mémoire de l'arène retient.
+func _chemin_du_terrain_choisi() -> String:
+	return _terrain_choisi
+
+
+## La fiche terrain chargée à ce chemin, ou null (chemin vide, fichier disparu, ressource d'un autre type).
+func _charger_le_terrain(chemin: String) -> FicheTerrainCombat:
+	if chemin.is_empty() or not ResourceLoader.exists(chemin):
 		return null
-	if chemin != _carte_lue or _mission_de_la_carte == null:
-		_carte_lue = chemin
-		_mission_de_la_carte = CarteStrategique.charger(chemin)
-	return _mission_de_la_carte
+	var ressource := load(chemin)
+	if ressource is FicheTerrainCombat:
+		return ressource as FicheTerrainCombat
+	return null
 
 
-## Combien de places la carte dessine pour le joueur, ou 0 quand il n'y a pas de carte — ou qu'elle n'en peint
-## aucune : le mode reprend alors la main plutôt qu'un essai à zéro emplacement.
+## La fiche terrain choisie, ou null.
+func _le_terrain_choisi() -> FicheTerrainCombat:
+	return _charger_le_terrain(_chemin_du_terrain_choisi())
+
+
+## La mission que la fiche terrain choisie porte, ou null : le terrain de la fiche et les camps de sa scène peinte
+## (`CarteStrategique.mission_de`), sans aucun script. Relue quand la FICHE change (voir `_terrain_lu`) : les
+## plafonds, les listes et le pré-remplissage l'appellent chacun.
+func _la_mission_du_terrain() -> FicheMission:
+	var chemin := _chemin_du_terrain_choisi()
+	if chemin.is_empty():
+		_terrain_lu = ""
+		_mission_du_terrain = null
+		return null
+	if chemin != _terrain_lu or _mission_du_terrain == null:
+		_terrain_lu = chemin
+		_mission_du_terrain = CarteStrategique.mission_de(_charger_le_terrain(chemin))
+	return _mission_du_terrain
+
+
+## Combien de places la scène peinte de la fiche terrain dessine pour le joueur, ou 0 quand il n'y a pas de fiche
+## — ou qu'elle n'en peint aucune : le mode reprend alors la main plutôt qu'un essai à zéro emplacement.
 ##
 ## C'est le nombre de SLOTS de la carte, et non la taille de sa zone (qui compte des CASES). Le nombre de
-## rangées est le nombre de gens alignables, comme à droite le nombre de groupes (`_ennemis_de_la_carte`).
-func _places_de_la_carte() -> int:
-	var mission := _la_mission_de_la_carte()
+## rangées est le nombre de gens alignables, comme à droite le nombre de groupes (`_ennemis_du_terrain`).
+func _places_du_terrain() -> int:
+	var mission := _la_mission_du_terrain()
 	if mission == null:
 		return 0
 	return mission.cases_de_la_troupe.size()
 
 
-## COMBIEN D'ENNEMIS LA CARTE A POSÉS, ou 0 : même règle, et c'est ce compte que les rangées d'en face suivent.
-func _ennemis_de_la_carte() -> int:
-	var mission := _la_mission_de_la_carte()
+## COMBIEN D'ENNEMIS LA FICHE TERRAIN A POSÉS, ou 0 : même règle, et c'est ce compte que les rangées d'en face
+## suivent.
+func _ennemis_du_terrain() -> int:
+	var mission := _la_mission_du_terrain()
 	if mission == null:
 		return 0
 	return mission.ennemis.size()
 
 
-## Les cartes de niveau trouvées : chacune est proposée par le NOM de sa scène et c'est son CHEMIN qui voyage
-## (dans la mémoire, comme les missions).
-##
-## On ne lit PAS la carte ici : lister ne doit rien charger, sinon une carte lourde ou cassée ferait attendre
-## l'ouverture de l'arène.
-func _remplir_cartes() -> void:
-	if _choix_carte == null:
+## Les fiches terrain trouvées dans `TerrainsDeCombat`, récursivement et dans les DEUX modes : chacune est proposée
+## par son NOM et c'est son CHEMIN qui voyage (dans la mémoire, comme les missions). Le catalogue `get_tous()`
+## lit déjà les sous-dossiers (`Strategiques/`, `Tactiques/`).
+func _remplir_terrains() -> void:
+	if _choix_terrain == null:
 		return
-	_choix_carte.clear()
-	_choix_carte.add_item(Traduction.texte(AUCUN))
-	_choix_carte.set_item_metadata(0, "")
-	_cartes = CarteStrategique.cartes_disponibles()
-	for chemin in _cartes:
-		_choix_carte.add_item(chemin.get_file().get_basename())
-		_choix_carte.set_item_metadata(_choix_carte.item_count - 1, chemin)
-	# On repose la carte retenue (voir `_carte_choisie`) : sans cette boucle, un changement d'emplacement
-	# ramènerait l'arène sur « aucune carte ».
-	for i in range(_choix_carte.item_count):
-		if str(_choix_carte.get_item_metadata(i)) == _carte_choisie:
-			_choix_carte.selected = i
+	_choix_terrain.clear()
+	_choix_terrain.add_item(Traduction.texte(AUCUN))
+	_choix_terrain.set_item_metadata(0, "")
+	_terrains = PackedStringArray()
+	for terrain in TerrainsDeCombat.get_tous():
+		if terrain == null or terrain.resource_path.is_empty():
+			continue
+		_terrains.append(terrain.resource_path)
+		var libelle := str(terrain.nom).strip_edges()
+		if libelle.is_empty():
+			libelle = str(terrain.id).strip_edges()
+		if libelle.is_empty():
+			libelle = terrain.resource_path.get_file().get_basename()
+		_choix_terrain.add_item(libelle)
+		_choix_terrain.set_item_metadata(_choix_terrain.item_count - 1, terrain.resource_path)
+	# On repose la fiche retenue (voir `_terrain_choisi`) : sans cette boucle, un changement d'emplacement
+	# ramènerait l'arène sur « aucune fiche ».
+	for i in range(_choix_terrain.item_count):
+		if str(_choix_terrain.get_item_metadata(i)) == _terrain_choisi:
+			_choix_terrain.selected = i
 			return
-	_choix_carte.selected = 0
+	_choix_terrain.selected = 0
 
 
-## La carte choisie change tout l'essai : elle impose le mode, décide du NOMBRE d'emplacements et pré-remplit
-## les deux camps, d'où un rebâtiment. Les deux comptes suivent la carte ; zéro veut dire « le défaut du mode »
-## quand elle n'a rien à dire (voir `_remplir_l_ecran`).
-func _sur_carte_change(index: int) -> void:
+## La fiche terrain choisie change tout l'essai : elle impose son mode, décide du NOMBRE d'emplacements et
+## pré-remplit les deux camps, d'où un rebâtiment. Les deux comptes suivent la fiche ; zéro veut dire « le défaut du
+## mode » quand elle n'a rien à dire (voir `_remplir_l_ecran`).
+##
+## Choisir une fiche terrain, c'est demander un simple combat de TEST, sans script : une mission restée sélectionnée
+## et qui ne porte pas ce terrain est remise à « aucune ».
+func _sur_terrain_change(index: int) -> void:
 	# Le chemin se lit ICI, tout de suite : c'est le seul moment où la sélection est fraîche, et c'est lui qui
-	# survivra au rebâtiment (voir `_carte_choisie`).
-	_carte_choisie = ""
-	if _choix_carte != null and index >= 0:
-		_carte_choisie = str(_choix_carte.get_item_metadata(index))
-	_carte_a_preter = not _carte_choisie.is_empty()
+	# survivra au rebâtiment (voir `_terrain_choisi`).
+	_terrain_choisi = ""
+	if _choix_terrain != null and index >= 0:
+		_terrain_choisi = str(_choix_terrain.get_item_metadata(index))
+	if _une_mission_est_choisie():
+		var mission := _la_mission_choisie()
+		if mission == null or _le_terrain_de_la_mission_choisie() != _terrain_choisi:
+			_choix_mission.selected = 0
+	_terrain_a_preter = not _terrain_choisi.is_empty()
 	memoriser_les_choix()
-	_nb_joueurs = _places_de_la_carte()
-	_nb_monstres = _ennemis_de_la_carte()
+	_nb_joueurs = _places_du_terrain()
+	_nb_monstres = _ennemis_du_terrain()
 	_tout_rebatir()
 
 
-## Repose une carte par son chemin, sans émettre `item_selected` (même raison que la mission : une reprise ne
-## rebâtit pas l'écran). Un chemin disparu retombe sur « aucune ».
-func _poser_la_carte(chemin: String) -> void:
-	_carte_choisie = chemin
-	if _choix_carte == null:
+## Repose une fiche terrain par son chemin, sans émettre `item_selected` (même raison que la mission : une reprise
+## ne rebâtit pas l'écran). Un chemin disparu retombe sur « aucune ».
+func _poser_le_terrain(chemin: String) -> void:
+	_terrain_choisi = chemin
+	if _choix_terrain == null:
 		return
-	for i in range(_choix_carte.item_count):
-		if str(_choix_carte.get_item_metadata(i)) == chemin:
-			_choix_carte.selected = i
+	for i in range(_choix_terrain.item_count):
+		if str(_choix_terrain.get_item_metadata(i)) == chemin:
+			_choix_terrain.selected = i
 			_appliquer_le_mode()
 			return
-	_choix_carte.selected = 0
+	_choix_terrain.selected = 0
 	_appliquer_le_mode()
 
 
-## Pré-remplit les rangées avec ce que la carte apporte : ses ennemis à droite, les unités qu'elle prête à
-## gauche. C'est un PRÉ-REMPLISSAGE, pas une décision : ce sont les RANGÉES qui partent au combat (voir
+## Pré-remplit les rangées avec ce que la fiche terrain apporte : ses ennemis à droite, les unités que sa scène
+## prête à gauche. C'est un PRÉ-REMPLISSAGE, pas une décision : ce sont les RANGÉES qui partent au combat (voir
 ## `preparer_l_essai`), tout ce qui est posé ici peut être retiré, remplacé ou monté de niveau.
 ##
-## Passe AVANT `restaurer_les_choix`, qui commande : sinon la carte écraserait les choix de l'auteur à chaque
+## Passe AVANT `restaurer_les_choix`, qui commande : sinon la fiche écraserait les choix de l'auteur à chaque
 ## retour de combat. Un chemin absent de la liste y est AJOUTÉ par `_choisir_chemin`.
-func _preter_la_carte() -> void:
-	var mission := _la_mission_de_la_carte()
+func _preter_le_terrain() -> void:
+	var mission := _la_mission_du_terrain()
 	if mission == null:
 		return
 	for i in range(mini(_choix_monstre.size(), mission.ennemis.size())):
@@ -1655,12 +1703,8 @@ func _preter_la_carte() -> void:
 ## La moitié vérifiable du lancement : elle prépare l'équipe d'essai et le système de règles,
 ## sans changer de scène (c'est GameState.lancer_combat qui s'en charge, juste après).
 func preparer_l_essai() -> bool:
-	# Le TACTIQUE ne joue ni mission ni carte peinte (menus masqués) : tout choix restant est écarté AVANT
-	# d'écrire la mémoire, pour qu'un essai tactique ne se mette pas à jouer une carte cachée.
-	if _le_mode_de_l_essai() == GameConstants.ModeDeCombat.TACTIQUE:
-		_effacer_les_choix_de_mission_et_de_carte()
 	# La mémoire s'écrit ICI, avant tout le reste : le lancement rebâtit l'écran, et la sortie qui suit
-	# (`_exit_tree`) le verrait vide — elle retiendrait `carte = ""` et des rangées vides, donc le retour ne
+	# (`_exit_tree`) le verrait vide — elle retiendrait `terrain = ""` et des rangées vides, donc le retour ne
 	# pourrait plus rien reposer. Ici l'écran est encore exactement ce que l'auteur vient de régler.
 	memoriser_les_choix()
 	var mission := _la_mission_choisie()
@@ -1672,19 +1716,29 @@ func preparer_l_essai() -> bool:
 	# donc d'exiger des emplacements garnis. La TROUPE reste obligatoire : `GameState.lancer_combat` refuse un
 	# combat sans équipe active, règle du jeu et non de l'arène.
 	var rencontre := _rencontre_choisie()
-	# Une carte choisie apporte le PLATEAU : sa mission donne le terrain et les PLACES de la troupe, mais ses
-	# deux CAMPS viennent des rangées — l'auteur peut retirer ou modifier ce que la carte prévoyait.
+	# Une FICHE TERRAIN choisie apporte le PLATEAU et ses camps (sa scène peinte) : la mission venue d'elle donne le
+	# terrain et les PLACES de la troupe, mais ses deux CAMPS viennent des rangées — l'auteur peut retirer ou
+	# modifier ce que la fiche prévoyait. SANS mission choisie, cette mission n'a AUCUN script : c'est un simple
+	# combat de test. Avec une mission, celle-ci garde son identité, son objectif et ses événements
+	# (`script_de_mission`), et son terrain est la fiche choisie.
 	#
-	# On prend une COPIE (`duplicate`) et non la carte en cache : les camps remplacés ne doivent pas devenir
-	# ceux que les plafonds reliront au retour du combat. Les unités prêtées par la carte s'effacent, elles ont
-	# été pré-remplies dans les rangées du joueur (voir `_preter_la_carte`) et naîtraient deux fois.
+	# On prend une COPIE (`duplicate`) et non la fiche en cache : les camps remplacés ne doivent pas devenir
+	# ceux que les plafonds reliront au retour du combat. Les unités prêtées par la scène s'effacent, elles ont été
+	# pré-remplies dans les rangées du joueur (voir `_preter_le_terrain`) et naîtraient deux fois.
 	#
 	# Le niveau de la rangée voyage DANS LA FICHE : `_rencontre_choisie` engage la fiche PRÉPARÉE, déjà montée
 	# au niveau demandé (voir `_fiche_preparee`).
-	if _une_carte_est_choisie():
-		var de_la_carte := _la_mission_de_la_carte()
-		if de_la_carte != null:
-			mission = de_la_carte.duplicate(true) as FicheMission
+	if _un_terrain_est_choisi():
+		var du_terrain := _la_mission_du_terrain()
+		if mission == null:
+			if du_terrain != null:
+				mission = du_terrain.duplicate(true) as FicheMission
+		else:
+			mission = mission.duplicate(true) as FicheMission
+			var terrain := _le_terrain_choisi()
+			if terrain != null:
+				mission.terrain = terrain
+		if mission != null and du_terrain != null:
 			mission.ennemis = rencontre
 			mission.unites = [] as Array[Dictionary]
 	if mission == null and rencontre.is_empty():
@@ -1739,17 +1793,18 @@ func _joueurs_choisis() -> Array[FicheEntite]:
 func _rencontre_choisie() -> Array[Dictionary]:
 	var rencontre: Array[Dictionary] = []
 	# Même règle que pour l'équipe : le COMPTE fait foi, pas la taille des listes.
-	# Les CASES PEINTES sur la carte survivent aux rangées : la carte apporte ses ennemis AVEC leurs cases (voir
-	# `CarteStrategique`), mais l'arène remplace les deux camps par ses RANGÉES, qui ne connaissent que fiche,
-	# quantité et distance — le déploiement retomberait sinon sur les BANDES DE DISTANCE.
+	# Les CASES PEINTES sur la carte survivent aux rangées : la scène peinte de la fiche terrain porte ses
+	# ennemis AVEC leurs cases (voir `CarteStrategique`), mais l'arène remplace les deux camps par ses RANGÉES,
+	# qui ne connaissent que fiche, quantité et distance — le déploiement retomberait sinon sur les BANDES DE
+	# DISTANCE.
 	#
-	# La rangée i garde la case peinte pour i : le pré-remplissage a posé les ennemis de la carte dans cet ordre
-	# (voir `_preter_la_carte`). L'auteur garde la main sur QUI s'y tient, pas sur OÙ.
+	# La rangée i garde la case peinte pour i : le pré-remplissage a posé les ennemis de la fiche dans cet ordre
+	# (voir `_preter_le_terrain`). L'auteur garde la main sur QUI s'y tient, pas sur OÙ.
 	var places: Array = []
-	if _une_carte_est_choisie():
-		var de_la_carte := _la_mission_de_la_carte()
-		if de_la_carte != null:
-			places = FicheMission.positions_des_groupes(de_la_carte.ennemis)
+	if _un_terrain_est_choisi():
+		var du_terrain := _la_mission_du_terrain()
+		if du_terrain != null:
+			places = FicheMission.positions_des_groupes(du_terrain.ennemis)
 	for i in range(mini(_choix_monstre.size(), _nb_monstres)):
 		var preparee := _fiche_preparee(_choix_monstre[i])
 		if preparee == null:
@@ -1967,10 +2022,10 @@ func memoriser_les_choix() -> void:
 		# Les MODÈLES PRÉPARÉS partent avec les choix : revenir d'un essai rendrait sinon un emplacement
 		# vide de tout ce qu'on y avait mis.
 		"prepares": _prepares,
-		# La MISSION et la CARTE par leur chemin, comme le reste : revenir d'un essai rend l'arène DANS
-		# L'ÉTAT où on l'a laissée.
+		# La MISSION et la FICHE TERRAIN par leur chemin, comme le reste : revenir d'un essai rend l'arène
+		# DANS L'ÉTAT où on l'a laissée.
 		"mission": _chemin_de_la_mission_choisie(),
-		"carte": _chemin_de_la_carte_choisie(),
+		"terrain": _chemin_du_terrain_choisi(),
 		# Le NOMBRE D'EMPLACEMENTS : il décide des RANGÉES, qui se bâtissent AVANT la reprise des choix —
 		# c'est `_ready` qui le relit. Clés distinctes de celles des LISTES (« joueurs », « monstres »).
 		"nb_joueurs": _nb_joueurs,
@@ -2008,10 +2063,10 @@ func restaurer_les_choix() -> bool:
 	# pas. Le NOMBRE d'emplacements, lui, a déjà été relu par `_ready` : il décide des rangées.
 	if _choix_mission != null:
 		_poser_la_mission(str(_memoire.get("mission", "")))
-	# La CARTE reprise aussi, et AVANT les listes de camps : elle décide du nombre d'emplacements, donc des
+	# La FICHE TERRAIN reprise aussi, et AVANT les listes de camps : elle décide du nombre d'emplacements, donc des
 	# rangées que les lignes suivantes vont garnir.
-	if _choix_carte != null:
-		_poser_la_carte(str(_memoire.get("carte", "")))
+	if _choix_terrain != null:
+		_poser_le_terrain(str(_memoire.get("terrain", "")))
 	# La rencontre, par le CHEMIN de sa table : un index bougerait si un fichier s'ajoutait.
 	var table := str(_memoire.get("table", ""))
 	if not table.is_empty():
@@ -2033,11 +2088,6 @@ func restaurer_les_choix() -> bool:
 	_poser_les_nombres(_nombres_joueur, _memoire.get("nombres_joueur", []))
 	_poser_les_nombres(_niveaux_joueur, _memoire.get("niveaux_joueur", []))
 	_poser_les_nombres(_niveaux_monstre, _memoire.get("niveaux_monstre", []))
-	# Si le mode repris est TACTIQUE, ses menus MISSION et CARTE sont masqués : un choix restant d'une
-	# mémoire antérieure ne doit ni imposer le stratégique ni se glisser dans l'essai.
-	if _mode_de_base() == GameConstants.ModeDeCombat.TACTIQUE:
-		_effacer_les_choix_de_mission_et_de_carte()
-		_appliquer_le_mode()
 	# Les modèles préparés (voir memoriser_les_choix) : _fiche_preparee les rendra à la ligne qui les
 	# réclame, à condition qu'elle porte toujours la même fiche au même niveau.
 	_prepares = _memoire.get("prepares", {})

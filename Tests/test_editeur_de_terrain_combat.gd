@@ -157,7 +157,7 @@ func test_l_editeur_ouvre_le_terrain_et_montre_sa_grille() -> void:
 		_egal(ecran.type_choisi(), types[0], "La brosse de départ est le premier type du catalogue")
 	_verifier(ecran.find_child("Bouton_0", true, false) != null, "La palette montre le premier type")
 	_verifier(ecran.find_child("Bouton_1", true, false) != null, "…et le second")
-	for nom in ["ChampId", "ChampNom", "SpinLargeur", "SpinHauteur", "BtnRedimensionner",
+	for nom in ["ChampId", "ChampNom", "MenuMode", "SpinLargeur", "SpinHauteur", "BtnRedimensionner",
 			"BtnMur", "BtnCout", "SpinCout", "Compte", "InfoCase", "ChoixTerrain", "BtnEnregistrer"]:
 		_verifier(ecran.find_child(nom, true, false) != null, "L'éditeur montre %s" % nom)
 
@@ -216,6 +216,30 @@ func test_le_canevas_sait_sur_quelle_case_on_clique() -> void:
 	var grand_rect := canevas.rect_de_la_carte()
 	_verifier(absf((grand_rect.position.x + grand_rect.end.x) * 0.5 - 1000.0) < 0.001,
 		"…et la grille reste centrée en largeur")
+
+	# ⭐⭐ UNE FICHE TACTIQUE SE PEINT SUR UNE GRILLE HEXAGONALE (9 jan. 2027) : le centre de chaque hexagone
+	# retombe sur sa case, et le plafond de taille vaut aussi pour la largeur d'un hexagone.
+	terrain.mode = FicheTerrainCombat.Mode.TACTIQUE
+	canevas.size = Vector2(960, 720)
+	_verifier(canevas.est_hexagonal(), "Un terrain tactique donne au canevas sa grille hexagonale")
+	var rect_hex := canevas.rect_de_la_carte()
+	_verifier(rect_hex.size.x > 0.0 and rect_hex.size.y > 0.0, "La grille hexagonale occupe le canevas")
+	for rangee in range(terrain.get_hauteur()):
+		for colonne in range(terrain.get_largeur()):
+			var case_hex := Vector2i(colonne, rangee)
+			var centre_hex: Vector2 = canevas.rect_de_la_case(case_hex).get_center()
+			_egal(canevas.position_vers_case(centre_hex), case_hex,
+				"Le centre de l'hexagone %s retombe sur lui" % str(case_hex))
+	_egal(canevas.position_vers_case(rect_hex.end + Vector2(40, 40)), Vector2i(-1, -1),
+		"Un clic au-delà de la grille hexagonale ne désigne aucune case")
+	canevas.size = Vector2(2000, 2000)
+	_egal(canevas.cote_d_une_case(), CanevasDeTerrainCombat.TAILLE_CASE_MAX,
+		"Une très grande zone ne grossit pas les hexagones au-delà du plafond")
+	var grand_rect_hex := canevas.rect_de_la_carte()
+	_verifier(absf((grand_rect_hex.position.x + grand_rect_hex.end.x) * 0.5 - 1000.0) < 0.001,
+		"…et la grille hexagonale reste centrée en largeur")
+	terrain.mode = FicheTerrainCombat.Mode.STRATEGIQUE
+	canevas.size = Vector2(960, 720)
 
 	# Un terrain qui déclare 0 × 0 vaut la taille de grille par défaut du jeu.
 	var muet := FicheTerrainCombat.new()
@@ -418,6 +442,23 @@ func test_redimensionner_modifier_et_enregistrer() -> void:
 	_verifier(not ecran.modifier_le_champ("nom", "Terrain renommé"), "Réécrire la même valeur ne change rien")
 	_verifier(ecran.est_modifie(), "Modifier un champ marque le terrain comme modifié")
 
+	# ⭐⭐ LE MODE SE CHOISIT AU SÉLECTEUR (9 jan. 2027) : stratégique (grille carrée) ou tactique (grille hexagonale).
+	# Le canevas suit aussitôt, et le mode part dans le `.tres`.
+	var menu_mode := ecran.find_child("MenuMode", true, false) as OptionButton
+	_verifier(menu_mode != null, "Le sélecteur de mode est monté")
+	if menu_mode != null:
+		_egal(int(menu_mode.get_item_metadata(menu_mode.selected)), int(terrain.mode),
+			"Le sélecteur montre le mode du terrain ouvert")
+	_verifier(not ecran.modifier_le_champ("mode", 99), "Un mode inconnu est refusé")
+	_verifier(ecran.modifier_le_champ("mode", FicheTerrainCombat.Mode.TACTIQUE), "Modifier le mode rend vrai")
+	_egal(terrain.mode, FicheTerrainCombat.Mode.TACTIQUE, "…et il est écrit sur la fiche")
+	_verifier(ecran.canevas().est_hexagonal(), "Le canevas passe à la grille hexagonale avec le mode tactique")
+	if menu_mode != null:
+		_egal(int(menu_mode.get_item_metadata(menu_mode.selected)), int(FicheTerrainCombat.Mode.TACTIQUE),
+			"…et le sélecteur suit le mode écrit")
+	_verifier(not ecran.modifier_le_champ("mode", FicheTerrainCombat.Mode.TACTIQUE),
+		"Réécrire le même mode ne change rien")
+
 	# Rétrécir par le champ « largeur » : 5 → 3 garde la hauteur 4, et abandonne ce qui dépasse.
 	_verifier(ecran.modifier_le_champ("largeur", 3), "La largeur s'écrit par le champ")
 	_egal(terrain.largeur, 3, "La largeur du plateau est la nouvelle")
@@ -470,6 +511,7 @@ func test_redimensionner_modifier_et_enregistrer() -> void:
 		_egal(relu.nom, "Terrain renommé", "…et le nom")
 		_egal(relu.largeur, 4, "…la largeur")
 		_egal(relu.hauteur, 2, "…la hauteur")
+		_egal(relu.mode, FicheTerrainCombat.Mode.TACTIQUE, "…le mode tactique")
 		_verifier(relu.fond != null, "…et l'image fond du terrain")
 		_verifier(relu.murs.has(Vector2i(3, 1)), "…le mur posé")
 		_egal(relu.couts.get(Vector2i(1, 0), 0), 4, "…le coût posé")
@@ -595,24 +637,49 @@ func test_scene_peinte_ou_fond_et_terrain_de_la_region() -> void:
 				Vector2.ONE * (float(GameConstants.PIXELS_PAR_CASE) / float(COTE_DE_LA_SCENE_D_ESSAI)),
 				"…et mis à l'échelle des cases du combat")
 
-	# Une carte de MISSION reste lue par son chemin quand le terrain n'a pas de scène peinte, avec son décalage.
+	# ⭐⭐⭐ LE DESSIN DE LA FICHE TERRAIN (9 jan. 2027) : il n'y a plus de carte de mission séparée — la scène peinte du
+	# terrain est le seul dessin, et le décalage de la mission (`origine_de_la_carte`) la ramène à l'origine du plateau.
 	var combat2 := (load("res://Scenes/Battle/combat_tactical.gd") as GDScript).new() as Control
 	var terrain2 := _terrain_d_essai()
+	terrain2.scene_peinte = scene_peinte
 	combat2.terrain = terrain2
 	var mission := FicheMission.new()
-	mission.carte_de_niveau = DOSSIER_DES_ESSAIS.path_join("dessin_peint.tscn")
 	mission.origine_de_la_carte = Vector2i(1, 2)
 	combat2.mission = mission
 	combat2.plateau = terrain2.creer_plateau()
 	combat2.carte = Node2D.new()
-	_verifier(combat2._la_scene_de_tuiles() == scene_peinte, "Sans scène peinte du terrain, la carte de la mission est le dessin")
+	_verifier(combat2._la_scene_de_tuiles() == scene_peinte,
+		"La scène peinte du terrain est le dessin, même quand la mission ne porte que son décalage")
 	combat2._peindre_les_tuiles()
 	if combat2.tuiles_de_la_carte != null:
 		_egal(combat2.tuiles_de_la_carte.position,
 			-Vector2(mission.origine_de_la_carte) * float(GameConstants.PIXELS_PAR_CASE),
-			"La carte de mission est ramenée à l'origine du plateau par son décalage")
+			"Le dessin du terrain est ramené à l'origine du plateau par le décalage de la mission")
 	else:
-		echecs.append("La carte de mission aurait dû monter ses tuiles")
+		echecs.append("La scène peinte aurait dû monter ses tuiles")
+
+	# ⭐⭐ L'ÉDITEUR DE TERRAIN MONTRE CE DESSIN EN FOND (9 jan. 2027, l'auteur : « la carte ne s'affiche pas en fond
+	# dans l'éditeur de combat ») : la scène peinte y est rendue dans une vue hors écran, à la place de l'image `fond`.
+	var canevas := CanevasDeTerrainCombat.new()
+	canevas.size = Vector2(640, 480)
+	var terrain_vu := _terrain_d_essai()
+	terrain_vu.scene_peinte = scene_peinte
+	canevas.terrain = terrain_vu
+	canevas.rafraichir()
+	_verifier(canevas.vue_de_la_scene_peinte() != null,
+		"Le canevas de l'éditeur rend la scène peinte du terrain en fond")
+	if canevas.vue_de_la_scene_peinte() != null:
+		var vue := canevas.vue_de_la_scene_peinte()
+		var tuile := float(COTE_DE_LA_SCENE_D_ESSAI)
+		_egal(vue.size, Vector2i(
+			int(round(float(terrain_vu.get_largeur()) * tuile)),
+			int(round(float(terrain_vu.get_hauteur()) * tuile))
+		), "…dans un rendu natif à la taille de la grille du terrain")
+	terrain_vu.scene_peinte = null
+	canevas.rafraichir()
+	_verifier(canevas.vue_de_la_scene_peinte() == null,
+		"Sans scène peinte, la vue se libère : l'image fond du terrain sert de plan de travail")
+	canevas.free()
 
 	# ⭐ LA RÉGION DÉSIGNE SON TERRAIN DE COMBAT : `FicheRegion.terrain_combat` est lu par le combat, l'étage passe
 	# avant la région.

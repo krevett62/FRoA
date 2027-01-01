@@ -17,7 +17,20 @@ extends Node
 ## donc tout ce qui pourrait écrire part dans un dossier de test — jamais dans les sauvegardes du joueur.
 
 const CHEMIN_ARENE := "res://Scenes/Debug/combat_debug.tscn"
-const CHEMIN_CARTE := "res://Scenes/Maps/Strategiques/Niveau_1.tscn"
+
+
+## Une fiche terrain du catalogue, trouvée par sa seule PRÉSENCE : de préférence une qui porte une scène peinte (elle
+## donne alors ses camps), sinon la première venue.
+func _une_fiche_terrain() -> String:
+	var premiere := ""
+	for terrain in TerrainsDeCombat.get_tous():
+		if terrain == null or terrain.resource_path.is_empty():
+			continue
+		if terrain.scene_peinte != null:
+			return terrain.resource_path
+		if premiere.is_empty():
+			premiere = terrain.resource_path
+	return premiere
 
 var echecs: Array[String] = []
 
@@ -111,9 +124,9 @@ func test_un_essai_lance_ne_s_enregistre_pas() -> void:
 
 	var arene: Control = (load(CHEMIN_ARENE) as PackedScene).instantiate()
 	add_child(arene)
-	arene.call("_poser_la_carte", CHEMIN_CARTE)
-	arene._carte_a_preter = true
-	arene.call("_preter_la_carte")
+	arene.call("_poser_le_terrain", _une_fiche_terrain())
+	arene._terrain_a_preter = true
+	arene.call("_preter_le_terrain")
 	if arene._choix_joueur[0].item_count > 1:
 		arene._choix_joueur[0].selected = 1
 

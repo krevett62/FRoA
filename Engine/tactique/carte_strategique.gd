@@ -1,25 +1,25 @@
 class_name CarteStrategique
 extends RefCounted
 
-## Une carte de niveau devient une mission : c'est le pont entre la carte peinte
-## (`Scenes/Maps/Strategiques/*.tscn` : une couche de tuiles, une `EquipeDeNiveau`, des `Ennemis`) et l'écran du
+## Une fiche de terrain devient une mission : c'est le pont entre la `FicheTerrainCombat` — qui CONTIENT TOUT le
+## champ de bataille (mode, dimensions, murs, coûts, types de terrain, image ou scène peinte) — et l'écran du
 ## plateau, qui ne connaît que des `FicheMission`.
 ##
-## Elle instancie la carte, la lit et la libère aussitôt, hors de l'arbre ; les fiches rendues sont des copies et
-## le modèle du disque n'est jamais touché. Elle ne fabrique ni fond (voir `FondsDeCombat`) ni prix de terrain :
-## elle TRANSPORTE ce que la carte déclare — les dimensions et les murs des tuiles — et, quand une fiche de terrain
-## DÉSIGNE cette scène comme sa `carte_strategique` (`FicheTerrainCombat.carte_strategique`, retrouvée par
-## `TerrainsDeCombat.pour_une_scene`), les types de terrain, les coûts et les murs de cette fiche. ⭐ LA FICHE
-## DÉSIGNE LA SCÈNE, comme `FicheRegion.carte_peinte` : la scène ne porte aucun script et ne connaît pas sa fiche.
-## Les nœuds `ZoneDeTerrain` d'une scène ne sont plus lus.
+## ⭐ LA FICHE PORTE TOUT, LA SCÈNE PEINTE PORTE SES CAMPS. Pour un terrain STRATÉGIQUE, la scène désignée par la
+## fiche (`FicheTerrainCombat.scene_peinte`, une scène de `Scenes/Maps/Strategiques` sans script) dessine le plateau
+## et ses nœuds `EquipeDeNiveau`, ennemis et zones de déploiement donnent les deux camps. La fiche ne livre JAMAIS
+## son terrain à la scène : les dimensions, les murs, les coûts et les types qui font le plateau sont ceux de la
+## fiche, la scène ne donne que ses camps, ses places, ses zones et son décalage. Un terrain TACTIQUE dont la scène
+## peinte est un simple dessin ne pose aucun camp.
+##
+## Elle instancie la scène, la lit et la libère aussitôt, hors de l'arbre ; les fiches rendues sont des copies et
+## le modèle du disque n'est jamais touché. Elle ne fabrique ni fond (voir `FondsDeCombat`) ni prix de terrain.
+## Les nœuds `ZoneDeTerrain` d'une scène ne sont pas lus.
 ##
 ## Le décalage est tenu ici, et nulle part ailleurs : une carte peut être DESSINÉE à partir de n'importe quelle
 ## case (le rectangle utilisé de sa couche de tuiles) alors qu'un plateau commence à (0, 0) ; toutes les cases
-## rendues — murs, ennemis, places de la troupe — sont donc ramenées à l'origine du plateau.
-
-## Le dossier des cartes de niveau, celui que l'arène propose. Un dossier absent n'est pas une erreur : il n'y a
-## simplement aucune carte à essayer, et l'arène garde ses plafonds de jeu.
-const DOSSIER_DES_CARTES := "res://Scenes/Maps/Strategiques"
+## rendues — murs, ennemis, places de la troupe — sont donc ramenées à l'origine du plateau, et l'écran décale le
+## dessin d'autant (`FicheMission.origine_de_la_carte`).
 
 ## La taille d'une case quand la carte n'a aucune couche de tuiles — 16 est la taille de tous les jeux du projet.
 const TAILLE_DE_CASE_PAR_DEFAUT: Vector2i = Vector2i(16, 16)
@@ -29,108 +29,119 @@ const TAILLE_DE_CASE_PAR_DEFAUT: Vector2i = Vector2i(16, 16)
 ## LES DEUX PORTES
 ## ==============================================================================
 
-## La mission que cette carte porte, ou nulle quand le fichier ne se charge pas.
+## La mission que cette fiche de terrain porte, ou nulle quand la fiche est nulle.
 ##
-## Elle est TOUJOURS COMPLÈTE — un terrain (celui de la carte, ou celui du jeu si elle n'en dessine aucun),
-## l'équipe qu'elle prévoit, les ennemis qu'elle a posés. Un appelant qui veut savoir ce que la carte déclare
-## regarde donc CE QU'ELLE A REMPLI.
-static func charger(chemin: String) -> FicheMission:
-	if chemin.is_empty() or not ResourceLoader.exists(chemin):
+## Elle est TOUJOURS COMPLÈTE — un terrain (copie de la fiche), l'équipe que prévoit sa scène peinte, les ennemis
+## qu'elle a posés, ses places et ses zones. La mission rendue n'a AUCUN script : c'est ce que joue l'arène quand on
+## choisit une simple fiche de terrain, un combat de test sans événements.
+static func mission_de(terrain: FicheTerrainCombat) -> FicheMission:
+	if terrain == null:
 		return null
-	var scene: PackedScene = load(chemin)
-	if scene == null:
-		return null
-	var carte := scene.instantiate()
-	if carte == null:
-		return null
-	var mission := _lire(carte)
-	carte.free()
-	# La mission se souvient de sa carte, pour que l'écran de combat PEINTE ses tuiles sous son plateau sans rien
-	# relire. Le chemin est posé ici, et pas dans `_lire`, qui travaille sur une scène et ne sait rien du disque.
-	mission.carte_de_niveau = chemin
+	var mission := FicheMission.new()
+	mission.id = terrain.id
+	mission.nom = terrain.nom
+	mission.terrain = _copie_du_terrain(terrain)
+	# Une scène peinte porte les camps quand c'est une carte de niveau (EquipeDeNiveau, ennemis, zones) ; un simple
+	# dessin n'en pose aucun et ne donne que le décalage de son rectangle de tuiles.
+	if terrain.scene_peinte != null:
+		var carte := terrain.scene_peinte.instantiate()
+		if carte != null:
+			var de_la_scene := _lire(carte)
+			carte.free()
+			mission.unites = de_la_scene.unites
+			mission.ennemis = de_la_scene.ennemis
+			mission.cases_de_la_troupe = de_la_scene.cases_de_la_troupe
+			mission.zone_de_la_troupe = de_la_scene.zone_de_la_troupe
+			mission.cases_des_ennemis = de_la_scene.cases_des_ennemis
+			mission.origine_de_la_carte = de_la_scene.origine_de_la_carte
+			# ⭐ `de_la_scene.terrain` n'est PAS repris : la fiche est la seule source du terrain.
 	return mission
 
 
-## La mission telle que l'écran doit la jouer : LA CARTE EST LA BASE, ET LA MISSION SE POSE PAR-DESSUS.
+## La mission telle que l'écran doit la jouer : LA FICHE DE TERRAIN EST LA BASE, ET LA MISSION SE POSE PAR-DESSUS.
 ##
-## Le sens du pont, dans cet ordre : une mission ne porte presque rien — son identifiant, sa description, son fond
-## — et tout le reste vit dans la carte (plateau, murs, zones, places, ennemis). La carte est donc chargée
-## d'abord, et la mission ne recouvre que ce qu'elle a RÉELLEMENT écrit : un champ laissé vide garde la valeur de
-## la carte.
+## Le sens du pont, dans cet ordre : une mission ne porte presque rien — son identifiant, sa description, ses
+## événements (`script_de_mission`) et parfois ses propres camps — et tout le champ de bataille vit dans la fiche
+## de terrain qu'elle cite (`FicheMission.terrain`). La fiche est donc lue d'abord (scène peinte comprise), et la
+## mission ne recouvre que ce qu'elle a RÉELLEMENT écrit : un champ laissé vide garde la valeur de la fiche.
 ##
-## Sans carte, la mission est rendue telle quelle. `charger` fabrique une mission NEUVE à chaque appel : c'est
-## cette copie qu'on recouvre, le fichier du disque n'est jamais modifié.
+## Sans fiche de terrain, la mission est rendue telle quelle. `mission_de` fabrique une mission NEUVE à chaque
+## appel : c'est cette copie qu'on recouvre, le fichier du disque n'est jamais modifié.
 static func mission_complete(mission: FicheMission) -> FicheMission:
 	if mission == null:
 		return null
-	if mission.carte_de_niveau.is_empty():
+	if mission.terrain == null:
 		return mission
-	var de_la_carte := charger(mission.carte_de_niveau)
-	if de_la_carte == null:
+	var base := mission_de(mission.terrain)
+	if base == null:
 		return mission
 
 	# L'IDENTITÉ PASSE TOUJOURS : c'est bien la mission qu'on a choisie, et le journal doit dire SON nom.
 	if not mission.id.is_empty():
-		de_la_carte.id = mission.id
+		base.id = mission.id
 	if not mission.nom.is_empty():
-		de_la_carte.nom = mission.nom
+		base.nom = mission.nom
 	if not mission.description.is_empty():
-		de_la_carte.description = mission.description
+		base.description = mission.description
 	# Le fond de la mission, qui habille le plateau ET la fenêtre d'un coup (voir CombatTactique._la_chaine_des_fonds).
 	if mission.fond != null:
-		de_la_carte.fond = mission.fond
+		base.fond = mission.fond
 	if not mission.script_de_mission.is_empty():
-		de_la_carte.script_de_mission = mission.script_de_mission
+		base.script_de_mission = mission.script_de_mission
 
 	# Les plans ne recouvrent que s'ils parlent : un tableau vide veut dire « je ne dis rien » — convention de TOUS
 	# ces champs (voir FicheMission), qui laisse une mission vierge intacte.
-	if mission.terrain != null:
-		de_la_carte.terrain = mission.terrain
 	if not mission.unites.is_empty():
-		de_la_carte.unites = mission.unites
+		base.unites = mission.unites
 	if not mission.ennemis.is_empty():
-		de_la_carte.ennemis = mission.ennemis
+		base.ennemis = mission.ennemis
 	if not mission.cases_de_la_troupe.is_empty():
-		de_la_carte.cases_de_la_troupe = mission.cases_de_la_troupe
+		base.cases_de_la_troupe = mission.cases_de_la_troupe
 	if not mission.zone_de_la_troupe.is_empty():
-		de_la_carte.zone_de_la_troupe = mission.zone_de_la_troupe
+		base.zone_de_la_troupe = mission.zone_de_la_troupe
 	if not mission.cases_des_ennemis.is_empty():
-		de_la_carte.cases_des_ennemis = mission.cases_des_ennemis
-	de_la_carte.objectif = mission.objectif
+		base.cases_des_ennemis = mission.cases_des_ennemis
+	if mission.origine_de_la_carte != Vector2i.ZERO:
+		base.origine_de_la_carte = mission.origine_de_la_carte
+	base.objectif = mission.objectif
 	# `la_troupe_participe` EST UN BOOLÉEN, DONC IL N'A PAS DE « VIDE » : il se copie TOUJOURS (vrai par défaut).
-	# Sans cette ligne, une carte qui ne le déclare pas l'écraserait en silence.
-	de_la_carte.la_troupe_participe = mission.la_troupe_participe
-	return de_la_carte
+	# Sans cette ligne, une fiche qui ne le déclare pas l'écraserait en silence.
+	base.la_troupe_participe = mission.la_troupe_participe
+	return base
 
 
-## Les cartes disponibles, celles que l'arène liste, récursivement.
+## La copie d'une fiche de terrain : le disque n'est jamais touché, et les listes et dictionnaires sont recopiés pour
+## qu'un combat qui y ajoute un mur ou un prix ne salisse pas la fiche de l'appelant.
+static func _copie_du_terrain(fiche: FicheTerrainCombat) -> FicheTerrainCombat:
+	var copie := FicheTerrainCombat.new()
+	copie.id = fiche.id
+	copie.nom = fiche.nom
+	copie.mode = fiche.mode
+	copie.largeur = fiche.largeur
+	copie.hauteur = fiche.hauteur
+	copie.fond = fiche.fond
+	copie.scene_peinte = fiche.scene_peinte
+	var murs_copies: Array[Vector2i] = []
+	murs_copies.assign(fiche.murs)
+	copie.murs = murs_copies
+	copie.couts = fiche.couts.duplicate()
+	copie.cases = fiche.cases.duplicate()
+	return copie
+
+
+## ==============================================================================
+## LA LECTURE D'UNE SCÈNE
+## ==============================================================================
+
+## Lit une scène de carte instanciée : ses camps, ses places, ses zones, le décalage de son dessin — et, pour un
+## appelant qui n'a pas de fiche (les essais de zones), un terrain bâti sur les tuiles.
 ##
-## Lecture par `FileUtils.get_files_in_dir` et non par `GameConstants.fichiers_de`, qui ne rend que des `.tres`
-## alors qu'une carte est une SCÈNE. C'est le même lister que les autres catalogues (il connaît la règle de
-## l'export, `.remap`), avec l'extension des scènes.
-static func cartes_disponibles() -> PackedStringArray:
-	var trouvees := PackedStringArray()
-	_ramasser_les_cartes(DOSSIER_DES_CARTES, trouvees)
-	return trouvees
-
-
-## Un dossier absent n'est pas une erreur, c'est une liste vide — la règle du projet.
-static func _ramasser_les_cartes(dossier: String, trouvees: PackedStringArray) -> void:
-	if not DirAccess.dir_exists_absolute(dossier):
-		return
-	for chemin in FileUtils.get_files_in_dir(dossier, ["tscn"]):
-		trouvees.append(chemin)
-	for sous_dossier in DirAccess.get_directories_at(dossier):
-		_ramasser_les_cartes("%s/%s" % [dossier, sous_dossier], trouvees)
-
-
-## ==============================================================================
-## LA LECTURE
-## ==============================================================================
-
 ## L'ORDRE COMPTE : la taille de case et le décalage se lisent sur la COUCHE DE TUILES, et servent ensuite à toutes
 ## les cases de la carte — murs, unités, places. Une carte sans couche de tuiles n'est pas illisible : c'est un
 ## plateau aux dimensions du jeu, dont on lit quand même l'équipe et les ennemis.
+##
+## ⭐ `mission_de` ne reprend PAS le terrain rendu ici : la fiche est la seule source du terrain. `_lire` ne connaît
+## que la scène, et sert les essais qui montent une scène nue sans fiche.
 static func _lire(carte: Node) -> FicheMission:
 	var mission := FicheMission.new()
 	mission.id = carte.name
@@ -144,16 +155,6 @@ static func _lire(carte: Node) -> FicheMission:
 		decalage = rect.position
 		cote = _la_taille_de_case(couche)
 		mission.terrain = _le_terrain(couche, rect)
-
-	# LE TERRAIN DE LA CARTE, QUAND UNE FICHE DÉSIGNE CETTE SCÈNE COMME SA `carte_strategique` (voir
-	# `TerrainsDeCombat.pour_une_scene`) : la fiche apporte ses TYPES DE TERRAIN peints (`cases`), ses terrains
-	# difficiles (`couts`) et ses murs déclarés (`murs`) — la même donnée que le terrain d'un combat tactique. Sur une
-	# carte peinte en tuiles, la scène garde la main sur les dimensions, les murs des tuiles et le décalage ; sans
-	# aucune tuile, la fiche est la source complète (fond et scène peinte compris). Les nœuds `ZoneDeTerrain` d'une
-	# scène ne sont plus lus.
-	var fiche := _la_fiche_de_la_carte(carte)
-	if fiche != null:
-		mission.terrain = _le_terrain_avec_la_fiche(mission.terrain, fiche)
 
 	var equipe := _l_equipe(carte)
 	if equipe != null:
@@ -255,8 +256,8 @@ static func _les_unites_de_l_equipe(equipe: EquipeDeNiveau, decalage: Vector2i,
 
 
 ## Le chemin du modèle d'une unité, pour l'ARÈNE, qui remplit ses listes par CHEMINS : une fiche qu'on vient de
-## fabriquer ne sait plus d'où elle vient (`duplicate()` ne garde pas `resource_path`). On lit donc le chemin sur le
-## MODÈLE, avant la copie.
+## fabriquer ne sait plus d'où elle vient (`duplicate()` ne garde pas `resource_path`). On lit donc le chemin sur
+## le MODÈLE, avant la copie.
 ##
 ## Vide quand l'unité n'a pas de modèle (un ennemi bâti à la main) : une entrée sans chemin reste jouable, elle ne se
 ## propose simplement pas dans une liste.
@@ -328,54 +329,6 @@ static func _ramasser_les_zones(noeud: Node, equipe: EquipeDeNiveau, decalage: V
 		return
 	for enfant in noeud.get_children():
 		_ramasser_les_zones(enfant, equipe, decalage, cote, cases)
-
-
-## ==============================================================================
-## LE TERRAIN DE LA CARTE : SA FICHE
-## ==============================================================================
-
-## La fiche de terrain qui DÉSIGNE cette scène comme sa `carte_strategique`, ou null. Le chemin de la scène est celui
-## que `PackedScene.instantiate()` a posé sur sa racine (`scene_file_path`) : une scène montée à la main n'en a pas,
-## et n'a donc pas de fiche — c'est la règle du silence.
-static func _la_fiche_de_la_carte(carte: Node) -> FicheTerrainCombat:
-	if carte == null or carte.scene_file_path.is_empty():
-		return null
-	return TerrainsDeCombat.pour_une_scene(carte.scene_file_path)
-
-
-## Le terrain de la mission : celui des tuiles (dimensions et murs des tuiles, décalage de la carte) complété par la
-## fiche déclarée — ou la fiche seule quand la carte n'a aucune tuile. Rend toujours une copie : la fiche du disque
-## n'est jamais touchée.
-static func _le_terrain_avec_la_fiche(terrain_des_tuiles: FicheTerrainCombat,
-		fiche: FicheTerrainCombat) -> FicheTerrainCombat:
-	if terrain_des_tuiles == null \
-			or (terrain_des_tuiles.largeur <= 0 and terrain_des_tuiles.hauteur <= 0):
-		# Aucune tuile (couche absente ou vide) : la fiche est toute la carte, dessin compris (image `fond` ou
-		# scène peinte).
-		var copie := FicheTerrainCombat.new()
-		copie.id = fiche.id
-		copie.nom = fiche.nom
-		copie.largeur = fiche.largeur
-		copie.hauteur = fiche.hauteur
-		copie.fond = fiche.fond
-		copie.scene_peinte = fiche.scene_peinte
-		copie.carte_strategique = fiche.carte_strategique
-		var murs_copies: Array[Vector2i] = []
-		murs_copies.assign(fiche.murs)
-		copie.murs = murs_copies
-		copie.couts = fiche.couts.duplicate()
-		copie.cases = fiche.cases.duplicate()
-		return copie
-	# Carte peinte en tuiles : les dimensions et les murs des tuiles restent ; la fiche ajoute ses types, ses coûts
-	# et ses murs propres (sans doublon).
-	for mur in fiche.murs:
-		if not terrain_des_tuiles.murs.has(mur):
-			terrain_des_tuiles.murs.append(mur)
-	for case_couteuse in fiche.couts:
-		terrain_des_tuiles.couts[case_couteuse] = fiche.couts[case_couteuse]
-	for case_peinte in fiche.cases:
-		terrain_des_tuiles.cases[case_peinte] = fiche.cases[case_peinte]
-	return terrain_des_tuiles
 
 
 ## ==============================================================================

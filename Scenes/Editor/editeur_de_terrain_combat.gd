@@ -3,8 +3,8 @@ extends Control
 
 ## L'ÉDITEUR DE TERRAIN DE COMBAT — le pendant, pour les `FicheTerrainCombat`, de l'éditeur de carte régionale
 ## (`editeur_de_region.gd`) : il ouvre le `.tres` d'un terrain de combat (`res://Resources/TerrainsCombat`),
-## affiche son image `fond` sous une grille CARRÉE (celle du plateau d'un combat stratégique ou classique) et laisse
-## PEINDRE À LA SOURIS :
+## affiche son DESSIN (la scène peinte `scene_peinte` si elle existe, sinon l'image `fond`) sous la grille de son
+## MODE (CARRÉE pour un terrain stratégique, HEXAGONALE pour un terrain tactique) et laisse PEINDRE À LA SOURIS :
 ##   • les TYPES DE TERRAIN (`cases` : `Vector2i` → `FicheTypeDeTerrain`, la palette du catalogue `TypesDeTerrain`) ;
 ##   • les MURS (`murs`, cases infranchissables) ;
 ##   • les COÛTS (`couts`, terrains difficiles à 2, 3…).
@@ -12,14 +12,9 @@ extends Control
 ## ⭐ CE QUI EST ÉCRIT EST EXACTEMENT CE QUE LE JEU LIT : `FicheTerrainCombat.creer_plateau()` verse `murs` dans les
 ## obstacles, `couts` dans les prix et `cases` dans `PlateauTactique.types` (effets, prix, interdits de passage).
 ##
-## ⭐ LE DESSIN EST À PART (comme pour les régions) : l'éditeur travaille sur l'IMAGE `fond` du terrain ; en jeu, si
-## le terrain déclare une scène peinte (`scene_peinte`, de simples `TileMapLayer`), c'est elle qui remplace l'image
-## sous la grille. L'éditeur ne touche ni à `fond`, ni à `scene_peinte`, ni à `carte_strategique` (inspecteur), qui
-## sont des scènes ou des images.
-##
-## ⭐ C'EST LA FICHE QUI DÉSIGNE SA CARTE STRATÉGIQUE : `FicheTerrainCombat.carte_strategique` pointe la scène de
-## `Scenes/Maps/Strategiques` dont ce terrain apporte les `cases`, `couts` et `murs` (voir `CarteStrategique._lire`) —
-## la scène, elle, ne référence aucune fiche (comme `FicheRegion.carte_peinte`).
+## ⭐ LE DESSIN EST À PART (comme pour les régions) : l'éditeur MONTRE la scène peinte (`scene_peinte`, de simples
+## `TileMapLayer`) ou, à défaut, l'image `fond` — mais il ne touche ni à l'une ni à l'autre (inspecteur). Le sélecteur
+## `mode` (stratégique / tactique) donne la grille et le type de combat de la fiche.
 ##
 ## RIEN N'EST ÉCRIT SANS GESTE : peindre ou modifier un champ marque « modifié », et seul « Enregistrer » (ou
 ## Ctrl+S) écrit le `.tres` par `ResourceSaver.save`.
@@ -30,8 +25,9 @@ extends Control
 const OUTIL_TYPE: int = 0
 const OUTIL_MUR: int = 1
 const OUTIL_COUT: int = 2
-## Les variables de la fiche que le panneau écrit (les dimensions passent par `redimensionner`).
-const CHAMPS_EDITABLES: PackedStringArray = ["id", "nom", "largeur", "hauteur"]
+## Les variables de la fiche que le panneau écrit (les dimensions passent par `redimensionner`, le mode par le
+## sélecteur `MenuMode`).
+const CHAMPS_EDITABLES: PackedStringArray = ["id", "nom", "mode", "largeur", "hauteur"]
 ## Les bornes de `largeur` / `hauteur` pour `redimensionner` (le plateau reste peignable et raisonnable).
 const TAILLE_DE_GRILLE_MAX: int = 60
 ## Le prix proposé par défaut à l'outil « Coût », et ses bornes.
@@ -66,6 +62,7 @@ var _btn_enregistrer: Button = null
 var _canevas: CanevasDeTerrainCombat = null
 var _champ_id: LineEdit = null
 var _champ_nom: LineEdit = null
+var _menu_mode: OptionButton = null
 var _spin_largeur: SpinBox = null
 var _spin_hauteur: SpinBox = null
 var _btn_redimensionner: Button = null
@@ -266,8 +263,8 @@ func effacer_le_cout(coord: Vector2i) -> bool:
 	return true
 
 
-## ÉCRIRE UNE VARIABLE DE LA FICHE (`CHAMPS_EDITABLES`) — `id`, `nom`, `largeur`, `hauteur` (les dimensions passent
-## par `redimensionner`). Rend vrai si la valeur a changé.
+## ÉCRIRE UNE VARIABLE DE LA FICHE (`CHAMPS_EDITABLES`) — `id`, `nom`, `mode`, `largeur`, `hauteur` (les dimensions
+## passent par `redimensionner`). Rend vrai si la valeur a changé.
 func modifier_le_champ(propriete: String, valeur: Variant) -> bool:
 	if _terrain == null or not CHAMPS_EDITABLES.has(propriete):
 		return false
@@ -275,6 +272,19 @@ func modifier_le_champ(propriete: String, valeur: Variant) -> bool:
 		return redimensionner(int(valeur), _terrain.get_hauteur())
 	if propriete == "hauteur":
 		return redimensionner(_terrain.get_largeur(), int(valeur))
+	if propriete == "mode":
+		var mode_vise := int(valeur)
+		if mode_vise != FicheTerrainCombat.Mode.STRATEGIQUE and mode_vise != FicheTerrainCombat.Mode.TACTIQUE:
+			return false
+		if int(_terrain.mode) == mode_vise:
+			return false
+		if mode_vise == FicheTerrainCombat.Mode.TACTIQUE:
+			_terrain.mode = FicheTerrainCombat.Mode.TACTIQUE
+		else:
+			_terrain.mode = FicheTerrainCombat.Mode.STRATEGIQUE
+		_marquer_modifie()
+		_rafraichir_les_champs()
+		return true
 	var ecrite := str(valeur)
 	if str(_terrain.get(propriete)) == ecrite:
 		return false
@@ -366,6 +376,12 @@ func _on_redimensionner_presse() -> void:
 	if _terrain == null:
 		return
 	redimensionner(int(_spin_largeur.value), int(_spin_hauteur.value))
+
+
+func _sur_mode_choisi(index: int) -> void:
+	if _en_rafraichissement or _menu_mode == null or index < 0 or index >= _menu_mode.item_count:
+		return
+	modifier_le_champ("mode", int(_menu_mode.get_item_metadata(index)))
 
 
 func _on_enregistrer_presse() -> void:
@@ -501,6 +517,18 @@ func _construire_l_interface() -> void:
 
 	# --- LA GRILLE ---
 	fiche.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_TERRAIN_COMBAT_CHAMP_GRILLE_TEXT")))
+	_menu_mode = OptionButton.new()
+	_menu_mode.name = "MenuMode"
+	_menu_mode.focus_mode = Control.FOCUS_NONE
+	_menu_mode.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var infobulle_mode := Traduction.texte("EDITEUR_TERRAIN_COMBAT_CHAMP_MODE_TIP_TEXT")
+	_menu_mode.tooltip_text = infobulle_mode
+	_menu_mode.add_item(Traduction.texte("EDITEUR_TERRAIN_COMBAT_MODE_STRATEGIQUE_TEXT"))
+	_menu_mode.set_item_metadata(0, FicheTerrainCombat.Mode.STRATEGIQUE)
+	_menu_mode.add_item(Traduction.texte("EDITEUR_TERRAIN_COMBAT_MODE_TACTIQUE_TEXT"))
+	_menu_mode.set_item_metadata(1, FicheTerrainCombat.Mode.TACTIQUE)
+	_menu_mode.item_selected.connect(_sur_mode_choisi)
+	fiche.add_child(_ligne_de_fiche(Traduction.texte("EDITEUR_TERRAIN_COMBAT_CHAMP_MODE_TEXT"), _menu_mode))
 	var infobulle_grille := Traduction.texte("EDITEUR_TERRAIN_COMBAT_CHAMP_TAILLE_TIP_TEXT")
 	_spin_largeur = UiDEdition.spin(1, TAILLE_DE_GRILLE_MAX, infobulle_grille)
 	_spin_largeur.name = "SpinLargeur"
@@ -692,17 +720,26 @@ func _rafraichir_les_champs() -> void:
 	_en_rafraichissement = true
 	_champ_id.editable = ouverte
 	_champ_nom.editable = ouverte
+	if _menu_mode != null:
+		_menu_mode.disabled = not ouverte
 	_spin_largeur.editable = ouverte
 	_spin_hauteur.editable = ouverte
 	_btn_redimensionner.disabled = not ouverte
 	if ouverte:
 		UiDEdition.ecrire_texte(_champ_id, str(_terrain.id))
 		UiDEdition.ecrire_texte(_champ_nom, str(_terrain.nom))
+		if _menu_mode != null:
+			for index in range(_menu_mode.item_count):
+				if int(_menu_mode.get_item_metadata(index)) == int(_terrain.mode):
+					_menu_mode.select(index)
+					break
 		_spin_largeur.set_value_no_signal(float(_terrain.get_largeur()))
 		_spin_hauteur.set_value_no_signal(float(_terrain.get_hauteur()))
 	else:
 		UiDEdition.ecrire_texte(_champ_id, "")
 		UiDEdition.ecrire_texte(_champ_nom, "")
+		if _menu_mode != null:
+			_menu_mode.select(0)
 		_spin_largeur.set_value_no_signal(_spin_largeur.min_value)
 		_spin_hauteur.set_value_no_signal(_spin_hauteur.min_value)
 		_spin_cout.set_value_no_signal(float(COUT_PAR_DEFAUT))

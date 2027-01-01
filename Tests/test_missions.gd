@@ -149,6 +149,15 @@ func test_la_carte_de_la_mission_fait_son_plateau() -> void:
 	_verifier(plateau.est_obstacle(mur), "…avec son mur, qui arrête les corps")
 	_egal(plateau.cout_de(Vector2i(1, 1)), 2, "…et son terrain difficile, qui se paie")
 
+	# ⭐⭐⭐ LA GRILLE SUIT LE MODE DE LA FICHE TERRAIN (9 jan. 2027) : carrée pour une mission stratégique, hexagonale
+	# pour une mission tactique — la mission ne choisit plus sa géométrie à part.
+	_verifier(not mission.creer_plateau().est_hexagonale(),
+		"Une fiche de terrain stratégique donne un plateau carré à la mission")
+	terrain.mode = FicheTerrainCombat.Mode.TACTIQUE
+	_verifier(mission.creer_plateau().est_hexagonale(),
+		"Une fiche de terrain tactique donne un plateau hexagonal à la mission")
+	terrain.mode = FicheTerrainCombat.Mode.STRATEGIQUE
+
 	# ⚠️ UNE CARTE MUETTE (des dimensions à zéro) PREND LA TAILLE D'ARÈNE DU JEU : c'est le zéro du projet, et il est
 	# lu ici sur la CONSTANTE — jamais recopié, elle est amenée à changer.
 	var muette := FicheMission.new()

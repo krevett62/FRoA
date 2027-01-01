@@ -9,15 +9,23 @@ extends Resource
 ## veut, sans rien énumérer (voir `TerrainsDeCombat`, le catalogue qui lit le dossier).
 ##
 ## ⭐ LA FICHE PORTE TOUT LE TERRAIN, ET LE DESSIN EST À PART (le même modèle que `FicheRegion`) :
-##   • la DONNÉE DE JEU — dimensions, `murs`, `couts`, et les TYPES DE TERRAIN peints (`cases`, la forme riche :
-##     `Vector2i` → `FicheTypeDeTerrain`) — vit ICI, et elle seule est lue par le plateau (`creer_plateau`) ;
+##   • la DONNÉE DE JEU — `mode`, dimensions, `murs`, `couts`, et les TYPES DE TERRAIN peints (`cases`, la forme
+##     riche : `Vector2i` → `FicheTypeDeTerrain`) — vit ICI, et elle seule est lue par le plateau
+##     (`creer_plateau`) ;
 ##   • le DESSIN est facultatif : une SCÈNE PEINTE (`scene_peinte`, de simples `TileMapLayer`, dessin seul) qui
 ##     remplace l'image `fond` sous la grille du combat, ou l'image `fond` elle-même quand il n'y a pas de scène.
 ##     Aucun type, aucun mur ne se lit dans la scène peinte.
+##   • le MODE (`stratégique` ou `tactique`) dit à qui la fiche a affaire : l'un se joue sur grille carrée (la carte
+##     stratégique, qui peut porter ses camps dans sa scène peinte — voir `CarteStrategique`), l'autre sur grille
+##     hexagonale (le combat d'armée). Les deux peuvent être dessinés par une scène peinte ou une image.
 ##
 ## Tous ses champs sont muets par défaut, règle du zéro du projet : une `largeur` à 0 vaut la taille d'arène du
 ## jeu (`GameConstants.LARGEUR_ARENE_PAR_DEFAUT`), un `fond` nul laisse la scène choisir l'image (voir
 ## `FondsDeCombat`), et des listes vides donnent un plateau ouvert. Un terrain vide se joue.
+
+## Le type de combat de ce terrain : STRATÉGIQUE (grille carrée, missions et cartes de niveau) ou TACTIQUE (grille
+## hexagonale, combat d'armée). C'est le MODE qui donne la géométrie du plateau (`get_geometrie`).
+enum Mode { STRATEGIQUE, TACTIQUE }
 
 @export_group("Identité")
 ## L'identifiant du terrain, celui qu'un étage de donjon ou une région cite dans son `terrain_combat`.
@@ -25,6 +33,8 @@ extends Resource
 @export var id: String = ""
 ## Le nom du terrain, tel qu'il se lit dans la liste de l'inspecteur.
 @export var nom: String = ""
+## Le mode du terrain : stratégique (grille carrée) ou tactique (grille hexagonale du combat d'armée).
+@export var mode: Mode = Mode.STRATEGIQUE
 
 @export_group("Le décor")
 ## L'image de fond de ce combat. Nulle (le défaut) = « je ne dis rien » : la scène demande alors son fond à
@@ -32,28 +42,19 @@ extends Resource
 ## grille, ce qui est le cas le plus fréquent.
 @export var fond: Texture2D
 ## La SCÈNE PEINTE de ce terrain, facultative — LE DESSIN SEUL, comme `FicheRegion.carte_peinte` : une scène dont
-## les `TileMapLayer` remplacent l'image `fond` sous la grille du combat (voir `CombatTactique._peindre_les_tuiles`).
-## Ses coordonnées sont celles du plateau : la case (0, 0) de la scène est la case (0, 0) du plateau (pas de
-## décalage). Elle ne porte AUCUNE donnée de jeu : murs, coûts et types restent dans cette fiche.
+## les `TileMapLayer` remplacent l'image `fond` sous la grille du combat (voir `CombatTactique._peindre_les_tuiles`),
+## et que l'éditeur de terrain de combat affiche sous sa grille. Ses coordonnées sont celles du plateau : la case
+## (0, 0) de la scène est la case (0, 0) du plateau (pas de décalage).
+##
+## Pour un terrain STRATÉGIQUE, c'est AUSSI la carte de niveau : ses nœuds `EquipeDeNiveau`, ennemis et zones de
+## déploiement donnent les deux camps de la mission (voir `CarteStrategique.mission_de`), tandis que la fiche reste
+## la seule source du terrain — dimensions, murs, coûts et types. Pour un terrain TACTIQUE, c'est un simple dessin.
+## La scène ne porte aucun script et ne référence aucune fiche.
 ##
 ## NULLE (le défaut) = le combat montre l'image `fond` (comportement d'hier). Comme pour une carte régionale peinte,
 ## quand une scène peinte est déclarée, les murs ne sont plus peints en noir par-dessus : c'est le dessin de
 ## l'auteur qui doit les montrer.
 @export var scene_peinte: PackedScene = null
-
-@export_group("La carte stratégique")
-## La SCÈNE DE CARTE STRATÉGIQUE de ce terrain, facultative — une scène de `Scenes/Maps/Strategiques` : ses
-## `TileMapLayer` dessinent le plateau (dimensions, murs des tuiles, décalage) et ses nœuds `EquipeDeNiveau`,
-## ennemis et zones de déploiement donnent les deux camps (voir `CarteStrategique`).
-##
-## ⭐ C'EST LA FICHE QUI DÉSIGNE SA SCÈNE, comme `FicheRegion.carte_peinte` désigne la carte peinte d'une région :
-## la scène ne porte aucun script, ne référence aucune fiche et s'ouvre seule dans l'éditeur 2D. `CarteStrategique`
-## retrouve la fiche d'une carte par ce champ (`TerrainsDeCombat.pour_une_scene(chemin)`), et lui prend ses
-## `cases`, ses `couts` et ses `murs`.
-##
-## NULLE (le défaut) = ce terrain n'est la fiche d'aucune carte stratégique (un terrain de donjon ou de mission
-## tactique, par exemple).
-@export var carte_strategique: PackedScene = null
 
 @export_group("Le plateau")
 ## La taille du plateau, en cases. 0 = la taille d'arène par défaut du jeu (voir en tête de ce fichier).
@@ -103,12 +104,23 @@ func get_hauteur() -> int:
 	return hauteur if hauteur > 0 else GameConstants.HAUTEUR_ARENE_PAR_DEFAUT
 
 
+## La géométrie de plateau que le mode de ce terrain appelle : HEXAGONALE pour un terrain TACTIQUE, CARREE pour un
+## terrain STRATÉGIQUE.
+func get_geometrie() -> int:
+	return PlateauTactique.Geometrie.HEXAGONALE if mode == Mode.TACTIQUE \
+			else PlateauTactique.Geometrie.CARREE
+
+
 ## Le plateau de ce terrain : une grille neuve, à ses dimensions, avec ses murs et ses prix.
 ##
 ## Un plateau neuf à chaque appel : la scène y pose ses créatures, un test y ajoute un mur — une grille
 ## partagée se garderait d'un combat à l'autre.
-func creer_plateau(geometrie: int = PlateauTactique.Geometrie.CARREE) -> PlateauTactique:
-	var plateau := PlateauTactique.new(get_largeur(), get_hauteur(), geometrie)
+##
+## `geometrie` à -1 (le défaut) suit le MODE de la fiche (`get_geometrie`) ; un appelant qui impose une géométrie la
+## passe explicitement (l'écran de combat suit le mode de la partie, voir `CombatTactique._ready`).
+func creer_plateau(geometrie: int = -1) -> PlateauTactique:
+	var geometrie_retenue := geometrie if geometrie >= 0 else get_geometrie()
+	var plateau := PlateauTactique.new(get_largeur(), get_hauteur(), geometrie_retenue)
 	for mur in murs:
 		plateau.obstacles[mur] = true
 	# Le prix est un FLOTTANT : un terrain qui annonce 2 reste entier, un bourbier qui annonce 1,5 se paie une

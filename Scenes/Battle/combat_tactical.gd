@@ -347,15 +347,17 @@ func _ready() -> void:
 	# combat (voir `MusiquesDeCombat`) — la même règle que l'écran classique.
 	Son.jouer_musique(MusiquesDeCombat.pour_le_combat_en_cours())
 	regles = GameState.get_regles()
-	# La mission, si la partie en joue une : elle apporte sa carte, ses unités et son objectif (voir `FicheMission`).
-	# Une mission ne porte que le chemin de sa carte : `Cartes.mission_complete` (voir
-	# `CarteStrategique.mission_complete`) prend la carte comme base et la recouvre de ce que la mission a écrit.
+	# La mission, si la partie en joue une : sa fiche de terrain contient tout le champ de bataille (mode, plateau,
+	# dessin), sa scène peinte porte ses camps, et la mission ajoute ce qu'elle a écrit — identité, objectif,
+	# événements — par-dessus (`Cartes.mission_complete`, voir `CarteStrategique.mission_complete`).
 	mission = Cartes.mission_complete(GameState.mission_en_cours)
 	terrain = _le_terrain_du_combat()
 	# Le MODE tranche AVANT le plateau : le TACTIQUE est le combat d'armée (unités groupées sous un
 	# même pion) et joue sur une GRILLE HEXAGONALE ; le STRATÉGIQUE et le CLASSIQUE gardent les
-	# unités individuelles et la grille carrée.
-	_mode_armee = GameState.mode_de_combat() == GameConstants.ModeDeCombat.TACTIQUE
+	# unités individuelles et la grille carrée. Une fiche de terrain TACTIQUE impose sa grille hexagonale,
+	# même quand la configuration de la partie dit stratégique.
+	_mode_armee = GameState.mode_de_combat() == GameConstants.ModeDeCombat.TACTIQUE \
+			or (terrain != null and terrain.mode == FicheTerrainCombat.Mode.TACTIQUE)
 	plateau = terrain.creer_plateau(
 		PlateauTactique.Geometrie.HEXAGONALE if _mode_armee else PlateauTactique.Geometrie.CARREE
 	)
@@ -6320,24 +6322,21 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 ## LE DESSIN
 ## ==============================================================================
 
-## La SCÈNE DE TUILES à peindre sous le plateau : celle du TERRAIN (`FicheTerrainCombat.scene_peinte`, une scène
-## peinte qui REMPLACE l'image `fond`) quand il en déclare une, sinon la carte de la mission
-## (`FicheMission.carte_de_niveau`), sinon rien. C'est la règle des cartes régionales (`carte_peinte` passe devant
-## `fond_carte`), transposée au combat.
+## La SCÈNE DE TUILES à peindre sous le plateau : celle du TERRAIN (`FicheTerrainCombat.scene_peinte`) quand il en
+## déclare une, sinon rien. La fiche de terrain contient tout désormais : il n'y a plus de carte de mission séparée
+## à charger. C'est la règle des cartes régionales (`carte_peinte` passe devant `fond_carte`), transposée au combat.
 func _la_scene_de_tuiles() -> PackedScene:
 	if terrain != null and terrain.scene_peinte != null:
 		return terrain.scene_peinte
-	if mission != null and not mission.carte_de_niveau.is_empty():
-		return load(mission.carte_de_niveau) as PackedScene
 	return null
 
 
-## Les tuiles du terrain ou de la carte de mission, peintes sous le plateau. La scène est dépouillée de ses CALQUES
-## DE TUILES et libérée : on ne prend que les calques, jamais les autres nœuds d'édition de la scène.
+## Les tuiles de la scène peinte du terrain, peintes sous le plateau. La scène est dépouillée de ses CALQUES DE
+## TUILES et libérée : on ne prend que les calques, jamais les autres nœuds d'édition de la scène.
 ##
-## L'ORIGINE du dessin : la scène peinte du TERRAIN se pose à (0, 0) — sa case (0, 0) est celle du plateau. La carte
-## de MISSION, elle, est dessinée aux coordonnées de sa couche et ramenée à l'origine du plateau par son décalage
-## (`mission.origine_de_la_carte`), comme hier.
+## L'ORIGINE du dessin : la scène peinte est dessinée aux coordonnées de sa couche et ramenée à l'origine du plateau
+## par le décalage de sa carte (`mission.origine_de_la_carte`, que `CarteStrategique.mission_de` lit sur sa couche de
+## tuiles) — nul quand la scène commence à la case (0, 0).
 ##
 ## Elle se bâtit hors de l'arbre, et c'est la condition de son succès : elle est appelée AVANT `add_child(carte)`
 ## (voir `_construire_l_ecran`), car Godot refuse un `add_child` sur un nœud qui se met en place.
@@ -6351,7 +6350,6 @@ func _peindre_les_tuiles() -> void:
 	var scene := _la_scene_de_tuiles()
 	if scene == null:
 		return
-	var dessin_du_terrain := terrain != null and terrain.scene_peinte != null
 	var modele := scene.instantiate()
 	if modele == null:
 		return
@@ -6380,7 +6378,7 @@ func _peindre_les_tuiles() -> void:
 	var cote := float(GameConstants.PIXELS_PAR_CASE)
 	tuiles_de_la_carte.scale = Vector2.ONE * (cote / cote_de_la_carte)
 	var decalage_du_dessin := Vector2.ZERO
-	if not dessin_du_terrain and mission != null:
+	if mission != null:
 		decalage_du_dessin = -Vector2(mission.origine_de_la_carte) * cote
 	tuiles_de_la_carte.position = decalage_du_dessin
 

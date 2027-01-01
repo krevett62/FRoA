@@ -20,7 +20,15 @@ extends Node
 ## 22 déc.), donc tout ce qui pourrait écrire part dans un dossier de test.
 
 const CHEMIN_ARENE := "res://Scenes/Debug/combat_debug.tscn"
-const CHEMIN_CARTE := "res://Scenes/Maps/Strategiques/Niveau_1.tscn"
+
+
+## LA FICHE TERRAIN d'essai : une fiche du catalogue qui porte une scène peinte, trouvée par sa PRÉSENCE (jamais par
+## son nom : l'auteur range et renomme ses fiches comme il veut).
+func _une_fiche_avec_scene() -> String:
+	for terrain in TerrainsDeCombat.get_tous():
+		if terrain != null and terrain.scene_peinte != null and not terrain.resource_path.is_empty():
+			return terrain.resource_path
+	return ""
 
 var echecs: Array[String] = []
 
@@ -89,21 +97,24 @@ func test_les_rangees_reviennent_apres_un_essai_de_carte() -> void:
 	GameState.equipe_active = null
 
 	# ---------- 1. ON RÈGLE, COMME L'AUTEUR ----------
-	# ⚠️⚠️ LA CARTE SE CHOISIT PAR LE WIDGET, PAS PAR `_poser_la_carte` (22 déc. 2026) : c'est CE chemin qui
-	# perdait les rangées. La porte silencieuse, elle, n'a jamais échoué — et une suite qui la prend reste
-	# donc aveugle. Ici, la reprise rebâtit l'écran, ce qui touche les sélecteurs et ÉCRIT la mémoire :
-	# c'est ce croisement-là qui vidait les choix (voir combat_debug._reprise_a_faire).
+	# ⚠️⚠️ LA FICHE TERRAIN SE CHOISIT PAR LE WIDGET, PAS PAR `_poser_le_terrain` : c'est CE chemin qui perdait les
+	# rangées. La porte silencieuse, elle, n'a jamais échoué — et une suite qui la prend reste donc aveugle. Ici,
+	# la reprise rebâtit l'écran, ce qui touche les sélecteurs et ÉCRIT la mémoire : c'est ce croisement-là qui
+	# vidait les choix (voir combat_debug._reprise_a_faire).
+	var chemin_terrain := _une_fiche_avec_scene()
+	_verifier(not chemin_terrain.is_empty(),
+		"le catalogue des terrains doit offrir au moins une fiche à scène peinte")
 	var avant: Control = _arene(true)
 	var indice := -1
-	for i in range(avant._choix_carte.item_count):
-		if str(avant._choix_carte.get_item_metadata(i)) == CHEMIN_CARTE:
+	for i in range(avant._choix_terrain.item_count):
+		if str(avant._choix_terrain.get_item_metadata(i)) == chemin_terrain:
 			indice = i
-	_verifier(indice >= 0, "la carte %s devrait être dans la liste du sélecteur" % CHEMIN_CARTE)
-	avant._choix_carte.selected = indice
-	avant.call("_sur_carte_change", indice)
-	avant._carte_a_preter = true
-	avant.call("_preter_la_carte")
-	_verifier(not avant._carte_choisie.is_empty(), "la carte aurait dû se poser dans le sélecteur")
+	_verifier(indice >= 0, "la fiche terrain %s devrait être dans la liste du sélecteur" % chemin_terrain)
+	avant._choix_terrain.selected = indice
+	avant.call("_sur_terrain_change", indice)
+	avant._terrain_a_preter = true
+	avant.call("_preter_le_terrain")
+	_verifier(not avant._terrain_choisi.is_empty(), "la fiche terrain aurait dû se poser dans le sélecteur")
 	if avant._choix_joueur[0].item_count > 1:
 		avant._choix_joueur[0].selected = 1
 	if avant._choix_monstre[0].item_count > 1:
@@ -137,7 +148,7 @@ func test_les_rangees_reviennent_apres_un_essai_de_carte() -> void:
 
 	# ---------- 4. LE RETOUR (une arène neuve, sans oublier les choix : c'est tout le sujet) ----------
 	var apres: Control = _arene(false)
-	_egal(apres._carte_choisie, CHEMIN_CARTE, "la CARTE choisie doit revenir")
+	_egal(apres._terrain_choisi, chemin_terrain, "la FICHE TERRAIN choisie doit revenir")
 	var retrouve: Array = _rangee(apres)
 	_egal(str(retrouve[0]), str(regle[0]), "la FICHE de la rangée 0 doit revenir")
 	_egal(int(retrouve[1]), 3, "la QUANTITÉ de la rangée 0 doit revenir")

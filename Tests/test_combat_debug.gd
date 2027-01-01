@@ -405,84 +405,115 @@ func test_le_mode_de_l_essai_vient_de_la_configuration() -> void:
 	_fin(titre)
 
 
-## ⭐⭐⭐ LE MODE TACTIQUE (combat d'armée, grille hexagonale) NE JOUE NI MISSION NI CARTE PEINTE : les cartes du
-## projet sont dessinées en tuiles carrées, elles ne s'alignent pas sur les hexagones. Leurs deux menus sont donc
-## MASQUÉS quand on sélectionne TACTIQUE, et un choix antérieur est remis à « aucune » pour ne pas imposer le
-## stratégique ni se glisser dans l'essai. En stratégique, les deux menus restent là.
-func test_le_mode_tactique_masque_les_menus_de_mission_et_de_carte() -> void:
-	var titre := "Le mode tactique masque les menus mission et carte, et n'en garde aucun choix"
+## ⭐⭐⭐ LES DEUX MODES À PLATEAU ONT LEURS DEUX LISTES (9 jan. 2027, demande de l'auteur : « dans l'arène de debug,
+## maintenant plutôt que de lister mission/carte, on liste mission/ficheTerrainsCombat pour les deux modes
+## (tactique/stratégique) »). Seul le CLASSIQUE, qui ne connaît ni plateau peint ni objectif, masque les deux listes.
+## ⭐ ET LE MODE D'UNE FICHE TERRAIN S'IMPOSE : une fiche TACTIQUE joue sur la grille hexagonale, une fiche
+## STRATÉGIQUE sur la grille carrée — dans les deux sens. Choisir un mode à la main écarte une fiche dont le mode
+## diffère.
+func test_les_menus_suivent_les_deux_modes_et_le_mode_des_fiches() -> void:
+	var titre := "Les menus mission et fiche terrain suivent les deux modes, et la fiche impose son mode"
 	_debut(titre)
 	var arene: GDScript = load("res://Scenes/Debug/combat_debug.gd")
 	arene.oublier_les_choix()
+
+	# Deux fiches d'essai dans un dossier temporaire : l'une TACTIQUE, l'autre STRATÉGIQUE, la même taille muette
+	# pour ne rien recopier du catalogue. `TerrainsDeCombat.dossier` est redirigé le temps de l'essai.
+	var dossier := "user://test_tmp/arene_fiches_terrains"
+	DirAccess.make_dir_recursive_absolute(dossier)
+	var tactic := FicheTerrainCombat.new()
+	tactic.id = "fiche_tactique_d_essai"
+	tactic.nom = "Fiche tactique d'essai"
+	tactic.mode = FicheTerrainCombat.Mode.TACTIQUE
+	var chemin_tactic := dossier.path_join("tactique.tres")
+	_egal(ResourceSaver.save(tactic, chemin_tactic), OK, "La fiche tactique d'essai s'écrit")
+	var strategique := FicheTerrainCombat.new()
+	strategique.id = "fiche_strategique_d_essai"
+	strategique.nom = "Fiche strategique d'essai"
+	strategique.mode = FicheTerrainCombat.Mode.STRATEGIQUE
+	var chemin_strategique := dossier.path_join("strategique.tres")
+	_egal(ResourceSaver.save(strategique, chemin_strategique), OK, "La fiche strategique d'essai s'écrit")
+	var dossier_avant := TerrainsDeCombat.dossier
+	TerrainsDeCombat.dossier = dossier
+
 	var ecran := _ecran()
+	_verifier(ecran._choix_terrain.item_count >= 3,
+		"La liste des fiches terrain propose les deux fiches d'essai, en plus de « — aucune — »")
+	_verifier(ecran._choix_terrain.item_count == 3, "…et rien d'autre : le dossier lu est bien celui de l'essai")
 
-	# 1. En stratégique, les deux menus sont là.
-	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
-	ecran._sur_mode_change(ecran._choix_mode.selected)
-	_verifier(
-		ecran._titre_mission.visible and ecran._choix_mission.visible,
-		"Le menu MISSION se montre en stratégique"
-	)
-	_verifier(
-		ecran._titre_carte.visible and ecran._choix_carte.visible,
-		"Le menu CARTE se montre en stratégique"
-	)
+	# 1. En STRATÉGIQUE et en TACTIQUE, les deux listes sont là.
+	for mode in [GameConstants.ModeDeCombat.STRATEGIQUE, GameConstants.ModeDeCombat.TACTIQUE]:
+		arene.oublier_les_choix()
+		TerrainsDeCombat.dossier = dossier
+		if ecran.get_parent() != null:
+			remove_child(ecran)
+			ecran.free()
+		ecran = _ecran()
+		ecran._selectionner_valeur(ecran._choix_mode, mode)
+		ecran._sur_mode_change(ecran._choix_mode.selected)
+		_verifier(ecran._titre_mission.visible and ecran._choix_mission.visible,
+			"Le menu MISSION se montre en mode %s" % GameConstants.nom_du_mode(mode))
+		_verifier(ecran._titre_terrain.visible and ecran._choix_terrain.visible,
+			"Le menu FICHE TERRAIN se montre en mode %s" % GameConstants.nom_du_mode(mode))
 
-	# 2. Une mission choisie impose le stratégique (règle existante, on la vérifie pour le contraste).
-	ecran._choix_mission.add_item("(mission d'essai)")
-	ecran._choix_mission.set_item_metadata(
-		ecran._choix_mission.item_count - 1, "res://Resources/Missions/essai.tres"
-	)
-	ecran._choix_mission.selected = ecran._choix_mission.item_count - 1
-	_egal(
-		ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
-		"Une mission hors tactique impose le stratégique"
-	)
+	# 2. Une fiche TACTIQUE choisie impose le mode TACTIQUE, et une fiche STRATÉGIQUE le mode STRATÉGIQUE.
+	var indice_tactic := -1
+	var indice_strategique := -1
+	for i in range(ecran._choix_terrain.item_count):
+		var chemin := str(ecran._choix_terrain.get_item_metadata(i))
+		if chemin == chemin_tactic:
+			indice_tactic = i
+		elif chemin == chemin_strategique:
+			indice_strategique = i
+	_verifier(indice_tactic > 0 and indice_strategique > 0, "Les deux fiches d'essai sont dans la liste")
+	if indice_tactic > 0 and indice_strategique > 0:
+		ecran._choix_terrain.selected = indice_tactic
+		ecran._sur_terrain_change(indice_tactic)
+		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
+			"Une fiche TACTIQUE impose le mode TACTIQUE (grille hexagonale)")
+		_egal(ecran._terrain_choisi, chemin_tactic, "…et elle reste la fiche choisie après le rebâtiment")
+		_verifier(ecran._terrain_choisi.is_empty() == false, "La fiche terrain est retenue")
+		_egal(ecran._choix_mission.selected, 0, "Une fiche seule est un combat de test : aucune mission")
+		ecran.memoriser_les_choix()
+		_egal(str(arene._memoire.get("terrain", "")), chemin_tactic,
+			"La mémoire de l'arène retient la fiche terrain par son chemin")
 
-	# 3. En TACTIQUE : menus masqués, mission remise à « aucune », le mode tactique l'emporte.
-	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
-	ecran._sur_mode_change(ecran._choix_mode.selected)
-	_egal(
-		ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
-		"Le mode tactique n'est pas renversé par l'ancienne mission"
-	)
-	_egal(ecran._choix_mission.selected, 0, "La mission masquée est remise à « aucune »")
-	_verifier(
-		not ecran._titre_mission.visible and not ecran._choix_mission.visible,
-		"Le menu MISSION est masqué en tactique"
-	)
-	_verifier(
-		not ecran._titre_carte.visible and not ecran._choix_carte.visible,
-		"Le menu CARTE est masqué en tactique"
-	)
+		ecran._choix_terrain.selected = indice_strategique
+		ecran._sur_terrain_change(indice_strategique)
+		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
+			"Une fiche STRATÉGIQUE impose le mode STRATÉGIQUE (grille carrée)")
 
-	# 4. Une carte peinte choisie avant le passage en tactique est oubliée elle aussi.
-	if ecran._choix_carte.item_count > 1:
+		# 3. Une mission qui porte une fiche TACTIQUE impose le mode de cette fiche.
+		var mission := FicheMission.new()
+		mission.id = "mission_liee_d_essai"
+		mission.terrain = load(chemin_tactic) as FicheTerrainCombat
+		var chemin_mission := dossier.path_join("mission_liee.tres")
+		_egal(ResourceSaver.save(mission, chemin_mission), OK, "La mission liée d'essai s'écrit")
+		ecran._choix_mission.add_item("(mission liée d'essai)")
+		ecran._choix_mission.set_item_metadata(ecran._choix_mission.item_count - 1, chemin_mission)
+		ecran._choix_mission.selected = ecran._choix_mission.item_count - 1
+		ecran._sur_mission_change(ecran._choix_mission.selected)
+		_egal(ecran._terrain_choisi, chemin_tactic, "Choisir une mission pose sa fiche de terrain")
+		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
+			"Une mission imposée par sa fiche TACTIQUE joue en TACTIQUE")
+
+		# 4. Choisir un mode à la main écarte la fiche dont le mode diffère.
 		ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
 		ecran._sur_mode_change(ecran._choix_mode.selected)
-		ecran._choix_carte.selected = 1
-		ecran._sur_carte_change(1)
-		_verifier(not ecran._carte_choisie.is_empty(), "Une carte se choisit en stratégique")
-		ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
-		ecran._sur_mode_change(ecran._choix_mode.selected)
-		_egal(ecran._carte_choisie, "", "La carte masquée est oubliée en tactique")
-		_egal(
-			ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
-			"Et elle n'impose pas le stratégique"
-		)
+		_verifier(not ecran._un_terrain_est_choisi(),
+			"Changer de mode à la main écarte la fiche terrain qui imposait l'autre mode")
+		_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
+			"…et le mode choisi s'applique")
 
-	# 5. Retour en stratégique : les deux menus reviennent.
-	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
+	# 5. En CLASSIQUE seulement, les deux listes s'effacent.
+	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.CLASSIQUE)
 	ecran._sur_mode_change(ecran._choix_mode.selected)
-	_verifier(
-		ecran._titre_mission.visible and ecran._choix_mission.visible,
-		"Le menu MISSION revient en stratégique"
-	)
-	_verifier(
-		ecran._titre_carte.visible and ecran._choix_carte.visible,
-		"Le menu CARTE revient en stratégique"
-	)
+	_verifier(not ecran._titre_mission.visible and not ecran._choix_mission.visible,
+		"Le menu MISSION est masqué en classique")
+	_verifier(not ecran._titre_terrain.visible and not ecran._choix_terrain.visible,
+		"Le menu FICHE TERRAIN est masqué en classique")
 
+	TerrainsDeCombat.dossier = dossier_avant
 	arene.oublier_les_choix()
 	remove_child(ecran)
 	ecran.free()

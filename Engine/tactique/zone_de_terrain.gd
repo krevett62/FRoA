@@ -7,7 +7,8 @@ extends Node2D
 ##
 ## ⚠️ IL N'EST PLUS LU PAR LE JEU : les types de terrain d'une carte de combat vivent dans sa fiche
 ## (`FicheTerrainCombat.cases`, `Vector2i` → `FicheTypeDeTerrain`), que la fiche désigne elle-même sa scène
-## stratégique (`FicheTerrainCombat.carte_strategique`) ; un nœud `ZoneDeTerrain` posé dans une scène n'ajoute donc
+## stratégique (`FicheTerrainCombat.scene_peinte` porte les données de jeu dans la fiche) ; un nœud `ZoneDeTerrain`
+## posé dans une scène n'ajoute donc
 ## rien au jeu. `cases()` et `cases_depuis()` restent les lectures de son rectangle (pour un outil qui voudrait
 ## s'en servir).
 ##

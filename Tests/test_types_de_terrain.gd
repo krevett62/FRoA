@@ -645,71 +645,58 @@ func test_une_zone_de_terrain_rend_ses_cases() -> void:
 ## ⭐⭐⭐⭐⭐ LE PONT (23 déc. 2026 ; INVERSÉ le 9 jan. 2027) : une carte stratégique devient le terrain d'une mission,
 ## exactement comme une fiche écrite à la main — c'est la même donnée (`FicheTerrainCombat.cases`), écrite autrement.
 ##
-## ⭐⭐ C'EST LA FICHE QUI DÉSIGNE SA SCÈNE (`FicheTerrainCombat.carte_strategique`), comme `FicheRegion.carte_peinte`
+## ⭐⭐ C'EST LA FICHE QUI DÉSIGNE SA SCÈNE (`FicheTerrainCombat.scene_peinte`), comme `FicheRegion.carte_peinte`
 ## désigne la carte peinte d'une région : la scène stratégique ne porte AUCUN script et ne connaît pas sa fiche.
-## `CarteStrategique` retrouve la fiche par le chemin de la scène (`TerrainsDeCombat.pour_une_scene`) et lui prend ses
-## `cases`, `couts` et `murs`. Les tuiles de la scène donnent les dimensions, les murs des tuiles et le décalage ;
-## sans aucune tuile, la fiche est toute la carte (dimensions comprises).
+## `CarteStrategique.mission_de` prend TOUT de la fiche — dimensions, `cases`, `couts` et `murs` — et ne lit sur la
+## scène que ses camps, ses places, ses zones et le décalage de son rectangle de tuiles. Sans scène peinte, la fiche
+## est toute la carte, et rien ne s'invente.
 ##
 ## ⚠️ UN NŒUD `ZoneDeTerrain` POSÉ DANS LA SCÈNE N'EST PLUS LU PAR LE JEU : il n'ajoute et n'efface rien.
 func test_le_pont_dune_carte_peint_ses_zones() -> void:
-	_debut("Le pont d'une carte stratégique retrouve sa fiche et lui prend ses cases")
+	_debut("Le pont d'une fiche terrain lui prend ses cases, ses murs et ses coûts")
 
 	var dossier_carte := DOSSIER_DU_TEST.path_join("carte_strategique")
-	var dossier_terrains := dossier_carte.path_join("terrains")
 	DirAccess.make_dir_recursive_absolute(dossier_carte)
-	DirAccess.make_dir_recursive_absolute(dossier_terrains)
 
-	# ---- LA CARTE SANS AUCUNE TUILE : la fiche est toute la carte, dimensions comprises ----
-	var chemin_sans_tuile := dossier_carte.path_join("carte_sans_tuile.tscn")
-	var fiche_sans_tuile := FicheTerrainCombat.new()
-	fiche_sans_tuile.id = "carte_sans_tuile"
-	fiche_sans_tuile.nom = "Carte sans tuile"
-	fiche_sans_tuile.cases[Vector2i(2, 1)] = _un_type("marais", UNE_CASE_ET_DEMIE)
-	fiche_sans_tuile.murs.append(Vector2i(0, 0))
-	fiche_sans_tuile.couts[Vector2i(1, 1)] = 3
-	fiche_sans_tuile.carte_strategique = _une_scene_strategique(chemin_sans_tuile, false)
+	# ---- 1. LA FICHE SANS SCÈNE PEINTE : la fiche est toute la carte, dimensions comprises ----
+	var fiche_sans_scene := FicheTerrainCombat.new()
+	fiche_sans_scene.id = "carte_sans_scene"
+	fiche_sans_scene.nom = "Carte sans scène"
+	fiche_sans_scene.cases[Vector2i(2, 1)] = _un_type("marais", UNE_CASE_ET_DEMIE)
+	fiche_sans_scene.murs.append(Vector2i(0, 0))
+	fiche_sans_scene.couts[Vector2i(1, 1)] = 3
+	var chemin_sans_scene := dossier_carte.path_join("fiche_sans_scene.tres")
 	_egal(
-		ResourceSaver.save(fiche_sans_tuile, dossier_terrains.path_join("carte_sans_tuile.tres")),
-		OK, "La fiche de la carte sans tuile s'écrit dans le dossier d'essai"
+		ResourceSaver.save(fiche_sans_scene, chemin_sans_scene),
+		OK, "La fiche sans scène s'écrit dans le dossier d'essai"
 	)
+	var relue_sans_scene := ResourceLoader.load(chemin_sans_scene, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheTerrainCombat
 
-	# ---- LA CARTE PEINTE EN TUILES : trois cases (0, 0) → (2, 0), un mur de fiche, un coût, un type ----
+	# ---- 2. LA FICHE À SCÈNE PEINTE EN TUILES : trois cases (0, 0) → (2, 0), un mur, un coût, un type ----
 	var chemin_avec_tuiles := dossier_carte.path_join("carte_avec_tuiles.tscn")
 	var fiche_avec_tuiles := FicheTerrainCombat.new()
 	fiche_avec_tuiles.id = "carte_avec_tuiles"
+	fiche_avec_tuiles.mode = FicheTerrainCombat.Mode.STRATEGIQUE
+	fiche_avec_tuiles.largeur = 5
+	fiche_avec_tuiles.hauteur = 2
 	fiche_avec_tuiles.cases[Vector2i(1, 0)] = _un_type("marais", UNE_CASE_ET_DEMIE)
 	fiche_avec_tuiles.murs.append(Vector2i(0, 0))
 	fiche_avec_tuiles.couts[Vector2i(2, 0)] = 3
-	fiche_avec_tuiles.carte_strategique = _une_scene_strategique(chemin_avec_tuiles, true)
+	fiche_avec_tuiles.scene_peinte = _une_scene_strategique(chemin_avec_tuiles, true)
+	var chemin_fiche_tuiles := dossier_carte.path_join("fiche_avec_tuiles.tres")
 	_egal(
-		ResourceSaver.save(fiche_avec_tuiles, dossier_terrains.path_join("carte_avec_tuiles.tres")),
-		OK, "La fiche de la carte en tuiles s'écrit dans le dossier d'essai"
+		ResourceSaver.save(fiche_avec_tuiles, chemin_fiche_tuiles),
+		OK, "La fiche à scène en tuiles s'écrit dans le dossier d'essai"
 	)
+	var relue_avec_tuiles := ResourceLoader.load(chemin_fiche_tuiles, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheTerrainCombat
 
-	# ---- Une scène stratégique qui n'est désignée par AUCUNE fiche ----
-	var chemin_orpheline := dossier_carte.path_join("carte_orpheline.tscn")
-	_une_scene_strategique(chemin_orpheline, true)
-
-	# Le catalogue des terrains d'essai, le temps de l'essai : deux fiches, chacune désignant SA scène.
-	var dossier_avant := TerrainsDeCombat.dossier
-	TerrainsDeCombat.dossier = dossier_terrains
-
-	# ⭐ La fiche désigne la scène, et le catalogue les retrouve par le chemin — dans les deux sens.
-	var trouvee := TerrainsDeCombat.pour_une_scene(chemin_sans_tuile)
-	_verifier(trouvee != null, "Le catalogue retrouve la fiche qui désigne cette scène")
-	_egal(trouvee.id if trouvee != null else "", "carte_sans_tuile", "…et c'est bien la sienne")
-	_egal(TerrainsDeCombat.pour_une_scene(chemin_orpheline), null,
-		"Une scène qu'aucune fiche ne désigne n'a pas de fiche")
-	_egal(TerrainsDeCombat.pour_une_scene(""), null, "Un chemin vide ne nomme aucune fiche")
-
-	# ---- 1. CARTE SANS TUILE ----
-	var mission := CarteStrategique.charger(chemin_sans_tuile)
+	# ---- 1. LA FICHE SANS SCÈNE : tout vient d'elle, et rien ne s'invente ----
+	var mission := CarteStrategique.mission_de(relue_sans_scene)
 	_verifier(mission != null and mission.terrain != null,
-		"La carte rend un terrain — c'est ce pont qui le fabrique")
+		"La fiche rend un terrain — c'est ce pont qui le fabrique")
 	if mission != null and mission.terrain != null:
 		var le_terrain := mission.terrain
-		_egal(le_terrain.id, fiche_sans_tuile.id, "…et il porte l'identité de sa fiche")
+		_egal(le_terrain.id, fiche_sans_scene.id, "…et il porte l'identité de sa fiche")
 		_egal(le_terrain.cases.size(), 1, "…qui porte la seule case peinte dans la fiche, et rien de plus")
 		var type_peint: Variant = le_terrain.cases.get(Vector2i(2, 1), null)
 		_verifier(type_peint is FicheTypeDeTerrain, "…à la case où l'auteur l'a posée, avec son type")
@@ -717,9 +704,11 @@ func test_le_pont_dune_carte_peint_ses_zones() -> void:
 			_egal((type_peint as FicheTypeDeTerrain).id, "marais", "…et c'est bien le marais")
 		_egal(le_terrain.murs.has(Vector2i(0, 0)), true, "…le mur déclaré par la fiche arrive au terrain")
 		_egal(le_terrain.couts.get(Vector2i(1, 1), 0), 3, "…et son coût aussi")
-		_egal(le_terrain.get_largeur(), fiche_sans_tuile.get_largeur(),
-			"…une carte sans tuile prend la largeur de sa fiche")
-		_egal(le_terrain.get_hauteur(), fiche_sans_tuile.get_hauteur(), "…et sa hauteur")
+		_egal(le_terrain.get_largeur(), fiche_sans_scene.get_largeur(),
+			"…une fiche sans scène prend sa propre largeur")
+		_egal(le_terrain.get_hauteur(), fiche_sans_scene.get_hauteur(), "…et sa hauteur")
+		_egal(mission.cases_de_la_troupe.size(), 0, "Sans scène peinte, la mission ne prête aucune place")
+		_egal(mission.ennemis.size(), 0, "…ni aucun ennemi")
 
 		# ⭐⭐⭐⭐ ET LE RESTE DU CHEMIN SUIT TOUT SEUL : le plateau paie le prix du type, bloque ses murs.
 		var plateau := le_terrain.creer_plateau()
@@ -732,68 +721,57 @@ func test_le_pont_dune_carte_peint_ses_zones() -> void:
 			"…sans toucher au reste de la carte"
 		)
 
-	# ⚠️ La scène stratégique ne porte AUCUN script et ne référence AUCUNE fiche : c'est la fiche qui la désigne.
-	var nue := (load(chemin_sans_tuile) as PackedScene).instantiate()
-	_egal(nue.get_script(), null, "La scène stratégique ne porte aucun script : c'est la fiche qui la désigne")
-	nue.free()
-
-	# ---- 2. CARTE PEINTE EN TUILES : les tuiles donnent les dimensions, la fiche ajoute types, coûts et murs ----
-	var mission_tuiles := CarteStrategique.charger(chemin_avec_tuiles)
+	# ---- 2. LA FICHE À SCÈNE PEINTE : la FICHE donne dimensions, types, coûts et murs ; la scène donne le dessin ----
+	var mission_tuiles := CarteStrategique.mission_de(relue_avec_tuiles)
 	_verifier(mission_tuiles != null and mission_tuiles.terrain != null,
-		"La carte en tuiles rend aussi un terrain")
+		"La fiche à scène en tuiles rend aussi un terrain")
 	if mission_tuiles != null and mission_tuiles.terrain != null:
 		var terrain_tuiles := mission_tuiles.terrain
-		_egal(Vector2i(terrain_tuiles.get_largeur(), terrain_tuiles.get_hauteur()), Vector2i(3, 1),
-			"Sur une carte peinte en tuiles, les dimensions sont celles du dessin")
+		_egal(Vector2i(terrain_tuiles.get_largeur(), terrain_tuiles.get_hauteur()), Vector2i(5, 2),
+			"Les dimensions sont celles de la FICHE, pas celles du dessin (3 × 1)")
 		var type_de_tuiles: Variant = terrain_tuiles.cases.get(Vector2i(1, 0), null)
-		_verifier(type_de_tuiles is FicheTypeDeTerrain, "Le type de la fiche arrive sur la case de la carte en tuiles")
+		_verifier(type_de_tuiles is FicheTypeDeTerrain, "Le type de la fiche arrive sur le terrain")
 		if type_de_tuiles is FicheTypeDeTerrain:
 			_egal((type_de_tuiles as FicheTypeDeTerrain).id, "marais", "…avec son identité")
-		_egal(terrain_tuiles.murs.has(Vector2i(0, 0)), true, "Le mur de la fiche s'ajoute à ceux des tuiles")
+		_egal(terrain_tuiles.murs.has(Vector2i(0, 0)), true, "Le mur de la fiche est là")
 		_egal(terrain_tuiles.couts.get(Vector2i(2, 0), 0), 3, "Le coût de la fiche arrive aussi")
 		var plateau_tuiles := terrain_tuiles.creer_plateau()
 		_egal(plateau_tuiles.terrain_de(Vector2i(1, 0)).id, "marais",
-			"Le plateau de la carte en tuiles connaît le type peint")
+			"Le plateau de la fiche à scène connaît le type peint")
 		_egal(plateau_tuiles.cout_de(Vector2i(1, 0)), UNE_CASE_ET_DEMIE, "…et en paie le prix")
 		_egal(plateau_tuiles.est_obstacle(Vector2i(0, 0)), true, "…et il bloque le mur de la fiche")
 		_egal(plateau_tuiles.cout_de(Vector2i(2, 0)), 3, "…et paie le coût de la fiche")
 
 	# ⚠️⚠️ UN NŒUD `ZoneDeTerrain` POSÉ DANS LA SCÈNE N'AJOUTÉ RIEN : les scènes d'essai en portent un exprès, avec un
-	# type que le pont ne doit jamais voir — le type est cherché par son identifiant dans tout le plateau.
-	if mission != null and mission.terrain != null:
-		for type_du_sol_variant in mission.terrain.cases.values():
+	# type que le pont ne doit jamais voir — le type est cherché par son identifiant dans tout le terrain.
+	for mission_lue in [mission, mission_tuiles]:
+		if mission_lue == null or mission_lue.terrain == null:
+			continue
+		for type_du_sol_variant in mission_lue.terrain.cases.values():
 			if type_du_sol_variant is FicheTypeDeTerrain:
 				_verifier((type_du_sol_variant as FicheTypeDeTerrain).id != "zone_ignoree",
 					"Le nœud ZoneDeTerrain de la scène n'ajoute rien")
-	if mission_tuiles != null and mission_tuiles.terrain != null:
-		for type_du_sol_variant in mission_tuiles.terrain.cases.values():
-			if type_du_sol_variant is FicheTypeDeTerrain:
-				_verifier((type_du_sol_variant as FicheTypeDeTerrain).id != "zone_ignoree",
-					"Le nœud ZoneDeTerrain de la scène en tuiles n'ajoute rien non plus")
 
-	# ---- 3. UNE CARTE SANS FICHE, ET UNE CARTE NUE ----
-	var orpheline := CarteStrategique.charger(chemin_orpheline)
-	_verifier(orpheline != null and orpheline.terrain != null,
-		"Une carte en tuiles qu'aucune fiche ne désigne se lit quand même")
-	if orpheline != null and orpheline.terrain != null:
-		_egal(Vector2i(orpheline.terrain.get_largeur(), orpheline.terrain.get_hauteur()), Vector2i(3, 1),
-			"…avec les dimensions de son dessin")
-		_egal(orpheline.terrain.cases.size(), 0, "…et aucun type de terrain : elle n'a pas de fiche")
+	# ⚠️ La scène stratégique ne porte AUCUN script : c'est la fiche qui la désigne.
+	var nue := (load(chemin_avec_tuiles) as PackedScene).instantiate()
+	_egal(nue.get_script(), null, "La scène stratégique ne porte aucun script : c'est la fiche qui la désigne")
+	nue.free()
+
+	# ---- 3. UNE FICHE NULLE NE REND RIEN, ET UNE SCÈNE NUE SANS TUILES NE DONNE PAS DE TERRAIN ----
+	_egal(CarteStrategique.mission_de(null), null, "Une fiche nulle ne rend pas de mission")
 	var nue_sans_chemin := Node2D.new()
 	_egal(
 		CarteStrategique._lire(nue_sans_chemin).terrain, null,
-		"Une carte sans tuiles ni fiche ne déclare aucun terrain"
+		"Une scène sans tuiles ne déclare aucun terrain"
 	)
 	nue_sans_chemin.free()
 
-	TerrainsDeCombat.dossier = dossier_avant
-
-	_fin("Le pont d'une carte stratégique retrouve sa fiche et lui prend ses cases")
+	_fin("Le pont d'une fiche terrain lui prend ses cases, ses murs et ses coûts")
 
 
 ## Une scène stratégique d'essai, écrite dans le dossier d'essai : une couche de tuiles (facultative), et un nœud
 ## `ZoneDeTerrain` intrus qui ne doit jamais être lu. Aucun script, aucune référence à une fiche : c'est la fiche
-## qui désigne sa scène (`FicheTerrainCombat.carte_strategique`).
+## qui désigne sa scène (`FicheTerrainCombat.scene_peinte`).
 func _une_scene_strategique(chemin: String, avec_tuiles: bool) -> PackedScene:
 	var racine := Node2D.new()
 	racine.name = "CarteDEssai"

@@ -412,13 +412,17 @@ Le plateau est un **second écran**, pas un second moteur : il lit les mêmes fi
 le même journal. Ce qui lui est propre :
 
 - `PlateauTactique` — les cases, les distances, les chemins, les zones.
-- `FicheTerrainCombat`, `TerrainsDeCombat` — un terrain de combat : sa grille (`largeur`, `hauteur`), ses
-  murs (`murs`), ses terrains difficiles (`couts`), ses **types de terrain peints** (`cases`, `Vector2i` →
-  `FicheTypeDeTerrain`), et son **dessin** facultatif : soit l'image `fond`, soit une **scène peinte**
-  `scene_peinte` (de simples `TileMapLayer`, dessin seul qui remplace l'image en jeu — le même modèle que
-  `FicheRegion.carte_peinte` / `fond_carte`). Le catalogue lit **les sous-dossiers récursivement**
-  (`TerrainsDeCombat.chemins`, `get_tous()`) : on y range les terrains par mode (`Strategiques/`, `Tactiques/`
-  dans `Resources/TerrainsCombat`), et l'éditeur de terrain de combat lit le même lister.
+- `FicheTerrainCombat`, `TerrainsDeCombat` — un terrain de combat : son **mode** (`mode`, `Mode.STRATEGIQUE`
+  = grille carrée / `Mode.TACTIQUE` = grille hexagonale du combat d'armée ; `get_geometrie()` et
+  `creer_plateau()` le suivent), sa grille (`largeur`, `hauteur`), ses murs (`murs`), ses terrains
+  difficiles (`couts`), ses **types de terrain peints** (`cases`, `Vector2i` → `FicheTypeDeTerrain`), et son
+  **dessin** facultatif : soit l'image `fond`, soit une **scène peinte** `scene_peinte` (de simples
+  `TileMapLayer`, qui remplace l'image en jeu — le même modèle que `FicheRegion.carte_peinte` / `fond_carte`).
+  Pour un terrain stratégique, cette scène peinte porte aussi les camps (nœuds `EquipeDeNiveau`, ennemis,
+  zones), que `CarteStrategique.mission_de` lit sans jamais leur prendre le terrain. Le catalogue lit **les
+  sous-dossiers récursivement** (`TerrainsDeCombat.chemins`, `get_tous()`) : on y range les terrains par mode
+  (`Strategiques/`, `Tactiques/` dans `Resources/TerrainsCombat`), et l'éditeur de terrain de combat lit le
+  même lister.
 - `FicheTypeDeTerrain`, `TypesDeTerrain`, `ZoneDeTerrain`, `EffetsDuTerrain` — les **types de terrain** :
   ce qu'une case fait à qui marche dessus (prix de déplacement, effets au tour, événements), lus par
   `EffetsDuTerrain`. ⚠️ Un nœud `ZoneDeTerrain` posé dans une scène n'est plus lu par le jeu (repère
@@ -431,14 +435,18 @@ le même journal. Ce qui lui est propre :
 - `ReglesTactiques` — ce qu'une créature apporte au plateau, et dans quel ordre on joue.
 - `ReglesStrategiques` (`regles/`) — la variante « SRPG » : toucher et critique en pour cent, plancher
   des dégâts à zéro.
-- `CarteStrategique`, `UniteStrategique`, `FicheMission` — une **carte peinte devient une mission** :
-  `CarteStrategique.mission_complete()` la convertit, `FicheMission` porte le champ de bataille, les deux
-  camps et les événements, `UniteStrategique` recueille les unités posées sur la carte. ⭐ C'est la **fiche**
-  qui désigne sa carte stratégique : `FicheTerrainCombat.carte_strategique` pointe la scène de
-  `Scenes/Maps/Strategiques/` (qui, elle, ne porte aucun script et ne référence aucune fiche), et
-  `TerrainsDeCombat.pour_une_scene(chemin)` retrouve la fiche d'une carte. La fiche apporte à la mission ses
-  `cases`, ses `couts` et ses `murs` (sans doublon avec les tuiles) ; sans aucune tuile, la fiche est toute
-  la carte (dimensions et dessin compris).
+- `CarteStrategique`, `UniteStrategique`, `FicheMission` — **la fiche terrain contient tout**, la mission s'y
+  lie (`FicheMission.terrain`) : `CarteStrategique.mission_de(fiche)` en fait une mission SANS script (la copie
+  du terrain + les camps de sa scène peinte), et `CarteStrategique.mission_complete(mission)` recouvre cette
+  base de ce que la mission a écrit — identité, objectif, camps, et `script_de_mission` pour ses événements.
+  La scène de `Scenes/Maps/Strategiques/` ne porte aucun script et ne référence aucune fiche : c'est
+  `FicheTerrainCombat.scene_peinte` qui la désigne. Les dimensions, murs, coûts et types viennent TOUJOURS de la
+  fiche ; la scène ne donne que ses camps, ses places, ses zones et le décalage de son rectangle de tuiles.
+  `UniteStrategique` recueille les unités posées sur la scène. Les missions se rangent par sous-dossiers
+  (`Resources/Missions/Strategiques/`, `Tactiques/`…), lus récursivement par `GameConstants.fichiers_de`.
+  L'arène de debug (`Scenes/Debug/combat_debug.gd`) liste les **missions** et les **fiches terrain** dans les
+  deux modes à plateau (masquées en classique seulement) : choisir une fiche terrain charge ses données et sa
+  scène/image sans aucun script (combat de test), choisir une mission pose sa fiche terrain.
 - `PatronsDeMission` (`patrons/`) — les événements de mission écrits en dur, le carrefour unique.
 
 ### 7.13 Encombrement et fatigue
@@ -456,12 +464,15 @@ le même journal. Ce qui lui est propre :
 
 - `FicheRegion` — la carte d'une région, son échelle et sa table d'événements de route : une donnée pure.
 - `EditeurDeTerrainCombat` (`Scenes/Editor/editeur_de_terrain_combat.gd`, avec `canevas_de_terrain_combat.gd`,
-  aussi par F10 dans le menu de debug) — peindre une `FicheTerrainCombat` à la souris sur son image `fond` :
-  les **types de terrain** (`cases`, palette de `TypesDeTerrain`), les **murs** (`murs`) et les **coûts**
-  (`couts`) ; le panneau règle `id`, `nom`, `largeur`, `hauteur` (`modifier_le_champ()`,
-  `redimensionner()` — abandonne ce qui dépasse), et « Enregistrer » (Ctrl+S) réécrit le `.tres`. Le dessin
-  reste à part : en jeu, `scene_peinte` remplace `fond`, et le combat lit `FicheRegion.terrain_combat`
-  quand il n'y a pas d'étage de donjon.
+  aussi par F10 dans le menu de debug) — peindre une `FicheTerrainCombat` à la souris sur son **plan de
+  travail** : la scène peinte `scene_peinte` rendue dans un `SubViewport` si elle existe, sinon l'image `fond`,
+  sinon un aplat. La grille suit le **mode** de la fiche : **carrée** en stratégique, **hexagonale**
+  (`GrilleHexagonale`) en tactique ; le sélecteur `MenuMode` change ce mode et le canevas suit. On y peint les
+  **types de terrain** (`cases`, palette de `TypesDeTerrain`), les **murs** (`murs`) et les **coûts**
+  (`couts`) ; le panneau règle `id`, `nom`, `mode`, `largeur`, `hauteur` (`modifier_le_champ()`,
+  `redimensionner()` — abandonne ce qui dépasse), et « Enregistrer » (Ctrl+S) réécrit le `.tres`. En jeu,
+  `scene_peinte` remplace `fond`, et le combat lit `FicheRegion.terrain_combat` quand il n'y a pas d'étage de
+  donjon.
 - `EditeurDeRegion` (`Scenes/Editor/editeur_de_region.gd`, avec `canevas_de_region.gd`) — peindre les
   **biomes** d'une `FicheRegion` à la souris sur son image `fond_carte` : la donnée écrite est `biomes_cases`
   (la même que lit `FicheRegion.get_biome`). Le canevas convertit le clic en case hexagonale. Le panneau
@@ -980,7 +991,8 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
 - `postures_de_combat.gd` — `PosturesDeCombat` : la posture d'une créature, et son poids dans le choix.
 - `ia_tactique.gd`, `choix_des_pouvoirs.gd` — le choix du tour sur le plateau.
 - `regles_tactiques.gd` — `ReglesTactiques` : ce qu'une créature apporte au plateau, et l'ordre de jeu.
-- `carte_strategique.gd` — `CarteStrategique` : une carte peinte devient une mission (`mission_complete()`).
+- `carte_strategique.gd` — `CarteStrategique` : une fiche terrain devient une mission (`mission_de()`, sans
+  script) et la mission se recouvre par-dessus (`mission_complete()`).
 - `unite_strategique.gd` — `UniteStrategique` : les unités posées sur la carte (`recueillir()`, `fabriquer()`).
 - `fiche_mission.gd` — `FicheMission` : le champ de bataille, les deux camps, les événements de la mission.
 

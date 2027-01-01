@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheTerrainCombat" format=3 uid="uid://t5v1tkkuysdq"]
+
+[ext_resource type="PackedScene" uid="uid://b0knm2khnflk2" path="res://Scenes/Maps/Strategiques/Niveau_1.tscn" id="1_qv8ud"]
+[ext_resource type="Script" uid="uid://d3emyuvtv5cwi" path="res://Engine/tactique/fiche_terrain_combat.gd" id="2_tepun"]
+
+[resource]
+script = ExtResource("2_tepun")
+id = "niveau_1"
+nom = "Niveau 1"
+mode = 0
+scene_peinte = ExtResource("1_qv8ud")
+largeur = 32
+hauteur = 32
+murs = Array[Vector2i]([Vector2i(3, 4), Vector2i(4, 4), Vector2i(5, 4), Vector2i(6, 4), Vector2i(7, 4), Vector2i(8, 4), Vector2i(12, 4), Vector2i(13, 4), Vector2i(14, 4), Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 5), Vector2i(6, 5), Vector2i(7, 5), Vector2i(8, 5), Vector2i(12, 5), Vector2i(13, 5), Vector2i(14, 5), Vector2i(3, 8), Vector2i(4, 8), Vector2i(5, 8), Vector2i(6, 8), Vector2i(7, 8), Vector2i(8, 8), Vector2i(12, 8), Vector2i(13, 8), Vector2i(14, 8), Vector2i(3, 9), Vector2i(4, 9), Vector2i(5, 9), Vector2i(6, 9), Vector2i(7, 9), Vector2i(8, 9), Vector2i(12, 9), Vector2i(13, 9), Vector2i(14, 9)])

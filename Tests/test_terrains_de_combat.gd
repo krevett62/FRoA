@@ -236,50 +236,29 @@ func test_les_champs_muets_des_lieux() -> void:
 
 
 ## ==============================================================================
-## 5. LA FICHE DÉSIGNE SA CARTE STRATÉGIQUE
+## 5. LE MODE DE LA FICHE DONNE LA GÉOMÉTRIE DU PLATEAU
 ## ==============================================================================
 
-## ⭐⭐ LE SENS DE LA LIAISON (9 jan. 2027) : comme `FicheRegion.carte_peinte` désigne la carte peinte d'une région,
-## c'est la FICHE (`FicheTerrainCombat.carte_strategique`) qui désigne sa scène stratégique — la scène, elle, ne
-## porte aucun script et ne connaît pas sa fiche. `pour_une_scene` est la lecture qui retrouve la fiche par le
-## chemin de la scène.
-func test_la_fiche_designe_sa_carte_strategique() -> void:
-	_debut("Une fiche retrouve la scène stratégique qu'elle désigne")
+## ⭐⭐ LA FICHE PORTE SON MODE (9 jan. 2027, demande de l'auteur : « on se contente de fond et scene peinte et on
+## ajoute juste un sélecteur stratégique ou tactique ») : TACTIQUE = grille hexagonale (le combat d'armée), STRATÉGIQUE
+## = grille carrée (les missions). La géométrie du plateau suit la fiche quand l'appelant ne l'impose pas.
+func test_le_mode_donne_la_geometrie_du_plateau() -> void:
+	_debut("Le mode d'une fiche terrain donne la géométrie de son plateau")
 
-	# Un terrain neuf ne désigne aucune scène : la règle du silence, comme pour un étage ou une région.
 	var muet := FicheTerrainCombat.new()
-	_egal(muet.carte_strategique, null, "Un terrain neuf ne désigne aucune carte stratégique")
+	_egal(muet.mode, FicheTerrainCombat.Mode.STRATEGIQUE, "Un terrain neuf est stratégique (grille carrée)")
+	_egal(muet.get_geometrie(), PlateauTactique.Geometrie.CARREE, "…et sa géométrie est carrée")
+	_verifier(not muet.creer_plateau().est_hexagonale(), "…le plateau suit le mode, sans rien préciser")
 
-	# Une scène stratégique d'essai — aucun script, aucune référence à une fiche — et la fiche qui la désigne.
-	var dossier := DOSSIER_DU_TEST.path_join("avec_carte_strategique")
-	DirAccess.make_dir_recursive_absolute(dossier)
-	var racine := Node2D.new()
-	racine.name = "CarteDEssai"
-	var scene := PackedScene.new()
-	_egal(scene.pack(racine), OK, "La scène stratégique d'essai se packe")
-	racine.free()
-	var chemin_scene := dossier.path_join("carte_d_essai.tscn")
-	_egal(ResourceSaver.save(scene, chemin_scene), OK, "La scène stratégique d'essai s'écrit dans le dossier d'essai")
+	muet.mode = FicheTerrainCombat.Mode.TACTIQUE
+	_egal(muet.get_geometrie(), PlateauTactique.Geometrie.HEXAGONALE, "Le mode tactique appelle la grille hexagonale")
+	_verifier(muet.creer_plateau().est_hexagonale(), "…et le plateau suit le mode tactique")
+	_verifier(not muet.creer_plateau(PlateauTactique.Geometrie.CARREE).est_hexagonale(),
+		"Une géométrie imposée l'emporte sur le mode de la fiche")
 
-	var liee := FicheTerrainCombat.new()
-	liee.id = "liee_a_une_carte"
-	liee.carte_strategique = load(chemin_scene) as PackedScene
-	_egal(ResourceSaver.save(liee, dossier.path_join("liee.tres")), OK, "La fiche liée s'écrit dans son dossier d'essai")
+	var mission := FicheMission.new()
+	mission.terrain = muet
+	_verifier(mission.creer_plateau().est_hexagonale(),
+		"Une mission sans géométrie imposée suit le mode de sa fiche de terrain")
 
-	var dossier_avant := TerrainsDeCombat.dossier
-	TerrainsDeCombat.dossier = dossier
-	var retrouvee := TerrainsDeCombat.pour_une_scene(chemin_scene)
-	_verifier(retrouvee != null, "Le catalogue retrouve la fiche qui désigne cette scène")
-	_egal(retrouvee.id if retrouvee != null else "", "liee_a_une_carte", "…et c'est la bonne")
-	_egal(TerrainsDeCombat.pour_une_scene(""), null, "Un chemin vide ne nomme aucune fiche")
-	_egal(TerrainsDeCombat.pour_une_scene("   "), null, "…ni des espaces")
-	_egal(TerrainsDeCombat.pour_une_scene(dossier.path_join("autre_scene.tscn")), null,
-		"Une scène qu'aucune fiche ne désigne ne trouve rien")
-	TerrainsDeCombat.dossier = dossier_avant
-
-	# Et la scène relue ne porte aucun script : c'est bien la fiche qui pointe vers elle, jamais l'inverse.
-	var relue := (load(chemin_scene) as PackedScene).instantiate()
-	_egal(relue.get_script(), null, "La scène stratégique ne porte aucun script")
-	relue.free()
-
-	_fin("Une fiche retrouve la scène stratégique qu'elle désigne")
+	_fin("Le mode d'une fiche terrain donne la géométrie de son plateau")

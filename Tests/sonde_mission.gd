@@ -57,14 +57,19 @@ func _la_partie_de_la_sonde() -> PartyData:
 	return partie
 
 
-## ⭐⭐⭐ LA CARTE DE L'AUTEUR QUAND IL Y EN A UNE (21 déc. 2026) : c'est elle qui porte les TUILES à peindre sous le
-## plateau — et c'est le seul moyen de VOIR ce que le pont carte → mission apporte vraiment.
-## ⚠️ Trouvée par sa PRÉSENCE, jamais par son nom : une carte ajoutée demain servira aussi. Sans carte, la sonde
-## retombe sur sa mission de démonstration, qui ne peint rien (elle n'a pas de scène de carte).
+## ⭐⭐⭐ LA FICHE TERRAIN DE L'AUTEUR QUAND IL Y EN A UNE (21 déc. 2026) : c'est elle qui porte TOUT le champ de
+## bataille — sa scène peinte donne les TUILES à peindre sous le plateau —, et c'est le seul moyen de VOIR ce que
+## le pont fiche terrain → mission apporte vraiment.
+## ⚠️ Trouvée par sa PRÉSENCE, jamais par son nom : un terrain stratégique ajouté demain servira aussi. Un terrain
+## sans scène peinte ne peint rien : la sonde préfère celui qui en a une. Sans terrain stratégique à scène peinte,
+## elle retombe sur sa mission de démonstration.
 func _la_mission_de_la_sonde() -> FicheMission:
-	var cartes := CarteStrategique.cartes_disponibles()
-	if not cartes.is_empty():
-		var lue := CarteStrategique.charger(cartes[0])
+	for terrain in TerrainsDeCombat.get_tous():
+		if terrain == null or terrain.mode != FicheTerrainCombat.Mode.STRATEGIQUE:
+			continue
+		if terrain.scene_peinte == null:
+			continue
+		var lue := CarteStrategique.mission_de(terrain)
 		if lue != null:
 			return lue
 	return _la_mission_de_demonstration()

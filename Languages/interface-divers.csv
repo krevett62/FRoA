@@ -304,11 +304,11 @@ DEBUG_COMBAT_ESSAI_TEXT_CHOISISSEZ_MOINS,Choisissez au moins un monstre (colonne
 DEBUG_COMBAT_ESSAI_TEXT_EMPTY,Choisissez au moins un personnage (colonne de gauche).
 DEBUG_COMBAT_ESSAI_TEXT_ESSAI_MISE,Essai (mise au point)
 DEBUG_COMBAT_ESSAI_TEXT_TROP_EQUIPES,Trop d'équipes en jeu : terminez d'abord un essai en cours.
-DEBUG_COMBAT_INTERFACE_TEXT_CARTE_DONNE,"CARTE (elle donne ses places, ses ennemis et son plateau)"
+DEBUG_COMBAT_INTERFACE_TEXT_CARTE_DONNE,"FICHE TERRAIN (ses données, sa scène ou son image : combat de test sans script)"
 DEBUG_COMBAT_INTERFACE_TEXT_CONFIGURATION_SYSTEM,"CONFIGURATION (système, classes, races, roster, monstres)"
 DEBUG_COMBAT_INTERFACE_TEXT_EQUIPE,ÉQUIPE
 DEBUG_COMBAT_INTERFACE_TEXT_LANCER_COMBAT,LANCER LE COMBAT
-DEBUG_COMBAT_INTERFACE_TEXT_MISSION_APPORTE,"MISSION (elle apporte sa carte, ses deux camps et son objectif)"
+DEBUG_COMBAT_INTERFACE_TEXT_MISSION_APPORTE,"MISSION (elle lie sa fiche de terrain, ses deux camps, son objectif et ses événements)"
 DEBUG_COMBAT_INTERFACE_TEXT_MODE_ESSAI,"MODE DE L'ESSAI (celui de la configuration, ou celui qu'on teste)"
 DEBUG_COMBAT_INTERFACE_TEXT_MONSTRES,MONSTRES
 DEBUG_COMBAT_INTERFACE_TEXT_NB,Nb
@@ -320,9 +320,9 @@ DEBUG_COMBAT_INTERFACE_TEXT_SORTS_ARENE,Sorts de l'arène :
 DEBUG_COMBAT_INTERFACE_TIP,Nombre de créatures regroupées sous ce pion (mode tactique)
 DEBUG_COMBAT_INTERFACE_TIP_APPLIQUER_LISTE,Appliquer la liste de sorts préparée et rendre les réserves des fiches de gauche (uniquement pour l'essai).
 DEBUG_COMBAT_INTERFACE_TIP_CHOISIR_SORTS,Choisir les sorts préparés par les lanceurs des emplacements de gauche (uniquement pour l'essai).
-DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_CARTE,"Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau."
+DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_CARTE,"Mode %s — la fiche de terrain décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau."
 DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_COMBAT,"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre."
-DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_IMPOSE,"Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif."
+DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_IMPOSE,"Mode %s — imposé par la mission, qui lie sa fiche de terrain, ses deux camps et son objectif."
 DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_MONSTRES,"Mode %s : %d monstres et %d héros au plus, sans réglage possible."
 DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_QUANTITES,"Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum)."
 DEBUG_COMBAT_REJOUER_LA_PREPARATION_TEXT,Niveau changé — pièce(s) refusée(s) à ce niveau : %s
@@ -1271,7 +1271,7 @@ EDITEUR_REGION_LIEU_CHOISIR_TEXT,"Choisis un lieu ci-dessus, puis clique sur la 
 EDITEUR_REGION_LIEU_PLACER_TEXT,"Clic gauche : placer « %s » (%d, %d) sur la carte — clic droit ou Échap : annuler."
 EDITEUR_REGION_LIEU_BOUTON_TIP_TEXT,Cliquez pour placer ce lieu sur la carte.
 EDITEUR_TERRAIN_COMBAT_TITRE_TEXT,Éditeur de terrain de combat
-EDITEUR_TERRAIN_COMBAT_AIDE_TEXT,"Clic gauche : poser l'outil choisi (un type de terrain, un mur ou un coût). Clic droit : l'effacer. Le plan de travail est l'image fond du terrain ; la scène peinte (scene_peinte), si elle existe, la remplace en jeu."
+EDITEUR_TERRAIN_COMBAT_AIDE_TEXT,"Clic gauche : poser l'outil choisi (un type de terrain, un mur ou un coût). Clic droit : l'effacer. Le plan de travail montre la scène peinte du terrain (scene_peinte), sinon son image fond ; la grille est carrée en mode stratégique, hexagonale en mode tactique."
 EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TEXT,Enregistrer
 EDITEUR_TERRAIN_COMBAT_ENREGISTRER_TIP_TEXT,"Écrit la fiche du terrain dans son .tres (Ctrl+S)."
 EDITEUR_TERRAIN_COMBAT_ETAT_MODIFIE_TEXT,modifié (non enregistré)
@@ -1303,5 +1303,9 @@ EDITEUR_TERRAIN_COMBAT_CASE_TEXT,"(%d, %d) — %s"
 EDITEUR_TERRAIN_COMBAT_CASE_VIDE_TEXT,"(%d, %d) — case vide"
 EDITEUR_TERRAIN_COMBAT_CASE_MUR_TEXT,Mur
 EDITEUR_TERRAIN_COMBAT_CASE_COUT_TEXT,coût %d
+EDITEUR_TERRAIN_COMBAT_CHAMP_MODE_TEXT,Mode
+EDITEUR_TERRAIN_COMBAT_CHAMP_MODE_TIP_TEXT,"Le type de combat de ce terrain : stratégique (grille carrée, missions et cartes de niveau) ou tactique (grille hexagonale, combat d'armée)."
+EDITEUR_TERRAIN_COMBAT_MODE_STRATEGIQUE_TEXT,Stratégique (grille carrée)
+EDITEUR_TERRAIN_COMBAT_MODE_TACTIQUE_TEXT,Tactique (grille hexagonale)
 DEBUG_EDITEUR_DE_TERRAINS_COMBAT_TEXT,Éditeur de terrain de combat
 DEBUG_EDITEUR_DE_TERRAINS_COMBAT_SERT_TEXT,"L'éditeur de terrain de combat : les types de terrain, les murs et les coûts d'une FicheTerrainCombat peints à la souris sur son image fond, puis enregistrés dans son .tres."
