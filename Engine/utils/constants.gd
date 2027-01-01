@@ -647,9 +647,9 @@ const DISCRETION_MULTIPLICATEUR: int = 2
 ## pas relancer un dé qui n'existe pas.
 const DISCRETION_MALUS_SEUIL_D100: int = 10
 
-# Les icônes de la carte : une par type de lieu, nommée d'après la VALEUR de TYPE_SITE (« town.png »,
-# « donjon.png », « site.png »). Un lieu peut poser la sienne (`FicheSite.icone`) ; à défaut c'est celle de son type
-# qui s'affiche (voir `FicheSite.get_icone_carte`).
+# Le dossier des icônes de la carte (villes, donjons, lieux remarquables : « town.png », « donjon.png »,
+# « site.png », « mausolee.png », « grotte.png »…). C'est la fiche du lieu qui pose la sienne (`FicheSite.icone`,
+# voir `FicheSite.get_icone_carte`) : sans icône déclarée, le lieu n'en pose pas sur la carte.
 const DOSSIER_ICONES_CARTE: String = "res://Assets/Icons/Worldmap/"
 
 # Les fonds par défaut de la fenêtre d'animation du combat : celle-ci n'habille QUE la fenêtre d'un coup, quand ni la

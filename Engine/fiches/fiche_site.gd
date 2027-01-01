@@ -303,15 +303,13 @@ func get_type_texte() -> String:
 	return Traduction.texte("SITE_TYPE_VILLE_TEXT")
 
 
-## L'ICÔNE DU MARQUEUR, sur la carte : celle que CETTE fiche déclare, sinon celle de son TYPE (voir
-## `GameConstants.DOSSIER_ICONES_CARTE` — « town.png », « donjon.png », « site.png »).
-## Le nom du fichier vient de la VALEUR de l'énuméré (`TYPE_SITE.keys()[type]`) : renommer une valeur de
-## `TYPE_SITE` demande de renommer son image. Une image absente ne casse rien.
+## L'ICÔNE DU MARQUEUR, sur la carte : celle que CETTE fiche déclare (`icone`), ou null.
+##
+## ⚠️ IL N'Y A PLUS DE REPLI PAR TYPE : une région dont l'image (`fond_carte`) a déjà ses lieux peints — ou une
+## fiche qu'on a délibérément laissée sans `icone` — ne doit pas voir une icône se superposer à son dessin.
+## L'éditeur de région lit déjà `site.icone` directement : les deux écrans disent désormais la même chose.
 func get_icone_carte() -> Texture2D:
-	if icone != null:
-		return icone
-	var nom_fichier := str(GameConstants.TYPE_SITE.keys()[type]).to_lower()
-	return load("%s%s.png" % [GameConstants.DOSSIER_ICONES_CARTE, nom_fichier])
+	return icone
 
 
 ## Étages du donjon, du premier au dernier

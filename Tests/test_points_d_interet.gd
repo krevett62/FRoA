@@ -475,36 +475,27 @@ func test_le_point_d_interet_est_le_troisieme_type() -> void:
 ## 2. L'ICÔNE DE LA CARTE
 ## ==============================================================================
 
-func test_l_icone_vient_du_type() -> void:
-	_debut("Chaque type a son icône, et une fiche peut imposer la sienne")
+func test_l_icone_vient_de_la_fiche() -> void:
+	_debut("Seule une icône déclarée par la fiche se pose sur la carte")
 	_isoler_sauvegardes()
 
-	# ⚠️ LA PRÉMISSE : les trois images existent VRAIMENT (c'est tout l'intérêt du repli par type).
-	for valeur in ["town", "donjon", "site"]:
-		var chemin := "%s%s.png" % [GameConstants.DOSSIER_ICONES_CARTE, valeur]
-		_verifier(
-			ResourceLoader.exists(chemin),
-			"L'icône du type existe : %s" % chemin
-		)
+	# ⚠️ IL N'Y A PLUS DE REPLI PAR TYPE : sans icône déclarée, le lieu n'en pose pas. L'éditeur de région et la
+	# carte lisent tous les deux `FicheSite.icone`, pour qu'une région dont l'image a déjà ses lieux peints ne
+	# voie pas une icône se superposer à son dessin. Les trois types sont éprouvés : aucun n'en invente une.
+	for type in [GameConstants.TYPE_SITE.TOWN, GameConstants.TYPE_SITE.DONJON, GameConstants.TYPE_SITE.SITE]:
+		var sans_icone := _site("sans_%d" % int(type), type)
+		_egal(sans_icone.get_icone_carte(), null,
+			"Un lieu sans icône déclarée n'en pose pas (type %d)" % int(type))
 
-	var ville := _site("v", GameConstants.TYPE_SITE.TOWN)
-	var donjon := _site("d", GameConstants.TYPE_SITE.DONJON)
-	var lieu := _site("s", GameConstants.TYPE_SITE.SITE)
-	_verifier(ville.get_icone_carte() != null, "Une ville a son icône sans rien assigner")
-	_verifier(donjon.get_icone_carte() != null, "Un donjon aussi")
-	_verifier(lieu.get_icone_carte() != null, "Un point d'intérêt aussi")
-	_verifier(
-		ville.get_icone_carte() != lieu.get_icone_carte(),
-		"…et ce ne sont pas les mêmes : les trois types se distinguent sur la carte"
-	)
-
-	# Et une fiche qui déclare la SIENNE l'emporte — c'est le cas d'un lieu remarquable.
+	# Et une fiche qui déclare la SIENNE la porte — c'est elle que la carte dessine.
 	var icone_a_moi: Texture2D = load("%stown.png" % GameConstants.DOSSIER_ICONES_CARTE)
+	_verifier(icone_a_moi != null, "L'icône du dossier existe : %stown.png" % GameConstants.DOSSIER_ICONES_CARTE)
+	var lieu := _site("avec_icone", GameConstants.TYPE_SITE.SITE)
 	lieu.icone = icone_a_moi
-	_egal(lieu.get_icone_carte(), icone_a_moi, "L'icône déclarée par la fiche passe avant celle du type")
+	_egal(lieu.get_icone_carte(), icone_a_moi, "L'icône déclarée par la fiche est celle de la carte")
 
 	_rendre_les_sauvegardes()
-	_fin("Chaque type a son icône, et une fiche peut imposer la sienne")
+	_fin("Seule une icône déclarée par la fiche se pose sur la carte")
 
 
 ## ==============================================================================
@@ -723,7 +714,7 @@ func test_la_carte_pose_la_question_avant_de_consommer() -> void:
 ## ==============================================================================
 
 func test_l_icone_du_marqueur_et_son_numero() -> void:
-	_debut("Chaque marqueur porte l'icône de son type, et son numéro dit la vérité")
+	_debut("Chaque marqueur porte l'icône de sa fiche, et son numéro dit la vérité")
 	_isoler_sauvegardes()
 
 	# ⚠️⚠️ CE TEST-CI LIT LES RÉGIONS DU PROJET (celles de l'auteur), alors que l'isolation du début les a
@@ -735,7 +726,7 @@ func test_l_icone_du_marqueur_et_son_numero() -> void:
 	_verifier(nord != null, "La région du nord existe")
 	if nord == null:
 		_rendre_les_sauvegardes()
-		_fin("Chaque marqueur porte l'icône de son type, et son numéro dit la vérité")
+		_fin("Chaque marqueur porte l'icône de sa fiche, et son numéro dit la vérité")
 		return
 	GameState.region = nord
 	_equipe()
@@ -760,7 +751,7 @@ func test_l_icone_du_marqueur_et_son_numero() -> void:
 			"…et il porte une icône")
 		_verifier(
 			image_du_marqueur != null and image_du_marqueur.texture == nord.get_sites()[0].get_icone_carte(),
-			"…qui est celle de SON TYPE (ou de sa fiche, s'il en déclare une)"
+			"…qui est celle déclarée par SA FICHE"
 		)
 
 	# Le numéro sélectionne le lieu qu'il annonce : les marqueurs viennent de la RÉGION, le raccourci aussi.
@@ -771,7 +762,7 @@ func test_l_icone_du_marqueur_et_son_numero() -> void:
 	)
 
 	# ⭐⭐ ET CHAQUE LIEU DÉCLARÉ A LE SIEN : on cherche par PROPRIÉTÉ (un marqueur existe pour tout lieu de la
-	# région, et il porte l'icône de son type), jamais par identifiant — les lieux de l'auteur changent, et
+	# région, et il porte l'icône de sa fiche), jamais par identifiant — les lieux de l'auteur changent, et
 	# c'est la règle qu'on veut tenir, pas une liste.
 	for lieu in nord.get_sites():
 		var son_marqueur: Button = carte.find_child("Marqueur_%s" % lieu.id, true, false)
@@ -780,12 +771,12 @@ func test_l_icone_du_marqueur_et_son_numero() -> void:
 			var image_du_lieu := son_marqueur.find_child("Image", true, false) as TextureRect
 			_verifier(
 				image_du_lieu != null and image_du_lieu.texture == lieu.get_icone_carte(),
-				"…et l'icône de « %s » est celle de son type" % lieu.id
+				"…et l'icône de « %s » est celle de sa fiche" % lieu.id
 			)
 
 	carte.queue_free()
 	_rendre_les_sauvegardes()
-	_fin("Chaque marqueur porte l'icône de son type, et son numéro dit la vérité")
+	_fin("Chaque marqueur porte l'icône de sa fiche, et son numéro dit la vérité")
 
 
 ## ==============================================================================

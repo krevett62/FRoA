@@ -465,9 +465,11 @@ func _creer_marqueurs() -> void:
 		# ⭐⭐⭐ LES SITES POSENT LEUR ICÔNE SUR LE TERRAIN (demande de l'auteur, 8 jan. 2027) : plus de bouton
 		# avec le nom du lieu — l'icône seule, et le nom se lit au survol (infobulle). Le bouton d'action
 		# « Entrer dans … » s'active de toute façon dès qu'on se tient sur la case du lieu.
-		# L'icône du lieu : celle de sa fiche, sinon celle de son type (voir FicheSite.get_icone_carte) — une
-		# ville, un donjon et un point d'intérêt se distinguent sans rien assigner à la main.
-		_habiller_le_marqueur(bouton, site.get_icone_carte(), "%d. %s" % [rang + 1, site.nom])
+		# L'icône du lieu : SEULEMENT celle que sa fiche déclare (voir FicheSite.get_icone_carte) — une région
+		# dont l'image a déjà les lieux peints n'en superpose pas. Sans icône, le marqueur reste une ZONE
+		# CLIQUABLE invisible (son nom au survol) : le clic sur la case et le raccourci numéroté marchent
+		# toujours.
+		_habiller_le_marqueur(bouton, site.get_icone_carte(), "%d. %s" % [rang + 1, site.nom], true)
 		bouton.pressed.connect(_on_marqueur_presse.bind(site))
 		marqueurs.add_child(bouton)
 	# Les portes vers les autres régions (voir LiaisonRegion, et DefinitionsRegions.get_liaisons_utilisables
@@ -496,9 +498,16 @@ func _creer_marqueurs() -> void:
 ## L'habit d'un marqueur de la carte : une ICÔNE SEULE quand il en a une — son nom est alors dans son infobulle,
 ## affichée au survol de la souris (`tooltip_text`, posé par l'appelant) —, sinon le bouton texte `texte`.
 ##
+## `invisible_sans_icone` : pour un LIEU dont la fiche ne déclare aucune icône (typiquement parce que l'image de
+## région a déjà ses villes et donjons peints), on ne pose ni icône ni texte par-dessus — seulement une zone
+## cliquable transparente, de la taille d'une icône, qui garde son infobulle et son clic. Les portes, elles,
+## gardent leur bouton texte quand elles n'ont pas d'icône.
+##
 ## Les deux tailles se rangent dans la méta « taille_marqueur » : c'est elle que `_placer_marqueurs` lit pour
 ## centrer le marqueur sur sa case (une icône carrée n'a pas la largeur d'un bouton texte).
-func _habiller_le_marqueur(bouton: Button, icone: Texture2D, texte: String) -> void:
+func _habiller_le_marqueur(
+		bouton: Button, icone: Texture2D, texte: String, invisible_sans_icone: bool = false
+	) -> void:
 	bouton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bouton.focus_mode = Control.FOCUS_NONE
 	if icone != null:
@@ -521,6 +530,14 @@ func _habiller_le_marqueur(bouton: Button, icone: Texture2D, texte: String) -> v
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bouton.add_child(image)
 		image.size = TAILLE_ICONE_MARQUEUR
+		return
+	if invisible_sans_icone:
+		bouton.text = ""
+		for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
+			bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+		bouton.custom_minimum_size = TAILLE_ICONE_MARQUEUR
+		bouton.size = TAILLE_ICONE_MARQUEUR
+		bouton.set_meta("taille_marqueur", TAILLE_ICONE_MARQUEUR)
 		return
 	bouton.text = texte
 	bouton.custom_minimum_size = TAILLE_MARQUEUR

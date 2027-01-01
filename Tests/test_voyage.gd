@@ -885,14 +885,23 @@ func test_carte_du_region() -> void:
 	if not lieux.is_empty():
 		var premier: Button = carte.find_child("Marqueur_%s" % lieux[0].id, true, false)
 		_verifier(premier != null and premier.text.is_empty(),
-			"Le marqueur d'un lieu est une icône sans texte (%s)" % (premier.text if premier != null else "-"))
-		var image: TextureRect = null
-		if premier != null:
-			image = premier.find_child("Image", true, false) as TextureRect
-		_verifier(image != null and image.texture != null,
-			"…son icône est posée sur le terrain (FicheSite.get_icone_carte)")
+			"Le marqueur d'un lieu ne porte aucun texte (%s)" % (premier.text if premier != null else "-"))
 		_verifier(premier != null and premier.tooltip_text.contains(lieux[0].nom),
 			"…et son nom se lit au survol : « %s »" % (premier.tooltip_text if premier != null else "-"))
+		# ⚠️ SEULE L'ICÔNE DÉCLARÉE PAR LA FICHE SE POSE : une région dont l'image a déjà ses lieux peints (ici
+		# Cendregarde et ses cryptes) ne doit pas les voir doublés d'un marqueur. Sans icône, le bouton reste
+		# présent — zone cliquable transparente — mais sans enfant « Image ».
+		for site in lieux:
+			var marqueur_du_lieu: Button = carte.find_child("Marqueur_%s" % site.id, true, false)
+			if marqueur_du_lieu == null:
+				continue
+			var image_du_lieu := marqueur_du_lieu.find_child("Image", true, false) as TextureRect
+			if site.icone != null:
+				_verifier(image_du_lieu != null and image_du_lieu.texture == site.icone,
+					"L'icône de « %s » est celle déclarée par sa fiche" % site.id)
+			else:
+				_verifier(image_du_lieu == null,
+					"« %s » n'a pas d'icône déclarée : aucune icône n'est posée par-dessus la carte" % site.id)
 		# Le premier lieu de la liste est la ville où l'on se trouve déjà : on tape le
 		# numéro du donjon, qui est relié. On cherche son rang PAR IDENTIFIANT, car
 		# get_tous() rend des instances neuves à chaque appel (l'identité ne suffit pas).
