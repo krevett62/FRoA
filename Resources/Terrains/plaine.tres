@@ -1,14 +1,17 @@
 [gd_resource type="Resource" script_class="FicheTypeDeTerrain" format=3 uid="uid://brr0qmirex3lk"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_a3nhv"]
-[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="2_g5gd3"]
 [ext_resource type="Texture2D" uid="uid://cyc4aij4eq30f" path="res://Assets/Backgrounds/Battle/FE/FE Plains Remake.png" id="2_wvihk"]
+[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="3_g5gd2"]
 
 [resource]
-script = ExtResource("2_g5gd3")
+script = ExtResource("3_g5gd2")
 id = "plaine"
 nom = "Plaine"
+description = "Prairie ouverte : le terrain de base, praticable partout."
 couleur = Color(0.20321727, 0.39629498, 0, 0.4509804)
+tuiles = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0)])
+cout_heures = 1.0
 fond = ExtResource("2_wvihk")
 prix_d_entree = 1.0
 metadata/_custom_type_script = "uid://ck0ggud2msgn0"

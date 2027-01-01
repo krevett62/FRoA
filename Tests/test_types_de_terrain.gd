@@ -754,10 +754,20 @@ func test_la_section_hexcrawl_est_independante_du_tactique() -> void:
 	_verifier(not terrain.est_franchissable_en_hexcrawl(), "Un coût d'heures nul ferme l'hexagone")
 	_egal(terrain.prix(), PlateauTactique.COUT_PAR_DEFAUT, "…sans changer le prix tactique")
 
-	# L'habillage : la tuile de l'atlas hexagone (colonne, ligne) et la couleur commune aux deux cartes.
-	_egal(terrain.tuile, Vector2i(-1, -1), "Par défaut, un terrain n'a pas de tuile d'atlas")
-	terrain.tuile = Vector2i(2, 3)
-	_egal(terrain.tuile, Vector2i(2, 3), "La tuile se règle sur l'atlas hexagone")
+	# L'habillage : les tuiles de l'atlas hexagone (colonne, ligne) et la couleur commune aux deux cartes.
+	_verifier(terrain.tuiles.is_empty(), "Par défaut, un terrain n'a pas de tuile d'atlas")
+	_egal(terrain.get_tuile_pour(Vector2i(0, 0)), Vector2i(-1, -1),
+		"Sans tuile, la case ne demande rien à l'atlas")
+	var variantes: Array[Vector2i] = [Vector2i(2, 3), Vector2i(4, 5)]
+	terrain.tuiles = variantes
+	var choisie: Vector2i = terrain.get_tuile_pour(Vector2i(7, 2))
+	_verifier(variantes.has(choisie), "Avec des variantes, la case reçoit l'une des tuiles du terrain")
+	_egal(terrain.get_tuile_pour(Vector2i(7, 2)), choisie,
+		"…toujours la même pour la même case (la carte ne papillote pas)")
+	var vues := {}
+	for colonne in range(8):
+		vues[terrain.get_tuile_pour(Vector2i(colonne, 2))] = true
+	_verifier(vues.size() > 1, "…et les variantes se répartissent d'une case à l'autre")
 	terrain.couleur = Color(0.1, 0.2, 0.3, 1.0)
 	_egal(terrain.couleur, Color(0.1, 0.2, 0.3, 1.0), "La couleur d'habillage est commune aux deux cartes")
 

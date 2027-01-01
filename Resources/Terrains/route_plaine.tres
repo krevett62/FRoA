@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheTypeDeTerrain" format=3]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_a3nhv"]
+[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="2_g5gd2"]
+
+[resource]
+script = ExtResource("2_g5gd2")
+id = "route_plaine"
+nom = "Route de plaine"
+description = "Chemin de terre en plaine : plus rapide que l'herbe."
+couleur = Color(0.35, 0.5, 0.15, 0.45)
+tuiles = Array[Vector2i]([Vector2i(14, 12), Vector2i(15, 12), Vector2i(0, 13), Vector2i(1, 13), Vector2i(2, 13), Vector2i(3, 13)])
+cout_heures = 0.8
+metadata/_custom_type_script = "uid://ck0ggud2msgn0"

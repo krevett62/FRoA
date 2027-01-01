@@ -32,12 +32,15 @@ extends Resource
 @export_multiline var description: String = ""
 @export_group("Habillage (les deux cartes)")
 ## La teinte qui peint ce terrain sur les DEUX cartes : sous une case du plateau tactique, et en voile sur un
-## hexagone de la carte de région quand aucune tuile n'est posée (voir `tuile`). Elle vit ici et non dans
+## hexagone de la carte de région quand aucune tuile n'est posée (voir `tuiles`). Elle vit ici et non dans
 ## l'écran : c'est le terrain qui sait de quelle couleur il se dessine.
 @export var couleur: Color = GameConstants.COULEUR_DU_TERRAIN_DIFFICILE
-## Case de l'atlas hexagone `res://Assets/Textures/Tilesets/Hex/overworld_hex_atlas.png` (colonne, ligne) pour
-## la carte de région — 176 × 204 pixels par tuile. (-1, -1) = aucune tuile : l'hexagone se dessine en `couleur`.
-@export var tuile: Vector2i = Vector2i(-1, -1)
+## Les cases (colonne, ligne — 0 = coin haut gauche) de l'atlas hexagone
+## `res://Assets/Textures/Tilesets/Hex/overworld_hex_atlas.png` (176 × 204 pixels par tuile) qui habillent ce
+## terrain sur la carte de région. Plusieurs VARIANTES pour un même terrain (plaine herbeuse, forêt dense…) :
+## chaque hexagone en reçoit une par `get_tuile_pour`, toujours la même pour une case donnée.
+## Liste VIDE = aucune tuile : l'hexagone se dessine en voile de `couleur`.
+@export var tuiles: Array[Vector2i] = []
 
 @export_group("Hexcrawl — carte de région")
 ## Heures de marche pour ENTRER dans un hexagone peint de ce terrain sur la carte de région (`FicheRegion`).
@@ -125,6 +128,19 @@ func prix() -> float:
 ## qui ne dit rien ici.
 func est_franchissable_en_hexcrawl() -> bool:
 	return cout_heures > 0.0
+
+
+## La tuile qui habille CETTE case de la carte de région, ou Vector2i(-1, -1) si le terrain n'a pas de tuile
+## (la case se dessine alors en voile de `couleur`, voir GrilleDeCarteRegionale).
+##
+## Un terrain a souvent plusieurs variantes dans l'atlas : le choix est STABLE pour une case donnée — la même
+## case rend toujours la même tuile à chaque redessin, la carte ne papillote pas — mais réparti d'une case à
+## l'autre par un mélange entier de ses coordonnées.
+func get_tuile_pour(case_visee: Vector2i) -> Vector2i:
+	if tuiles.is_empty():
+		return Vector2i(-1, -1)
+	var melange := absi(case_visee.x * 73856093 ^ case_visee.y * 19349663)
+	return tuiles[melange % tuiles.size()]
 
 
 ## Ce terrain laisse-t-il passer ce corps ? Le terrain doit être franchissable, puis la classe et la race

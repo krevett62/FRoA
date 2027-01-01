@@ -13,7 +13,8 @@ extends Control
 ## carte est traité par `Worldmap._on_zone_carte_clic`.
 
 ## Une case peinte d'un TERRAIN (`FicheTypeDeTerrain`, section Hexcrawl) se dessine :
-##   • avec sa `tuile` de l'atlas hexagone si elle en déclare une (même découpage que le TileSet du projet) ;
+##   • avec la variante que le terrain lui destine (`FicheTypeDeTerrain.get_tuile_pour(case)`, parmi ses
+##     `tuiles` de l'atlas hexagone — même découpage que le TileSet du projet) ;
 ##   • sinon en VOILE de sa `couleur`, posé par-dessus l'image.
 ## Une case non peinte reste telle quelle, seul son contour la montre.
 const OPACITE_BIOME: float = 0.38
@@ -60,8 +61,9 @@ func _draw() -> void:
 				continue
 			var biome := region.get_biome(case_visee)
 			if biome != null:
-				if biome.tuile.x >= 0 and biome.tuile.y >= 0:
-					_dessiner_la_tuile(points, biome.tuile)
+				var tuile := biome.get_tuile_pour(case_visee)
+				if tuile.x >= 0 and tuile.y >= 0:
+					_dessiner_la_tuile(points, tuile)
 				else:
 					var voile := biome.couleur
 					voile.a = OPACITE_BIOME

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheTypeDeTerrain" format=3]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_a3nhv"]
+[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="2_g5gd2"]
+
+[resource]
+script = ExtResource("2_g5gd2")
+id = "toundra"
+nom = "Toundra"
+description = "Plaines froides et ventées : marche laborieuse."
+couleur = Color(0.85, 0.86, 0.84, 0.45)
+tuiles = Array[Vector2i]([Vector2i(9, 4), Vector2i(10, 4), Vector2i(11, 4), Vector2i(12, 4), Vector2i(13, 4), Vector2i(14, 4)])
+cout_heures = 2.0
+metadata/_custom_type_script = "uid://ck0ggud2msgn0"
