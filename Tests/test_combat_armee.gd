@@ -13,8 +13,9 @@ extends Node
 ##   • quand le membre actif tombe, le suivant prend le pion à la MÊME case, l'ordre du tour garde
 ##     sa place, et le nombre décroît — le tour reste donc partagé par le pion ;
 ##   • en mode STRATÉGIQUE, rien ne change : chaque créature reste une unité individuelle ;
-##   • l'arène de mise au point porte la case « nombre » de la troupe, la transmet à la fiche engagée,
-##     et le sélecteur de mode de l'arène permet d'essayer le mode TACTIQUE.
+##   • l'arène de mise au point porte la case « nombre » de la troupe, la transmet à la fiche engagée
+##     en tactique ; en stratégique, la même case engage autant d'unités INDIVIDUELLES (une copie chacune) ;
+##     et le sélecteur de mode de l'arène permet d'essayer les trois modes.
 ##
 ## ⚠️ IL MONTE SES PROPRES COMBATTANTS : aucun fichier du catalogue de l'auteur n'est ouvert.
 ## ⚠️ AUCUNE VALEUR DU JEU N'EST RECOPIÉE : les nombres de créatures et les PV sont ceux de l'essai.
@@ -560,12 +561,32 @@ func test_l_arene_porte_la_case_nombre_et_le_mode_tactique() -> void:
 		_egal(choisis[0].nombre_dans_l_unite, nombre_voulu,
 			"Le nombre réglé arrive sur la fiche engagée")
 
-	# Hors du mode tactique, la case se cache et ne sert pas.
+	# En STRATÉGIQUE, la case reste offerte : le nombre y engage des UNITÉS INDIVIDUELLES, chacune avec sa
+	# propre fiche (son corps et son tour sur le plateau), comme la quantité du camp d'en face.
 	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
 	ecran._sur_mode_change(ecran._choix_mode.selected)
 	_egal(ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
 		"Le sélecteur change de mode")
-	_verifier(not ecran._nombres_joueur[0].visible, "La case « nombre » se cache hors du mode tactique")
+	_verifier(ecran._nombres_joueur[0].visible, "La case « nombre » reste offerte en mode stratégique")
+	_verifier(ecran._etiquettes_nombre_joueur[0].visible, "…avec son libellé")
+	ecran._choix_joueur[0].selected = 1
+	ecran._nombres_joueur[0].value = nombre_voulu
+	var strategiques: Array[FicheEntite] = ecran._joueurs_choisis()
+	_egal(strategiques.size(), nombre_voulu,
+		"En stratégique, la case « nombre » engage autant d'unités individuelles")
+	var toutes_individuelles := true
+	for unite in strategiques:
+		if unite == null or unite.nombre_dans_l_unite != 1:
+			toutes_individuelles = false
+	_verifier(toutes_individuelles, "Chacune est une unité individuelle (nombre_dans_l_unite à 1)")
+	if strategiques.size() >= 2:
+		_verifier(strategiques[0] != strategiques[1],
+			"…et chaque exemplaire est une fiche distincte")
+
+	# En CLASSIQUE seulement, la case se cache : ce mode applique les plafonds du jeu, sans rien à y régler.
+	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.CLASSIQUE)
+	ecran._sur_mode_change(ecran._choix_mode.selected)
+	_verifier(not ecran._nombres_joueur[0].visible, "La case « nombre » se cache en mode classique")
 
 	# L'arène retient le mode choisi et le nombre d'un passage à l'autre.
 	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
@@ -584,6 +605,58 @@ func test_l_arene_porte_la_case_nombre_et_le_mode_tactique() -> void:
 	remove_child(second)
 	second.free()
 	_fin("L'arène porte la case « nombre » de la troupe et le sélecteur du mode tactique")
+
+
+## ⭐⭐⭐ LA CASE « NOMBRE » DE LA TROUPE EN STRATÉGIQUE (demande de l'auteur) : elle duplique la créature en
+## UNITÉS INDIVIDUELLES, comme la quantité du camp d'en face — pas des copies rangées sous un même pion.
+## L'essai va jusqu'à la troupe d'essai : l'arène étant un outil de test, elle n'est pas bornée par le plafond
+## d'une équipe de la partie (`GameState.MAX_MEMBRES_PAR_EQUIPE`), quand bien même le compteur le dépasse.
+func test_le_nombre_de_la_troupe_en_strategique_engage_des_unites_individuelles() -> void:
+	var titre := "En stratégique, la case « nombre » de la troupe engage autant d'unités individuelles"
+	_debut(titre)
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	var ecran: Control = (load(ARENE) as PackedScene).instantiate()
+	add_child(ecran)
+
+	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
+	ecran._sur_mode_change(ecran._choix_mode.selected)
+	ecran._choix_joueur[0].selected = 1
+	# Le nombre dépasse exprès le plafond d'une équipe de la partie : le compteur du camp d'en face, lui, n'est
+	# jamais borné par le plafond de cinq dans ce mode.
+	var nombre_voulu: int = GameState.MAX_MEMBRES_PAR_EQUIPE + 2
+	ecran._nombres_joueur[0].value = nombre_voulu
+	_verifier(ecran._nombres_joueur[0].visible, "La case « nombre » est offerte en stratégique")
+
+	var choisis: Array[FicheEntite] = ecran._joueurs_choisis()
+	_egal(choisis.size(), nombre_voulu, "La rangée engage autant d'unités que le nombre réglé")
+	var individuelles := true
+	var fiches_distinctes: Dictionary = {}
+	for unite in choisis:
+		if unite == null or unite.nombre_dans_l_unite != 1:
+			individuelles = false
+		if unite != null:
+			fiches_distinctes[unite] = true
+	_verifier(individuelles, "Chacune est une unité individuelle (nombre_dans_l_unite à 1)")
+	_egal(fiches_distinctes.size(), choisis.size(), "Chaque exemplaire est une fiche distincte, pas la même partagée")
+
+	# Un monstre d'en face : sans lui, l'arène refuse de préparer un essai ordinaire (aucune rencontre).
+	ecran._choix_monstre[0].selected = 1
+	var systeme_du_projet: GameConstants.SystemeRegles = GameState.systeme_de_regles
+	var equipe_du_projet: PartyData = GameState.equipe_active
+	var slot_du_projet: int = GameState.slot_actuel
+	_verifier(ecran.preparer_l_essai(), "L'essai stratégique se prépare")
+	if GameState.equipe_active != null:
+		_egal(GameState.equipe_active.membres.size(), nombre_voulu,
+			"La troupe d'essai engage toutes les unités, même au-delà du plafond d'équipe de la partie")
+	ecran._restituer()
+	GameState.slot_actuel = slot_du_projet
+	GameState.systeme_de_regles = systeme_du_projet
+	GameState.equipe_active = equipe_du_projet
+
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	remove_child(ecran)
+	ecran.free()
+	_fin(titre)
 
 
 ## ==============================================================================

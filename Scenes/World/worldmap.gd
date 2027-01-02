@@ -2093,8 +2093,9 @@ func _clore_le_creneau(juger_les_evenements: bool = true) -> Dictionary:
 			# donc aucun état sur la route, c'est _lancer_combat qui le posera.
 			_statuts_du_combat.assign(_lire_les_statuts_du_combat(compte_rendu))
 
-	if evenements_vecus.is_empty():
-		# La route calme : il ne s'est rien passé sur ce créneau, alors la table des événements automatiques
+	if evenements_vecus.is_empty() and Voyage.tenter_evenement_de_route_calme(region, GameState.temps):
+		# La route calme : il ne s'est rien passé sur ce créneau ET le pourcentage de la région autorise un
+		# événement mineur (FicheRegion.get_chance_evenement_mineur), alors la table des événements automatiques
 		# s'en mêle — une cueillette, une chasse, une récolte… Un seul jet pour le créneau, le meilleur du groupe
 		# s'y colle, et un échec ne dit rien : la ligne « La route est calme. » plus bas est alors tout ce que
 		# le joueur lit (voir Voyage.tirer_evenement_de_route_calme).

@@ -385,22 +385,10 @@ func _ready() -> void:
 	_poser_le_decor()
 	_creer_les_images()
 
-	# Ce que la troupe sait des créatures en face : cet écran n'hérite pas de `combat.gd` (il étend `Control`), il
-	# passe donc lui-même par `Identification.identifier_pour_le_combat`. Le savoir est celui de la PARTIE
-	# (GameState.bestiaire) : identifié ici, un ennemi reste connu du couloir comme de la carte. On ne passe que les
-	# groupes d'en face, `allies` n'est pas une bande à identifier. Les membres d'un groupe sont les mêmes objets que
-	# ceux posés sur le plateau (voir `_tous_les_combattants`). L'identification se fait ici, après
-	# `_construire_l_ecran`, parce que sa phrase va au journal (`_dire`).
-	var en_face: Array[FicheEntite] = []
-	for groupe in groupes:
-		en_face.append_array(groupe.membres)
-	var connaissances := Identification.identifier_pour_le_combat(en_face, equipe)
-	# La phrase du journal suit la même règle que l'écran classique : vide en SRPG seul, elle parle comme dans
-	# le couloir en d20 et en d100, où la troupe tente vraiment sa chance.
-	for cle in connaissances:
-		var phrase := str(connaissances[cle]["texte"])
-		if not phrase.is_empty():
-			_dire(phrase)
+	# L'IDENTIFICATION DES CRÉATURES EST RÉSERVÉE AU COMBAT CLASSIQUE (demande de l'auteur) : cet écran-ci (tactique
+	# et stratégique) ne lance AUCUN jet de connaissance et n'écrit aucune phrase au journal. Le bestiaire reste
+	# celui que la partie a appris dans le couloir. En ÉCHANGE, pas d'identification = pas de secret : la fiche
+	# d'une créature s'ouvre ENTIÈRE (voir `_ouvrir_la_fiche_sous_la_souris`, qui passe le rang maximal).
 
 	if restes.size() > 0:
 		_dire(Traduction.texte("COMBAT_TACTIQUE_READY_TEXT_CREATURE_ONT") % restes.size())
@@ -4468,13 +4456,20 @@ func _l_ia_peut_encore_agir(monstre: FicheEntite) -> bool:
 	var mouvement_disponible := not monstre.mouvement_utilise
 	if ActionsDeCombat.peut_payer_l_action(monstre, GameConstants.TypeAction.STANDARD, mouvement_disponible):
 		return true
-	for entree in ActionsDeCombat.actions_possibles(monstre):
-		if not bool(entree.get("utilisable", true)):
+	# Sans action standard, reste-t-il un pouvoir que l'IA SAIT choisir et qu'elle peut encore payer ? Les trois
+	# familles de `IaDeMonstre` (soin, renfort, offensif) — pas n'importe quelle capacité de la fiche : une capacité
+	# utilitaire que le planificateur ne choisit jamais relançait la boucle pour rien, et le second passage
+	# choisissait un pouvoir standard déjà impayable (journal : « n'a plus d'action standard pour X »).
+	if regles == null:
+		return false
+	for capacite in monstre.get_capacites_utilisables():
+		if capacite == null:
 			continue
-		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(entree)
-		if type_action == GameConstants.TypeAction.STANDARD:
+		if not ActionsDeCombat.peut_payer_l_action(monstre, capacite.type_action, mouvement_disponible):
 			continue
-		if ActionsDeCombat.peut_payer_l_action(monstre, type_action, mouvement_disponible):
+		if (regles.est_soin(capacite) and regles.est_bienveillant(capacite)) \
+				or (regles.est_renfort(capacite) and regles.est_bienveillant(capacite)) \
+				or regles.est_hostile(capacite):
 			return true
 	return false
 
@@ -4551,7 +4546,7 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 	# position choisie pour un pouvoir à longue portée peut en fermer une. Le choix appartient au lieu où l'on est.
 	choix = _choix_du_pouvoir(monstre)
 	var pouvoir: FicheCapacite = choix.get("capacite")
-	_tracer_la_decision(monstre, cible, pouvoir, voulue)
+	_tracer_la_decision(monstre, cible, choix, voulue)
 
 	# Son pouvoir avant son coup : `_lancer_sur` fait le reste (garde, phrases, effet visuel, dépense de l'action,
 	# fin du combat) et ne fait PAS passer le tour.
@@ -4563,6 +4558,7 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 		# pouvoir : deux actions dans le même tour.
 		var parti := false
 		var ancre := Vector2i(-1, -1)
+		var sur_allie := bool(choix.get("sur_allie", false))
 		if _le_pouvoir_vise_une_zone(pouvoir):
 			# Une zone se pose sur une case, et c'est `_poser_la_zone` — donc `_lancer_sur` — qui fait tout le reste.
 			# L'ancre vient de la règle qui rentabilise (le plus d'ennemis, sans sacrifier les siens).
@@ -4578,6 +4574,26 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 				pouvoir_choisi = {}
 			else:
 				parti = _poser_la_zone(ancre)
+		elif sur_allie:
+			# Un SOIN ou un RENFORT (invocation comprise) se pose sur SOI ou sur un allié : les cibles sont celles que
+			# IaDeMonstre a déjà choisies (`sur_allie`, priorités 1 et 2). ⚠️ `_cibles_a_portee_par_le_pouvoir` ne
+			# regarde QUE le camp adverse : la lui demander refusait TOUT soin et TOUT renfort sur soi (« garde
+			# [sort] pour plus tard : aucune cible à 1 cases ou moins »), et la créature perdait son tour même avec
+			# des adversaires à portée de ses autres pouvoirs. On vérifie seulement que la cible choisie est encore
+			# vivante et joignable DEPUIS ICI (soi-même l'est toujours).
+			var vise := _cibles_de_soutien_valides(monstre, pouvoir, _cibles_du_choix(choix))
+			if vise.is_empty():
+				_dire(
+					Traduction.texte("COMBAT_TACTIQUE_ACTION_DE_MONSTRE_TEXT_2")
+					% [
+						_nom_colore(monstre),
+						JournalDeCombat.nom_de_capacite(pouvoir.nom),
+						_portee_d_un_pouvoir(pouvoir)
+					]
+				)
+				pouvoir_choisi = {}
+			else:
+				parti = _lancer_sur(vise)
 		elif _cibles_a_portee_par_le_pouvoir(monstre, pouvoir).is_empty():
 			# Aucune cible à sa portée depuis ici : on le dit, et on ne dépense rien — la créature frappera si elle
 			# est au contact.
@@ -4591,13 +4607,11 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 			)
 			pouvoir_choisi = {}
 		else:
-			# Quand la capacité se pose sur soi ou sur un allié — un soin, un renfort —, c'est le CHOIX qui dit qui
-			# elle prend (voir IaDeMonstre.pouvoir_du_tour, priorités 1 et 2). On vise donc ce que le choix a retenu,
-			# et non l'ennemi le plus proche : `_cibles_a_portee_par_le_pouvoir` écarte déjà ce qui ne répond pas au
-			# pouvoir (`ReglesCombat.la_cible_repond_au_pouvoir`, règle du classeur sur l'élément de touche). La règle
-			# de rechange ne sert plus que si le choix n'a rien donné du tout (une cible morte entre le choix et le
-			# tir), comme l'écran classique qui applique `choix["cibles"]` tel quel (voir combat.gd,
-			# `calculer_action_ia`).
+			# Un pouvoir hostile : c'est le CHOIX qui dit qui il prend (voir IaDeMonstre.pouvoir_du_tour, priorité 3).
+			# `_cibles_a_portee_par_le_pouvoir` écarte déjà ce qui ne répond pas au pouvoir
+			# (`ReglesCombat.la_cible_repond_au_pouvoir`, règle du classeur sur l'élément de touche). La règle de
+			# rechange ne sert plus que si le choix n'a rien donné du tout (une cible morte entre le choix et le tir),
+			# comme l'écran classique qui applique `choix["cibles"]` tel quel (voir combat.gd, `calculer_action_ia`).
 			var vise := _cibles_du_choix(choix)
 			parti = _lancer_sur(vise if not vise.is_empty() else ([cible] as Array[FicheEntite]))
 		pouvoir_choisi = {}
@@ -4616,13 +4630,31 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 ## avance sans rien lancer est ce silence-là. La ligne part dans le journal ET dans la console, avec tout ce qui a
 ## servi à décider.
 func _tracer_la_decision(
-	monstre: FicheEntite, cible: FicheEntite, pouvoir: FicheCapacite, portee_voulue: int
+	monstre: FicheEntite, cible: FicheEntite, choix: Dictionary, portee_voulue: int
 ) -> void:
 	var posture := str(PosturesDeCombat.Posture.keys()[PosturesDeCombat.posture_de(monstre)])
+	var pouvoir: FicheCapacite = choix.get("capacite")
 	if pouvoir == null:
 		print(
 			"[IA] %s (%s, portée voulue %d) : aucun pouvoir lançable d'ici — il avancera et frappera s'il peut."
 			% [monstre.nom, posture, portee_voulue]
+		)
+		return
+	# Un soin ou un renfort (« sur_allie ») se compte sur les cibles CHOISIES — soi-même, le plus souvent — et non
+	# sur le camp adverse : la ligne annonçait « 0 cible(s) à portée » pour un buff sur soi, ce qui se lisait comme
+	# un refus du jeu.
+	if bool(choix.get("sur_allie", false)):
+		var soutenues := _cibles_de_soutien_valides(monstre, pouvoir, _cibles_du_choix(choix))
+		print(
+			"[IA] %s (%s) : « %s » (poids %d, portée %d), soutien — %d cible(s) à portée."
+			% [
+				monstre.nom,
+				posture,
+				pouvoir.nom,
+				monstre.get_poids_ia(pouvoir),
+				_portee_d_un_pouvoir(pouvoir),
+				soutenues.size(),
+			]
 		)
 		return
 	# La même mesure que la décision : ce relevé se lisait de coin à coin et annonçait une distance plus grande que
@@ -4645,6 +4677,38 @@ func _tracer_la_decision(
 			prises.size(),
 		]
 	)
+
+
+## Les cibles d'un SOIN ou d'un RENFORT qui restent joignables DEPUIS ICI : IaDeMonstre les a choisies avant le
+## déplacement, et une créature qui s'est éloignée peut les avoir laissées derrière elle. Soi-même est toujours à
+## portée (distance 0) ; un allié l'est dans l'intervalle du pouvoir (`_le_minimum_du_pouvoir` ..
+## `_portee_d_un_pouvoir`). C'est le pendant de `_cibles_a_portee_par_le_pouvoir`, qui ne voit que les adversaires.
+func _cibles_de_soutien_valides(
+	monstre: FicheEntite, pouvoir: FicheCapacite, vise: Array[FicheEntite]
+) -> Array[FicheEntite]:
+	var valides: Array[FicheEntite] = []
+	if monstre == null or pouvoir == null:
+		return valides
+	var portee := _portee_d_un_pouvoir(pouvoir)
+	var minimum := _le_minimum_du_pouvoir(pouvoir)
+	for element in vise:
+		var cible := element
+		if cible == null or not cible.est_vivant():
+			continue
+		if not pouvoir.accepte_l_entite(cible):
+			continue
+		if cible == monstre:
+			valides.append(cible)
+			continue
+		if not plateau.est_posee(cible) or plateau.camp_de(cible) != plateau.camp_de(monstre):
+			continue
+		var ecart := plateau.distance_des_corps(
+			plateau.origine_de(monstre), plateau.taille_de(monstre),
+			plateau.origine_de(cible), plateau.taille_de(cible)
+		)
+		if ecart >= minimum and ecart <= portee:
+			valides.append(cible)
+	return valides
 
 
 ## Qui ce pouvoir peut prendre depuis là où la créature se trouve : le pendant exact de ce que l'écran fait pour le
@@ -4696,13 +4760,25 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 ## Rend le choix de `IaDeMonstre.pouvoir_du_tour` — `{ "capacite", "cibles", "sur_allie" }` — ou un dictionnaire vide :
 ## la créature avance et frappe (voir `_porter_ses_coups`).
 func _choix_du_pouvoir(monstre: FicheEntite) -> Dictionary:
+	# La liste de l'IA, et non celle du menu : `get_capacites_utilisables` écarte une capacité que la créature ne
+	# peut pas PAYER (réserves de la fiche), là où `get_capacites_a_proposer_en_combat` suit
+	# GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES.
+	# ⚠️ ET L'ÉCONOMIE D'ACTIONS DU TOUR (auteur, journal du mode stratégique) : `get_capacites_utilisables` ne
+	# regarde PAS les actions restantes. Après une action standard, le second passage de la boucle du tour
+	# choisissait donc un pouvoir standard déjà impayable et le journal disait « n'a plus d'action standard pour
+	# « Guiding Bolt » ce tour-ci » alors que la créature avait déjà agi. On ne propose que ce qui est payable
+	# MAINTENANT.
+	var mouvement_disponible := not monstre.mouvement_utilise
+	var payables: Array[FicheCapacite] = []
+	for capacite in monstre.get_capacites_utilisables():
+		if capacite == null:
+			continue
+		if ActionsDeCombat.peut_payer_l_action(monstre, capacite.type_action, mouvement_disponible):
+			payables.append(capacite)
 	return IaDeMonstre.pouvoir_du_tour(
 		regles,
 		monstre,
-		# La liste de l'IA, et non celle du menu : `get_capacites_utilisables` écarte une capacité que la créature ne
-		# peut pas PAYER (attaques de base et IA comprises), là où `get_capacites_a_proposer_en_combat` suit
-		# GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES.
-		monstre.get_capacites_utilisables(),
+		payables,
 		func(c: FicheCapacite) -> bool: return _le_pouvoir_part_d_ici(monstre, c),
 		func() -> FicheEntite: return IaDeMonstre.allie_le_plus_blesse(_vivants_du_camp_de(monstre), 0.40),
 		func(c: FicheCapacite) -> Array: return _cibles_a_portee_par_le_pouvoir(monstre, c)
@@ -5299,9 +5375,13 @@ func _vitesse_des_effets() -> float:
 ## Le clic droit sur un combattant ouvre sa fiche, comme dans le combat classique.
 ##
 ## La règle n'est pas recopiée, elle est reprise : un héros ouvre la même fiche que la taverne, en LECTURE SEULE
-## (`PopupFichePerso.ouvrir(perso, true)`) ; une créature ouvre `PopupFicheAdversaire`, qui décide lui-même de ce
-## qu'il dit (il lit `Identification.get_rang_connu` et couvre de « ??? » ce que le groupe n'a pas identifié) — on ne
-## lui passe donc aucun rang.
+## (`PopupFichePerso.ouvrir(perso, true)`) ; une créature ouvre `PopupFicheAdversaire`, avec TOUT ouvert.
+##
+## ⭐⭐⭐ PAS D'IDENTIFICATION SUR LES PLATEAUX (demande de l'auteur) : ni le tactique ni le stratégique ne lancent
+## de jet de connaissance, donc aucune fiche n'y est voilée — on passe le RANG MAXIMAL. Sans lui, la fiche lirait
+## le bestiaire (`Identification.get_rang_connu`), que ces modes ne garnissent jamais eux-mêmes : une créature
+## jamais combattue en classique montrerait « ??? » alors qu'aucun jet n'a eu lieu. Le combat classique, lui,
+## ne passe aucun rang et laisse l'identification décider (voir combat.gd).
 ##
 ## Rien sous la souris, une case vide ou un décor : on rend `false`, et l'appelant annule la sélection.
 func _ouvrir_la_fiche_sous_la_souris(position_pixels: Vector2) -> bool:
@@ -5330,7 +5410,9 @@ func _ouvrir_la_fiche_sous_la_souris(position_pixels: Vector2) -> bool:
 		_fiche_adversaire.z_index = 100
 	# On l'ajoute avant de l'ouvrir : son `ouvrir` se recentre sur la taille de son hôte, et un panneau qui n'est pas
 	# encore dans l'arbre n'a pas d'hôte à mesurer.
-	_fiche_adversaire.ouvrir(vise)
+	# LE RANG MAXIMAL : les plateaux n'ont pas d'identification, la fiche est donc entière (voir le commentaire de
+	# cette fonction).
+	_fiche_adversaire.ouvrir(vise, DescriptionAdversaire.get_rang_maximal())
 	return true
 
 

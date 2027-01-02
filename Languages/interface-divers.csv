@@ -318,7 +318,7 @@ DEBUG_COMBAT_INTERFACE_TEXT_RENCONTRE_GARNIT,RENCONTRE (garnit les emplacements 
 DEBUG_COMBAT_INTERFACE_TEXT_REPOSER_MEMORISER,Se reposer (mémoriser)
 DEBUG_COMBAT_INTERFACE_TEXT_SELON_CONFIGURATION,Selon la configuration
 DEBUG_COMBAT_INTERFACE_TEXT_SORTS_ARENE,Sorts de l'arène :
-DEBUG_COMBAT_INTERFACE_TIP,Nombre de créatures regroupées sous ce pion (mode tactique)
+DEBUG_COMBAT_INTERFACE_TIP,Nombre de créatures : regroupées sous un pion en mode tactique ou unités individuelles en mode stratégique
 DEBUG_COMBAT_INTERFACE_TIP_APPLIQUER_LISTE,Appliquer la liste de sorts préparée et rendre les réserves des fiches de gauche (uniquement pour l'essai).
 DEBUG_COMBAT_INTERFACE_TIP_CHOISIR_SORTS,Choisir les sorts préparés par les lanceurs des emplacements de gauche (uniquement pour l'essai).
 DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_CARTE,"Mode %s — la fiche de terrain décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau."
@@ -1257,6 +1257,10 @@ EDITEUR_REGION_CHAMP_CHANCE_JOUR_TEXT,Chance de jour (%)
 EDITEUR_REGION_CHAMP_CHANCE_JOUR_TIP_TEXT,"Chances sur 100 qu'il arrive quelque chose pendant un créneau de marche, le jour."
 EDITEUR_REGION_CHAMP_CHANCE_NUIT_TEXT,Chance de nuit (%)
 EDITEUR_REGION_CHAMP_CHANCE_NUIT_TIP_TEXT,"La chance la nuit (21 h → 6 h), en pour cent : elle remplace celle du jour."
+EDITEUR_REGION_CHAMP_MINEUR_JOUR_TEXT,Chance mineur de jour (%)
+EDITEUR_REGION_CHAMP_MINEUR_JOUR_TIP_TEXT,"Chances sur 100 qu'un créneau SANS événement majeur tente un événement mineur (route calme), le jour."
+EDITEUR_REGION_CHAMP_MINEUR_NUIT_TEXT,Chance mineur de nuit (%)
+EDITEUR_REGION_CHAMP_MINEUR_NUIT_TIP_TEXT,"La même chance la nuit (21 h → 6 h), en pour cent : elle remplace celle du jour. -1 : comme le jour."
 EDITEUR_REGION_CHAMP_COMBATS_TEXT,Combats de la route
 EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TEXT,Terrain de combat
 EDITEUR_REGION_CHAMP_TERRAIN_COMBAT_TIP_TEXT,"La fiche terrain (ressource FicheTerrainCombat du catalogue) que joue une embuscade sur la route : son fond et sa grille."

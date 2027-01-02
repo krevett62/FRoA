@@ -48,6 +48,13 @@ static func est_ouverte(section: Dictionary, rang: int) -> bool:
 	return rang >= int(section.get("rang", 0))
 
 
+## Le NOM de la créature est-il connu à ce rang ? C'est l'ouverture du premier seuil (celui des
+## caractéristiques) qui le décide — le même seuil que `get_titre`, dit ici pour que le journal et les
+## écrans n'aient pas à recopier le numéro du seuil. Faux au rang 0 : on ne connaît pas encore son nom.
+static func le_nom_est_connu(rang: int) -> bool:
+	return est_ouverte(_section("caracteristiques"), rang)
+
+
 ## Le titre de la créature : son nom dès que la première section est ouverte, « ??? » (ou son nom
 ## d'attente) avant — avant ce seuil, on ne sait même pas à quoi on a affaire.
 ##
@@ -58,7 +65,7 @@ static func est_ouverte(section: Dictionary, rang: int) -> bool:
 static func get_titre(adversaire: FicheEntite, rang: int, nom_origine: String = "") -> String:
 	if adversaire == null:
 		return ""
-	if est_ouverte(_section("caracteristiques"), rang):
+	if le_nom_est_connu(rang):
 		return nom_origine if not nom_origine.is_empty() else adversaire.nom
 	# Le nom qu'on lui donne faute de le connaître : « nom_inconnu », le pendant de
 	# `FicheItem.nom_non_identifie` — une silhouette se décrit même quand on ignore son nom.

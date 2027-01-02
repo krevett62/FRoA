@@ -471,3 +471,69 @@ func test_le_clic_ferme_une_ligne_attendue_avant_la_manche() -> void:
 	_rendre_les_globals()
 
 	_fin("Le clic ferme la ligne de journal même si la manche n'est pas ouverte")
+
+## ==============================================================================
+## 4. LE JOURNAL CLASSIQUE NE NOMME PAS CE QU'ON N'A PAS IDENTIFIÉ
+## ==============================================================================
+
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (18 déc. 2026) : « quand elle est ratée, on ne connaît pas le nom réel du monstre,
+## mais c'est son nom réel qui s'affiche dans le journal ».
+##
+## Ce qu'on éprouve : au rang 0 du bestiaire (l'identification a raté), AUCUNE ligne du journal du combat
+## classique ne laisse passer le vrai nom — qu'il arrive nu (phrase d'un effet, préfixe d'un bilan, avancée de
+## ligne de front) ou déjà coloré par la couche des effets — et le nom d'attente de la créature le remplace.
+## Dès que le premier seuil est acquis, le vrai nom revient tout seul. `_nom_colore` (lignes d'attaque, de
+## capacité, d'IA) suit la même règle, et un mot qui CONTIENT le nom n'est pas abîmé.
+func test_le_journal_ne_nomme_pas_un_adversaire_non_identifie() -> void:
+	_debut("Le journal classique tait le vrai nom d'un adversaire non identifié")
+
+	_prete_les_globals()
+	var systeme_avant: GameConstants.SystemeRegles = GameState.systeme_de_regles
+	var bestiaire_avant: Dictionary = GameState.bestiaire.duplicate(true)
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	_monter_le_combat()
+	var temoin: FicheEntite = _monde["temoin"]
+	temoin.nom_inconnu = "Silhouette voilée"
+	var combat: Node = _monde["combat"]
+	add_child(combat)
+	await get_tree().process_frame
+
+	var instance: FicheEntite = combat.groupes_ennemis[0].membres[0]
+	var groupe: GroupeEnnemis = combat.groupes_ennemis[0]
+	var cle := Identification.get_cle(instance)
+	GameState.bestiaire[cle] = 0
+	_egal(Identification.get_rang_connu(instance), 0, "L'adversaire n'est pas identifié (rang 0)")
+
+	# Le journal d'entrée est suspendu ; on efface ce qu'il a déjà écrit pour ne lire que les lignes de l'essai.
+	combat.rich_log.text = ""
+	combat._log("%s subit 12 dégâts" % instance.nom)
+	combat._log("%s avance — la ligne de front se reforme." % groupe.nom_groupe)
+	combat._log("%s subit 7 dégâts" % GameConstants.colorer_un_nom(instance.nom, false))
+	var voile := _lire_le_journal(combat)
+	_verifier(not voile.contains(temoin.nom), "Au rang 0, le vrai nom n'entre pas au journal : « %s »" % voile)
+	_verifier(voile.contains(temoin.nom_inconnu),
+		"…c'est le nom d'attente qui parle : « %s »" % voile)
+
+	# Un mot qui CONTIENT le nom n'est pas touché : un monstre nommé « Rat » ne doit pas abîmer « Raté ».
+	_verifier(combat._sans_noms_inconnus("Un Témoinage reste intact.").contains("Témoinage"),
+		"Un mot qui contient le nom reste intact (bornes de mot)")
+
+	# Le nom coloré des lignes d'attaque, de capacité et d'IA suit la même règle.
+	_verifier(not combat._nom_colore(instance).contains(temoin.nom),
+		"Le nom coloré d'une ligne d'attaque est voilé lui aussi")
+	_verifier(combat._nom_colore(instance).contains(temoin.nom_inconnu), "…avec le nom d'attente")
+
+	# PREMIER SEUIL ACQUIS : le vrai nom revient, sans rien changer d'autre.
+	GameState.bestiaire[cle] = 1
+	combat.rich_log.text = ""
+	combat._log("%s subit 12 dégâts" % instance.nom)
+	_verifier(_lire_le_journal(combat).contains(temoin.nom),
+		"Une fois identifié, le journal nomme de nouveau la créature")
+	_verifier(combat._nom_colore(instance).contains(temoin.nom),
+		"…et le nom coloré aussi")
+
+	GameState.bestiaire = bestiaire_avant
+	GameState.systeme_de_regles = systeme_avant
+	combat.queue_free()
+	_rendre_les_globals()
+	_fin("Le journal classique tait le vrai nom d'un adversaire non identifié")

@@ -2899,7 +2899,14 @@ func _nom_colore(entite: FicheEntite) -> String:
 	if entite in equipe_joueurs or _est_un_allie_invoque(entite):
 		return GameConstants.colorer_un_nom(entite.nom, true)
 	if _est_un_monstre(entite):
-		return GameConstants.colorer_un_nom(entite.nom, false)
+		# ⭐⭐⭐ ON NE NOMME PAS CE QU'ON N'A PAS IDENTIFIÉ (demande de l'auteur, 18 déc. 2026) : le rang se relit à
+		# CHAQUE ligne dans le bestiaire (la règle vit dans `DescriptionAdversaire`). Tant que le premier seuil
+		# n'est pas acquis, le journal dit le nom d'attente ou « ??? », comme la fiche et l'étiquette du groupe —
+		# jamais le vrai nom. Identifié, le vrai nom revient tout seul.
+		var rang := Identification.get_rang_connu(entite)
+		var connu := DescriptionAdversaire.le_nom_est_connu(rang)
+		var nom := DescriptionAdversaire.get_titre(entite, rang)
+		return JournalDeCombat.nom_de(nom, false, connu)
 	return GameConstants.colorer_une_ligne(entite.nom, Color.WHITE)
 
 func _est_un_monstre(entite: FicheEntite) -> bool:
@@ -2989,12 +2996,100 @@ func _capacite_coloree(cap: FicheCapacite) -> String:
 ## est la seule trace qu'on puisse relire après coup. L'écran tactique imprime de la même façon (voir
 ## combat_tactical.gd, `_dire`).
 func _log(msg: String, couleur: Color = Color.WHITE) -> void:
+	# LES NOMS DES ADVERSAIRES NON IDENTIFIÉS SE TAISENT ICI (voir `_sans_noms_inconnus`) : toutes les lignes du
+	# journal classique passent par cette porte, y compris les phrases des effets et des patrons d'IA.
+	msg = _sans_noms_inconnus(msg)
 	if rich_log != null:
 		# On plafonne l'historique pour ne pas accumuler des milliers de lignes en mémoire
 		while rich_log.get_paragraph_count() > LOG_LIGNES_MAX:
 			rich_log.remove_paragraph(0)
 		rich_log.append_text("[color=#%s]%s[/color]\n" % [couleur.to_html(false), msg])
 	print("[COMBAT] " + _sans_bbcode(msg))
+
+
+## ⭐⭐⭐ LE JOURNAL CLASSIQUE NE NOMME PAS CE QU'ON N'A PAS IDENTIFIÉ (demande de l'auteur, 18 déc. 2026).
+##
+## Un nom réel arrivait par des chemins que `_nom_colore` ne tient pas : les phrases déjà écrites par la couche
+## des effets (« Griffu subit 12 dégâts », nom coloré par `ApplicationEffets`), les pouvoirs du classeur
+## (« Griffu subit N dégâts »), le préfixe des bilans à plusieurs cibles
+## (`JournalDeCombat.bilans_de_capacite`), les avancées de ligne de front (« Griffu avance »), les messages
+## des patrons d'IA… Toutes passent par `_log` : c'est donc ICI, une seule fois, qu'on remplace le nom réel
+## d'un adversaire encore inconnu (rang 0 au bestiaire — le premier seuil n'est pas ouvert) par son nom
+## d'attente, exactement ce que montrent la fiche et l'étiquette du groupe.
+##
+## Dès que l'identité est acquise (le seuil 1), PLUS RIEN n'est remplacé : le vrai nom revient tout seul. Et
+## le remplacement respecte les bornes de mot, pour qu'un monstre nommé « Rat » ne transforme pas « Raté ».
+func _sans_noms_inconnus(texte: String) -> String:
+	if texte.is_empty():
+		return texte
+	for groupe in groupes_ennemis:
+		if groupe == null:
+			continue
+		# Les INSTANCES d'abord : leur nom porte l'initiale du groupe (« Gobelin A »), et le nom d'espèce
+		# (« Gobelin ») suivrait sinon en le tronquant (« ??? A »).
+		for entree in groupe.membres:
+			var membre: FicheEntite = entree
+			if membre == null or membre.nom.is_empty():
+				continue
+			var rang := Identification.get_rang_connu(membre)
+			if DescriptionAdversaire.le_nom_est_connu(rang):
+				continue
+			texte = _remplacer_le_nom(texte, membre.nom, DescriptionAdversaire.get_titre(membre, rang))
+		# Puis le NOM D'ESPÈCE (celui des lignes d'avancée de front) : celui du groupe, qui ne porte pas
+		# d'initiale. Un groupe sans modèle (l'emplacement d'allié) n'a pas de nom d'espèce.
+		if not groupe.nom_groupe.is_empty():
+			var premier: FicheEntite = groupe.get_premier_vivant()
+			if premier == null and not groupe.membres.is_empty():
+				premier = groupe.membres[0]
+			if premier != null:
+				var rang_groupe := Identification.get_rang_connu(premier)
+				if not DescriptionAdversaire.le_nom_est_connu(rang_groupe):
+					texte = _remplacer_le_nom(
+						texte, groupe.nom_groupe, DescriptionAdversaire.get_titre(premier, rang_groupe)
+					)
+	return texte
+
+
+## Remplace un nom réel par le nom d'attente dans une ligne du journal, en respectant deux choses :
+##   • la forme COLORÉE (`GameConstants.colorer_un_nom(nom, false)`) est changée en entier, sinon ses balises
+##     resteraient autour du nom d'attente ; elle devient un nom inconnu, écrit comme tel (blanc) ;
+##   • le nom NU n'est changé qu'aux BORNES DE MOT, pour ne pas abîmer un autre mot qui le contient.
+func _remplacer_le_nom(texte: String, nom: String, titre: String) -> String:
+	if nom.is_empty() or nom == titre or not texte.contains(nom):
+		return texte
+	var colore := GameConstants.colorer_un_nom(nom, false)
+	if texte.contains(colore):
+		texte = texte.replace(colore, JournalDeCombat.nom_de(titre, false, false))
+	if not texte.contains(nom):
+		return texte
+	var morceaux := PackedStringArray()
+	var depart := 0
+	var index := texte.find(nom, depart)
+	while index >= 0:
+		var avant := texte.substr(index - 1, 1) if index > 0 else ""
+		var apres := texte.substr(index + nom.length(), 1)
+		if not _est_un_caractere_de_mot(avant) and not _est_un_caractere_de_mot(apres):
+			morceaux.append(texte.substr(depart, index - depart))
+			morceaux.append(titre)
+			depart = index + nom.length()
+			index = texte.find(nom, depart)
+		else:
+			index = texte.find(nom, index + 1)
+	if morceaux.is_empty():
+		return texte
+	morceaux.append(texte.substr(depart))
+	return "".join(morceaux)
+
+
+## Un caractère qui fait partie d'un mot : lettres (accents compris), chiffres et souligné. Sert aux bornes de
+## mot du remplacement des noms (voir `_remplacer_le_nom`).
+func _est_un_caractere_de_mot(caractere: String) -> bool:
+	if caractere.is_empty():
+		return false
+	var code := caractere.unicode_at(0)
+	if code >= 128 or code == 95:
+		return true
+	return (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
 
 
 ## Retire les balises BBCode : garde les print() de la console lisibles

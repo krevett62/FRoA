@@ -3325,7 +3325,10 @@ func test_un_projectile_part_du_lanceur_et_un_impact_sans_projectile_se_pose_a_l
 
 
 ## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE (16 déc. 2026, demande de l'auteur : « comme en mode
-## classique ») : un héros en LECTURE SEULE, une créature avec ses « ??? ».
+## classique ») : un héros en LECTURE SEULE, une créature avec sa fiche ENTIÈRE.
+## ⭐⭐⭐ ET DEPUIS LE 18 DÉC. 2026 (demande de l'auteur) : les plateaux n'ont PAS d'identification — en échange,
+## la fiche d'un monstre s'ouvre sans « ??? » (rang maximal passé à `PopupFicheAdversaire`), même avec un
+## bestiaire vide, là où le combat classique exige le jet de connaissance pour dévoiler ses détails.
 ##
 ## ⭐⭐ CE QU'ON ÉPROUVE, ET C'EST LE GESTE COMPLET : l'événement part par la VRAIE route (`_unhandled_input`, comme
 ## la souris l'emporte), il tombe SUR un combattant désigné par sa position à l'écran, et la bonne fiche s'ouvre.
@@ -3339,6 +3342,7 @@ func test_le_clic_droit_ouvre_la_fiche_du_combattant_sous_la_souris() -> void:
 	var ecran: Variant = _une_partie()
 	var heros: FicheEntite = ecran.equipe[0]
 	_au_tour_de(ecran, heros)
+	var bestiaire_avant: Dictionary = GameState.bestiaire.duplicate(true)
 
 	# ⭐⭐ LA POSITION N'EST PAS RECOPIÉE : elle se lit à l'écran, au centre en pixels de l'empreinte du héros.
 	var clic := InputEventMouseButton.new()
@@ -3350,10 +3354,13 @@ func test_le_clic_droit_ouvre_la_fiche_du_combattant_sous_la_souris() -> void:
 	_verifier(ecran.popup_fiche_perso.visible, "Le clic droit sur un héros ouvre SA fiche")
 	ecran.popup_fiche_perso.hide()
 
-	# ⭐ UNE CRÉATURE : la fiche de l'adversaire — celle qui couvre de « ??? » ce que le groupe n'a pas identifié.
+	# ⭐ UNE CRÉATURE : la fiche de l'adversaire — ENTIÈRE, sans identification (les plateaux n'en font pas).
 	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
 	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
 	if monstre != null:
+		GameState.bestiaire[Identification.get_cle(monstre)] = 0
+		_egal(Identification.get_rang_connu(monstre), 0,
+			"La créature n'est pas identifiée (aucun jet de connaissance sur un plateau)")
 		var clic_ennemi := InputEventMouseButton.new()
 		clic_ennemi.button_index = MOUSE_BUTTON_RIGHT
 		clic_ennemi.pressed = true
@@ -3363,8 +3370,18 @@ func test_le_clic_droit_ouvre_la_fiche_du_combattant_sous_la_souris() -> void:
 			ecran._fiche_adversaire != null and ecran._fiche_adversaire.visible,
 			"…et sur une créature, c'est la sienne qui s'ouvre"
 		)
+		if ecran._fiche_adversaire != null:
+			var fiche: PopupFicheAdversaire = ecran._fiche_adversaire
+			var rang_max := DescriptionAdversaire.get_rang_maximal()
+			_egal(fiche.get_rang_affiche(), rang_max,
+				"La fiche s'ouvre au rang maximal : pas d'identification sur les plateaux")
+			_egal(fiche._label_titre.text, DescriptionAdversaire.get_titre(monstre, rang_max),
+				"…le vrai nom est lisible, même au rang 0 du bestiaire")
+			_egal(fiche._label_corps.text, DescriptionAdversaire.get_corps(monstre, rang_max),
+				"…et toutes ses sections sont ouvertes")
 	if ecran._fiche_adversaire != null:
 		ecran._fiche_adversaire.hide()
+	GameState.bestiaire = bestiaire_avant
 
 	# ⚠️⚠️ PREMIER GARDE : sur de la case vide, aucune fiche — c'est l'annulation qui reprend la main.
 	var vide := InputEventMouseButton.new()
@@ -5893,6 +5910,118 @@ func test_le_soin_passe_avant_un_pouvoir_plus_fort() -> void:
 	)
 
 	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ LE BUG DU JOURNAL (auteur, mode stratégique) : « Ils avaient tous des cibles à portée » mais les lignes
+## disaient « garde [Death Ward / Bless / Shield of Faith] pour plus tard : aucune cible à N cases ou moins ».
+##
+## La cause : `_jouer_une_action_de_monstre` demandait à `_cibles_a_portee_par_le_pouvoir`, qui ne regarde QUE le
+## camp adverse, si un SOIN ou un RENFORT sur soi avait une cible. La réponse était toujours « aucune » — le sort
+## n'était jamais lancé, son action standard était perdue, et la créature ne frappait même pas si elle était hors
+## de portée de son arme.
+##
+## Ce que l'essai éprouve : un monstre blessé, SEUL pouvoir un soin sur lui-même, un adversaire à l'autre bout du
+## plateau (hors de portée de son bâton). Le soin doit VRAIMENT partir : ses PV montent, et son nom est au journal.
+## ⚠️ Le tirage de priorité de soin est à 90 % : on retente jusqu'à ce qu'il sorte (40 essais, une chance sur 10^40
+## de tout manquer) plutôt que de parier sur un seul jet.
+func test_un_soin_sur_soi_se_lance_vraiment_meme_sans_cible_a_portee() -> void:
+	var nom := "Un soin sur soi se lance vraiment, même sans adversaire à portée de l'arme"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# Un seul adversaire, à l'autre bout du plateau : HORS de portée du bâton du monstre.
+	var heros: FicheEntite = ecran.equipe[0]
+	for occupant in ecran.plateaux_occupants():
+		if occupant != monstre and occupant != heros:
+			ecran.plateau.retirer(occupant)
+	heros.pv_max = 9999
+	heros.pv_actuels = 9999
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_du_heros: int = ecran.plateau.camp_de(heros)
+	if ecran.plateau.est_posee(monstre):
+		ecran.plateau.retirer(monstre)
+	if ecran.plateau.est_posee(heros):
+		ecran.plateau.retirer(heros)
+	ecran.plateau.poser(monstre, Vector2i(0, 0), camp_du_monstre, Vector2i.ONE)
+	ecran.plateau.poser(
+		heros, Vector2i(ecran.plateau.largeur - 1, ecran.plateau.hauteur - 1), camp_du_heros, Vector2i.ONE
+	)
+	ecran.carte.queue_redraw()
+	_verifier(
+		not ecran._cibles_a_portee(monstre).has(heros),
+		"L'adversaire est hors de portée de l'arme du monstre (sinon l'essai ne prouve rien)"
+	)
+
+	# Le seul pouvoir du monstre : un soin SUR LUI-MÊME, d'une valeur fixe pour que la hausse des PV soit lisible.
+	monstre.capacites_innées.clear()
+	var soin := FicheCapacite.new()
+	soin.nom = "Second souffle de l'essai"
+	soin.cost = GameConstants.AbilityCost.ATWILL
+	soin.cible = GameConstants.Target.SELF
+	soin.type_action = GameConstants.TypeAction.STANDARD
+	soin.poids_ia = 1
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.HEAL
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "3"
+	soin.effets = ([effet] as Array[EffetCapacite])
+	monstre.capacites_innées.append(soin)
+	ecran.unite_active = monstre
+
+	var bas := maxi(1, int(float(monstre.get_pv_max_totale()) * 0.20))
+	var lance := false
+	for tentative in range(40):
+		monstre.pv_actuels = bas
+		ActionsDeCombat.reinitialiser_le_tour(monstre)
+		# Le déplacement est déjà dépensé : le monstre ne bouge pas, l'adversaire reste hors de portée.
+		monstre.mouvement_utilise = true
+		ecran.label_journal.text = ""
+		await ecran._jouer_une_action_de_monstre(monstre)
+		if monstre.pv_actuels > bas:
+			lance = true
+			break
+
+	_verifier(lance, "Le monstre a fini par lancer son soin sur lui-même (PV toujours à %d)" % monstre.pv_actuels)
+	_verifier(
+		ecran.label_journal.text.contains(soin.nom),
+		"…et le journal nomme le pouvoir lancé : « %s »" % ecran.label_journal.text.replace("\n", " | ")
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ L'IDENTIFICATION EST RÉSERVÉE AU COMBAT CLASSIQUE (demande de l'auteur) : ni le plateau tactique ni le
+## plateau stratégique ne roulent de jet de connaissance à l'entrée du combat. Le témoin est le BESTIAIRE, où
+## `Identification.identifier_pour_le_combat` écrit chaque espèce rencontrée, même ratée (rang 0) : s'il reste vide,
+## c'est qu'aucune identification n'a eu lieu.
+func test_le_plateau_n_identifie_pas_les_creatures() -> void:
+	var nom := "Le plateau tactique/stratégique ne roule aucune identification"
+	_debut(nom)
+	var bestiaire_avant: Dictionary = GameState.bestiaire.duplicate(true)
+	var systeme_avant: GameConstants.SystemeRegles = GameState.systeme_de_regles
+	GameState.bestiaire.clear()
+	# En d20, l'identification n'est PAS automatique : si le plateau la lançait, le bestiaire se garnirait.
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	_verifier(not Identification.est_automatique(), "En d20, l'identification se joue vraiment")
+
+	var ecran: Variant = _une_partie()
+	_verifier(
+		GameState.bestiaire.is_empty(),
+		"Entrer sur le plateau n'écrit rien dans le bestiaire (l'identification est réservée au combat classique) : %s"
+			% str(GameState.bestiaire)
+	)
+	ecran.queue_free()
+	GameState.bestiaire = bestiaire_avant
+	GameState.systeme_de_regles = systeme_avant
 	_fin(nom)
 
 

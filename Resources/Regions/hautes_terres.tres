@@ -8,7 +8,6 @@
 [ext_resource type="Resource" path="res://Resources/Sites/le_haut_col.tres" id="6_site"]
 [ext_resource type="Texture2D" uid="uid://carbumothlgwb" path="res://Assets/Backgrounds/Battle/Worldmap/route_montagnes.png" id="7_montagnes"]
 [ext_resource type="Texture2D" uid="uid://c3acfycx4wwfr" path="res://Assets/Backgrounds/Battle/Worldmap/route_collines.png" id="8_collines"]
-[ext_resource type="Texture2D" uid="uid://bpvfepiwfy8c1" path="res://Assets/Icons/Worldmap/route.png" id="icone_route"]
 [ext_resource type="Resource" path="res://Resources/Sites/relais_du_col.tres" id="9_relais"]
 [ext_resource type="Resource" uid="uid://dbdkvuc08f0i" path="res://Resources/Sites/filon_du_col.tres" id="10_filon"]
 [ext_resource type="AudioStream" uid="uid://hb6l53ecuwni" path="res://Assets/Audio/Music/Regions/Exploration-zen.mp3" id="13_4lolo"]
@@ -18,8 +17,12 @@
 [ext_resource type="Resource" uid="uid://dd6pivhd2ecod" path="res://Resources/EvenementsVoyage/d20/Major/pluie_battante.tres" id="23_ev_pluie"]
 [ext_resource type="Resource" uid="uid://hftiey2wwrgd" path="res://Resources/EvenementsVoyage/d20/Major/source_claire.tres" id="24_ev_source"]
 [ext_resource type="Resource" uid="uid://dwmhc0fbmmems" path="res://Resources/EvenementsVoyage/d20/Major/bourse_derobee.tres" id="25_ev_bourse"]
+[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="27_jonf0"]
+[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="29_v86oh"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="30_x3jrj"]
 [ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="biomes_type"]
-[ext_resource type="Resource" path="res://Resources/Terrains/desert.tres" id="t_desert"]
+[ext_resource type="Texture2D" uid="uid://bpvfepiwfy8c1" path="res://Assets/Icons/Worldmap/route.png" id="icone_route"]
+[ext_resource type="Resource" uid="uid://1gk0llch7gl8" path="res://Resources/Terrains/desert.tres" id="t_desert"]
 [ext_resource type="Resource" uid="uid://crj1dbwp1wje3" path="res://Resources/Terrains/foret.tres" id="t_foret"]
 [ext_resource type="Resource" path="res://Resources/Terrains/jungle.tres" id="t_jungle"]
 [ext_resource type="Resource" path="res://Resources/Terrains/marais.tres" id="t_marais"]
@@ -35,11 +38,11 @@
 
 [sub_resource type="Resource" id="PorteSud"]
 script = ExtResource("2_site")
-type = 3
 id = "route_du_sud"
 nom = "La route du sud"
 icone = ExtResource("icone_route")
 case_carte = Vector2i(5, 9)
+type = 3
 region_cible = "terres_oubliees"
 site_arrivee = "route_du_nord"
 heures = 6.0
@@ -216,6 +219,8 @@ Vector2i(15, 7): 2,
 Vector2i(15, 8): 2,
 Vector2i(15, 9): 2
 }
+chance_evenement_mineur = 80
+chance_evenement_mineur_nuit = 40
 evenements = Array[ExtResource("2_fnlw3")]([ExtResource("20_ev_marchands"), ExtResource("21_ev_embuscade"), ExtResource("22_ev_trouvaille"), ExtResource("23_ev_pluie"), ExtResource("24_ev_source"), ExtResource("25_ev_bourse")])
 backgrounds_combat = Array[Texture2D]([ExtResource("5_route"), ExtResource("7_montagnes"), ExtResource("8_collines")])
 sites = Array[ExtResource("2_site")]([ExtResource("6_site"), ExtResource("9_relais"), ExtResource("10_filon")])

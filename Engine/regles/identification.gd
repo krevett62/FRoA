@@ -248,9 +248,15 @@ static func get_cle(adversaire: FicheEntite) -> String:
 ## L'ENTRÉE DU COMBAT
 ## ==============================================================================
 
-## Ce que le combat appelle, en une seule fois, à son début : pour chaque adversaire, le meilleur membre de
-## l'équipe tente UN jet (voir `rouler`), et le résultat est MÉMORISÉ pour la partie. Un adversaire déjà
-## connu ne redescend jamais (voir `noter_la_connaissance`).
+## Ce que le COMBAT CLASSIQUE appelle, en une seule fois, à son début : pour chaque adversaire, le meilleur
+## membre de l'équipe tente UN jet (voir `rouler`), et le résultat est MÉMORISÉ pour la partie. Un adversaire
+## déjà connu ne redescend jamais (voir `noter_la_connaissance`).
+##
+## ⚠️ SEUL LE COMBAT CLASSIQUE (`Scenes/Battle/combat.gd`) L'APPELLE : les plateaux TACTIQUE et STRATÉGIQUE
+## (`combat_tactical.gd`) ne roulent aucune identification (demande de l'auteur). Le bestiaire n'y gagne rien —
+## mais, en échange, la fiche d'une créature y est TOUJOURS entière (le plateau passe le rang maximal à
+## `PopupFicheAdversaire`) et le journal n'y voile aucun nom. Le SRPG, lui, ouvre toujours les fiches d'office
+## (voir `est_automatique`).
 ##
 ## Rend un dictionnaire `identifiant → { observateur, adversaire, de, total, dd, rang, texte }` : c'est
 ## l'appelant qui décide quoi en écrire dans son journal — cet objet-ci ne connaît pas les journaux.

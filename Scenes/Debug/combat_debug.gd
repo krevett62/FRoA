@@ -127,12 +127,15 @@ var _choix_joueur: Array[OptionButton] = []
 var _choix_monstre: Array[OptionButton] = []
 var _quantites: Array[SpinBox] = []
 var _distances: Array[OptionButton] = []
-## Le NOMBRE de chaque unité de la troupe (combat d'armée du mode tactique) : combien de créatures
-## du même modèle tiennent sous un même pion. Écrit sur la copie engagée par `_joueurs_choisis`
-## (`FicheEntite.nombre_dans_l_unite`). Une rangée à 1 reste une créature seule.
+## Le NOMBRE de chaque rangée de la troupe, dans les DEUX modes à plateau (il se cache en classique) :
+##   • en TACTIQUE, combien de créatures du même modèle tiennent sous un même pion — écrit sur la
+##     copie engagée par `_joueurs_choisis` (`FicheEntite.nombre_dans_l_unite`) ;
+##   • en STRATÉGIQUE, combien d'UNITÉS INDIVIDUELLES la rangée engage : chacune sa copie, son corps
+##     sur le plateau et son tour, exactement comme la quantité d'un groupe ennemi.
+## Une rangée à 1 reste une créature seule dans les deux cas.
 var _nombres_joueur: Array[SpinBox] = []
-## Le libellé « Nb » qui précède chaque compteur de la troupe : il se cache hors du mode tactique,
-## avec son compteur (voir `_appliquer_le_mode`).
+## Le libellé « Nb » qui précède chaque compteur de la troupe : il se cache en mode classique, avec
+## son compteur (voir `_appliquer_le_mode`).
 var _etiquettes_nombre_joueur: Array[Label] = []
 ## Le MODE que l'essai joue quand l'arène s'écarte de la configuration : « selon la configuration »
 ## (la valeur -1) ou l'un des trois modes. C'est le seul moyen d'essayer le combat d'armée (mode
@@ -319,8 +322,8 @@ func _construire_interface() -> void:
 		_bouton_fiche(ligne, liste)
 		_bouton_atelier(ligne, liste)
 		_niveaux_joueur.append(_selecteur_de_niveau(ligne))
-		# LA CASE « NOMBRE » : combien de créatures de cette fiche se rangent sous le même pion (combat
-		# d'armée du mode tactique). Le libellé et le compteur se cachent hors de ce mode.
+		# LA CASE « NOMBRE » : combien de créatures de cette fiche sous le même pion (tactique) ou en
+		# unités individuelles (stratégique). Le libellé et le compteur se cachent en classique.
 		var etiquette_nombre := Label.new()
 		etiquette_nombre.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_NB")
 		etiquette_nombre.custom_minimum_size = Vector2(26, 0)
@@ -1282,14 +1285,16 @@ func _appliquer_le_mode() -> void:
 	if _choix_terrain != null:
 		_choix_terrain.visible = not sans_mission_ni_terrain
 	var cache := mode == GameConstants.ModeDeCombat.CLASSIQUE
-	# LA CASE « NOMBRE » de la troupe n'a de sens que dans le combat d'armée (mode TACTIQUE) : en
-	# classique comme en stratégique, chaque héros reste une unité à lui seul. On la cache donc
-	# ailleurs avec son libellé — le compteur garde sa valeur pour le prochain essai tactique.
-	var en_armee := mode == GameConstants.ModeDeCombat.TACTIQUE
+	# LA CASE « NOMBRE » de la troupe sert dans les DEUX modes à plateau, avec la même différence que
+	# le compteur du camp d'en face : en TACTIQUE elle range plusieurs créatures sous un même pion, en
+	# STRATÉGIQUE elle duplique la créature en AUTANT D'UNITÉS INDIVIDUELLES (voir `_joueurs_choisis`).
+	# En CLASSIQUE seulement elle se cache avec son libellé : les plafonds du jeu s'appliquent, il n'y
+	# a rien à y régler — le compteur garde sa valeur pour le prochain essai à plateau.
+	var avec_nombre := not cache
 	for i in range(_nombres_joueur.size()):
-		_nombres_joueur[i].visible = en_armee
+		_nombres_joueur[i].visible = avec_nombre
 		if i < _etiquettes_nombre_joueur.size():
-			_etiquettes_nombre_joueur[i].visible = en_armee
+			_etiquettes_nombre_joueur[i].visible = avec_nombre
 	# Les deux compteurs ne se montrent pas en classique : ce mode applique les plafonds du JEU (six
 	# héros, cinq monstres), il n'y a rien à y régler. En classique le compte redescend à ces plafonds :
 	# les rangées en trop restent à l'écran mais ne partent pas au combat, `_nb_*` fait foi.
@@ -1849,7 +1854,12 @@ func preparer_l_essai() -> bool:
 	var equipe := GameState.creer_equipe(Traduction.texte("DEBUG_COMBAT_ESSAI_TEXT_ESSAI_MISE"))
 	_equipe_d_essai = equipe
 	for fiche in joueurs:
-		GameState.ajouter_membre(equipe, fiche)
+		# L'ARÈNE N'EST PAS LA PARTIE : en STRATÉGIQUE, la case « Nb » de la troupe multiplie une rangée en
+		# unités individuelles, comme la quantité d'un groupe ennemi — qui n'est jamais bornée par le plafond
+		# de cinq dans ce mode (voir `_la_rencontre`). Ce peut donc être plus que le plafond d'une équipe de la
+		# partie (`GameState.MAX_MEMBRES_PAR_EQUIPE`) : le surplus va directement dans la troupe d'essai.
+		if not GameState.ajouter_membre(equipe, fiche):
+			equipe.membres.append(fiche)
 	GameState.definir_equipe_active(equipe)
 	GameState.rencontre_en_cours = rencontre
 	return true
@@ -1863,6 +1873,7 @@ func _lancer() -> void:
 
 func _joueurs_choisis() -> Array[FicheEntite]:
 	var choisis: Array[FicheEntite] = []
+	var mode := _le_mode_de_l_essai()
 	# SEULES LES RANGÉES DU COMPTE COMPTENT : quand le mode a réduit le nombre d'emplacements, les rangées
 	# en trop restent à l'écran mais ne partent pas au combat. C'est `_nb_joueurs` qui fait foi.
 	for i in range(mini(_choix_joueur.size(), _nb_joueurs)):
@@ -1870,13 +1881,27 @@ func _joueurs_choisis() -> Array[FicheEntite]:
 		var preparee := _fiche_preparee(liste)
 		if preparee == null:
 			continue
+		var nombre := 1
+		if i < _nombres_joueur.size() and mode != GameConstants.ModeDeCombat.CLASSIQUE:
+			nombre = maxi(1, int(_nombres_joueur[i].value))
+		if mode == GameConstants.ModeDeCombat.STRATEGIQUE:
+			# EN STRATÉGIQUE, CHAQUE CRÉATURE EST UNE UNITÉ INDIVIDUELLE (comme le camp d'en face, où la
+			# quantité d'un groupe = autant de combattants posés) : la case « Nb » engage donc `nombre`
+			# copies PROFONDES de la fiche, chacune avec ses PV, ses usages et son tour sur le plateau.
+			for _exemplaire in range(nombre):
+				var une: FicheEntite = preparee.duplicate(true) as FicheEntite
+				if une == null:
+					continue
+				une.nombre_dans_l_unite = 1
+				choisis.append(une)
+			continue
 		# Le combat reçoit une COPIE : il blesse, tue, dépense emplacements et usages, tandis que
 		# l'emplacement garde sa préparation intacte pour l'essai suivant.
 		var copie: FicheEntite = preparee.duplicate(true) as FicheEntite
-		# LE NOMBRE DE L'UNITÉ (combat d'armée du mode tactique) : combien de créatures du même modèle
-		# tiennent sous ce pion. Le compteur est ignoré hors du mode tactique (voir `_appliquer_le_mode`).
-		if i < _nombres_joueur.size():
-			copie.nombre_dans_l_unite = maxi(1, int(_nombres_joueur[i].value))
+		# EN TACTIQUE, le nombre est celui du combat d'armée : combien de créatures du même modèle tiennent
+		# sous ce pion (les autres deviennent les réserves de l'unité groupée, voir combat_tactical.gd).
+		# En CLASSIQUE il reste à 1 : le compteur est caché et les plafonds du jeu s'appliquent.
+		copie.nombre_dans_l_unite = nombre
 		choisis.append(copie)
 	return choisis
 

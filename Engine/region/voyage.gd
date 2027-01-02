@@ -1000,9 +1000,24 @@ static func lancer_la_capacite_d100(
 ## LA ROUTE CALME : LES ÉVÉNEMENTS AUTOMATIQUES
 ## ==============================================================================
 
-## Quand une étape ne déclenche RIEN : on tire un événement de la table de la route calme (`Minor/` du
-## dossier d'événements de voyage de la partie, voir `EvenementsVoyage`), on lui associe une compétence, et
-## le jet réussi donne son `gain` ; le jet raté laisse la route silencieuse.
+## LA ROUTE CALME EST-ELLE TENTÉE CE CRÉNEAU ? Un créneau sans événement majeur ne tire un événement mineur
+## que dans ce pourcentage de cas, réglé sur la région (`FicheRegion.get_chance_evenement_mineur`, pour le
+## moment du jour passé dans `temps`). 100 = toujours tenté (le comportement d'avant ce réglage), 0 = jamais.
+## Sans région (donnée absente), la route calme reste tentée comme avant.
+static func tenter_evenement_de_route_calme(
+		region: FicheRegion, temps: TempsJeu = null
+	) -> bool:
+	if region == null:
+		return true
+	var la_nuit: bool = temps != null and temps.est_nuit()
+	var chance: float = region.get_chance_evenement_mineur(la_nuit)
+	return chance > 0.0 and DiceUtils.get_value("1d100") <= chance
+
+
+## Quand une étape ne déclenche RIEN et que le pourcentage de la région l'autorise (voir
+## `tenter_evenement_de_route_calme`), on tire un événement de la table de la route calme (`Minor/` du dossier
+## d'événements de voyage de la partie, voir `EvenementsVoyage`), on lui associe une compétence, et le jet
+## réussi donne son `gain` ; le jet raté laisse la route silencieuse.
 ##
 ## La table est lue par l'APPELANT (`EvenementsVoyage.get_mineurs()`, voir `worldmap`) : `evenements` n'est
 ## passé que pour éprouver la loi avec une table à soi, ou vide pour vérifier le silence.

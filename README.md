@@ -450,7 +450,10 @@ le même journal. Ce qui lui est propre :
   L'arène de debug (`Scenes/Debug/combat_debug.gd`) liste les **missions** et les **fiches terrain** du mode
   courant : en tactique seulement les tactiques, en stratégique seulement les stratégiques (les listes sont
   masquées en classique). Changer de mode ne reconstruit plus l'écran : il rafraîchit les deux listes depuis
-  des catalogues déjà lus et gardés en références, ce qui ramène la bascule à quelques millisecondes.
+  des catalogues déjà lus et gardés en références, ce qui ramène la bascule à quelques millisecondes. La case
+  **« Nb »** de la troupe suit le même partage : en tactique elle range plusieurs créatures sous un même pion
+  (`FicheEntite.nombre_dans_l_unite`), en stratégique elle engage autant d'**unités individuelles** (une copie
+  chacune, comme la quantité d'un groupe ennemi) ; elle se cache en classique.
   Choisir une fiche terrain charge ses données et sa scène/image sans aucun script (combat de test), choisir
   une mission pose sa fiche terrain.
 - `PatronsDeMission` (`patrons/`) — les événements de mission écrits en dur, le carrefour unique.
@@ -492,7 +495,8 @@ le même journal. Ce qui lui est propre :
   (`defiler_la_carte`), ce qui rend accessibles les cases hors de la vue une fois zoomé.
   Le panneau « La fiche de la région » règle aussi les **variables principales** de la fiche — identité (`id`,
   `nom`, `description`), grille hexagonale (`largeur_grille`, `hauteur_grille`, `taille_hex`,
-  `cout_heures_par_case`), événements de voyage (créneaux et chances jour/nuit) et `terrain_combat` (la liste
+  `cout_heures_par_case`), événements de voyage (créneaux, chances d'événement majeur et chances
+  d'événement mineur — la « route calme » — jour/nuit) et `terrain_combat` (la liste
   directe des `FicheTerrainCombat` du catalogue) — par `modifier_le_champ()` / `redimensionner()`. Les
   **lieux** (`FicheRegion.sites`) se placent à la souris : on choisit un lieu dans la liste, le clic gauche
   écrit sa `FicheSite.case_carte` (clic droit ou Échap pour annuler), le canevas dessine chaque lieu à sa case,
@@ -867,7 +871,12 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `est_critique()`, `get_verdict()`, `get_texte()`, `get_marge()`, `a_absorbe()`,
   `get_texte_absorption()`.
 - `identification.gd` — connaître : ce qu'un personnage reconnaît d'un objet, d'une créature ou d'un
-  parchemin, et le jet de compétence qui le décide.
+  parchemin, et le jet de compétence qui le décide. L'identification des CRÉATURES à l'entrée du combat
+  (`identifier_pour_le_combat`) n'est roulée qu'en combat CLASSIQUE — c'est aussi le seul mode où le journal
+  tait le vrai nom d'un adversaire non reconnu (`combat.gd::_sans_noms_inconnus`) et où sa fiche reste voilée.
+  Les plateaux tactique et stratégique (`combat_tactical.gd`) ne l'appellent pas : le bestiaire ne s'y garnit
+  pas, et en échange la fiche d'une créature y est toujours entière (rang maximal passé à `PopupFicheAdversaire`)
+  et le journal nomme tout le monde. Le SRPG ouvre toujours les fiches d'office.
 - `apercu_du_coup.gd` — `ApercuDuCoup` : ce qu'un coup va donner (`des_deux_cotes()`, `d_un_attaquant()`),
   sans lancer les dés.
 - `chances_de_toucher.gd` — `ChancesDeToucher.pour()` : la chance de toucher en pour cent, pour tous les
@@ -1075,8 +1084,11 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `tirer_evenements()`, `get_heures_de_nuit()`, `appliquer_evenement()` : les événements tombent par créneau
   dont la CADENCE est une donnée de la région (`FicheRegion.heures_entre_evenements` le jour,
   `heures_entre_evenements_nuit` la nuit, lues par `get_heures_par_creneau()` ; `HEURES_PAR_CRENEAU` n'en est
-  que le défaut) ; le déplacement lui-même est fluide, à `SECONDES_PAR_HEURE_DE_MARCHE` secondes réelles par
-  heure de jeu.
+  que le défaut) ; un créneau sans événement majeur ne tente un événement mineur (`tirer_evenement_de_route_calme`)
+  que selon le pourcentage de la région (`FicheRegion.chance_evenement_mineur` le jour,
+  `chance_evenement_mineur_nuit` la nuit — -1 = comme le jour ; `get_chance_evenement_mineur()`), testé par
+  `tenter_evenement_de_route_calme()` : 100 = toujours tenté, 0 = jamais ; le déplacement lui-même est fluide, à
+  `SECONDES_PAR_HEURE_DE_MARCHE` secondes réelles par heure de jeu.
 - `evenement_voyage.gd` — `get_resume()`, `est_actif()`.
 - `temps_jeu.gd` — `avancer()`, `avancer_jusqu_a()`, `nb_aubes_entre()`, `est_nuit()`,
   `get_heure_texte()`, `get_texte()` (l'avance depuis la partie passe par `GameState.avancer_de_minutes()`).

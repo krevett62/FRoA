@@ -94,8 +94,9 @@ func _init() -> void:
 ## ==============================================================================
 
 ## Ouvre la fiche sur une créature. `rang` vaut -1 par défaut : on lit alors ce que la partie sait déjà d'elle
-## (voir `Identification.get_rang_connu`), ce qui est le cas normal. Un appelant qui veut montrer autre chose
-## donne son rang.
+## (voir `Identification.get_rang_connu`), ce qui est le cas du combat CLASSIQUE. Un appelant qui veut montrer
+## autre chose donne son rang : les plateaux tactique et stratégique, où l'identification n'existe pas, passent
+## `DescriptionAdversaire.get_rang_maximal()` pour ouvrir la fiche entière.
 ##
 ## `nom_origine` : le nom de la CRÉATURE, sans la lettre du groupe (« Acolyte », et non « Acolyte A »). Vide,
 ## on affiche le nom de l'instance.

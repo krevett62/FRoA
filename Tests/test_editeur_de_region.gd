@@ -358,7 +358,8 @@ func test_les_variables_principales_de_la_fiche_s_editent_et_s_enregistrent() ->
 	# Le panneau de la fiche est monté, avec ses champs nommés.
 	for nom in ["ChampId", "ChampNom", "ChampDescription", "SpinLargeur", "SpinHauteur",
 			"BtnRedimensionner", "SpinTailleHex", "SpinCout", "SpinHeuresJour", "SpinHeuresNuit",
-			"SpinChanceJour", "SpinChanceNuit", "MenuTerrainCombat", "Avertissements"]:
+			"SpinChanceJour", "SpinChanceNuit", "SpinMineurJour", "SpinMineurNuit",
+			"MenuTerrainCombat", "Avertissements"]:
 		_verifier(ecran.find_child(nom, true, false) != null, "Le panneau de la fiche montre %s" % nom)
 	_egal(ecran.avertissements().size(), 0, "Une fiche d'essai complète n'a pas d'avertissement")
 
@@ -381,6 +382,8 @@ func test_les_variables_principales_de_la_fiche_s_editent_et_s_enregistrent() ->
 		"heures_entre_evenements_nuit": 1.75,
 		"chance_evenement_par_heure": 42,
 		"chance_evenement_par_heure_nuit": 57,
+		"chance_evenement_mineur": 35,
+		"chance_evenement_mineur_nuit": 65,
 	}
 	for propriete in champs.keys():
 		_verifier(ecran.modifier_le_champ(propriete, champs[propriete]),

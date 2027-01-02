@@ -56,6 +56,7 @@ const CHAMPS_EDITABLES: PackedStringArray = [
 	"largeur_grille", "hauteur_grille", "taille_hex", "cout_heures_par_case",
 	"heures_entre_evenements", "heures_entre_evenements_nuit",
 	"chance_evenement_par_heure", "chance_evenement_par_heure_nuit",
+	"chance_evenement_mineur", "chance_evenement_mineur_nuit",
 	"terrain_combat",
 ]
 ## Les bornes de `FicheRegion.largeur_grille` / `hauteur_grille` (l'`@export_range(0, 80)` de la fiche).
@@ -135,6 +136,8 @@ var _spin_heures_jour: SpinBox = null
 var _spin_heures_nuit: SpinBox = null
 var _spin_chance_jour: SpinBox = null
 var _spin_chance_nuit: SpinBox = null
+var _spin_mineur_jour: SpinBox = null
+var _spin_mineur_nuit: SpinBox = null
 var _menu_terrain_combat: OptionButton = null
 var _terrains_combat_proposes: Array[FicheTerrainCombat] = []
 var _avertissements: Label = null
@@ -552,7 +555,8 @@ func modifier_le_champ(propriete: String, valeur: Variant) -> bool:
 			ecrite = valeur
 		"id", "nom", "description":
 			ecrite = str(valeur)
-		"chance_evenement_par_heure", "chance_evenement_par_heure_nuit":
+		"chance_evenement_par_heure", "chance_evenement_par_heure_nuit", \
+				"chance_evenement_mineur", "chance_evenement_mineur_nuit":
 			ecrite = int(valeur)
 		"taille_hex", "cout_heures_par_case", "heures_entre_evenements", "heures_entre_evenements_nuit":
 			ecrite = float(valeur)
@@ -1108,6 +1112,20 @@ func _construire_le_panneau_de_la_fiche() -> PanelContainer:
 	)
 	fiche.add_child(_ligne_de_fiche(
 		Traduction.texte("EDITEUR_REGION_CHAMP_CHANCE_NUIT_TEXT"), _spin_chance_nuit
+	))
+	_spin_mineur_jour = _spin_de_fiche(
+		"SpinMineurJour", "chance_evenement_mineur", 0.0, 100.0, 1.0, true,
+		Traduction.texte("EDITEUR_REGION_CHAMP_MINEUR_JOUR_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_MINEUR_JOUR_TEXT"), _spin_mineur_jour
+	))
+	_spin_mineur_nuit = _spin_de_fiche(
+		"SpinMineurNuit", "chance_evenement_mineur_nuit", -1.0, 100.0, 1.0, true,
+		Traduction.texte("EDITEUR_REGION_CHAMP_MINEUR_NUIT_TIP_TEXT")
+	)
+	fiche.add_child(_ligne_de_fiche(
+		Traduction.texte("EDITEUR_REGION_CHAMP_MINEUR_NUIT_TEXT"), _spin_mineur_nuit
 	))
 
 	# --- LES COMBATS DE LA ROUTE ---
@@ -1714,6 +1732,8 @@ func _rafraichir_les_champs() -> void:
 	_spin_heures_nuit.editable = ouverte
 	_spin_chance_jour.editable = ouverte
 	_spin_chance_nuit.editable = ouverte
+	_spin_mineur_jour.editable = ouverte
+	_spin_mineur_nuit.editable = ouverte
 	_btn_redimensionner.disabled = not ouverte
 	if ouverte:
 		UiDEdition.ecrire_texte(_champ_id, str(_region.id))
@@ -1728,13 +1748,16 @@ func _rafraichir_les_champs() -> void:
 		_spin_heures_nuit.set_value_no_signal(_region.heures_entre_evenements_nuit)
 		_spin_chance_jour.set_value_no_signal(float(_region.chance_evenement_par_heure))
 		_spin_chance_nuit.set_value_no_signal(float(_region.chance_evenement_par_heure_nuit))
+		_spin_mineur_jour.set_value_no_signal(float(_region.chance_evenement_mineur))
+		_spin_mineur_nuit.set_value_no_signal(float(_region.chance_evenement_mineur_nuit))
 	else:
 		UiDEdition.ecrire_texte(_champ_id, "")
 		UiDEdition.ecrire_texte(_champ_nom, "")
 		if _champ_description.text != "":
 			_champ_description.text = ""
 		for spin in [_spin_largeur, _spin_hauteur, _spin_taille_hex, _spin_cout, _spin_heures_jour,
-				_spin_heures_nuit, _spin_chance_jour, _spin_chance_nuit]:
+				_spin_heures_nuit, _spin_chance_jour, _spin_chance_nuit, _spin_mineur_jour,
+				_spin_mineur_nuit]:
 			var curseur := spin as SpinBox
 			curseur.set_value_no_signal(curseur.min_value)
 	_en_rafraichissement = false

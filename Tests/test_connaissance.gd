@@ -594,6 +594,54 @@ func test_la_ligne_du_combat_tait_le_nom_non_identifie() -> void:
 	_fin("La ligne d'identification ne nomme pas ce qu'on n'a pas reconnu")
 
 
+## ⭐⭐⭐ LA FICHE D'UN ADVERSAIRE, DEUX LECTURES (demande de l'auteur, 18 déc. 2026) :
+##   • en combat CLASSIQUE, l'identification décide : au rang 0, la fiche reste voilée (nom d'attente, sections
+##     « ??? ») ;
+##   • dans les modes à PLATEAU (tactique et stratégique), il n'y a PAS d'identification : la fiche s'ouvre
+##     ENTIÈRE. C'est l'écran du plateau qui passe le rang maximal (voir `combat_tactical.gd`) ; ici on éprouve la
+##     fiche elle-même, qui obéit au rang qu'on lui donne.
+func test_la_fiche_d_un_adversaire_suit_la_regle_d_identification() -> void:
+	_debut("La fiche d'un adversaire : voilée sans identification en classique, entière sur les plateaux")
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	GameState.bestiaire.clear()
+	var monstre := _creer_adversaire()
+	monstre.nom = "Gnoll de la fosse A"
+	monstre.nom_inconnu = "Forme voûtée, à quatre pattes"
+	var panneau := PopupFicheAdversaire.new()
+	add_child(panneau)
+
+	# 1. LE CAS PAR DÉFAUT — celui du combat classique, qui ne passe aucun rang et laisse lire le bestiaire.
+	panneau.ouvrir(monstre)
+	_egal(panneau.get_rang_affiche(), 0, "Sans identification, la fiche classique reste au rang 0")
+	_egal(panneau._label_titre.text, monstre.nom_inconnu, "…elle montre le nom d'attente")
+	_verifier(not panneau._label_titre.text.contains("Gnoll"), "…jamais le vrai nom")
+	_verifier(panneau._label_corps.text.contains(DescriptionAdversaire.INCONNU),
+		"…et ses sections sont couvertes de « ??? »")
+
+	# 2. LE RANG MAXIMAL — celui que le plateau tactique / stratégique passe : tout est ouvert, sans jet.
+	var rang_max := DescriptionAdversaire.get_rang_maximal()
+	panneau.ouvrir(monstre, rang_max)
+	_egal(panneau.get_rang_affiche(), rang_max, "Avec le rang maximal, la fiche est ouverte jusqu'au bout")
+	_egal(panneau._label_titre.text, monstre.nom, "…le vrai nom est lisible")
+	_egal(panneau._label_corps.text, DescriptionAdversaire.get_corps(monstre, rang_max),
+		"…et toutes les sections sont dépliées")
+	_verifier(not panneau._label_corps.text.contains(DescriptionAdversaire.INCONNU),
+		"…sans une seule section « ??? »")
+
+	# 3. UNE FOIS IDENTIFIÉE (premier seuil franchi), le cas par défaut s'ouvre tout seul : c'est le seuil qui
+	# décide, pas l'écran — et le nom de l'ESPÈCE, pas la lettre du groupe.
+	var seuil_du_nom := int(_section("caracteristiques")["rang"])
+	_verifier(DescriptionAdversaire.le_nom_est_connu(seuil_du_nom), "Au seuil du nom, le nom est connu")
+	_verifier(not DescriptionAdversaire.le_nom_est_connu(0), "Au rang 0, il ne l'est pas")
+	Identification.noter_la_connaissance(monstre, seuil_du_nom)
+	panneau.ouvrir(monstre, -1, "Gnoll de la fosse")
+	_egal(panneau._label_titre.text, "Gnoll de la fosse", "Identifiée, la fiche montre le nom de l'espèce")
+
+	remove_child(panneau)
+	panneau.free()
+	_fin("La fiche d'un adversaire : voilée sans identification en classique, entière sur les plateaux")
+
+
 ## ==============================================================================
 ## 10. UNE SEULE TENTATIVE PAR ESPÈCE
 ## ==============================================================================

@@ -298,6 +298,8 @@ Vector2i(19, 9): 0,
 Vector2i(19, 10): 0,
 Vector2i(19, 11): 0
 }
+chance_evenement_mineur = 80
+chance_evenement_mineur_nuit = 40
 evenements = Array[ExtResource("1_8trgj")]([ExtResource("20_ev_marchands"), ExtResource("21_ev_embuscade"), ExtResource("22_ev_trouvaille"), ExtResource("23_ev_pluie"), ExtResource("24_ev_source"), ExtResource("25_ev_bourse")])
 backgrounds_combat = Array[Texture2D]([ExtResource("1_ged70"), ExtResource("2_ir8ak"), ExtResource("3_rfyr5")])
 sites = Array[ExtResource("10_fsit")]([ExtResource("11_site"), ExtResource("12_site"), ExtResource("14_tombe")])

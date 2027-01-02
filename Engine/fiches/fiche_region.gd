@@ -89,6 +89,16 @@ extends Resource
 @export_range(0, 100) var chance_evenement_par_heure: int = 20
 ## La chance LA NUIT (21 h → 6 h), en pour cent, ABSOLUE : elle remplace celle du jour, sans multiplicateur.
 @export_range(0, 100) var chance_evenement_par_heure_nuit: int = 30
+## Chances sur 100 qu'un créneau SANS événement majeur tente quand même un événement mineur (la « route
+## calme » : une épreuve de compétence et son gain — voir Voyage.tenter_evenement_de_route_calme et
+## Voyage.tirer_evenement_de_route_calme). 100 (le défaut) = le comportement historique : dès qu'aucun majeur
+## n'est tombé, le mineur est tenté. Plus bas, la route reste plus souvent silencieuse : c'est le réglage qui
+## permet de garder la même fréquence d'événements mineurs quand on raccourcit la cadence du créneau (qui,
+## sinon, multiplierait les mineurs par le nombre de créneaux).
+@export_range(0, 100) var chance_evenement_mineur: int = 100
+## La même chance LA NUIT (21 h → 6 h), en pour cent ABSOLU comme celle des événements majeurs.
+## -1 (le défaut) = comme le jour.
+@export_range(-1, 100) var chance_evenement_mineur_nuit: int = -1
 ## La table des événements possibles, avec leur poids (fréquence relative).
 ## Poids 0 = jamais tiré (pratique pour désactiver sans supprimer).
 @export var evenements: Array[EvenementVoyage] = []
@@ -193,6 +203,14 @@ func est_franchissable(case_visee: Vector2i) -> bool:
 ## (`chance_evenement_par_heure_nuit`), ou celle du JOUR — absolue, sans multiplicateur.
 func get_chance_evenement(la_nuit: bool) -> float:
 	return float(chance_evenement_par_heure_nuit if la_nuit else chance_evenement_par_heure)
+
+
+## La chance qu'un créneau SANS événement majeur tente un événement mineur (0..100) pour ce moment du jour :
+## celle de la NUIT si elle est réglée (>= 0), sinon celle du JOUR.
+func get_chance_evenement_mineur(la_nuit: bool) -> float:
+	if la_nuit and chance_evenement_mineur_nuit >= 0:
+		return float(chance_evenement_mineur_nuit)
+	return float(chance_evenement_mineur)
 
 
 ## Le nombre d'heures de marche avant un tirage d'événement pour ce moment du jour (le créneau) :
