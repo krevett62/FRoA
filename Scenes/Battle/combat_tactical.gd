@@ -1919,9 +1919,7 @@ func _remplacer_le_membre_tombe(combattant: FicheEntite) -> bool:
 	# L'ancien corps quitte le terrain AVANT que le nouveau s'y pose : poser d'abord verrait la case
 	# occupée par son propre prédécesseur, et retirer après coup effacerait les cases du nouveau.
 	_effacer_le_corps(combattant)
-	var pose := plateau.poser(
-		suivant, ou, camp, taille, ReglesTactiques.classe(suivant), ReglesTactiques.race(suivant)
-	)
+	var pose := _poser_sur_le_plateau(suivant, ou, camp, taille)
 	if not pose:
 		push_warning("Combat d'armée : « %s » ne tient pas là où « %s » est tombé." % [
 			suivant.nom, combattant.nom
@@ -2135,15 +2133,10 @@ func _echanger_deux_heros(premier: FicheEntite, second: FicheEntite) -> void:
 	plateau.retirer(premier)
 	plateau.retirer(second)
 	dernier_chemin = [] as Array[Vector2i]
-	# On repose les deux avec leur classe et leur race : `poser` les range sur le corps, et c'est ce qu'un terrain
-	# regarde pour décider qui passe.
-	if plateau.poser(
-			premier, ou_second, camp, Vector2i.ONE,
-			ReglesTactiques.classe(premier), ReglesTactiques.race(premier)
-		) and plateau.poser(
-			second, ou_premier, camp, Vector2i.ONE,
-			ReglesTactiques.classe(second), ReglesTactiques.race(second)
-		):
+	# On repose les deux avec tout leur profil de traversée (classe, race, vol, nage) : `poser` le range sur le
+	# corps, et c'est ce qu'un terrain regarde pour décider qui passe.
+	if _poser_sur_le_plateau(premier, ou_second, camp, Vector2i.ONE) \
+			and _poser_sur_le_plateau(second, ou_premier, camp, Vector2i.ONE):
 		_deplacer_l_image(premier)
 		_deplacer_l_image(second)
 		return
@@ -2151,14 +2144,8 @@ func _echanger_deux_heros(premier: FicheEntite, second: FicheEntite) -> void:
 	# clic sans effet.
 	plateau.retirer(premier)
 	plateau.retirer(second)
-	plateau.poser(
-		premier, ou_premier, camp, Vector2i.ONE,
-		ReglesTactiques.classe(premier), ReglesTactiques.race(premier)
-	)
-	plateau.poser(
-		second, ou_second, camp, Vector2i.ONE,
-		ReglesTactiques.classe(second), ReglesTactiques.race(second)
-	)
+	_poser_sur_le_plateau(premier, ou_premier, camp, Vector2i.ONE)
+	_poser_sur_le_plateau(second, ou_second, camp, Vector2i.ONE)
 	_deplacer_l_image(premier)
 	_deplacer_l_image(second)
 
@@ -4199,7 +4186,7 @@ func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite, capacite: F
 		# le nombre affiché monte aussitôt — sans ajouter de corps sur le plateau ni de tour.
 		_rafraichir_les_etiquettes()
 		return bete
-	if not plateau.poser(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
+	if not _poser_sur_le_plateau(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
 		# Un corps qui ne tient pas là où on croyait : on la sort du groupe plutôt que de la laisser membre d'une
 		# bande sans être sur le plateau.
 		groupe.membres.erase(bete)
@@ -4239,7 +4226,7 @@ func _faire_naitre_d_une_invocation(monstre: FicheEntite, modele: FicheEntite, c
 		# sans nouveau corps ni nouveau tour. Un invoqué de héros (`groupe == null`) reste un pion à lui.
 		_rafraichir_les_etiquettes()
 		return bete
-	if not plateau.poser(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
+	if not _poser_sur_le_plateau(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
 		# Un corps qui ne tient pas là où on croyait : on le défait plutôt que de laisser un combattant membre
 		# d'une bande sans être sur le plateau.
 		if groupe != null:
@@ -4345,9 +4332,9 @@ func remplacer_par(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
 	if posee:
 		plateau.retirer(monstre)
 		var centre := avant + (taille_avant - taille) / 2
-		if not plateau.poser(nouvelle, avant, camp, taille) \
-				and not plateau.poser(nouvelle, centre, camp, taille):
-			plateau.poser(monstre, avant, camp, taille_avant)
+		if not _poser_sur_le_plateau(nouvelle, avant, camp, taille) \
+				and not _poser_sur_le_plateau(nouvelle, centre, camp, taille):
+			_poser_sur_le_plateau(monstre, avant, camp, taille_avant)
 			groupe.membres[index] = monstre
 			push_warning("Métamorphose impossible : « %s » ne tient pas là où « %s » se trouvait." % [
 				nouvelle.nom, monstre.nom
@@ -5059,6 +5046,16 @@ func _on_objet_a_jeter(identifiant: int) -> void:
 		_dire(Traduction.texte("COMBAT_TACTIQUE_OBJET_A_JETER_TEXT") % [_nom_colore(_unite_qui_prend), item.get_nom_affiche()])
 
 
+## Pose une créature sur le plateau avec TOUT son profil de traversée : sa classe, sa race, son vol et sa nage.
+## Seul chemin de pose de l'écran, pour qu'aucun appel n'oublie un des quatre traits que les terrains lisent.
+func _poser_sur_le_plateau(combattant: FicheEntite, place: Vector2i, camp: int, taille: Vector2i) -> bool:
+	return plateau.poser(
+		combattant, place, camp, taille,
+		ReglesTactiques.classe(combattant), ReglesTactiques.race(combattant),
+		ReglesTactiques.can_fly(combattant), ReglesTactiques.can_swim(combattant)
+	)
+
+
 func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
 	var camp := plateau.camp_de(combattant)
 	var taille := plateau.taille_de(combattant)
@@ -5069,14 +5066,12 @@ func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
 	dernier_chemin = plateau.chemin_vers(
 		avant, ou, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], combattant
 	)
-	# La classe et la race suivent le corps : sans elles, la créature redevenait un monstre anonyme dès son premier
-	# pas. Le plateau ne les connaît que parce qu'on les lui REPOSE avec le corps, et `ReglesTactiques` les traduit.
-	var classe := ReglesTactiques.classe(combattant)
-	var race := ReglesTactiques.race(combattant)
+	# Le profil de traversée suit le corps : sans lui, la créature redevenait un monstre anonyme et piéton dès son
+	# premier pas. Le plateau ne le connaît que parce qu'on le lui REPOSE avec le corps, et `ReglesTactiques` le traduit.
 	plateau.retirer(combattant)
-	if not plateau.poser(combattant, ou, camp, taille, classe, race):
+	if not _poser_sur_le_plateau(combattant, ou, camp, taille):
 		# Un corps qui ne tient pas là où on le croyait : on le remet d'où il vient plutôt que de le perdre.
-		plateau.poser(combattant, avant, camp, taille, classe, race)
+		_poser_sur_le_plateau(combattant, avant, camp, taille)
 		return
 	_deplacer_l_image(combattant)
 	# Et le sol l'accueille : la case d'arrivée pose son effet STATIQUE — après avoir REPRIS celui de la case d'où

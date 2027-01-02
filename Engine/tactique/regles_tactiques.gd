@@ -36,15 +36,15 @@ static func taille(creature: FicheEntite) -> Vector2i:
 	return GameConstants.cases_du_gabarit(creature.gabarit)
 
 
-## La classe et la race qu'une fiche donne au plateau : les terrains qui ne se franchissent pas par tout le
-## monde les comparent.
+## La classe, la race, le vol et la nage qu'une fiche donne au plateau : les terrains qui ne se franchissent pas
+## par tout le monde les comparent.
 ##
 ## Même rôle que `taille()` juste au-dessus : le plateau ne connaît AUCUNE fiche (sa doctrine est écrite en
 ## tête de `PlateauTactique`), donc c'est ici qu'une fiche se traduit en ce qu'il sait comparer. Un appelant
-## qui pose un corps passe donc les trois ensemble (`taille`, `classe`, `race`).
+## qui pose un corps passe donc tout ensemble (`taille`, `classe`, `race`, `can_fly`, `can_swim`).
 ##
-## Le silence vaut le monstre anonyme, comme sur `FicheEntite` : un corps qu'on ne peut pas décrire ne
-## franchit pas un bois réservé aux elfes. Ne rien dire n'est pas une permission.
+## Le silence vaut le monstre anonyme et piéton, comme sur `FicheEntite` : un corps qu'on ne peut pas décrire
+## ne franchit pas un bois réservé aux elfes, ni l'eau, ni un obstacle. Ne rien dire n'est pas une permission.
 static func classe(creature: FicheEntite) -> GameConstants.Classes:
 	if creature == null:
 		return GameConstants.Classes.MONSTRE
@@ -55,6 +55,20 @@ static func race(creature: FicheEntite) -> GameConstants.Races:
 	if creature == null:
 		return GameConstants.Races.MONSTRE
 	return creature.race
+
+
+## Ce corps VOLE-t-il ? Traduction de `FicheEntite.can_fly` pour le plateau, même porte que `classe()`.
+static func can_fly(creature: FicheEntite) -> bool:
+	if creature == null:
+		return false
+	return creature.can_fly
+
+
+## Ce corps NAGE-t-il ? Traduction de `FicheEntite.can_swim` pour le plateau, même porte que `can_fly()`.
+static func can_swim(creature: FicheEntite) -> bool:
+	if creature == null:
+		return false
+	return creature.can_swim
 
 
 ## Les cases qu'une forme couvre, à partir de son ORIGINE (la case visée) et de son CÔTÉ en cases.

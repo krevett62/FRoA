@@ -135,8 +135,8 @@ static func poser_aux_points(
 
 
 ## Pose une créature avec tout ce que le plateau a besoin de savoir d'elle : sa place, son camp, sa taille,
-## sa CLASSE et sa RACE. Seul endroit du fichier qui appelle `poser`, pour qu'aucun appel n'oublie la classe
-## ni la race ; la traduction vit dans `ReglesTactiques`, le plateau ne lit aucune fiche.
+## sa CLASSE, sa RACE, son VOL et sa NAGE. Seul endroit du fichier qui appelle `poser`, pour qu'aucun appel
+## n'oublie ces quatre traits ; la traduction vit dans `ReglesTactiques`, le plateau ne lit aucune fiche.
 ##
 ## Le terrain est jugé APRÈS la pose : le plateau ne connaît la classe et la race d'un corps qu'au moment où
 ## on le pose, donc une question posée avant refuserait le bois sacré à l'elfe comme au gobelin. On pose, on
@@ -150,7 +150,9 @@ static func _poser_sur(
 	taille: Vector2i
 ) -> bool:
 	if not plateau.poser(
-		creature, place, camp, taille, ReglesTactiques.classe(creature), ReglesTactiques.race(creature)
+		creature, place, camp, taille,
+		ReglesTactiques.classe(creature), ReglesTactiques.race(creature),
+		ReglesTactiques.can_fly(creature), ReglesTactiques.can_swim(creature)
 	):
 		return false
 	if plateau.est_libre_pour(place, taille, creature):

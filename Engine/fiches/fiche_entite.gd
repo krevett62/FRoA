@@ -250,6 +250,13 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var classe: GameConstants.Classes = GameConstants.Classes.MONSTRE
 ## La RACE de la créature (`GameConstants.Races` — MONSTRE, pour un monstre).
 @export var race: GameConstants.Races = GameConstants.Races.MONSTRE
+## Ce corps VOLE : il franchit les terrains marqués `obstacle` et `water` (voir `FicheTypeDeTerrain`), là où un
+## corps à pied doit contourner. Distinct d'`infranchissable`, que même le vol ne franchit pas. Faux par
+## défaut : le silence vaut « à pied ».
+@export var can_fly: bool = false
+## Ce corps NAGE : il franchit les terrains marqués `water` (voir `FicheTypeDeTerrain`). Un corps volant franchit
+## l'eau sans nager ; un corps à pied sans nage ne peut pas y entrer. Faux par défaut.
+@export var can_swim: bool = false
 ## Le passé de ce personnage : l'identifiant de son background (`DefinitionBackground`), ou rien.
 ##
 ## Ce qu'il était AVANT d'embrasser sa classe (un acolyte, un soldat, un criminel) : il s'y ajoute. C'est une

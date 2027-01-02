@@ -15,8 +15,9 @@ extends Resource
 ##     (`FicheRegion.carte_peinte`, voir `CarteRegionale`) ;
 ##   • HEXCRAWL — la carte de région seule : `cout_heures` (prix d'entrée d'un hexagone, ≤ 0 = infranchissable) ;
 ##   • STRATÉGIQUE — le fond d'animation de la fenêtre d'un coup, seul mode qui affiche cet écran ;
-##   • TACTIQUE OU STRATÉGIQUE — le plateau des deux modes : `prix_d_entree`, `infranchissable`, classes/races
-##     autorisées, et les effets de la case (statique, à chaque tour, événement).
+##   • TACTIQUE OU STRATÉGIQUE — le plateau des deux modes : `prix_d_entree`, `infranchissable`, la nature du
+##     sol (`ground`, `water`, `obstacle`), classes/races autorisées, et les effets de la case (statique, à
+##     chaque tour, événement).
 ## Les sections sont INDÉPENDANTES : un terrain infranchissable au combat peut être une simple route sur la
 ## carte de région, et un marais coûteux en hexcrawl peut être un sol ordinaire au plateau.
 ##
@@ -80,8 +81,23 @@ extends Resource
 ## 0 (le défaut) laisse le prix normal du sol ; un prix sous 1 est ramené à 1 (on ne gagne pas de mouvement).
 @export var prix_d_entree: float = 0.0
 ## Une case qui ne se franchit pas du tout : falaise, lave, gouffre. Elle rejoint les murs du plateau
-## (`obstacles`) : contournée, barrée et dessinée comme eux.
+## (`obstacles`) : contournée, barrée et dessinée comme eux, et PERSONNE ne la franchit, pas même un corps volant.
 @export var infranchissable: bool = false
+
+@export_group("Tactique ou Stratégique — Nature du sol")
+## La NATURE DU SOL : trois drapeaux qui décident QUI peut franchir la case, avant les classes et les races
+## (voir `laisse_passer`). Les trois à faux = sol ordinaire, franchi par tout le monde : la règle du zéro,
+## un type muet ne change donc rien au jeu d'hier.
+##
+## `ground` — un sol ferme : tout corps peut y marcher, y compris un corps volant ou nageur.
+@export var ground: bool = false
+## `water` — une étendue d'eau : seuls un corps qui NAGE (`FicheEntite.can_swim`) ou qui VOLE
+## (`FicheEntite.can_fly`) la franchit ; un corps à pied sans nage ne peut pas y entrer.
+@export var water: bool = false
+## `obstacle` — un obstacle bas (rocher, tronc, barricade) : il barre le passage aux corps à terre, mais un corps
+## VOLANT passe par-dessus. C'est ce qui le distingue d'`infranchissable`, qui ne se franchit par personne,
+## même en volant.
+@export var obstacle: bool = false
 
 @export_group("Tactique ou Stratégique — Qui peut le franchir")
 ## Les classes autorisées à entrer dans ce terrain (`GameConstants.Classes`) ; une liste VIDE n'exclut
@@ -148,17 +164,32 @@ func get_fonds_combat_hexcrawl(la_nuit: bool) -> Array[Texture2D]:
 	return fonds_combat_jour
 
 
-## Ce terrain laisse-t-il passer ce corps ? Le terrain doit être franchissable, puis la classe et la race
-## acceptées.
+## Ce terrain laisse-t-il passer ce corps ? La NATURE DU SOL juge d'abord le MODE de déplacement, puis la classe
+## et la race acceptées s'ajoutent (elles restent une permission EN SUPPLÉMENT, jamais un contournement) :
+##   • `infranchissable` ferme la case à tout le monde, vol compris ;
+##   • `obstacle` ne l'ouvre qu'aux corps volants (`peut_voler`) ;
+##   • sinon `ground` laisse passer tout le monde, `water` n'ouvre qu'aux nageurs (`peut_nager`) et aux volants ;
+##   • les trois drapeaux à faux laissent tout passer (sol ordinaire, silence).
 ##
 ## Une liste VIDE n'exclut personne ; une liste qui nomme quelqu'un exclut tout le reste, y compris l'INCONNU
 ## (le silence ne vaut pas permission).
 ##
 ## Appelée par le plateau (`terrain_laisse_passer`), au même endroit que le test des murs, donc pour le
 ## FRANCHISSEMENT comme pour l'ARRÊT.
-func laisse_passer(classe: GameConstants.Classes, race: GameConstants.Races) -> bool:
+func laisse_passer(
+	classe: GameConstants.Classes,
+	race: GameConstants.Races,
+	peut_voler: bool = false,
+	peut_nager: bool = false
+) -> bool:
 	if infranchissable:
 		return false
+	if obstacle:
+		if not peut_voler:
+			return false
+	elif ground or water:
+		if not (peut_voler or ground or (water and peut_nager)):
+			return false
 	if not classes_autorisees.is_empty() and not classes_autorisees.has(classe):
 		return false
 	if not races_autorisees.is_empty() and not races_autorisees.has(race):

@@ -149,14 +149,16 @@ func terrain_de(case_visee: Vector2i) -> FicheTypeDeTerrain:
 ## Ce type laisse-t-il passer ce corps ? Vrai pour une case sans type — une case qui ne dit rien
 ## n'interdit rien.
 ##
-## Il lit la CLASSE et la RACE rangées sur le corps par `poser()`, jamais la fiche elle-même : le plateau
-## ne connaît ni fiche ni créature, il compare des énumérés qu'on lui a donnés, comme il compare des
-## camps. Un corps dont on n'a rien déclaré est un monstre anonyme, exactement comme sur `FicheEntite`.
+## Il lit la CLASSE, la RACE, le VOL et la NAGE rangés sur le corps par `poser()`, jamais la fiche elle-même :
+## le plateau ne connaît ni fiche ni créature, il compare des valeurs qu'on lui a données, comme il compare des
+## camps. Un corps dont on n'a rien déclaré est un monstre anonyme et piéton, exactement comme sur `FicheEntite`.
 func terrain_laisse_passer(case_visee: Vector2i, unite: Variant = null) -> bool:
 	var type_du_sol := terrain_de(case_visee)
 	if type_du_sol == null:
 		return true
-	return type_du_sol.laisse_passer(classe_de(unite), race_de(unite))
+	return type_du_sol.laisse_passer(
+		classe_de(unite), race_de(unite), peut_voler(unite), peut_nager(unite)
+	)
 
 
 ## Les cases qu'un DESSIN doit montrer : celles qui portent un TYPE de terrain, et celles dont le prix
@@ -263,18 +265,20 @@ func cellules_du_corps(origine: Vector2i, taille: Vector2i = Vector2i.ONE) -> Ar
 ## Rend faux quand le corps ne tient pas sur le plateau : l'unité n'est alors PAS posée. Le plateau ne
 ## crie pas, il refuse — c'est à l'appelant de dire que quelque chose ne va pas.
 ##
-## `classe` et `race` servent aux terrains qui ne se franchissent pas par tout le monde. Elles se rangent
-## sur le corps comme le camp et la taille, et pour la même raison : le plateau refuse de connaître les
-## fiches (voir `ReglesTactiques`, qui traduit une fiche en cases et en points de mouvement). Le DÉFAUT
-## est le monstre anonyme, celui de `FicheEntite` : un corps qu'on n'a pas décrit ne franchit donc pas un
-## bois réservé aux elfes — le silence ne vaut pas permission.
+## `classe`, `race`, `can_fly` et `can_swim` servent aux terrains qui ne se franchissent pas par tout le monde.
+## Ils se rangent sur le corps comme le camp et la taille, et pour la même raison : le plateau refuse de
+## connaître les fiches (voir `ReglesTactiques`, qui traduit une fiche en cases et en points de mouvement).
+## Le DÉFAUT est le monstre anonyme et piéton, celui de `FicheEntite` : un corps qu'on n'a pas décrit ne
+## franchit donc pas un bois réservé aux elfes, ni l'eau, ni un obstacle — le silence ne vaut pas permission.
 func poser(
 	unite: Variant,
 	origine: Vector2i,
 	camp: int = CAMP_AUCUN,
 	taille: Vector2i = Vector2i.ONE,
 	classe: GameConstants.Classes = GameConstants.Classes.MONSTRE,
-	race: GameConstants.Races = GameConstants.Races.MONSTRE
+	race: GameConstants.Races = GameConstants.Races.MONSTRE,
+	can_fly: bool = false,
+	can_swim: bool = false
 ) -> bool:
 	if unite == null or not est_dans_la_carte_du_corps(origine, taille):
 		return false
@@ -285,9 +289,12 @@ func poser(
 		"taille": Vector2i(maxi(1, taille.x), maxi(1, taille.y)),
 		"camp": camp,
 		"gisant": false,
-		# Qui peut passer par là : les deux énumérés du projet, tels que l'appelant les a lus sur sa fiche.
+		# Qui peut passer par là : les deux énumérés du projet et les deux capacités de déplacement, tels que
+		# l'appelant les a lus sur sa fiche.
 		"classe": classe,
 		"race": race,
+		"can_fly": can_fly,
+		"can_swim": can_swim,
 	}
 	_corps[unite] = corps
 	for cellule in cellules_du_corps(origine, corps["taille"]):
@@ -405,6 +412,21 @@ func race_de(unite: Variant) -> int:
 	if not _corps.has(unite):
 		return GameConstants.Races.MONSTRE
 	return _corps[unite]["race"]
+
+
+## CE CORPS VOLE-T-IL, tel qu'on l'a POSÉ (voir `poser`) ? Faux pour un corps non posé ou dont l'appelant n'a
+## rien déclaré : le silence vaut « à pied », comme sur `FicheEntite`.
+func peut_voler(unite: Variant) -> bool:
+	if not _corps.has(unite):
+		return false
+	return bool(_corps[unite]["can_fly"])
+
+
+## CE CORPS NAGE-T-IL, même règle et même silence que `peut_voler`.
+func peut_nager(unite: Variant) -> bool:
+	if not _corps.has(unite):
+		return false
+	return bool(_corps[unite]["can_swim"])
 
 
 ## Toutes les cases que cette unité occupe (vide si elle n'est pas posée).
