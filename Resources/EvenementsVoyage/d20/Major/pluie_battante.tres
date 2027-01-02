@@ -24,5 +24,5 @@ script = ExtResource("4_b46vb")
 id = "pluie_battante"
 nom = "Pluie battante"
 texte = "Une pluie glaciale s'abat sans prévenir. La route devient un bourbier et vous arrivez trempés jusqu'aux os."
-poids = 1500
+poids = 15
 effets = Array[ExtResource("1_1b2hp")]([SubResource("Resource_statut")])

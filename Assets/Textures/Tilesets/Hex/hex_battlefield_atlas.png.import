@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3m0abeu3bicx"
-path="res://.godot/imported/hex_battlefield_atlas.png-5b51844dc522612741d1d250aaf854cb.ctex"
+path="res://.godot/imported/hex_battlefield_atlas.png-f17af744d4d3c11aeb67de74d1f714a6.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://Assets/Textures/Tilesets/Hex/hex_battlefield_atlas.png"
-dest_files=["res://.godot/imported/hex_battlefield_atlas.png-5b51844dc522612741d1d250aaf854cb.ctex"]
+dest_files=["res://.godot/imported/hex_battlefield_atlas.png-f17af744d4d3c11aeb67de74d1f714a6.ctex"]
 
 [params]
 
