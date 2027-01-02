@@ -1342,6 +1342,45 @@ func test_deplacer_la_grille_au_bouton_du_milieu() -> void:
 	_fin(titre)
 
 
+## LE DIALOGUE « GÉNÉRER » : ses notes à retour à la ligne ne doivent pas étirer la fenêtre hors écran (un Label
+## autowrap sans largeur minimale demande des milliers de pixels de haut et pousse les boutons hors de vue), et
+## « Annuler » doit vraiment fermer le dialogue.
+func test_le_dialogue_generer_montre_ses_boutons_et_se_ferme() -> void:
+	var titre := "Le dialogue « Générer » tient ses boutons à l'écran et se ferme"
+	_debut(titre)
+	var ecran := _monter_l_ecran()
+	ecran.call("_demander_une_generation")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var fenetre: ConfirmationDialog = null
+	for enfant in ecran.get_children():
+		if enfant is ConfirmationDialog:
+			fenetre = enfant as ConfirmationDialog
+			break
+	_verifier(fenetre != null and fenetre.visible, "Le dialogue de génération s'ouvre")
+	if fenetre == null:
+		ecran.free()
+		_fin(titre)
+		return
+	var contenu := fenetre.get_contents_minimum_size()
+	_verifier(
+		absf(float(fenetre.size.y) - contenu.y) <= 4.0,
+		"Le dialogue prend la hauteur de son contenu (fenêtre %s, contenu %s)" % [fenetre.size, contenu]
+	)
+	_verifier(fenetre.size.y < 700, "…et ne s'étire pas hors de l'écran (hauteur %d)" % fenetre.size.y)
+	var ok := fenetre.get_ok_button()
+	var annuler := fenetre.get_cancel_button()
+	_verifier(ok != null and ok.is_visible_in_tree(), "Le bouton Générer est visible")
+	_verifier(annuler != null and annuler.is_visible_in_tree(), "Le bouton Annuler est visible")
+	if annuler != null:
+		annuler.pressed.emit()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_verifier(not is_instance_valid(fenetre), "Annuler ferme et libère le dialogue")
+	ecran.free()
+	_fin(titre)
+
+
 ## ==============================================================================
 ## LES OUTILS DE L'ESSAI
 ## ==============================================================================

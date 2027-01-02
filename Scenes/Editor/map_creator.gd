@@ -2128,6 +2128,18 @@ func _etiquette(texte: String) -> Label:
 	return etiquette
 
 
+## UNE NOTE DANS UN DIALOGUE : un texte qui revient à la ligne, avec une largeur minimale FIXÉE.
+## ⚠️ Dans une fenêtre AcceptDialog, un Label `autowrap` sans largeur minimale voit sa taille calculée sur
+## 1 pixel de large : il demande alors des milliers de pixels de haut, la fenêtre s'étire hors écran et ses
+## boutons (Générer…, Créer, Annuler) disparaissent en bas. `largeur` est celle de la colonne du dialogue.
+func _note_de_dialogue(texte: String, largeur: float) -> Label:
+	var note := _etiquette(texte)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 12)
+	note.custom_minimum_size.x = largeur
+	return note
+
+
 func _titre(texte: String) -> Label:
 	var etiquette := _etiquette(texte)
 	etiquette.add_theme_font_size_override("font_size", 14)
@@ -2257,6 +2269,7 @@ func _demander_un_niveau_neuf() -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NOUVEAU_NIVEAU")
 	fenetre.ok_button_text = Traduction.texte("COMMON_CREER_TEXT")
+	fenetre.cancel_button_text = Traduction.texte("COMMON_ANNULER_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(480, 0)
 	colonne.add_theme_constant_override("separation", 6)
@@ -2273,12 +2286,9 @@ func _demander_un_niveau_neuf() -> void:
 			sites.append(site)
 			choix.add_item("%s (%s)" % [site.nom, site.id])
 	colonne.add_child(choix)
-	var note := _etiquette(
-		Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NIVEAU_NAIT")
-	)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 12)
-	colonne.add_child(note)
+	colonne.add_child(_note_de_dialogue(
+		Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NIVEAU_NAIT"), 480.0
+	))
 	fenetre.add_child(colonne)
 	fenetre.confirmed.connect(func() -> void:
 		var site_choisi: FicheSite = null
@@ -2304,7 +2314,7 @@ func _demander_une_generation() -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_TITRE")
 	fenetre.ok_button_text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_GENERER")
-	fenetre.min_size = Vector2i(480, 0)
+	fenetre.cancel_button_text = Traduction.texte("COMMON_ANNULER_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(460, 0)
 	colonne.add_theme_constant_override("separation", 6)
@@ -2341,10 +2351,9 @@ func _demander_une_generation() -> void:
 	spin_graine.max_value = 999999999.0
 	spin_graine.value = 0.0
 	colonne.add_child(spin_graine)
-	var note := _etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_NOTE"))
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 12)
-	colonne.add_child(note)
+	colonne.add_child(_note_de_dialogue(
+		Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_NOTE"), 460.0
+	))
 	fenetre.add_child(colonne)
 	fenetre.confirmed.connect(func() -> void:
 		var algorithme: int = algorithmes[clampi(choix.selected, 0, algorithmes.size() - 1)]
@@ -2362,6 +2371,7 @@ func _demander_un_placeable_neuf() -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_TEXT_NOUVEAU_PLACEABLE")
 	fenetre.ok_button_text = Traduction.texte("COMMON_CREER_TEXT")
+	fenetre.cancel_button_text = Traduction.texte("COMMON_ANNULER_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(460, 0)
 	colonne.add_theme_constant_override("separation", 6)
@@ -2373,10 +2383,9 @@ func _demander_un_placeable_neuf() -> void:
 	var champ_code := LineEdit.new()
 	champ_code.placeholder_text = Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER_3")
 	colonne.add_child(champ_code)
-	var note := _etiquette(Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_NOTE"))
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 12)
-	colonne.add_child(note)
+	colonne.add_child(_note_de_dialogue(
+		Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_NOTE"), 460.0
+	))
 	fenetre.add_child(colonne)
 	fenetre.confirmed.connect(func() -> void:
 		var cree := creer_placeable(champ_nom.text, champ_code.text)
@@ -2397,6 +2406,7 @@ func _demander_un_materiau_neuf() -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_NOUVEAU_MATERIAU")
 	fenetre.ok_button_text = Traduction.texte("COMMON_CREER_TEXT")
+	fenetre.cancel_button_text = Traduction.texte("COMMON_ANNULER_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(520, 0)
 	colonne.add_theme_constant_override("separation", 6)
@@ -2455,12 +2465,9 @@ func _demander_un_materiau_neuf() -> void:
 			),
 		Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_CHOISIR_MODELE")
 	))
-	var note := _etiquette(Traduction.texte(
-		"EDITEUR_CARTE_MATERIAU_NEUF_TEXT_FICHIER_ECRIT"
+	colonne.add_child(_note_de_dialogue(
+		Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_FICHIER_ECRIT"), 520.0
 	))
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 12)
-	colonne.add_child(note)
 	fenetre.add_child(colonne)
 	fenetre.confirmed.connect(func() -> void:
 		var cree := creer_materiau(
