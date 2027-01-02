@@ -247,24 +247,23 @@ func test_le_teleport_de_l_equipe() -> void:
 	_verifier(equipe.dans_donjon, "…marquée « dedans »")
 	_verifier(not GameState.equipe_active_est_en_ville(), "…donc sans les services de la ville")
 
-	# Vers une VILLE : elle RENTRE — c'est le geste qui la sort d'expédition.
+	# Vers une VILLE : elle RENTRE — comme partout ailleurs, elle reste l'équipe que l'on joue.
 	_egal(
 		GameState.teleporter_equipe(equipe, ville),
 		GameConstants.TOWN_HUB,
 		"Vers une ville, on ouvre le hub"
 	)
 	_egal(equipe.dans_donjon, false, "…elle n'est plus « dedans »")
-	_egal(equipe.statut, PartyData.Status.AUBERGE, "…et la voici à l'auberge : l'expédition est finie")
-	# ⭐⭐ RENTRER DANS LA VILLE DE LA GUILDE LA DISBAND (l'auteur) : plus personne n'est joué, et ses
-	# membres redeviennent des personnages de la guilde — c'est ainsi qu'ils retrouvent la ville.
-	_egal(GameState.equipe_active, null, "…et elle n'est plus l'équipe jouée")
+	_verifier(not equipe.sur_la_carte, "…elle est DANS la ville, plus sur la carte")
+	_egal(equipe.statut, PartyData.Status.ACTIVE, "…et elle reste l'équipe que l'on joue")
+	_egal(GameState.equipe_active, equipe, "…le slot actif n'est pas libéré")
 	_verifier(
 		GameState.equipe_est_a_l_auberge(equipe),
-		"…donc ses membres ont de nouveau droit aux services de la ville"
+		"…et ses membres ont droit aux services de la ville"
 	)
 	_verifier(
 		GameState.get_equipes_a_l_auberge().has(equipe),
-		"…et l'auberge les compte parmi les siens"
+		"…l'auberge les compte parmi les siens"
 	)
 
 	# ⭐⭐ DANS UN DONJON, À L'ÉTAGE ET À LA CASE VOULUS. C'est le défaut que l'auteur a signalé : le

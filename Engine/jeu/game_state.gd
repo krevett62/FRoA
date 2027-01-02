@@ -476,21 +476,6 @@ func definir_ville_guilde(site: FicheSite) -> void:
 	ville_guilde_id = site.id if site != null else ""
 
 
-## Est-ce la MAISON ? — le SEUL lieu où rentrer DISSOUT l'expédition (voir teleporter_equipe).
-##
-## C'est STRICT, ET SANS AUCUN REPLI : `get_ville_guilde()` retombe sur le LIEU DE DÉPART DE LA RÉGION quand
-## la guilde n'est pas nommée, et entrer dans le premier lieu d'une région neuve était alors pris pour « je
-## rentre chez moi » : l'équipe était dissoute, mise à l'auberge, `equipe_active` libéré.
-##
-## Un lieu qui ne déclare pas `site_de_depart` n'est donc JAMAIS la maison — et quand une guilde est nommée
-## (`ville_guilde_id`), c'est elle et personne d'autre. `get_ville_guilde()` garde ses replis, lui : la
-## question « où sont les services de la guilde » n'est pas la même que « est-ce que je rentre chez moi ».
-func est_la_ville_guilde(site: FicheSite) -> bool:
-	if site == null or not site.site_de_depart:
-		return false
-	return ville_guilde_id.is_empty() or site.id == ville_guilde_id
-
-
 ## La PORTE DU RETOUR D'UNE RÉGION : celle qui ramène dans la région que l'on vient de quitter.
 ##
 ## C'est le repli quand la route ne désigne pas elle-même son point d'arrivée (`FicheSite.site_arrivee`
@@ -826,19 +811,17 @@ func get_personnages_a_l_auberge() -> Array[FicheEntite]:
 ## font la même chose : ENTRER dans le lieu où l'on est, PARTIR en exploration
 ## (GameConstants.LIEU_DE_DEPART) et le TÉLÉPORT du menu de debug. Une seule règle sur ce que devient une
 ## équipe qu'on déplace :
-##   • une VILLE  : elle RENTRE À L'AUBERGE — plus en expédition (statut AUBERGE, plus « dedans »), et
-##                  l'écran est le hub ;
+##   • une VILLE  : elle RENTRE EN VILLE — plus « dedans », plus « sur la carte » — et l'écran est le hub ;
 ##   • un DONJON  : elle est « dedans » (elle y reprendra), et l'écran est le donjon ;
 ##   • autre lieu : elle campe devant, et l'écran est la carte du monde.
 ## L'équipe doit être celle que l'on joue pour les deux premiers cas : le hub et le donjon lisent
 ## `equipe_active`.
 ##
-## RENTRER DANS LA VILLE DE LA GUILDE, C'EST RENTRER CHEZ SOI : l'expédition est finie et l'équipe est
-## dissoute — statut AUBERGE, `equipe_active` libéré ; ses membres redeviennent des personnages de la guilde,
-## visibles par les services de la ville comme les autres équipes qui y sont.
-## Une AUTRE ville — il y en aura d'autres sur la carte — n'est PAS la maison : l'équipe qui y entre RESTE
-## celle que l'on joue. C'est pour cela que la ville de la guilde est nommée (`GameState.ville_guilde_id`),
-## et non devinée.
+## TOUTES LES VILLES SE COMPORTENT DE LA MÊME FAÇON : entrer en ville ne dissout JAMAIS l'équipe active.
+## Elle reste ACTIVE et reste celle que l'on joue, comme dans n'importe quelle autre ville ; ses membres
+## restent visibles par les services de la ville tant qu'elle y est (voir `equipe_est_a_l_auberge`, qui
+## reconnaît une équipe active rentrée en ville). La ville de la guilde (`GameState.ville_guilde_id`, où se
+## trouve le hub) n'a plus de règle à part.
 func teleporter_equipe(equipe: PartyData, site: FicheSite) -> String:
 	if equipe == null or site == null:
 		return ""
@@ -855,9 +838,6 @@ func teleporter_equipe(equipe: PartyData, site: FicheSite) -> String:
 		# geste-ci, et lui seul, qui fait basculer une équipe DEDANS. Sans lui, on ne savait plus, au
 		# chargement, si elle est dans la ville ou devant elle — et l'écran de reprise se trompait de scène.
 		equipe.sur_la_carte = false
-		if equipe == equipe_active and est_la_ville_guilde(site):
-			equipe.statut = PartyData.Status.AUBERGE
-			equipe_active = null
 		sauvegarder_partie()
 		return GameConstants.TOWN_HUB
 	if site.est_un_donjon():

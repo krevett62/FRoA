@@ -710,9 +710,8 @@ func test_devant_une_ville_on_est_sur_la_carte() -> void:
 	_debut("Une équipe arrêtée devant une ville est sur la carte, et non dans la ville")
 	_isoler_sauvegardes()
 
-	# ⚠️⚠️ LE HAUT-COL, ET SURTOUT PAS CENDREGARDE : la ville de la GUILDE dissout l'équipe active qui y entre
-	# (règle voulue, voir GameState.est_la_ville_guilde) — elle ne permettrait pas de faire l'aller-retour, et
-	# le test mesurerait cette règle-là au lieu de la sienne.
+	# Une ville quelconque, pour mesurer le trajet « devant → dedans → sur la carte » : la ville de la
+	# guilde se comporte désormais comme les autres (voir le test 12).
 	var ville := DefinitionsSites.get_site("le_haut_col")
 	_verifier(ville != null, "La ville du catalogue existe")
 	_verifier(ville != null and ville.est_une_ville(), "…et c'est bien une ville")
@@ -813,4 +812,118 @@ func test_devant_une_ville_on_est_sur_la_carte() -> void:
 
 	_rendre_les_sauvegardes()
 	_fin("Une équipe arrêtée devant une ville est sur la carte, et non dans la ville")
+
+
+## ==============================================================================
+## 12. ENTRER DANS LA VILLE DE LA GUILDE NE DISSOUT PLUS L'ÉQUIPE ACTIVE
+## ==============================================================================
+
+## ⭐ Demande de l'auteur : « Quand on rentre dans la ville de départ, l'équipe active est défaite. Retirer
+## ça et laisser comme partout ailleurs. » La ville de la guilde se comporte donc comme les autres villes :
+## l'équipe active y reste ACTIVE, elle a droit à ses services, et les autres équipes comme la réserve
+## (plus de MAX_MEMBRES_PAR_EQUIPE personnages) restent visibles et manipulables.
+func test_entrer_dans_la_ville_de_la_guilde_ne_dissout_pas_l_equipe_active() -> void:
+	_debut("Entrer dans la ville de la guilde ne dissout pas l'équipe active")
+	_isoler_sauvegardes()
+
+	var ville := DefinitionsSites.get_site("cendregarde")
+	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
+	_verifier(ville != null and ville.est_une_ville(), "La ville de la guilde existe")
+	_verifier(donjon != null and donjon.est_un_donjon(), "Le donjon d'essai existe")
+	if ville == null or donjon == null:
+		_rendre_les_sauvegardes()
+		_fin("Entrer dans la ville de la guilde ne dissout pas l'équipe active")
+		return
+	GameState.definir_ville_guilde(ville)
+
+	# --- L'ÉQUIPE ACTIVE EST PLEINE, et il y a d'autres équipes + une réserve de plus de 6 personnages. ---
+	var active := _equipe("Les Actifs", donjon.id)
+	GameState.guilde_personnages.append(active.membres[0])
+	GameState.definir_equipe_active(active)
+	active.sur_la_carte = true
+	while active.membres.size() < GameState.MAX_MEMBRES_PAR_EQUIPE:
+		var membre := FicheEntite.new()
+		membre.nom = "Actif %d" % (active.membres.size() + 1)
+		GameState.guilde_personnages.append(membre)
+		GameState.ajouter_membre(active, membre)
+	_egal(active.membres.size(), GameState.MAX_MEMBRES_PAR_EQUIPE, "L'équipe active est pleine")
+
+	var autre_equipe := _equipe("Les Reposés", ville.id)
+	GameState.guilde_personnages.append(autre_equipe.membres[0])
+	autre_equipe.statut = PartyData.Status.AUBERGE
+	var garee := _equipe("Les Garés", donjon.id)
+	GameState.guilde_personnages.append(garee.membres[0])
+	GameState.parker_equipe(garee)
+
+	var reserve: Array[FicheEntite] = []
+	for i in range(GameState.MAX_MEMBRES_PAR_EQUIPE + 1):
+		var libre := FicheEntite.new()
+		libre.nom = "Réserve %d" % (i + 1)
+		GameState.guilde_personnages.append(libre)
+		reserve.append(libre)
+	_verifier(
+		reserve.size() > GameState.MAX_MEMBRES_PAR_EQUIPE,
+		"La réserve dépasse le plafond d'une équipe (%d personnages)" % reserve.size()
+	)
+
+	# --- ENTRÉE DANS LA VILLE DE LA GUILDE : même règle que partout ailleurs. ---
+	_egal(
+		GameState.teleporter_equipe(active, ville),
+		GameConstants.TOWN_HUB,
+		"Entrer dans la ville de la guilde ouvre le hub"
+	)
+	_egal(active.statut, PartyData.Status.ACTIVE, "L'équipe active reste ACTIVE")
+	_egal(GameState.equipe_active, active, "…et reste l'équipe jouée")
+	_verifier(
+		not active.sur_la_carte and not active.dans_donjon,
+		"…elle est dans la ville, ni sur la carte ni sous terre"
+	)
+	_verifier(GameState.equipe_active_est_en_ville(), "La ville la reçoit avec ses services")
+	_verifier(GameState.equipe_est_a_l_auberge(active), "…elle est comptée à l'auberge")
+
+	var equipes_auberge := GameState.get_equipes_a_l_auberge()
+	_verifier(equipes_auberge.has(active), "…dans la liste des équipes hébergeables")
+	_verifier(equipes_auberge.has(autre_equipe), "…avec l'autre équipe rentrée en ville")
+	_verifier(not equipes_auberge.has(garee), "…mais pas celle qui campe dehors")
+
+	var presents := GameState.get_personnages_a_l_auberge()
+	for perso in active.membres:
+		_verifier(presents.has(perso), "Chaque membre de l'équipe active est visible en ville (%s)" % perso.nom)
+	_verifier(presents.has(autre_equipe.membres[0]), "Le membre de l'autre équipe en ville est visible")
+	_verifier(not presents.has(garee.membres[0]), "Le membre garé dehors n'est pas visible")
+	for perso in reserve:
+		_verifier(
+			presents.has(perso),
+			"La réserve reste visible au-delà de %d (%s)" % [GameState.MAX_MEMBRES_PAR_EQUIPE, perso.nom]
+		)
+	_egal(
+		presents.size(),
+		active.membres.size() + autre_equipe.membres.size() + reserve.size(),
+		"Tous les présents sont comptés, ni plus ni moins"
+	)
+
+	# --- LES GESTES DE LA VILLE RESTENT OUVERTS, comme pour une équipe AUBERGE en ville. ---
+	_egal(
+		GameState.raison_de_ne_pas_retirer(active.membres[0], active),
+		"",
+		"En ville, on peut retirer un membre de l'équipe active"
+	)
+	_egal(
+		GameState.raison_de_ne_pas_supprimer(active),
+		"",
+		"En ville, l'équipe active se dissout par le geste de la taverne"
+	)
+
+	# --- AUTRES ÉQUIPES ET DÉPART : rien n'est coincé par l'équipe active restée en ville. ---
+	_verifier(GameState.definir_equipe_active(autre_equipe), "On peut basculer sur l'autre équipe en ville")
+	_egal(active.statut, PartyData.Status.AUBERGE, "L'ancienne équipe active retourne à l'auberge")
+	_verifier(GameState.equipe_est_a_l_auberge(active), "…et reste comptée en ville")
+	_verifier(GameState.reprendre_equipe(active), "On reprend l'équipe active initiale")
+	_egal(autre_equipe.statut, PartyData.Status.AUBERGE, "L'autre équipe retourne à l'auberge")
+	_egal(GameState.partir_en_exploration(), GameConstants.WORLDMAP, "On repart de la ville sur la carte")
+	_verifier(active.sur_la_carte, "…l'équipe active est de nouveau sur la carte")
+	_egal(active.statut, PartyData.Status.ACTIVE, "…toujours active")
+
+	_rendre_les_sauvegardes()
+	_fin("Entrer dans la ville de la guilde ne dissout pas l'équipe active")
 

@@ -494,51 +494,48 @@ func test_la_traversee_a_ses_propres_evenements() -> void:
 
 
 ## ==============================================================================
-## 7. ON NE RENTRE CHEZ SOI QUE SUR LE LIEU DE DÉPART
+## 7. ENTRER DANS UNE VILLE NE DISSOUT PAS L'ÉQUIPE ACTIVE
 ## ==============================================================================
 
-## ⭐⭐⭐ LE DÉFAUT PAYÉ LE 7 DÉC. 2026 : entrer dans le premier lieu d'une région NEUVE dissolvait l'équipe.
-##
-## `teleporter_equipe` dissout l'équipe qui rentre à la MAISON — et `get_ville_guilde()`, lui, RETOMBE sur le
-## lieu de départ de la région quand la guilde n'est pas nommée. Entrer au « Haut-Col » (le seul lieu de la
-## région du nord, qui n'a pas de ville de guilde) était donc pris pour « je rentre chez moi » : l'équipe
-## était dissoute, mise à l'auberge, `equipe_active` libéré — et le joueur n'avait plus personne à jouer, ni
-## aucun moyen de récupérer son groupe (l'auteur : « j'ai perdu mon équipe et je ne pouvais plus rien faire à
-## part quitter »).
-##
-## ⭐ LA RÈGLE, DITE PAR L'AUTEUR : « l'équipe active ne devrait être dissoute que quand on entre sur le site
-## marqué comme "site de départ" ». C'est ce que la question `GameState.est_la_ville_guilde` pose — STRICTEMENT,
-## sans repli : un lieu qui ne déclare pas `site_de_depart` n'est jamais la maison.
+## ⭐ Demandé par l'auteur : « Quand on rentre dans la ville de départ, l'équipe active est défaite. Retirer ça
+## et laisser comme partout ailleurs. » Une ville — y compris la ville de la guilde, marquée « site de départ »
+## — reçoit donc l'équipe active comme n'importe quelle autre ville : elle reste ACTIVE, reste celle que l'on
+## joue, et elle est DANS la ville.
 ##
 ## ⚠️⚠️ LE TEST FABRIQUE SES RÉGIONS ET SES LIEUX : c'est la RÈGLE qu'il éprouve, pas le catalogue de
 ## l'auteur (dont les entrées changent entre deux essais).
-func test_on_ne_rentre_chez_soi_que_sur_le_lieu_de_depart() -> void:
-	_debut("On ne rentre chez soi que sur le lieu de départ")
+func test_entrer_en_ville_ne_dissout_pas_l_equipe_active() -> void:
+	_debut("Entrer dans une ville ne dissout pas l'équipe active")
 	var jeu := _etat_jeu()
 	var region_a := _fabriquer_les_zones()[0]
 	# ⭐ LA MAISON EST NOMMÉE, et son lieu est marqué « site de départ » : c'est la ville de la guilde.
 	var maison := region_a.get_site(SITE_A)
 	jeu.definir_ville_guilde(maison)
-	_verifier(jeu.est_la_ville_guilde(maison), "La ville de la guilde est bien la maison")
 
-	# Un lieu d'AILLEURS : ni la maison, ni marqué « départ » — c'est le Haut-Col de l'histoire.
+	# Un lieu d'AILLEURS : une autre ville, ni la maison, ni marquée « départ ».
 	var ailleurs := _un_lieu("un_village_du_nord", "Un village du nord", Vector2i(3, 3))
-	_verifier(not jeu.est_la_ville_guilde(ailleurs), "Un lieu ordinaire n'est PAS la maison")
+	region_a.sites.append(ailleurs)
 
 	var equipe := _equipe_sur(region_a, maison)
 	# ⚠️⚠️ ON LA MET VRAIMENT SUR LE TERRAIN : sans cela son statut vaut déjà AUBERGE, et le test ne dirait
 	# rien — il passerait même si l'entrée la renvoyait à l'auberge. C'est l'état que l'on veut éprouver.
-	equipe.statut = PartyData.Status.EXPLORATION
-	jeu.teleporter_equipe(equipe, ailleurs)
-	_verifier(jeu.equipe_active == equipe, "Entrer ailleurs NE dissout PAS l'équipe active")
-	_egal(equipe.statut, PartyData.Status.EXPLORATION, "…et elle reste l'équipe que l'on joue, sur le terrain")
-
-	# Et rentrer chez soi, si : c'est la règle, et elle n'a pas bougé.
+	equipe.statut = PartyData.Status.ACTIVE
 	jeu.equipe_active = equipe
-	jeu.teleporter_equipe(equipe, maison)
-	_verifier(jeu.equipe_active == null, "Rentrer CHEZ SOI dissout l'équipe")
-	_egal(equipe.statut, PartyData.Status.AUBERGE, "…et elle retourne à l'auberge")
-	_fin("On ne rentre chez soi que sur le lieu de départ")
+
+	# 1. ENTRER DANS UNE AUTRE VILLE : le comportement de référence, qui ne bouge pas.
+	_egal(jeu.teleporter_equipe(equipe, ailleurs), GameConstants.TOWN_HUB, "Entrer dans une autre ville ouvre le hub")
+	_verifier(jeu.equipe_active == equipe, "…et l'équipe active n'est pas dissoute")
+	_egal(equipe.statut, PartyData.Status.ACTIVE, "…elle reste l'équipe que l'on joue")
+	_verifier(not equipe.sur_la_carte and not equipe.dans_donjon, "…elle est DANS la ville")
+
+	# 2. ENTRER DANS LA VILLE DE LA GUILDE : exactement la même chose désormais.
+	_egal(jeu.teleporter_equipe(equipe, maison), GameConstants.TOWN_HUB, "Entrer dans la ville de la guilde ouvre le hub")
+	_verifier(jeu.equipe_active == equipe, "…et n'en dissout plus l'équipe active")
+	_egal(equipe.statut, PartyData.Status.ACTIVE, "…elle reste ACTIVE, comme partout ailleurs")
+	_verifier(not equipe.sur_la_carte and not equipe.dans_donjon, "…elle est DANS la ville, ni sur la carte ni sous terre")
+	_verifier(jeu.equipe_est_a_l_auberge(equipe), "…et la ville la reçoit avec ses services")
+	_egal(jeu.scene_pour_equipe(equipe), GameConstants.TOWN_HUB, "…on la reprend au hub")
+	_fin("Entrer dans une ville ne dissout pas l'équipe active")
 
 
 ## ==============================================================================

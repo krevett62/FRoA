@@ -208,9 +208,7 @@ func test_le_parcours_aller_donjon_et_retour() -> void:
 	# --- 2. LA CARTE : on voyage vers le donjon, puis on y entre. ---
 	var carte := _une_carte()
 	_verifier(carte.call("lieu_entrable") != null, "Devant la ville, la porte d'entrée existe déjà")
-	# ⚠️ On ne l'emprunte pas TOUT DE SUITE : entrer dans Cendregarde, qui est la ville de la guilde,
-	# c'est RENTRER CHEZ SOI — l'expédition s'arrête là (voir la fin du test). On vérifie seulement que
-	# la ville est un lieu entrable comme un autre, ce que le bouton annonce déjà.
+	# On vérifie que la ville est un lieu entrable comme un autre, ce que le bouton annonce déjà.
 	_verifier(carte.call("peut_entrer_dans_le_lieu"), "…et elle propose d'y entrer")
 	var donjon_site := DefinitionsSites.get_site("cryptes_cendregarde")
 	var compte_rendu: Dictionary = carte.call("voyager_vers", donjon_site)
@@ -296,39 +294,34 @@ func test_le_parcours_aller_donjon_et_retour() -> void:
 	_verifier(retour.get("logs", []).size() >= 2, "Le trajet de retour est raconté")
 	_verifier(GameState.equipe_active_est_en_ville(), "Rentrée en ville, elle a de nouveau ses services")
 
-	# ⭐⭐ ENTRER DANS LA VILLE, c'est aussi SORTIR de l'expédition : c'est ainsi que l'équipe cesse
-	# d'être « bloquée en exploration » (le défaut signalé par l'auteur). La voici à l'auberge.
+	# ⭐ ENTRER DANS LA VILLE NE DISSOUT PLUS L'ÉQUIPE ACTIVE : elle reste l'équipe que l'on joue,
+	# comme dans n'importe quelle autre ville — y compris dans la ville de la guilde.
 	_egal(
 		carte.call("entrer_dans_le_lieu"),
 		GameConstants.TOWN_HUB,
 		"Entrer dans Cendregarde ramène au hub"
 	)
 	_egal(equipe.dans_donjon, false, "…sans être « dedans »")
-	_egal(equipe.statut, PartyData.Status.AUBERGE, "…et à l'auberge : l'expédition est terminée")
-	_egal(GameState.equipe_active, null, "…et l'équipe n'est plus jouée : elle est disband")
+	_verifier(not equipe.sur_la_carte, "…et elle est DANS la ville, plus sur la carte")
+	_egal(equipe.statut, PartyData.Status.ACTIVE, "…elle reste ACTIVE : l'expédition ne la dissout plus")
+	_egal(GameState.equipe_active, equipe, "…et l'équipe active n'est pas libérée")
 	_verifier(
 		GameState.equipe_est_a_l_auberge(equipe),
 		"Ses membres sont maintenant à la guilde, comme tout le monde"
 	)
 	_lacher(carte)
 
-	# ⭐ ET IL FAUT DONC LA REPRENDRE POUR REPARTIR : c'est le geste de la Gestion d'équipe, et le hub
-	# le DIT au lieu de laisser cliquer dans le vide.
+	# ⭐ LE HUB EST DONC PRÊT À REPARTIR SANS REPRENDRE D'ÉQUIPE : c'est ce que le bouton annonce déjà.
 	var hub_final := _un_hub()
 	var depart := _bouton(hub_final, "BtnExploreStart")
-	_verifier(depart != null and depart.disabled, "Rentrée chez elle, l'équipe doit être reprise avant de repartir")
+	_verifier(depart != null and not depart.disabled, "Rentrée en ville, l'équipe reste prête à repartir")
 	_verifier(
-		depart != null and depart.tooltip_text == "Choisissez d'abord une équipe dans Gestion de l'équipe.",
-		"…et le bouton dit quoi faire : « %s »" % (depart.tooltip_text if depart != null else "-")
+		depart != null and depart.tooltip_text.is_empty(),
+		"…et le bouton n'a plus à demander de reprendre une équipe"
 	)
-	_verifier(GameState.definir_equipe_active(equipe), "On la reprend, comme le fait la Gestion d'équipe")
-	hub_final.call("_actualiser_etat_hub")
-	_verifier(depart != null and not depart.disabled, "…et la porte se rouvre")
 	_lacher(hub_final)
 
-	# ⭐⭐ ET UNE AUTRE VILLE N'EST PAS LA MAISON : l'équipe qui y entre RESTE celle que l'on joue
-	# (l'auteur : « elles se présenteront comme le hub, mais ne seront pas considérées comme
-	# principale »). C'est pour cela que la ville de la guilde est NOMMÉE — elle ne se devine pas.
+	# ⭐⭐ UNE AUTRE VILLE SE COMPORTE DE LA MÊME FAÇON : l'équipe qui y entre RESTE celle que l'on joue.
 	var autre_ville := FicheSite.new()
 	autre_ville.id = "port_oublie"
 	autre_ville.nom = "Port Oublié"
@@ -338,11 +331,11 @@ func test_le_parcours_aller_donjon_et_retour() -> void:
 		GameConstants.TOWN_HUB,
 		"Entrer dans une autre ville montre bien le hub"
 	)
-	_egal(equipe.statut, PartyData.Status.ACTIVE, "…mais on y reste l'équipe que l'on joue")
+	_egal(equipe.statut, PartyData.Status.ACTIVE, "…et on y reste l'équipe que l'on joue")
 	_egal(GameState.equipe_active, equipe, "…et le slot actif n'est pas libéré")
 
-	# ⭐⭐ ET LE « DISBAND » DOIT SURVIVRE À LA SAUVEGARDE : sans cela, on rouvrirait sa partie avec une
-	# équipe fantôme dans le slot actif — le défaut d'origine, mais à chaque chargement.
+	# ⭐⭐ ET CETTE ÉQUIPE ACTIVE EN VILLE SURVIT À LA SAUVEGARDE : on recharge une partie avec la même
+	# équipe jouée, DANS la ville (pas sur la carte), et ses services restent là.
 	_egal(
 		GameState.teleporter_equipe(equipe, DefinitionsSites.get_site("cendregarde")),
 		GameConstants.TOWN_HUB,
@@ -353,8 +346,10 @@ func test_le_parcours_aller_donjon_et_retour() -> void:
 	var rechargee: PartyData = GameState.equipes[0] if not GameState.equipes.is_empty() else null
 	_verifier(rechargee != null, "L'équipe est bien dans la sauvegarde")
 	if rechargee != null:
-		_egal(rechargee.statut, PartyData.Status.AUBERGE, "Rechargée, elle est toujours à l'auberge")
-	_egal(GameState.equipe_active, null, "…et personne n'est joué : le disband a été sauvegardé")
+		_egal(rechargee.statut, PartyData.Status.ACTIVE, "Rechargée, elle est toujours l'équipe active")
+		_verifier(not rechargee.sur_la_carte, "…et toujours dans la ville, pas sur la carte")
+		_verifier(GameState.equipe_est_a_l_auberge(rechargee), "…avec ses services de ville")
+	_egal(GameState.equipe_active, rechargee, "…et l'équipe active est bien reprise au chargement")
 
 	_fin("Le parcours fait le tour : ville → donjon → ville")
 
