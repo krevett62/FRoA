@@ -603,6 +603,34 @@ GENERATEUR_DONJON_ALGO_BSP_TEXT,Subdivision récursive (BSP)
 GENERATEUR_DONJON_ALGO_MARCHE_TEXT,Marche aléatoire
 GENERATEUR_DONJON_ALGO_AUTOMATE_TEXT,Automate cellulaire (caverne)
 GENERATEUR_DONJON_ALGO_BRUIT_TEXT,Bruit + seuil (grotte)
+GENERATEUR_DONJON_PARAM_SALLES_TEXT,Salles (0 = automatique)
+GENERATEUR_DONJON_PARAM_SALLES_AIDE_TEXT,"Nombre de salles visé. 0 choisit automatiquement selon la taille de la grille."
+GENERATEUR_DONJON_PARAM_TAILLE_SALLES_TEXT,Taille des salles (%)
+GENERATEUR_DONJON_PARAM_TAILLE_SALLES_AIDE_TEXT,"Agrandit ou rétrécit les salles. 100 % = taille habituelle."
+GENERATEUR_DONJON_PARAM_BOUCLES_TEXT,Boucles de couloirs (%)
+GENERATEUR_DONJON_PARAM_BOUCLES_AIDE_TEXT,"Couloirs supplémentaires entre salles. 0 % = aucun, 100 % = un tiers des salles, davantage de carrefours au-delà."
+GENERATEUR_DONJON_PARAM_FEUILLE_TEXT,Taille de feuille minimale
+GENERATEUR_DONJON_PARAM_FEUILLE_AIDE_TEXT,"Plus petit bloc que la subdivision peut couper. Plus bas = davantage de petites salles."
+GENERATEUR_DONJON_PARAM_MARGE_TEXT,Marge des salles (cases)
+GENERATEUR_DONJON_PARAM_MARGE_AIDE_TEXT,"Cases laissées en mur autour de chaque salle. Plus grand = salles plus petites et plus de couloirs."
+GENERATEUR_DONJON_PARAM_BOUCLES_BSP_TEXT,Boucles en plus (%)
+GENERATEUR_DONJON_PARAM_BOUCLES_BSP_AIDE_TEXT,"Couloirs supplémentaires entre salles non voisines. 0 % = arbre sans boucle."
+GENERATEUR_DONJON_PARAM_COUVERTURE_TEXT,Couverture de sol (%)
+GENERATEUR_DONJON_PARAM_COUVERTURE_AIDE_TEXT,"Part de la grille transformée en sol ; le reste reste un mur."
+GENERATEUR_DONJON_PARAM_CONTINUITE_TEXT,Continuité du tunnel (%)
+GENERATEUR_DONJON_PARAM_CONTINUITE_AIDE_TEXT,"Chance de continuer tout droit. Plus bas = tunnel plus sinueux, avec plus de virages."
+GENERATEUR_DONJON_PARAM_LARGEUR_TEXT,Largeur du couloir (cases)
+GENERATEUR_DONJON_PARAM_LARGEUR_AIDE_TEXT,"Épaisseur du tunnel : 1 = boyau, 2 = couloir large, 3 = salle filante."
+GENERATEUR_DONJON_PARAM_DENSITE_TEXT,Densité initiale (%)
+GENERATEUR_DONJON_PARAM_DENSITE_AIDE_TEXT,"Part de sol au départ, avant les passes de lissage."
+GENERATEUR_DONJON_PARAM_PASSES_TEXT,Passes de lissage
+GENERATEUR_DONJON_PARAM_PASSES_AIDE_TEXT,"Nombre de passes de la règle 4-5. Plus = caverne plus lisse et arrondie."
+GENERATEUR_DONJON_PARAM_SEUIL_TEXT,Murs tolérés par case
+GENERATEUR_DONJON_PARAM_SEUIL_AIDE_TEXT,"Nombre maximal de voisines-murs pour rester du sol. 4 = caverne équilibrée, 5 = caverne plus ouverte."
+GENERATEUR_DONJON_PARAM_FREQUENCE_TEXT,Fréquence du bruit (%)
+GENERATEUR_DONJON_PARAM_FREQUENCE_AIDE_TEXT,"Échelle des motifs : 100 % = caverne moyenne. Plus bas = grandes grottes, plus haut = petits amas."
+GENERATEUR_DONJON_PARAM_OCTAVES_TEXT,Octaves de détail
+GENERATEUR_DONJON_PARAM_OCTAVES_AIDE_TEXT,"Niveaux de détail du bruit. Plus = contours plus irréguliers."
 EDITEUR_CARTE_INTERFACE_TEXT_GENERER,Générer…
 EDITEUR_CARTE_GENERATION_TEXT_TITRE,Générer une carte
 EDITEUR_CARTE_GENERATION_TEXT_ALGORITHME,Algorithme

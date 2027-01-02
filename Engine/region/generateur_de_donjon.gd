@@ -40,6 +40,132 @@ const ALGORITHMES: Array[Dictionary] = [
 	{"id": Algorithme.BRUIT_ET_SEUIL, "nom": "GENERATEUR_DONJON_ALGO_BRUIT_TEXT"},
 ]
 
+## LES PARAMÈTRES PROPRES À CHAQUE ALGORITHME, dans l'ordre où le dialogue « Générer » les montre :
+## `cle` (nom dans le dictionnaire passé à `generer`), `nom` et `aide` (clés du CSV), `min`, `max`, `defaut`.
+## Chaque valeur est un entier borné — les pourcentages sont écrits en %. Les valeurs par défaut reproduisent
+## exactement la génération d'avant ces réglages : une graine et une grille sans paramètres donnent la même carte.
+const PARAMETRES: Dictionary = {
+	Algorithme.SALLES_ET_COULOIRS: [
+		{
+			"cle": "salles", "nom": "GENERATEUR_DONJON_PARAM_SALLES_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_SALLES_AIDE_TEXT",
+			"min": 0, "max": 20, "defaut": 0,
+		},
+		{
+			"cle": "taille_salles", "nom": "GENERATEUR_DONJON_PARAM_TAILLE_SALLES_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_TAILLE_SALLES_AIDE_TEXT",
+			"min": 50, "max": 150, "defaut": 100,
+		},
+		{
+			"cle": "boucles", "nom": "GENERATEUR_DONJON_PARAM_BOUCLES_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_BOUCLES_AIDE_TEXT",
+			"min": 0, "max": 300, "defaut": 100,
+		},
+	],
+	Algorithme.SUBDIVISION_RECURSIVE: [
+		{
+			"cle": "feuille_minimale", "nom": "GENERATEUR_DONJON_PARAM_FEUILLE_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_FEUILLE_AIDE_TEXT",
+			"min": 4, "max": 12, "defaut": 5,
+		},
+		{
+			"cle": "marge_salles", "nom": "GENERATEUR_DONJON_PARAM_MARGE_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_MARGE_AIDE_TEXT",
+			"min": 1, "max": 3, "defaut": 1,
+		},
+		{
+			"cle": "boucles", "nom": "GENERATEUR_DONJON_PARAM_BOUCLES_BSP_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_BOUCLES_BSP_AIDE_TEXT",
+			"min": 0, "max": 200, "defaut": 0,
+		},
+	],
+	Algorithme.MARCHE_ALEATOIRE: [
+		{
+			"cle": "couverture", "nom": "GENERATEUR_DONJON_PARAM_COUVERTURE_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_COUVERTURE_AIDE_TEXT",
+			"min": 10, "max": 80, "defaut": 45,
+		},
+		{
+			"cle": "continuite", "nom": "GENERATEUR_DONJON_PARAM_CONTINUITE_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_CONTINUITE_AIDE_TEXT",
+			"min": 0, "max": 100, "defaut": 55,
+		},
+		{
+			"cle": "largeur_couloir", "nom": "GENERATEUR_DONJON_PARAM_LARGEUR_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_LARGEUR_AIDE_TEXT",
+			"min": 1, "max": 3, "defaut": 1,
+		},
+	],
+	Algorithme.AUTOMATE_CELLULAIRE: [
+		{
+			"cle": "densite_initiale", "nom": "GENERATEUR_DONJON_PARAM_DENSITE_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_DENSITE_AIDE_TEXT",
+			"min": 25, "max": 70, "defaut": 45,
+		},
+		{
+			"cle": "passes", "nom": "GENERATEUR_DONJON_PARAM_PASSES_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_PASSES_AIDE_TEXT",
+			"min": 1, "max": 10, "defaut": 5,
+		},
+		{
+			"cle": "seuil_murs", "nom": "GENERATEUR_DONJON_PARAM_SEUIL_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_SEUIL_AIDE_TEXT",
+			"min": 4, "max": 5, "defaut": 4,
+		},
+	],
+	Algorithme.BRUIT_ET_SEUIL: [
+		{
+			"cle": "couverture", "nom": "GENERATEUR_DONJON_PARAM_COUVERTURE_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_COUVERTURE_AIDE_TEXT",
+			"min": 20, "max": 70, "defaut": 45,
+		},
+		{
+			"cle": "frequence", "nom": "GENERATEUR_DONJON_PARAM_FREQUENCE_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_FREQUENCE_AIDE_TEXT",
+			"min": 50, "max": 200, "defaut": 100,
+		},
+		{
+			"cle": "octaves", "nom": "GENERATEUR_DONJON_PARAM_OCTAVES_TEXT",
+			"aide": "GENERATEUR_DONJON_PARAM_OCTAVES_AIDE_TEXT",
+			"min": 1, "max": 6, "defaut": 3,
+		},
+	],
+}
+
+## Les paramètres d'un algorithme, dans l'ordre du dialogue (une COPIE de la table : un appelant ne
+## salit pas `PARAMETRES`). Un algorithme inconnu retombe sur ceux de « Salles et couloirs », comme `_semer`.
+static func parametres_de(algorithme: int) -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	var source: Variant = PARAMETRES.get(algorithme, PARAMETRES[Algorithme.SALLES_ET_COULOIRS])
+	for definition in (source as Array):
+		liste.append((definition as Dictionary).duplicate())
+	return liste
+
+
+## Les valeurs par défaut d'un algorithme, telles que le dialogue les pose et que `generer` les lit.
+static func parametres_par_defaut(algorithme: int) -> Dictionary:
+	var reglages: Dictionary = {}
+	for definition in parametres_de(algorithme):
+		reglages[str(definition["cle"])] = int(definition["defaut"])
+	return reglages
+
+
+## Les réglages effectivement utilisés : chaque clé connue de l'algorithme est lue dans `parametres` (nombre
+## entier ou flottant, arrondi) puis bornée à ses `min`/`max` ; une clé absente ou d'un autre type garde son
+## défaut. Une clé inconnue est ignorée — un `.tres` ou un ancien appel peut porter un nom disparu.
+static func normaliser_les_parametres(algorithme: int, parametres: Dictionary = {}) -> Dictionary:
+	var reglages: Dictionary = {}
+	for definition in parametres_de(algorithme):
+		var cle := str(definition["cle"])
+		var valeur := int(definition["defaut"])
+		if parametres.has(cle):
+			var fournie: Variant = parametres[cle]
+			if fournie is int or fournie is float:
+				valeur = int(round(float(fournie)))
+		reglages[cle] = clampi(valeur, int(definition["min"]), int(definition["max"]))
+	return reglages
+
+
 ## Bornes d'une grille générée : la bordure est toujours un mur, et une grille plus petite n'aurait pas
 ## de quoi tenir une salle.
 const LARGEUR_MINIMALE := 9
@@ -75,17 +201,24 @@ const HAUTEUR_PROPOSEE := 15
 ##   • `arrivee`   — `Vector2i`, la case d'arrivée (celle qui porte la SORTIE) ;
 ##   • `direction` — `int` (0 Nord, 1 Est, 2 Sud, 3 Ouest), le sens de regard d'arrivée ;
 ##   • `graine`    — `int`, la graine réellement utilisée.
+##
+## `parametres` (facultatif) : les réglages propres à l'algorithme (`GenerateurDeDonjon.PARAMETRES` /
+## `parametres_par_defaut`). Absent ou vide, chaque réglage prend son défaut — la même graine redonne donc
+## exactement la carte d'avant les réglages. Les valeurs sont bornées par `normaliser_les_parametres`.
 ## Un dictionnaire VIDE signale une carte impossible (grille sans aucune case de sol).
-static func generer(algorithme: int, largeur: int, hauteur: int, graine: int = 0) -> Dictionary:
+static func generer(
+		algorithme: int, largeur: int, hauteur: int, graine: int = 0, parametres: Dictionary = {}
+	) -> Dictionary:
 	var l := clampi(largeur, LARGEUR_MINIMALE, LARGEUR_MAXIMALE)
 	var h := clampi(hauteur, HAUTEUR_MINIMALE, HAUTEUR_MAXIMALE)
+	var reglages := normaliser_les_parametres(algorithme, parametres)
 	var graine_reelle: int = graine if graine > 0 else randi()
 	var minimum := maxi(6, int(float(l * h) * PART_DE_SOL_MINIMALE))
 	for essai in TENTATIVES:
 		var hasard := RandomNumberGenerator.new()
 		# Une graine dérivée par essai : la même graine redonne toujours la même carte.
 		hasard.seed = graine_reelle + essai * 7919
-		var sol := _semer(algorithme, l, h, hasard)
+		var sol := _semer(algorithme, l, h, hasard, reglages)
 		sol = _garder_la_plus_grande_region(sol, l, h)
 		if _compter_les_sols(sol, l, h) >= minimum or essai == TENTATIVES - 1:
 			var resultat := _finir(sol, l, h, graine_reelle)
@@ -106,18 +239,20 @@ static func nom_de(algorithme: int) -> String:
 ## LES CINQ SEMEURS — chacun rend une grille plate de 0 (mur) et 1 (sol)
 ## ==============================================================================
 
-static func _semer(algorithme: int, largeur: int, hauteur: int, hasard: RandomNumberGenerator) -> PackedInt32Array:
+static func _semer(
+		algorithme: int, largeur: int, hauteur: int, hasard: RandomNumberGenerator, reglages: Dictionary
+	) -> PackedInt32Array:
 	match algorithme:
 		Algorithme.SUBDIVISION_RECURSIVE:
-			return _subdivision_recursive(largeur, hauteur, hasard)
+			return _subdivision_recursive(largeur, hauteur, hasard, reglages)
 		Algorithme.MARCHE_ALEATOIRE:
-			return _marche_aleatoire(largeur, hauteur, hasard)
+			return _marche_aleatoire(largeur, hauteur, hasard, reglages)
 		Algorithme.AUTOMATE_CELLULAIRE:
-			return _automate_cellulaire(largeur, hauteur, hasard)
+			return _automate_cellulaire(largeur, hauteur, hasard, reglages)
 		Algorithme.BRUIT_ET_SEUIL:
-			return _bruit_et_seuil(largeur, hauteur, hasard)
+			return _bruit_et_seuil(largeur, hauteur, hasard, reglages)
 		_:
-			return _salles_et_couloirs(largeur, hauteur, hasard)
+			return _salles_et_couloirs(largeur, hauteur, hasard, reglages)
 
 
 static func _grille_vide(largeur: int, hauteur: int) -> PackedInt32Array:
@@ -128,15 +263,26 @@ static func _grille_vide(largeur: int, hauteur: int) -> PackedInt32Array:
 
 
 ## --- Salles et couloirs -------------------------------------------------------------------------
-static func _salles_et_couloirs(largeur: int, hauteur: int, hasard: RandomNumberGenerator) -> PackedInt32Array:
+static func _salles_et_couloirs(
+		largeur: int, hauteur: int, hasard: RandomNumberGenerator, reglages: Dictionary
+	) -> PackedInt32Array:
 	var sol := _grille_vide(largeur, hauteur)
 	var salles: Array[Rect2i] = []
-	var souhaitees := clampi((largeur * hauteur) / 60, 3, 14)
+	var souhaitees := int(reglages["salles"])
+	if souhaitees <= 0:
+		souhaitees = clampi((largeur * hauteur) / 60, 3, 14)
+	else:
+		souhaitees = maxi(1, souhaitees)
+	var facteur_taille := float(reglages["taille_salles"]) / 100.0
+	var largeur_max := clampi(
+		int(round(float(maxi(3, mini(7, largeur - 4))) * facteur_taille)), 3, largeur - 2
+	)
+	var hauteur_max := clampi(
+		int(round(float(maxi(3, mini(6, hauteur - 4))) * facteur_taille)), 3, hauteur - 2
+	)
 	for essai in souhaitees * 60:
 		if salles.size() >= souhaitees:
 			break
-		var largeur_max := maxi(3, mini(7, largeur - 4))
-		var hauteur_max := maxi(3, mini(6, hauteur - 4))
 		var taille := Vector2i(
 			hasard.randi_range(3, largeur_max),
 			hasard.randi_range(3, hauteur_max)
@@ -157,8 +303,13 @@ static func _salles_et_couloirs(largeur: int, hauteur: int, hasard: RandomNumber
 	# Un couloir entre chaque salle et la précédente : tout est relié.
 	for i in range(1, salles.size()):
 		_relier(sol, largeur, hauteur, _centre(salles[i - 1]), _centre(salles[i]), hasard)
-	# Et quelques boucles entre salles non voisines : moins d'impasse, plus de carrefours.
-	var boucles := maxi(1, salles.size() / 3)
+	# Et des boucles entre salles non voisines : moins d'impasse, plus de carrefours. 100 % = l'ancien
+	# tiers des salles (même tirage qu'avant les réglages) ; 0 % = aucune boucle.
+	var boucles := 0
+	var part_boucles := int(reglages["boucles"])
+	if part_boucles > 0 and salles.size() >= 3:
+		boucles = maxi(1, int(float(salles.size()) * float(part_boucles) / 300.0))
+		boucles = mini(boucles, salles.size() * 2)
 	for i in boucles:
 		if salles.size() < 3:
 			break
@@ -171,21 +322,43 @@ static func _salles_et_couloirs(largeur: int, hauteur: int, hasard: RandomNumber
 
 
 ## --- Subdivision récursive (BSP) -----------------------------------------------------------------
-static func _subdivision_recursive(largeur: int, hauteur: int, hasard: RandomNumberGenerator) -> PackedInt32Array:
+static func _subdivision_recursive(
+		largeur: int, hauteur: int, hasard: RandomNumberGenerator, reglages: Dictionary
+	) -> PackedInt32Array:
 	var sol := _grille_vide(largeur, hauteur)
-	_subdiviser(sol, largeur, hauteur, Rect2i(1, 1, largeur - 2, hauteur - 2), hasard)
+	var salles := _subdiviser(
+		sol, largeur, hauteur, Rect2i(1, 1, largeur - 2, hauteur - 2), hasard,
+		int(reglages["feuille_minimale"]), int(reglages["marge_salles"])
+	)
+	# Des boucles EN PLUS de l'arbre : 0 % par défaut, ce qui laisse la carte d'origine intacte.
+	var part_boucles := int(reglages["boucles"])
+	if part_boucles > 0 and salles.size() >= 2:
+		var boucles := mini(
+			maxi(1, int(float(salles.size()) * float(part_boucles) / 100.0)), salles.size() * 2
+		)
+		for i in boucles:
+			var a := hasard.randi_range(0, salles.size() - 1)
+			var b := hasard.randi_range(0, salles.size() - 1)
+			if a == b:
+				continue
+			_relier(sol, largeur, hauteur, _centre(salles[a]), _centre(salles[b]), hasard)
 	return sol
 
 
-## Coupe `zone` en deux jusqu'à des feuilles de `FEUILLE_MINIMALE` au moins, peint une salle dans chaque
-## feuille, et relie une salle de chaque moitié à la sœur. Rend les salles peintes sous cette zone.
+## Coupe `zone` en deux jusqu'à des feuilles de `feuille_minimale` au moins, peint une salle dans chaque
+## feuille (rétrécie de `marge` cases de chaque côté), et relie une salle de chaque moitié à la sœur.
+## Rend les salles peintes sous cette zone.
 static func _subdiviser(
-	sol: PackedInt32Array, largeur: int, hauteur: int, zone: Rect2i, hasard: RandomNumberGenerator
-) -> Array[Rect2i]:
-	var peut_couper_en_x := zone.size.x >= 2 * FEUILLE_MINIMALE
-	var peut_couper_en_y := zone.size.y >= 2 * FEUILLE_MINIMALE
+		sol: PackedInt32Array, largeur: int, hauteur: int, zone: Rect2i, hasard: RandomNumberGenerator,
+		feuille_minimale: int, marge: int
+	) -> Array[Rect2i]:
+	var peut_couper_en_x := zone.size.x >= 2 * feuille_minimale
+	var peut_couper_en_y := zone.size.y >= 2 * feuille_minimale
 	if not peut_couper_en_x and not peut_couper_en_y:
-		var salle := zone.grow(-1)
+		var retrait := mini(
+			marge, maxi(1, int(float(mini(zone.size.x, zone.size.y) - 2) / 2.0))
+		)
+		var salle := zone.grow(-retrait)
 		if salle.size.x < 2 or salle.size.y < 2:
 			return []
 		_creuser_rectangle(sol, largeur, salle)
@@ -204,15 +377,15 @@ static func _subdiviser(
 	var zone_a: Rect2i
 	var zone_b: Rect2i
 	if coupe_verticale:
-		var coupe := hasard.randi_range(FEUILLE_MINIMALE, zone.size.x - FEUILLE_MINIMALE)
+		var coupe := hasard.randi_range(feuille_minimale, zone.size.x - feuille_minimale)
 		zone_a = Rect2i(zone.position, Vector2i(coupe, zone.size.y))
 		zone_b = Rect2i(zone.position + Vector2i(coupe, 0), Vector2i(zone.size.x - coupe, zone.size.y))
 	else:
-		var coupe := hasard.randi_range(FEUILLE_MINIMALE, zone.size.y - FEUILLE_MINIMALE)
+		var coupe := hasard.randi_range(feuille_minimale, zone.size.y - feuille_minimale)
 		zone_a = Rect2i(zone.position, Vector2i(zone.size.x, coupe))
 		zone_b = Rect2i(zone.position + Vector2i(0, coupe), Vector2i(zone.size.x, zone.size.y - coupe))
-	var salles_a := _subdiviser(sol, largeur, hauteur, zone_a, hasard)
-	var salles_b := _subdiviser(sol, largeur, hauteur, zone_b, hasard)
+	var salles_a := _subdiviser(sol, largeur, hauteur, zone_a, hasard, feuille_minimale, marge)
+	var salles_b := _subdiviser(sol, largeur, hauteur, zone_b, hasard, feuille_minimale, marge)
 	if not salles_a.is_empty() and not salles_b.is_empty():
 		var salle_a: Rect2i = salles_a[hasard.randi_range(0, salles_a.size() - 1)]
 		var salle_b: Rect2i = salles_b[hasard.randi_range(0, salles_b.size() - 1)]
@@ -224,23 +397,27 @@ static func _subdiviser(
 
 
 ## --- Marche aléatoire (tunnel) -------------------------------------------------------------------
-static func _marche_aleatoire(largeur: int, hauteur: int, hasard: RandomNumberGenerator) -> PackedInt32Array:
+static func _marche_aleatoire(
+		largeur: int, hauteur: int, hasard: RandomNumberGenerator, reglages: Dictionary
+	) -> PackedInt32Array:
 	var sol := _grille_vide(largeur, hauteur)
 	var position := Vector2i(
 		hasard.randi_range(1, largeur - 2),
 		hasard.randi_range(1, hauteur - 2)
 	)
-	var cible := maxi(6, int(float(largeur * hauteur) * PART_DE_SOL_CAVERNE))
+	var cible := maxi(
+		6, int(float(largeur * hauteur) * (float(reglages["couverture"]) / 100.0))
+	)
+	var continuite := float(reglages["continuite"]) / 100.0
+	var epaisseur := int(reglages["largeur_couloir"])
 	var dernier := Vector2i.ZERO
 	var creusees := 0
 	for pas in largeur * hauteur * 30:
-		if sol[position.y * largeur + position.x] == 0:
-			sol[position.y * largeur + position.x] = 1
-			creusees += 1
+		creusees += _creuser_tunnel(sol, largeur, hauteur, position, epaisseur)
 		if creusees >= cible:
 			break
 		var direction: Vector2i
-		if dernier != Vector2i.ZERO and hasard.randf() < 0.55:
+		if dernier != Vector2i.ZERO and hasard.randf() < continuite:
 			direction = dernier
 		else:
 			direction = PAS_CARDINAUX[hasard.randi_range(0, PAS_CARDINAUX.size() - 1)]
@@ -257,15 +434,20 @@ static func _marche_aleatoire(largeur: int, hauteur: int, hasard: RandomNumberGe
 
 
 ## --- Automate cellulaire (caverne) ---------------------------------------------------------------
-static func _automate_cellulaire(largeur: int, hauteur: int, hasard: RandomNumberGenerator) -> PackedInt32Array:
+static func _automate_cellulaire(
+		largeur: int, hauteur: int, hasard: RandomNumberGenerator, reglages: Dictionary
+	) -> PackedInt32Array:
 	var sol := _grille_vide(largeur, hauteur)
+	var densite := float(reglages["densite_initiale"]) / 100.0
 	for y in range(1, hauteur - 1):
 		for x in range(1, largeur - 1):
-			if hasard.randf() < PART_DE_SOL_CAVERNE:
+			if hasard.randf() < densite:
 				sol[y * largeur + x] = 1
-	# Règle 4-5 : une case a du sol si elle a au plus 4 voisines-murs parmi ses 8 voisines (les bords
-	# comptent comme des murs). Cinq passes suffisent à lisser les amas.
-	for passe in 5:
+	# Règle 4-5 : une case a du sol si elle a au plus `seuil_murs` voisines-murs parmi ses 8 voisines (les
+	# bords comptent comme des murs). Cinq passes par défaut suffisent à lisser les amas.
+	var passes := int(reglages["passes"])
+	var seuil := int(reglages["seuil_murs"])
+	for passe in passes:
 		var suivant := sol.duplicate()
 		for y in range(1, hauteur - 1):
 			for x in range(1, largeur - 1):
@@ -278,20 +460,22 @@ static func _automate_cellulaire(largeur: int, hauteur: int, hasard: RandomNumbe
 						var ny := y + dy
 						if nx < 0 or ny < 0 or nx >= largeur or ny >= hauteur or sol[ny * largeur + nx] == 0:
 							murs += 1
-				suivant[y * largeur + x] = 1 if murs <= 4 else 0
+				suivant[y * largeur + x] = 1 if murs <= seuil else 0
 		sol = suivant
 	return sol
 
 
 ## --- Bruit + seuil (grottes arrondies) -----------------------------------------------------------
-static func _bruit_et_seuil(largeur: int, hauteur: int, hasard: RandomNumberGenerator) -> PackedInt32Array:
+static func _bruit_et_seuil(
+		largeur: int, hauteur: int, hasard: RandomNumberGenerator, reglages: Dictionary
+	) -> PackedInt32Array:
 	var sol := _grille_vide(largeur, hauteur)
 	var bruit := FastNoiseLite.new()
 	bruit.seed = int(hasard.seed % 2147483647)
 	bruit.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	bruit.frequency = 2.5 / float(mini(largeur, hauteur))
+	bruit.frequency = 2.5 / float(mini(largeur, hauteur)) * (float(reglages["frequence"]) / 100.0)
 	bruit.fractal_type = FastNoiseLite.FRACTAL_FBM
-	bruit.fractal_octaves = 3
+	bruit.fractal_octaves = int(reglages["octaves"])
 	var valeurs: Array[Dictionary] = []
 	for y in range(1, hauteur - 1):
 		for x in range(1, largeur - 1):
@@ -299,7 +483,9 @@ static func _bruit_et_seuil(largeur: int, hauteur: int, hasard: RandomNumberGene
 	valeurs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return float(a["valeur"]) > float(b["valeur"])
 	)
-	var nombre := maxi(1, int(float(valeurs.size()) * PART_DE_SOL_CAVERNE))
+	var nombre := maxi(
+		1, int(float(valeurs.size()) * (float(reglages["couverture"]) / 100.0))
+	)
 	for i in nombre:
 		var entree: Dictionary = valeurs[i]
 		sol[int(entree["y"]) * largeur + int(entree["x"])] = 1
@@ -447,6 +633,25 @@ static func _creuser(sol: PackedInt32Array, largeur: int, hauteur: int, x: int, 
 	if x < 0 or y < 0 or x >= largeur or y >= hauteur:
 		return
 	sol[y * largeur + x] = 1
+
+
+## Creuse un bloc de `epaisseur` cases autour de `position`, borné DANS la bordure (jamais de percement du
+## mur extérieur) et rend le nombre de cases nouvellement creusées. 1 = la case seule ; 2 = carré 2 × 2
+## étendu vers le bas et la droite ; 3 = carré 3 × 3 centré.
+static func _creuser_tunnel(
+	sol: PackedInt32Array, largeur: int, hauteur: int, position: Vector2i, epaisseur: int
+) -> int:
+	var nouveau := 0
+	var debut := -int(floor(float(epaisseur - 1) / 2.0))
+	for dy in range(debut, debut + epaisseur):
+		for dx in range(debut, debut + epaisseur):
+			var x := clampi(position.x + dx, 1, largeur - 2)
+			var y := clampi(position.y + dy, 1, hauteur - 2)
+			var indice := y * largeur + x
+			if sol[indice] == 0:
+				sol[indice] = 1
+				nouveau += 1
+	return nouveau
 
 
 static func _creuser_rectangle(sol: PackedInt32Array, largeur: int, salle: Rect2i) -> void:

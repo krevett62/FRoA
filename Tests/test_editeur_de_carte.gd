@@ -1372,6 +1372,30 @@ func test_le_dialogue_generer_montre_ses_boutons_et_se_ferme() -> void:
 	var annuler := fenetre.get_cancel_button()
 	_verifier(ok != null and ok.is_visible_in_tree(), "Le bouton Générer est visible")
 	_verifier(annuler != null and annuler.is_visible_in_tree(), "Le bouton Annuler est visible")
+	# Les réglages propres à l'algorithme choisi sont montrés, et changent avec lui.
+	var choix := fenetre.find_child("ChoixAlgorithme", true, false) as OptionButton
+	var section := fenetre.find_child("ParametresGeneration", true, false) as VBoxContainer
+	_verifier(choix != null and section != null, "Le dialogue montre l'algorithme et ses réglages")
+	if choix != null and section != null and not GenerateurDeDonjon.ALGORITHMES.is_empty():
+		var defs_premier := GenerateurDeDonjon.parametres_de(int(GenerateurDeDonjon.ALGORITHMES[0]["id"]))
+		_egal(section.get_child_count(), defs_premier.size(), "Un réglage par paramètre de l'algorithme")
+		for definition in defs_premier:
+			_verifier(
+				fenetre.find_child("Param_%s" % str(definition["cle"]), true, false) is SpinBox,
+				"Le réglage %s a son SpinBox" % str(definition["cle"])
+			)
+		if GenerateurDeDonjon.ALGORITHMES.size() > 1:
+			choix.select(1)
+			choix.item_selected.emit(1)
+			await get_tree().process_frame
+			var defs_second := GenerateurDeDonjon.parametres_de(int(GenerateurDeDonjon.ALGORITHMES[1]["id"]))
+			_egal(section.get_child_count(), defs_second.size(), "Changer d'algorithme change les réglages montrés")
+			for definition in defs_second:
+				_verifier(
+					fenetre.find_child("Param_%s" % str(definition["cle"]), true, false) is SpinBox,
+					"Le réglage %s du second algorithme a son SpinBox" % str(definition["cle"])
+				)
+			_verifier(fenetre.size.y < 700, "Le dialogue reste compact après changement d'algorithme")
 	if annuler != null:
 		annuler.pressed.emit()
 		await get_tree().process_frame

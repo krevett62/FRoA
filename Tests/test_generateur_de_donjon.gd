@@ -174,6 +174,67 @@ func test_la_graine_est_reproductible() -> void:
 	_fin("La même graine redonne la même carte, une autre graine en donne une autre")
 
 
+func test_les_parametres_sont_bornes_et_par_defaut_identiques() -> void:
+	_debut("Chaque algorithme a ses réglages, bornés, et leurs défauts gardent la carte")
+	for entree in GenerateurDeDonjon.ALGORITHMES:
+		var algorithme := int(entree["id"])
+		var nom := GenerateurDeDonjon.nom_de(algorithme)
+		var definitions := GenerateurDeDonjon.parametres_de(algorithme)
+		_verifier(not definitions.is_empty(), "%s : l'algorithme déclare ses réglages" % nom)
+		var defauts := GenerateurDeDonjon.parametres_par_defaut(algorithme)
+		for definition in definitions:
+			var cle := str(definition["cle"])
+			_verifier(defauts.has(cle), "%s : le réglage %s a un défaut" % [nom, cle])
+			var trop_bas: Dictionary = {cle: int(definition["min"]) - 1000}
+			_egal(
+				int(GenerateurDeDonjon.normaliser_les_parametres(algorithme, trop_bas)[cle]),
+				int(definition["min"]),
+				"%s : %s est ramené à son minimum" % [nom, cle]
+			)
+			var trop_haut: Dictionary = {cle: int(definition["max"]) + 1000}
+			_egal(
+				int(GenerateurDeDonjon.normaliser_les_parametres(algorithme, trop_haut)[cle]),
+				int(definition["max"]),
+				"%s : %s est ramené à son maximum" % [nom, cle]
+			)
+		# Un réglage inconnu est ignoré, et l'absence de dictionnaire redonne exactement la carte d'avant.
+		var inconnu := GenerateurDeDonjon.normaliser_les_parametres(algorithme, {"reglage_qui_n_existe_pas": 123})
+		_egal(inconnu, defauts, "%s : un réglage inconnu ne trouble pas les défauts" % nom)
+		var sans := GenerateurDeDonjon.generer(
+			algorithme, GenerateurDeDonjon.LARGEUR_PROPOSEE, GenerateurDeDonjon.HAUTEUR_PROPOSEE, 4242
+		)
+		var avec := GenerateurDeDonjon.generer(
+			algorithme, GenerateurDeDonjon.LARGEUR_PROPOSEE, GenerateurDeDonjon.HAUTEUR_PROPOSEE, 4242, defauts
+		)
+		_egal(avec["grille"], sans["grille"], "%s : les défauts redonnent la carte sans réglages" % nom)
+	_fin("Chaque algorithme a ses réglages, bornés, et leurs défauts gardent la carte")
+
+
+func test_chaque_reglage_change_la_carte() -> void:
+	_debut("Chaque réglage agit vraiment sur la carte générée")
+	var largeur := 31
+	var hauteur := 21
+	var graine := 54321
+	for entree in GenerateurDeDonjon.ALGORITHMES:
+		var algorithme := int(entree["id"])
+		var nom := GenerateurDeDonjon.nom_de(algorithme)
+		var defauts := GenerateurDeDonjon.parametres_par_defaut(algorithme)
+		var reference := GenerateurDeDonjon.generer(algorithme, largeur, hauteur, graine, defauts)
+		_verifier_la_carte(reference, largeur, hauteur, "%s (défauts)" % nom)
+		for definition in GenerateurDeDonjon.parametres_de(algorithme):
+			var cle := str(definition["cle"])
+			var change := false
+			for extremite in [definition["min"], definition["max"]]:
+				var reglages: Dictionary = defauts.duplicate()
+				reglages[cle] = int(extremite)
+				var resultat := GenerateurDeDonjon.generer(algorithme, largeur, hauteur, graine, reglages)
+				_verifier_la_carte(resultat, largeur, hauteur, "%s — %s=%s" % [nom, cle, str(extremite)])
+				if not resultat.is_empty() and resultat["grille"] != reference["grille"]:
+					change = true
+			_verifier(change, "%s : le réglage « %s » change la carte" % [nom, cle])
+	_fin("Chaque réglage agit vraiment sur la carte générée")
+
+
 func test_l_editeur_genere_dans_l_etage_ouvert() -> void:
 	_debut("L'éditeur de cartes génère dans l'étage ouvert")
 	var ecran := (load(CHEMIN_ECRAN) as PackedScene).instantiate() as EditeurDeCarte
@@ -214,5 +275,20 @@ func test_l_editeur_genere_dans_l_etage_ouvert() -> void:
 	var premiere_grille: Array = etage.carte_grille.duplicate()
 	ecran.generer(GenerateurDeDonjon.Algorithme.SALLES_ET_COULOIRS, largeur, hauteur, graine)
 	_egal(etage.carte_grille, premiere_grille, "Deux générations de même graine donnent la même carte dans l'éditeur")
+	# Les réglages de l'algorithme passent par l'éditeur jusqu'au générateur, sans être perdus en route.
+	var reglages: Dictionary = {
+		"salles": 4, "taille_salles": 150, "boucles": 0,
+	}
+	var attendu := GenerateurDeDonjon.generer(
+		GenerateurDeDonjon.Algorithme.SALLES_ET_COULOIRS, largeur, hauteur, graine, reglages
+	)
+	_verifier(
+		ecran.generer(GenerateurDeDonjon.Algorithme.SALLES_ET_COULOIRS, largeur, hauteur, graine, reglages),
+		"« generer » accepte les réglages de l'algorithme"
+	)
+	_egal(
+		etage.carte_grille, attendu["grille"],
+		"L'éditeur transmet les réglages au générateur (même carte qu'un appel direct)"
+	)
 	ecran.free()
 	_fin("L'éditeur de cartes génère dans l'étage ouvert")

@@ -654,11 +654,14 @@ func redimensionner(largeur: int, hauteur: int) -> bool:
 ## rencontres fixes, zones et liaisons par case de l'ancienne grille sont EFFACÉS (leurs coordonnées ne
 ## désignent plus rien) ; les liaisons inter-étages (chemins d'escalier) et la fiche de l'étage restent.
 ## Rend faux s'il n'y a pas d'étage ouvert ou si la génération n'a rien produit. Rien n'est enregistré :
-## c'est « Enregistrer » qui écrit, comme pour toute peinture.
-func generer(algorithme: int, largeur: int, hauteur: int, graine: int = 0) -> bool:
+## c'est « Enregistrer » qui écrit, comme pour toute peinture. `parametres` (facultatif) porte les réglages
+## propres à l'algorithme (voir `GenerateurDeDonjon.PARAMETRES`) ; absent, chaque réglage prend son défaut.
+func generer(
+		algorithme: int, largeur: int, hauteur: int, graine: int = 0, parametres: Dictionary = {}
+	) -> bool:
 	if _etage == null:
 		return false
-	var resultat := GenerateurDeDonjon.generer(algorithme, largeur, hauteur, graine)
+	var resultat := GenerateurDeDonjon.generer(algorithme, largeur, hauteur, graine, parametres)
 	if resultat.is_empty():
 		return false
 	_etage.carte_grille.assign(resultat["grille"])
@@ -2306,8 +2309,9 @@ func _demander_un_niveau_neuf() -> void:
 	fenetre.popup_centered()
 
 
-## LA FENÊTRE « GÉNÉRER » : le menu des algorithmes de `GenerateurDeDonjon`, la taille et la graine
-## (0 = au hasard). Le résultat remplace la grille de l'étage ouvert (voir `generer`).
+## LA FENÊTRE « GÉNÉRER » : le menu des algorithmes de `GenerateurDeDonjon`, leurs réglages propres
+## (`PARAMETRES`, reconstruits au changement d'algorithme), la taille et la graine (0 = au hasard). Le
+## résultat remplace la grille de l'étage ouvert (voir `generer`).
 func _demander_une_generation() -> void:
 	if _etage == null:
 		return
@@ -2320,11 +2324,47 @@ func _demander_une_generation() -> void:
 	colonne.add_theme_constant_override("separation", 6)
 	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_ALGORITHME")))
 	var choix := OptionButton.new()
+	choix.name = "ChoixAlgorithme"
 	var algorithmes: Array[int] = []
 	for entree in GenerateurDeDonjon.ALGORITHMES:
 		algorithmes.append(int(entree["id"]))
 		choix.add_item(Traduction.texte(str(entree["nom"])))
 	colonne.add_child(choix)
+	# LES RÉGLAGES PROPRES À L'ALGORITHME CHOISI, reconstruits à chaque changement : chaque ligne est une
+	# étiquette (son aide en infobulle) et un SpinBox entier, borné par `GenerateurDeDonjon.PARAMETRES`.
+	var section_parametres := VBoxContainer.new()
+	section_parametres.name = "ParametresGeneration"
+	section_parametres.add_theme_constant_override("separation", 4)
+	colonne.add_child(section_parametres)
+	var spins: Dictionary = {}
+	var construire_les_parametres := func(index: int) -> void:
+		for enfant in section_parametres.get_children():
+			section_parametres.remove_child(enfant)
+			enfant.queue_free()
+		spins.clear()
+		var algo_courant: int = algorithmes[clampi(index, 0, algorithmes.size() - 1)]
+		for definition in GenerateurDeDonjon.parametres_de(algo_courant):
+			var ligne := HBoxContainer.new()
+			ligne.add_theme_constant_override("separation", 8)
+			section_parametres.add_child(ligne)
+			var aide := Traduction.texte(str(definition["aide"]))
+			var etiquette := _etiquette(Traduction.texte(str(definition["nom"])))
+			etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			etiquette.tooltip_text = aide
+			ligne.add_child(etiquette)
+			var spin := SpinBox.new()
+			spin.name = "Param_%s" % str(definition["cle"])
+			spin.min_value = float(definition["min"])
+			spin.max_value = float(definition["max"])
+			spin.step = 1.0
+			spin.rounded = true
+			spin.value = float(definition["defaut"])
+			spin.custom_minimum_size = Vector2(110, 0)
+			spin.tooltip_text = aide
+			ligne.add_child(spin)
+			spins[str(definition["cle"])] = spin
+	choix.item_selected.connect(construire_les_parametres)
+	construire_les_parametres.call(0)
 	var ligne_taille := HBoxContainer.new()
 	colonne.add_child(ligne_taille)
 	ligne_taille.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_GENERATION_TEXT_LARGEUR")))
@@ -2357,7 +2397,11 @@ func _demander_une_generation() -> void:
 	fenetre.add_child(colonne)
 	fenetre.confirmed.connect(func() -> void:
 		var algorithme: int = algorithmes[clampi(choix.selected, 0, algorithmes.size() - 1)]
-		generer(algorithme, int(spin_largeur.value), int(spin_hauteur.value), int(spin_graine.value))
+		var valeurs: Dictionary = {}
+		for cle in spins.keys():
+			var spin: SpinBox = spins[cle] as SpinBox
+			valeurs[str(cle)] = int(spin.value)
+		generer(algorithme, int(spin_largeur.value), int(spin_hauteur.value), int(spin_graine.value), valeurs)
 		fenetre.queue_free()
 	)
 	fenetre.canceled.connect(fenetre.queue_free)
